@@ -161,8 +161,8 @@ on this holdout.
 | 10% | 3,215 | 280 | 8.7% | 19.7% | 1.97× |
 | 20% | 6,430 | 594 | 9.2% | 41.8% | 2.09× |
 
-The capacity curve is **not monotone**. Precision at the top 5% is lower than at
-the top 10%, which means the very highest scores are not the purest. That is a
+Precision **rises with capacity**, but the gain flattens. The top 5% is the least
+pure slice: its precision is lower than at the top 10%, which means the very highest scores are not the purest. That is a
 warning against treating the model as a precise shortlist: reviewing the top
 1,600 orders finds a smaller share of late orders than reviewing the next 1,600.
 The 10% slice is the best of the three, but the gain over the state baseline is

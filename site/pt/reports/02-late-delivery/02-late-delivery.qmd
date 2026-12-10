@@ -162,8 +162,8 @@ nesta amostra.
 | 10% | 3.215 | 280 | 8,7% | 19,7% | 1,97× |
 | 20% | 6.430 | 594 | 9,2% | 41,8% | 2,09× |
 
-A curva de capacidade **não é monotônica**. A precisão nos 5% do topo é menor que
-nos 10%, o que significa que os scores mais altos não são os mais puros. É um
+A precisão **sobe com a capacidade**, mas o ganho achata. A precisão nos 5% do topo
+é menor que nos 10%, o que significa que os scores mais altos não são os mais puros. É um
 alerta contra tratar o modelo como uma lista curta precisa: revisar os 1.600
 pedidos do topo encontra uma fração menor de atrasos do que revisar os 1.600
 seguintes. A fatia de 10% é a melhor das três, mas o ganho sobre a baseline por

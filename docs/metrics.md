@@ -331,7 +331,7 @@ purpose.
 
 **Results on the holdout.** Selected logistic: AUC 0.685 (0.671–0.698), AP 0.082
 (0.076–0.091), Brier 0.0418, top-decile precision 8.7% (7.7–9.6%), recall 19.7%
-(17.7–21.7%) and lift 1.97× (1.77–2.17×). Capacity precision is not monotone:
+(17.7–21.7%) and lift 1.97× (1.77–2.17×). Capacity precision rises with capacity but flattens:
 7.7% at the top 5%, 8.7% at 10%, 9.2% at 20%. Gradient boosting scores AP 0.087
 and top-decile recall 21.8%; the paired logistic-minus-boosting AP difference is
 −0.0048 (95% interval −0.0122 to +0.0036), so the model class is not settled.

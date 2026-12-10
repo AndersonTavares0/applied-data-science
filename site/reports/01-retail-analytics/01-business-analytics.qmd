@@ -105,7 +105,7 @@ starts in 2017, and any year-over-year comparison that begins in 2016 is
 comparing a company to a company that had not opened yet.
 
 **November 2017 is the largest month in the dataset**, with 7,544 orders and
-R$ 1.19M, 63% above October. That is consistent with Black Friday. And 2018 settles into a plateau around 6,300–7,300 orders a
+R$ 1.19M, 53% above October. That is consistent with Black Friday. And 2018 settles into a plateau around 6,300–7,300 orders a
 month with no strong growth trend, which is a different story from the one the
 top line suggests.
 
