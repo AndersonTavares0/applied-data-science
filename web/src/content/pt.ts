@@ -252,7 +252,7 @@ export const pt: SiteContent = {
       },
       findings: {
         intro: [
-          'O valor de pagamento registrado foi de R$ 16.008.872,12 em 99.441 pedidos, média de R$ 160,99. O frete é R$ 2,25 mi, ou 14,1% do que os clientes pagaram. Novembro de 2017 é o maior mês, com R$ 1,19 mi e 7.544 pedidos, 63% acima de outubro — consistente com a Black Friday.',
+          'O valor de pagamento registrado foi de R$ 16.008.872,12 em 99.441 pedidos, média de R$ 160,99. O frete é R$ 2,25 mi, ou 14,1% do que os clientes pagaram. Novembro de 2017 é o maior mês, com R$ 1,19 mi (53% acima de outubro) em 7.544 pedidos — consistente com a Black Friday.',
         ],
         bullets: [
           'Este é um negócio de aquisição. 93.099 dos 96.096 clientes fizeram exatamente um pedido (96,88%). 2.997 fizeram um segundo alguma vez, taxa de recompra de 3,12%. Clientes de um pedido respondem por 94,1% do valor de pagamento registrado; os de recompra, por 5,9%.',
@@ -435,7 +435,7 @@ export const pt: SiteContent = {
         ],
         bullets: [
           'Com 10% de capacidade — 3.215 pedidos — o modelo encontra 280 atrasados: 8,7% de precisão, 19,7% de recall e 1,97× de lift. Os intervalos de bootstrap de 95% são 7,7–9,6% de precisão, 17,7–21,7% de recall e 1,77–2,17× de lift.',
-          'A curva de capacidade não é monotônica. Com 5% de capacidade, 1.608 pedidos, a precisão é 7,7% e o recall 8,7%; com 20%, 6.430 pedidos, a precisão é 9,2% e o recall 41,8%. Os scores mais altos não são os mais puros, então o modelo não deve ser usado como uma lista curta estreita.',
+          'A precisão sobe com a capacidade, mas o ganho achata. Com 5% de capacidade, 1.608 pedidos, a precisão é 7,7% e o recall 8,7%; com 20%, 6.430 pedidos, a precisão é 9,2% e o recall 41,8%. O topo de 5% é a fatia menos pura da curva, então o modelo não deve ser usado como uma lista curta estreita.',
           'Uma baseline por estado do cliente captura 12,2% dos atrasos com 10% de capacidade, 5,4% de precisão e 1,22× de lift. A precisão de 8,7% do modelo é melhor, mas o ganho é modesto.',
           'O nível agregado da probabilidade está próximo: previsão média de 4,26% contra 4,42% observados. Os decis não são uniformemente calibrados. As faixas intermediárias e médio-altas subestimam — o nono decil prevê 7,0% e observa 9,8% — enquanto o topo superestima, 12,3% contra 8,7%. A inclinação de calibração é 0,82, com intercepto −0,47. O score é um ranking, não uma probabilidade para um pedido individual.',
           'O sinal muda com o período. A AUC mensal vai de 0,60 a 0,79; o recall do decil superior cai para 10,4% em agosto. As origens móveis são mais fracas ainda: AUC 0,59–0,62 e precisão média 0,056–0,184 em três janelas.',

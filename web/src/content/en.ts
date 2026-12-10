@@ -252,7 +252,7 @@ export const en: SiteContent = {
       },
       findings: {
         intro: [
-          'Recorded payment value was R$ 16,008,872.12 across 99,441 orders, an average of R$ 160.99. Freight is R$ 2.25M, or 14.1% of what customers paid. November 2017 is the largest month at R$ 1.19M and 7,544 orders, 63% above October — consistent with Black Friday.',
+          'Recorded payment value was R$ 16,008,872.12 across 99,441 orders, an average of R$ 160.99. Freight is R$ 2.25M, or 14.1% of what customers paid. November 2017 is the largest month at R$ 1.19M (53% above October) from 7,544 orders — consistent with Black Friday.',
         ],
         bullets: [
           'This is an acquisition business. 93,099 of 96,096 customers placed exactly one order (96.88%). 2,997 ever placed a second, a repeat rate of 3.12%. One-order customers account for 94.1% of recorded payment value; repeat customers for 5.9%.',
@@ -435,7 +435,7 @@ export const en: SiteContent = {
         ],
         bullets: [
           'At 10% capacity — 3,215 orders — the model finds 280 late orders: 8.7% precision, 19.7% recall and 1.97× lift. The 95% bootstrap intervals are 7.7–9.6% precision, 17.7–21.7% recall and 1.77–2.17× lift.',
-          'The capacity curve is not monotone. At 5% capacity, 1,608 orders, precision is 7.7% and recall 8.7%; at 20%, 6,430 orders, precision is 9.2% and recall 41.8%. The very highest scores are not the purest, so the model should not be used as a narrow shortlist.',
+          'Precision rises with capacity, but the gain flattens. At 5% capacity, 1,608 orders, precision is 7.7% and recall 8.7%; at 20%, 6,430 orders, precision is 9.2% and recall 41.8%. The top 5% is the least pure slice of the curve, so the model should not be used as a narrow shortlist.',
           'A customer-state baseline captures 12.2% of late orders at 10% capacity, 5.4% precision and 1.22× lift. The model’s 8.7% precision is better, but the gain is modest.',
           'The aggregate probability level is close: mean prediction is 4.26% against 4.42% observed. The deciles are not uniformly calibrated. Middle and upper-middle bins under-predict — the ninth decile predicts 7.0% and observes 9.8% — while the top decile over-predicts, 12.3% against 8.7%. The calibration slope is 0.82 with intercept −0.47. The score is a ranking, not a probability for an individual order.',
           'The signal moves with the period. Monthly AUC ranges from 0.60 to 0.79; top-decile recall falls to 10.4% in August. Rolling origins are weaker still: AUC 0.59–0.62 and average precision 0.056–0.184 across three windows.',

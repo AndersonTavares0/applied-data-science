@@ -105,7 +105,7 @@ qualquer comparação ano a ano que comece em 2016 compara uma empresa com uma
 empresa que ainda não tinha aberto.
 
 **Novembro de 2017 é o maior mês do conjunto de dados**, com 7,544 pedidos e
-R$ 1.19M, 63% acima de outubro. Isso é consistente com a Black Friday. E 2018 se
+R$ 1.19M, 53% acima de outubro. Isso é consistente com a Black Friday. E 2018 se
 acomoda em um platô em torno de 6,300–7,300 pedidos por mês, sem uma tendência
 forte de crescimento, o que é uma história diferente da que a linha do topo
 sugere.
