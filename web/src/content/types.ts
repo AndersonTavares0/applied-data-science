@@ -90,6 +90,8 @@ export interface DashboardContent {
   studies: {
     title: string
     all: string
+    search: string
+    empty: string
     columns: { study: string; method: string; result: string; status: string }
   }
 }
@@ -161,6 +163,15 @@ export interface NavContent {
   switchLanguage: string
   themeLight: string
   themeDark: string
+  search: string
+  searchPlaceholder: string
+  searchEmpty: string
+  collapse: string
+  expand: string
+  compact: string
+  comfortable: string
+  groupPages: string
+  groupActions: string
   onThisPage: string
   backToProjects: string
   projectNav: string

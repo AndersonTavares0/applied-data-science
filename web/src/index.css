@@ -305,3 +305,8 @@
     color: #555555;
   }
 }
+
+/* Compact density scales every rem-based size and gap at once. */
+html[data-density='compact'] {
+  font-size: 14.5px;
+}

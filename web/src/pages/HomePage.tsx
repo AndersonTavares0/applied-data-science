@@ -67,7 +67,13 @@ function Dashboard({ lang }: { lang: Lang }) {
   const studies = useCountUp(t.home.projects.length, 900)
 
   const kinds = [...new Set(t.home.projects.map((item) => item.kind))]
-  const rows = t.home.projects.filter((item) => kind === 'all' || item.kind === kind)
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  const rows = t.home.projects.filter(
+    (item) =>
+      (kind === 'all' || item.kind === kind) &&
+      (!needle || JSON.stringify(item).toLowerCase().includes(needle)),
+  )
   const lanes = [
     { label: 'SP → SP', value: lateSp, hot: false },
     { label: 'RJ → RJ', value: lateRjRj, hot: false },
@@ -183,6 +189,14 @@ function Dashboard({ lang }: { lang: Lang }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-6 py-4">
           <h2 className="font-sans text-xl font-semibold tracking-[-0.01em] text-ink">{d.studies.title}</h2>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={d.studies.search}
+            aria-label={d.studies.search}
+            className="h-9 w-full rounded-lg border border-rule bg-paper px-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand sm:w-56"
+          />
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={d.studies.title}>
             {['all', ...kinds].map((key) => (
               <button
@@ -209,6 +223,7 @@ function Dashboard({ lang }: { lang: Lang }) {
               <span>{d.studies.columns.result}</span>
               <span>{d.studies.columns.status}</span>
             </div>
+            {rows.length === 0 ? <p className="border-t border-rule px-6 py-8 text-center text-sm text-muted">{d.studies.empty}</p> : null}
             {rows.map((item) => (
               <Link
                 key={item.slug}
