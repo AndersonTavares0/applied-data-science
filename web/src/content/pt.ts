@@ -16,6 +16,15 @@ export const pt: SiteContent = {
     switchLanguage: 'View in English',
     themeLight: 'Mudar para o tema claro',
     themeDark: 'Mudar para o tema escuro',
+    search: 'Buscar',
+    searchPlaceholder: 'Ir para uma página ou executar uma ação…',
+    searchEmpty: 'Nada encontrado.',
+    collapse: 'Recolher barra lateral',
+    expand: 'Expandir barra lateral',
+    compact: 'Usar densidade compacta',
+    comfortable: 'Usar densidade confortável',
+    groupPages: 'Páginas',
+    groupActions: 'Ações',
     onThisPage: 'Nesta página',
     backToProjects: 'Voltar aos estudos',
     projectNav: 'Navegação dos estudos',
@@ -87,6 +96,39 @@ export const pt: SiteContent = {
     },
   },
   home: {
+    dashboard: {
+      heading: 'Estudos de dados que você pode conferir, rodar de novo e questionar.',
+      lead:
+        'Cada estudo traz a pergunta, os números, o pipeline por trás deles e o que os dados não dizem. A primeira coleção segue um marketplace, o Olist.',
+      kpis: {
+        studies: { label: 'Estudos publicados', note: 'Coleção Olist, com mais por vir' },
+        orders: { label: 'Pedidos analisados', note: 'Set 2016 a out 2018, nove tabelas' },
+        lane: { label: 'Atraso de São Paulo → Rio', note: 'contra {value}% de São Paulo → São Paulo' },
+        recall: { label: 'Atrasos nos 10% de maior risco', note: '{value}× a taxa de base. Veredito: não está pronto para produção' },
+      },
+      chart: {
+        title: 'Uma rota atrasa três vezes mais',
+        subtitle: 'Parcela das entregas que chegaram atrasadas, por rota vendedor-cliente',
+        question: 'A pergunta que responde: onde o fulfillment falha?',
+        source: 'Fonte: mart_late_delivery_by_lane',
+      },
+      pipeline: {
+        title: 'Por trás de cada número',
+        body: 'Os modelos e seus testes rodam juntos. Cada gráfico aponta para a consulta que o gerou.',
+        steps: ['raw', 'dbt', 'testes', 'site'],
+      },
+      limitation: {
+        label: 'Limitação, mantida de propósito',
+        body: 'Nenhuma transportadora é identificada, então os dados localizam o atraso e não dizem sua causa.',
+      },
+      studies: {
+        title: 'Estudos',
+        all: 'Todos',
+        search: 'Filtrar estudos',
+        empty: 'Nenhum estudo encontrado.',
+        columns: { study: 'Estudo', method: 'Método', result: 'Resultado', status: 'Status' },
+      },
+    },
     metaTitle: 'Applied Data Science — Anderson Tavares',
     metaDescription:
       'O atraso na entrega é o sinal mais forte de insatisfação do cliente neste marketplace. Medido em 99.441 pedidos, previsto com honestidade e explicado por 9.139 reclamações escritas.',
@@ -123,6 +165,7 @@ export const pt: SiteContent = {
       {
         slug: 'retail-analytics',
         number: '01',
+        kind: 'Medido',
         title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
         question: 'Quais alavancas realmente movem a satisfação do cliente e a recompra?',
         headline: 'R$ 16,0 mi de valor de pagamento registrado. 96,9% dos clientes compram uma única vez.',
@@ -135,6 +178,7 @@ export const pt: SiteContent = {
       {
         slug: 'late-delivery',
         number: '02',
+        kind: 'Previsto',
         title: 'Previsão de Risco de Atraso e Validação Temporal',
         question: 'No momento da compra, é possível ordenar os pedidos pelo risco de atrasar?',
         headline: 'AUC 0,685. Os 10% de maior risco concentram 19,7% dos atrasos.',
@@ -147,6 +191,7 @@ export const pt: SiteContent = {
       {
         slug: 'voice-of-customer',
         number: '03',
+        kind: 'Ouvido',
         title: 'Modelagem de Tópicos de Reclamações e Análise Comparativa',
         question: 'Do que falam 9.139 reclamações escritas, e como os pedidos atrasados diferem?',
         headline: 'Reclamações de atrasados são sobre o pacote: 65,7% contra 18,5%.',
@@ -207,6 +252,7 @@ export const pt: SiteContent = {
       metaDescription:
         '99.441 pedidos da Olist em PostgreSQL e dbt: R$ 16,0 mi de valor de pagamento registrado, recompra de 3,12% e um problema de atraso concentrado no corredor São Paulo → Rio.',
       kicker: 'Projeto 01 · Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
+      shortTitle: 'Análise de fulfillment',
       title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
       deck:
         'Uma análise de 99.441 pedidos em dbt e PostgreSQL. A descoberta incômoda é que este é um negócio de aquisição, e que o atraso se concentra em um corredor, sem que a qualidade dos vendedores o explique.',
@@ -386,6 +432,7 @@ export const pt: SiteContent = {
       metaDescription:
         'Um modelo no checkout em 32.150 pedidos de uma amostra temporal: ROC AUC 0,685, lift de 1,97× no topo de 10%, inclinação de calibração 0,82 e um no-go honesto para produção.',
       kicker: 'Projeto 02 · Previsão de Risco de Atraso e Validação Temporal',
+      shortTitle: 'Risco de atraso',
       title: 'Previsão de Risco de Atraso e Validação Temporal',
       deck:
         'Um classificador restrito ao que se sabe quando o pedido é feito, avaliado em uma amostra temporal. O resultado é um sinal de ranking modesto e um no-go claro para implantação.',
@@ -533,6 +580,7 @@ export const pt: SiteContent = {
       metaDescription:
         '9.139 reclamações escritas de 1–2 estrelas: as de atrasados são sobre o pacote (65,7%) e as de pedidos no prazo sobre o produto (68,9%), com a seleção declarada antes.',
       kicker: 'Projeto 03 · Modelagem de Tópicos de Reclamações e Análise Comparativa',
+      shortTitle: 'Tópicos de reclamações',
       title: 'Modelagem de Tópicos de Reclamações e Análise Comparativa',
       deck:
         'Um modelo de tópicos sobre o texto em português que os clientes escreveram. Clientes de pedidos atrasados e no prazo não estão tendo a mesma conversa: um fala do pacote, o outro do produto.',

@@ -1,13 +1,37 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { content, getLang } from '../../content'
 import { useLang } from '../../lib/useLang'
+import { usePref } from '../../lib/usePref'
+import { CommandPalette } from './CommandPalette'
 import { Footer } from './Footer'
-import { Header } from './Header'
+import { MobileBar, Sidebar } from './Header'
 
 export function Layout() {
   const { pathname, hash } = useLocation()
   const { lang, t } = useLang()
+  const [collapsed, setCollapsed] = usePref('ads:sidebar-collapsed')
+  const [compact, setCompact] = usePref('ads:compact')
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const actions = useMemo(
+    () => ({ compact, setCompact, collapsed, setCollapsed }),
+    [compact, setCompact, collapsed, setCollapsed],
+  )
+
+  useEffect(() => {
+    document.documentElement.dataset.density = compact ? 'compact' : 'comfortable'
+  }, [compact])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = content[lang].htmlLang
@@ -23,18 +47,32 @@ export function Layout() {
   void getLang(pathname)
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      className={`min-h-screen lg:grid ${
+        collapsed ? 'lg:grid-cols-[4.25rem_minmax(0,1fr)]' : 'lg:grid-cols-[16rem_minmax(0,1fr)]'
+      }`}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper"
       >
         {t.nav.skip}
       </a>
-      <Header />
-      <main id="main" className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
+      <Sidebar
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        compact={compact}
+        onCompact={setCompact}
+        onSearch={() => setPaletteOpen(true)}
+      />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} actions={actions} />
+      <div className="flex min-w-0 flex-col">
+        <MobileBar />
+        <main id="main" className="flex-1">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
     </div>
   )
 }

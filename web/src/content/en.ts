@@ -16,6 +16,15 @@ export const en: SiteContent = {
     switchLanguage: 'Ver em português',
     themeLight: 'Switch to light theme',
     themeDark: 'Switch to dark theme',
+    search: 'Search',
+    searchPlaceholder: 'Go to a page or run an action…',
+    searchEmpty: 'Nothing matches.',
+    collapse: 'Collapse sidebar',
+    expand: 'Expand sidebar',
+    compact: 'Use compact density',
+    comfortable: 'Use comfortable density',
+    groupPages: 'Pages',
+    groupActions: 'Actions',
     onThisPage: 'On this page',
     backToProjects: 'Back to studies',
     projectNav: 'Study navigation',
@@ -87,6 +96,39 @@ export const en: SiteContent = {
     },
   },
   home: {
+    dashboard: {
+      heading: 'Data studies you can check, rerun and question.',
+      lead:
+        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. The first collection follows one marketplace, Olist.',
+      kpis: {
+        studies: { label: 'Studies published', note: 'Olist collection, more to come' },
+        orders: { label: 'Orders analysed', note: 'Sep 2016 to Oct 2018, nine tables' },
+        lane: { label: 'Late on São Paulo → Rio', note: 'against {value}% on São Paulo → São Paulo' },
+        recall: { label: 'Late orders in the riskiest 10%', note: '{value}× the base rate. Verdict: not deployment-ready' },
+      },
+      chart: {
+        title: 'One lane is late three times as often',
+        subtitle: 'Share of delivered orders that arrived late, by seller-to-customer lane',
+        question: 'The question it answers: where does fulfilment fail?',
+        source: 'Source: mart_late_delivery_by_lane',
+      },
+      pipeline: {
+        title: 'Behind every number',
+        body: 'Models and their tests build together. Charts link to the query that made them.',
+        steps: ['raw', 'dbt', 'tests', 'site'],
+      },
+      limitation: {
+        label: 'Limitation, kept on purpose',
+        body: 'No carrier is identified, so the data locate the delay and do not name its cause.',
+      },
+      studies: {
+        title: 'Studies',
+        all: 'All',
+        search: 'Filter studies',
+        empty: 'No study matches.',
+        columns: { study: 'Study', method: 'Method', result: 'Key result', status: 'Status' },
+      },
+    },
     metaTitle: 'Applied Data Science — Anderson Tavares',
     metaDescription:
       'Late delivery is the strongest signal of customer dissatisfaction in this marketplace. Measured across 99,441 orders, predicted honestly, and explained through 9,139 written complaints.',
@@ -123,6 +165,7 @@ export const en: SiteContent = {
       {
         slug: 'retail-analytics',
         number: '01',
+        kind: 'Measured',
         title: 'E-commerce Performance & Fulfillment Analytics',
         question: 'Which levers actually move customer satisfaction and repeat purchase?',
         headline: 'R$ 16.0M in recorded payment value. 96.9% of customers buy exactly once.',
@@ -135,6 +178,7 @@ export const en: SiteContent = {
       {
         slug: 'late-delivery',
         number: '02',
+        kind: 'Predicted',
         title: 'Late-Delivery Risk Prediction & Temporal Validation',
         question: 'At the moment of purchase, can we rank orders by their risk of arriving late?',
         headline: 'AUC 0.685. The riskiest 10% contains 19.7% of late orders.',
@@ -147,6 +191,7 @@ export const en: SiteContent = {
       {
         slug: 'voice-of-customer',
         number: '03',
+        kind: 'Heard',
         title: 'Customer Complaint Topic Modeling & Comparative Analysis',
         question: 'What do 9,139 written complaints say, and how do late orders differ?',
         headline: 'Late complaints are about the parcel: 65.7% against 18.5%.',
@@ -207,6 +252,7 @@ export const en: SiteContent = {
       metaDescription:
         '99,441 Olist orders in PostgreSQL and dbt: R$ 16.0M in recorded payment value, a 3.12% repeat rate, and a late-delivery problem concentrated on the São Paulo → Rio crossing.',
       kicker: 'Project 01 · E-commerce Performance & Fulfillment Analytics',
+      shortTitle: 'Fulfilment analytics',
       title: 'E-commerce Performance & Fulfillment Analytics',
       deck:
         'A dbt and PostgreSQL analysis of 99,441 orders. The uncomfortable finding is that this is an acquisition business, and that lateness is concentrated on one crossing rather than explained by seller quality.',
@@ -386,6 +432,7 @@ export const en: SiteContent = {
       metaDescription:
         'A checkout-time model on 32,150 temporal holdout orders: ROC AUC 0.685, top-decile lift 1.97×, calibration slope 0.82, and an honest no-go for deployment.',
       kicker: 'Project 02 · Late-Delivery Risk Prediction & Temporal Validation',
+      shortTitle: 'Late-delivery risk',
       title: 'Late-Delivery Risk Prediction & Temporal Validation',
       deck:
         'A classifier restricted to what is known when the order is placed, evaluated on a temporal holdout. The result is a modest ranking signal and a clear no-go for deployment.',
@@ -533,6 +580,7 @@ export const en: SiteContent = {
       metaDescription:
         '9,139 written 1–2 star complaints: late complaints are about the parcel (65.7%) and on-time complaints about the product (68.9%), with the selection stated first.',
       kicker: 'Project 03 · Customer Complaint Topic Modeling & Comparative Analysis',
+      shortTitle: 'Complaint topics',
       title: 'Customer Complaint Topic Modeling & Comparative Analysis',
       deck:
         'A topic model over the Portuguese text customers wrote. Late and on-time customers are not having the same conversation: one is about the parcel, the other about the product.',

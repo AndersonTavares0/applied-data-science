@@ -20,8 +20,8 @@ export default {
       },
       fontFamily: {
         display: ['Source Serif 4 Variable', 'Source Serif 4', 'Georgia', 'serif'],
-        sans: ['Source Sans 3 Variable', 'Source Sans 3', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'ui-monospace', 'monospace'],
+        sans: ['Geist Variable', 'Geist', 'system-ui', 'sans-serif'],
+        mono: ['Geist Mono Variable', 'Geist Mono', 'ui-monospace', 'monospace'],
       },
       maxWidth: {
         site: '75rem',

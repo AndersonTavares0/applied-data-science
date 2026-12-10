@@ -28,6 +28,7 @@ export interface Metric {
 export interface ProjectSummary {
   slug: Slug
   number: string
+  kind: string
   title: string
   question: string
   headline: string
@@ -41,6 +42,7 @@ export interface ProjectContent {
   metaTitle: string
   metaDescription: string
   kicker: string
+  shortTitle: string
   title: string
   deck: string
   heroStats: Metric[]
@@ -73,9 +75,31 @@ export interface CollectionContent {
   cta: { primary: string; secondary: string }
 }
 
+export interface DashboardContent {
+  heading: string
+  lead: string
+  kpis: {
+    studies: { label: string; note: string }
+    orders: { label: string; note: string }
+    lane: { label: string; note: string }
+    recall: { label: string; note: string }
+  }
+  chart: { title: string; subtitle: string; question: string; source: string }
+  pipeline: { title: string; body: string; steps: string[] }
+  limitation: { label: string; body: string }
+  studies: {
+    title: string
+    all: string
+    search: string
+    empty: string
+    columns: { study: string; method: string; result: string; status: string }
+  }
+}
+
 export interface HomeContent {
   metaTitle: string
   metaDescription: string
+  dashboard: DashboardContent
   eyebrow: string
   subtitle: string
   title: string
@@ -139,6 +163,15 @@ export interface NavContent {
   switchLanguage: string
   themeLight: string
   themeDark: string
+  search: string
+  searchPlaceholder: string
+  searchEmpty: string
+  collapse: string
+  expand: string
+  compact: string
+  comfortable: string
+  groupPages: string
+  groupActions: string
   onThisPage: string
   backToProjects: string
   projectNav: string

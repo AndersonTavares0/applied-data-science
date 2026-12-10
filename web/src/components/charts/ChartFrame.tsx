@@ -25,12 +25,12 @@ export function ChartFrame({
     <figure
       id={id}
       className={cn(
-        'plate my-8 rounded-xl border border-rule bg-surface p-5 shadow-plate sm:p-6',
+        'plate my-8 rounded-xl border border-rule bg-surface p-5 sm:p-6',
         className,
       )}
     >
       <figcaption>
-        <h3 className="font-display text-xl font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.35rem]">
+        <h3 className="font-sans text-lg font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-xl">
           {copy.title}
         </h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
@@ -43,8 +43,8 @@ export function ChartFrame({
           {footnote}
         </div>
       ) : null}
-      <p className="mt-4 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
-        <span className="mr-1.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+      <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
+        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
           {sourceLabel}
         </span>
         {copy.note}

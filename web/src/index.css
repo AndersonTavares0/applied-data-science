@@ -4,20 +4,20 @@
 
 @layer base {
   :root {
-    --paper: #fbfaf7;
+    --paper: #f6f7f9;
     --surface: #ffffff;
-    --surface-2: #f3f1ec;
-    --ink: #17202a;
-    --ink-soft: #46525f;
-    --muted: #5e6a77;
-    --rule: #dfe3e6;
-    --brand: #1f6fb2;
-    --brand-strong: #185a91;
+    --surface-2: #eceff3;
+    --ink: #14181d;
+    --ink-soft: #3b4652;
+    --muted: #586471;
+    --rule: #dde1e6;
+    --brand: #4a55d6;
+    --brand-strong: #3a44b8;
     --accent: #a34a08;
     --late: #a34a08;
     --danger: #a4261a;
-    --grid: #e6eaed;
-    --chart-on-time: #1f6fb2;
+    --grid: #e4e8ec;
+    --chart-on-time: #4a55d6;
     --chart-late: #d97706;
     --chart-non-delivery: #8b98a5;
     --chart-alt: #5c6b7a;
@@ -25,21 +25,21 @@
   }
 
   .dark {
-    --paper: #101418;
-    --surface: #161b20;
-    --surface-2: #1c2329;
-    --ink: #e9eef3;
-    --ink-soft: #bdc8d2;
-    --muted: #93a0ac;
-    --rule: #2a333c;
-    --brand: #4d9fdd;
-    --brand-strong: #83c0ec;
-    --accent: #f0a03c;
-    --late: #f0a03c;
+    --paper: #0a0c0f;
+    --surface: #0f1318;
+    --surface-2: #151a20;
+    --ink: #e6e9ed;
+    --ink-soft: #c4ccd5;
+    --muted: #9aa5b1;
+    --rule: #232b34;
+    --brand: #9aa8ff;
+    --brand-strong: #b9c2ff;
+    --accent: #ffb454;
+    --late: #ffb454;
     --danger: #f08a7d;
-    --grid: #242d35;
-    --chart-on-time: #4d9fdd;
-    --chart-late: #f0a03c;
+    --grid: #1d242c;
+    --chart-on-time: #9aa8ff;
+    --chart-late: #ffb454;
     --chart-non-delivery: #8b98a5;
     --chart-alt: #a7b4c0;
     color-scheme: dark;
@@ -175,7 +175,7 @@
 
   /* Recharts inherits the page font; SVG text is sized in the chart itself. */
   .recharts-text {
-    font-family: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, sans-serif;
+    font-family: 'Geist Variable', 'Geist', system-ui, sans-serif;
   }
 
   .recharts-cartesian-axis-tick-value {
@@ -198,6 +198,42 @@
     stroke-width: 2px;
     stroke-linejoin: round;
   }
+}
+
+
+@layer components {
+  /* Motion vocabulary. Every rule here is switched off by the reduced-motion
+     block at the end of this file, which also removes the transitions. */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: var(--len, 200); }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes ping-soft {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); }
+    100% { box-shadow: 0 0 0 9px transparent; }
+  }
+  @keyframes flow {
+    from { left: -12%; }
+    to { left: 100%; }
+  }
+
+  .anim-rise { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0s); }
+  .anim-bar { transform-origin: left; animation: grow-x 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0.3s); }
+  .anim-draw { stroke-dasharray: var(--len, 200); animation: draw 1.6s ease-out both; animation-delay: var(--d, 0.4s); }
+  .anim-pulse { animation: ping-soft 1.8s ease-out infinite; }
+  .wire { position: relative; height: 2px; min-width: 16px; flex: 1; overflow: hidden; background: var(--rule); }
+  .wire > i { position: absolute; top: 0; width: 14px; height: 2px; background: var(--brand); animation: flow 2s linear infinite; animation-delay: var(--d, 0s); }
+
+  .lift { transition: transform 0.2s ease, border-color 0.2s ease; }
+  .lift:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 45%, var(--rule)); }
 }
 
 @media (max-width: 640px) {
@@ -268,4 +304,9 @@
     font-size: 8pt;
     color: #555555;
   }
+}
+
+/* Compact density scales every rem-based size and gap at once. */
+html[data-density='compact'] {
+  font-size: 14.5px;
 }
