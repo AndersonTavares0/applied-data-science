@@ -51,7 +51,7 @@ function Kpi({
 }
 
 function Dashboard({ lang }: { lang: Lang }) {
-  const { t, project } = useLang()
+  const { t, project, path } = useLang()
   const d = t.home.dashboard
   const [kind, setKind] = useState<string>('all')
 
@@ -91,7 +91,39 @@ function Dashboard({ lang }: { lang: Lang }) {
         <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-ink-soft">{d.lead}</p>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="anim-rise mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-rule bg-surface px-5 py-4">
+        <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 font-mono text-sm font-semibold text-brand"
+          aria-hidden="true"
+        >
+          AT
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-ink">{t.about.title}</p>
+          <p className="text-sm text-ink-soft">
+            {t.about.lookingFor} <span className="text-muted">SQL · dbt · Python</span>
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {t.about.links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="inline-flex h-9 items-center rounded-lg border border-rule px-3 text-sm text-ink-soft no-underline transition-colors hover:border-brand hover:text-brand"
+            >
+              {link.label}
+            </a>
+          ))}
+          <Link
+            to={path('/about')}
+            className="inline-flex h-9 items-center rounded-lg bg-ink px-3 text-sm font-medium text-paper no-underline"
+          >
+            {t.nav.about}
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi
           label={d.kpis.studies.label}
           value={formatNumber(Math.round(studies), lang)}
