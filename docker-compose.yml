@@ -27,7 +27,7 @@ services:
       # side is moved, so this container never collides with a system database.
       - "${POSTGRES_PORT:-5433}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test:
         [
