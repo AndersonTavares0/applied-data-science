@@ -10,14 +10,10 @@ export default defineConfig({
     outDir: 'dist',
     rollupOptions: {
       output: {
-        // Keep the charting runtime out of the app shell. The project routes
-        // still import their charts synchronously so static route shells render
-        // without a second request waterfall, but the vendor code caches apart
-        // from the content and can be reused across routes.
+        // No 'charts' chunk: a manual chunk for recharts/d3 was statically imported by the
+        // home shell, which defeated the lazy-loaded ProjectPage. Recharts now loads with
+        // ProjectPage only.
         manualChunks(id) {
-          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-')) {
-            return 'charts'
-          }
           if (id.includes('node_modules/lucide-react')) return 'icons'
           if (id.includes('node_modules/react')) return 'react'
         },

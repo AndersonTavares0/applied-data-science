@@ -1,11 +1,19 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from './lib/theme'
 import { Layout } from './components/layout/Layout'
 import { HomePage } from './pages/HomePage'
 import { AboutPage } from './pages/AboutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { ProjectPage } from './pages/ProjectPage'
 import { CollectionPage } from './pages/CollectionPage'
+
+// ProjectPage pulls in Recharts; lazy keeps it out of the home chunk.
+const ProjectPage = lazy(() => import('./pages/ProjectPage').then((m) => ({ default: m.ProjectPage })))
+const projectPage = (
+  <Suspense fallback={null}>
+    <ProjectPage />
+  </Suspense>
+)
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 
@@ -17,8 +25,8 @@ export function App() {
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="pt" element={<HomePage />} />
-            <Route path="projects/:slug" element={<ProjectPage />} />
-            <Route path="pt/projects/:slug" element={<ProjectPage />} />
+            <Route path="projects/:slug" element={projectPage} />
+            <Route path="pt/projects/:slug" element={projectPage} />
             <Route path="collections/olist" element={<CollectionPage />} />
             <Route path="pt/collections/olist" element={<CollectionPage />} />
             <Route path="about" element={<AboutPage />} />
