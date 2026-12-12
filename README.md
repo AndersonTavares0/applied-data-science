@@ -12,11 +12,21 @@
 [![Code: MIT](https://img.shields.io/badge/code-MIT-2ea44f)](LICENSE)
 [![Data: CC BY-NC-SA 4.0](https://img.shields.io/badge/data-CC%20BY--NC--SA%204.0-important)](docs/acknowledgements.md)
 
-**Applied Data Science** is the collection identity: reproducible studies built on real operational data, each with a written case study, committed figures, reproducible SQL, and an explicit account of what the data cannot support.
+**Applied Data Science** is a portfolio of reproducible studies on real data. Each one has a written case study, committed figures, reproducible SQL, and an explicit account of what the data cannot support.
 
-The first collection is **Olist e-commerce operations** — *E-commerce Operations & Customer Experience*. It follows the Olist Brazilian e-commerce dataset: **99,441 orders** from September 2016 to October 2018, across nine related tables. Three connected analyses on one dataset, each with its own question and its own limits.
+**Two collections, six studies**
 
-The thread: **late delivery is the strongest signal of customer dissatisfaction in this marketplace.** A late order averages **2.27 stars**; an on-time order averages **4.29**. The first study measures the problem, the second asks whether it can be ranked at checkout, and the third reads what customers wrote when the parcel went wrong. Start with the collection page: [applied-data-science/collections/olist](https://AndersonTavares0.github.io/applied-data-science/collections/olist).
+- **Olist e-commerce operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is the strongest signal of customer dissatisfaction.* The studies measure it, predict it, read the complaint text and test whether it is the route or the period.
+- **Tested claims** (studies 05 and 06): Brazilian public data (Banco Central, IBGE, CVM) where the rules, groups and tests were written down **before** any result. Both ended in "no evidence of a difference", and both are published as such.
+
+**What it shows**
+
+- A raw layer that keeps every column as text, staging that casts safely, and a dbt project of tested models, run in CI on a small synthetic fixture on every pull request.
+- Scheduled GitHub Actions refreshes of the public-data sources, with offline tests that need no network or database.
+- Decision records written before results (`docs/decisions/`), metric definitions in one place (`docs/metrics.md`), and a limitations section on every study.
+- Licences handled on purpose: the Olist data is CC BY-NC-SA and is never committed; the Banco Central and CVM data are ODbL and credited (decision 0012).
+
+Start with the live site: [applied-data-science](https://AndersonTavares0.github.io/applied-data-science/).
 
 The published site is a static React application in [`web/`](web/); the original Quarto reports remain in [`site/`](site/) as an archive but are no longer deployed. Docker container and volume names, and the dbt profile/schema, keep the original `ds-portfolio` / `portfolio` identifiers so existing local environments keep working.
 
