@@ -228,6 +228,19 @@ export const pt: SiteContent = {
         tags: ['pré-registrado', 'referência', 'baixo poder'],
         cta: 'Ler o desenho do estudo',
       },
+      {
+        slug: 'cvm-leverage',
+        number: '06',
+        kind: 'Pré-registrado',
+        title: 'A alavancagem previu a queda da cobertura de juros?',
+        question: 'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025?',
+        headline: 'Sem evidência de diferença, e a estimativa pontual tem o sinal oposto ao da hipótese.',
+        headlineNote:
+          'O grupo de alta alavancagem caiu menos (variação mediana de -0,09 contra -0,53, diferença de +0,44, intervalo de 95% de -0,63 a 1,46, p de 0,106). 235 empresas, e 126 de 373 saíram da amostra por falta de demonstração.',
+        method: 'Demonstrações da CVM · bootstrap · permutação',
+        tags: ['pré-registrado', 'bootstrap', 'sobrevivência'],
+        cta: 'Ler o estudo',
+      },
     ],
     work: {
       heading: 'Como eu trabalho',
@@ -776,7 +789,7 @@ export const pt: SiteContent = {
         findings: 'O que os dados mostram',
         implications: 'O que eu faria',
         limitations: 'Limitações',
-        reproduction: 'Reproduza',
+        reproduction: 'Reproduzir',
       },
       tocTitle: 'Nesta página',
       question: [
@@ -898,7 +911,7 @@ export const pt: SiteContent = {
         findings: 'O que os dados mostram',
         implications: 'O que a resposta significaria',
         limitations: 'Limitações',
-        reproduction: 'Reproduza',
+        reproduction: 'Reproduzir',
       },
       tocTitle: 'Nesta página',
       question: [
@@ -1003,6 +1016,135 @@ export const pt: SiteContent = {
           note: 'Amostra principal, baseCalculo 0. Zero é a linha de referência.',
           description:
             'Gráfico de linhas do erro de previsão por ano-alvo, de 2002 a 2025, uma linha por origem, com linha de referência em zero. Os maiores erros são as subprevisões de 2002, 2015 e 2021, sobretudo na origem de janeiro.',
+        },
+      },
+    },
+    'cvm-leverage': {
+      metaTitle: 'A alavancagem previu a queda da cobertura de juros? — Anderson Tavares',
+      metaDescription:
+        'Teste pré-registrado com demonstrações da CVM de 235 empresas listadas não financeiras. Entre 2020 e 2025 a cobertura de juros caiu menos, não mais, nas muito alavancadas, e os dados não mostram evidência de diferença.',
+      kicker: 'Projeto 06 · A alavancagem previu a queda da cobertura de juros?',
+      shortTitle: 'Alavancagem e cobertura',
+      title: 'A alavancagem previu a queda da cobertura de juros?',
+      deck:
+        'As empresas listadas no Brasil entregam demonstrações anuais ao regulador do mercado de capitais, a CVM. Este estudo pergunta se a cobertura de juros caiu mais entre os exercícios de 2020 e 2025 nas empresas muito alavancadas em 2020. Os grupos, o teste e a regra de decisão foram fixados antes de qualquer cobertura ser calculada.',
+      heroStats: [
+        { value: '235', label: 'empresas no painel', note: 'Não financeiras, com demonstração consolidada em 2020 e 2025 e cobertura definida nos dois anos. 126 de 373 se perdem no caminho.' },
+        { value: '+0,44', label: 'alto menos baixo, variação mediana', note: 'O grupo de alta alavancagem caiu menos, o oposto da hipótese. Intervalo bootstrap de 95% de -0,63 a 1,46.' },
+        { value: '0,106', label: 'p de permutação', note: 'Acima de 0,05 e com o intervalo incluindo zero: pela regra fixada antes, sem evidência de diferença.' },
+      ],
+      sectionLabels: {
+        question: 'A pergunta',
+        why: 'Por que importa',
+        data: 'Dados e escopo',
+        method: 'Método',
+        findings: 'O que os dados mostram',
+        implications: 'O que a resposta significaria',
+        limitations: 'Limitações',
+        reproduction: 'Reproduzir',
+      },
+      tocTitle: 'Nesta página',
+      question: [
+        'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais entre os exercícios de 2020 e 2025 nas empresas muito alavancadas em 2020 do que nas pouco alavancadas?',
+        'A cobertura de juros é o EBIT dividido pelas despesas financeiras. A alavancagem é a dívida bruta dividida pelo ativo total, medida em 2020. Alta é o tercil superior da alavancagem e baixa é o tercil inferior.',
+      ],
+      why: [
+        'Os juros subiram ao longo do período, então o esperado é que o serviço da dívida pesasse mais nas empresas mais endividadas. É uma afirmação que as demonstrações permitem checar.',
+        'A resposta pode muito bem ser nenhuma diferença, e esta página foi escrita para que essa resposta valha. É o segundo estudo aqui sobre dados econômicos brasileiros e o primeiro sobre demonstrações de empresas.',
+      ],
+      data: [
+        'Fonte: as demonstrações financeiras anuais (DFP) e o cadastro de companhias que a CVM publica como dados abertos (ODbL). Os arquivos são baixados sob demanda e não são versionados neste repositório.',
+        'População: empresas não financeiras com demonstração consolidada nos exercícios de 2020 e 2025. Bancos, seguradoras, corretoras e outros intermediários financeiros ficam de fora, assim como toda holding, pelo setor do cadastro.',
+        'Medidas: o EBIT é a conta 3.05 e as despesas financeiras são a conta 3.06.02. Um ano-empresa sem despesa financeira líquida não tem cobertura e fica fora daquele ano. Só a versão mais alta de uma demonstração reapresentada é usada.',
+        'Atrito: 373 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 126 de 373 saem da amostra, o que é um limite de sobrevivência.',
+      ],
+      method: {
+        intro: [
+          'Cada regra abaixo foi escrita antes de qualquer cobertura ser calculada. A especificação completa é a decisão 0011 do repositório.',
+        ],
+        steps: [
+          'Desfecho: a variação da cobertura por empresa, exercício de 2025 menos 2020. A estatística do teste é a diferença na variação mediana, grupo alto menos grupo baixo. Usam-se medianas porque a cobertura é assimétrica e pode ser negativa.',
+          'Regra de decisão: o grupo alto piorou mais só se sua variação mediana for menor, o intervalo bootstrap de 95% da diferença (2000 sorteios, semente 11) excluir zero e o p de permutação (5000 sorteios, semente 11) for menor que 0,05. Caso contrário, o relatório diz sem evidência de diferença.',
+          'Placebo: o mesmo teste numa divisão sem relação com alavancagem, nome da empresa de A a M contra N a Z. Se o placebo também rejeitasse, o resultado não seria apresentado como significativo.',
+          'Sensibilidades fixadas antes: quartis em vez de tercis, ano final 2023 em vez de 2025, demonstrações individuais em vez de consolidadas e uma versão estratificada pela cobertura inicial.',
+        ],
+      },
+      findings: {
+        intro: [
+          'No resultado principal, a variação mediana da cobertura foi de -0,09 no grupo de alta alavancagem (78 empresas) e de -0,53 no de baixa (79). A diferença, alto menos baixo, é de +0,44: o grupo alto caiu menos, o oposto da hipótese.',
+          'O intervalo bootstrap de 95% vai de -0,63 a 1,46 e o p de permutação é 0,106. Pela regra fixada antes, o veredito é sem evidência de diferença. O placebo, nome da empresa de A a M contra N a Z, também não é significativo (p 0,196).',
+        ],
+        bullets: [
+          'Os sinais são mistos entre as especificações. Três das cinco diferenças são positivas (principal +0,44, quartis +0,81, ano final 2023 +0,27) e duas são negativas (demonstrações individuais -0,03, estratificado pela cobertura inicial -0,37). Nenhuma especificação sustenta a hipótese, e nenhuma a contradiz com confiança.',
+          'Com quartis o p de permutação é 0,018, mas o intervalo, de -0,77 a 1,79, inclui zero. A regra exige os dois, então o veredito continua sem evidência de diferença. É um de cinco testes e é apresentado como tal.',
+          'Com demonstrações individuais o painel sobe para 363 empresas e a diferença é -0,03 (p 0,948). A estratificação pela cobertura inicial dá -0,37 (intervalo de -1,61 a 0,62, p 0,516), com quatro estratos.',
+          'A amostra é pequena e a razão é ruidosa. Os intervalos são largos o bastante para caber tanto uma diferença clara em qualquer direção quanto nenhuma.',
+        ],
+        outro: [
+          'Em resumo: os dados não mostram que a alavancagem previu uma queda maior da cobertura, e a estimativa pontual aponta para o outro lado. Não descartam um efeito real de qualquer sinal.',
+        ],
+      },
+      implications: {
+        intro: [
+          'O que cada resposta autorizaria foi decidido antes de a resposta existir, então a leitura não é escolhida depois.',
+        ],
+        items: [
+          {
+            title: 'Se o grupo alto tivesse caído mais',
+            body: 'Seria uma associação entre a alavancagem de 2020 e a variação da cobertura, não um efeito medido dos juros.',
+          },
+          {
+            title: 'Do jeito que saiu',
+            body: 'Sem evidência de diferença. O estudo não mostra que a alavancagem foi inofensiva nem que protegeu. A estimativa pontual positiva não é um achado.',
+          },
+          {
+            title: 'De qualquer forma',
+            body: 'Dois anos por empresa não são um ciclo de juros. O resultado descreve este painel e estes dois anos, e só.',
+          },
+        ],
+      },
+      limitations: [
+        'Sobrevivência. 126 de 373 empresas não financeiras com demonstração saem da amostra por falta de demonstração em um dos dois anos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel, e as muito alavancadas são as mais prováveis de faltar. Se for o caso, o grupo alto parece melhor do que foi. As contagens de atrito mostram o tamanho e não conseguem repará-lo.',
+        'O exercício de 2020 é, ele próprio, um ano de choque. A variação da cobertura desde 2020 pode ser recuperação de 2020, e não efeito dos juros. O ano final 2023 e a estratificação pela cobertura inicial existem por isso, e nenhum dos dois remove o problema.',
+        'Não é causal. A alavancagem se correlaciona com o setor e o tipo de ativo, e uma empresa com cobertura baixa em 2020 tem mais espaço para se mover.',
+        'A exclusão de setores foi feita à mão a partir do cadastro. Usa o setor atual, não o da época, e cobre também todo setor que começa com Emp. Adm. Part. Empresas sem setor no cadastro não estão no painel.',
+        'A cobertura é uma razão grosseira. É muito assimétrica, pode ser negativa e depende de como a empresa classifica suas despesas financeiras.',
+        'Duas observações por empresa, não uma trajetória. Os anos 2020 e 2025 foram escolhidos por mim antes de os números serem calculados, não pelos dados.',
+        'Os grupos têm 78 e 79 empresas. As 78 empresas do tercil do meio são apresentadas, mas não entram no teste.',
+      ],
+      reproduction: {
+        intro:
+          'Baixe e carregue os dados da CVM, construa a tabela, exporte a tabela ano-empresa e rode a análise.',
+        commands: [
+          'uv run python tasks.py cvm',
+          'uv run python tasks.py dbt-build',
+          'uv run python projects/06-cvm-leverage/scripts/analyse.py INPUT.csv',
+          'uv run python tasks.py web-export',
+        ],
+        note:
+          'As colunas de entrada estão documentadas no módulo cvm_leverage.estimate. O relatório está versionado em projects/06-cvm-leverage/reports/cvm_leverage.json. Os dados da CVM são abertos (ODbL), exigem atribuição e não são versionados.',
+      },
+      charts: {
+        results: {
+          title: 'Variação da cobertura de juros, alavancagem alta contra baixa',
+          subtitle: 'Variação mediana da cobertura por empresa, exercício de 2025 menos 2020, nos grupos do resultado principal.',
+          note: 'Tercis da alavancagem de 2020 dentro do painel de 235 empresas. O intervalo da diferença é um bootstrap percentil de 95% e o p é um teste de permutação bilateral.',
+          description:
+            'Tabela com uma linha por grupo. O grupo de alta alavancagem tem 78 empresas e variação mediana de -0,09. O de baixa alavancagem tem 79 empresas e variação mediana de -0,53. A diferença, alto menos baixo, é de +0,44, com intervalo de -0,63 a 1,46 e p de 0,106. O tercil do meio, 78 empresas, não entra no teste.',
+        },
+        differences: {
+          title: 'A diferença, alto menos baixo, em cada especificação',
+          subtitle: 'Variação mediana da cobertura, com seu intervalo de 95%. A linha em zero é nenhuma diferença; à direita dela o grupo alto caiu menos.',
+          note: 'O resultado principal, as quatro sensibilidades fixadas antes e o placebo. Os intervalos são bootstrap percentil. Nenhuma especificação tem intervalo que exclua zero.',
+          description:
+            'Gráfico de pontos e intervalos com uma linha por especificação e uma linha em zero. A diferença principal é +0,44, quartis +0,81, ano final 2023 +0,27, demonstrações individuais -0,03, estratificado pela cobertura inicial -0,37 e o placebo +0,30. Todos os intervalos incluem zero.',
+        },
+        sensitivities: {
+          title: 'Sensibilidades e placebo',
+          subtitle: 'Fixados na decisão 0011 antes de qualquer cobertura ser calculada. Ficam ao lado do resultado principal e não o substituem.',
+          note: 'Os quartis têm p 0,018, mas o intervalo inclui zero, então a regra dá sem evidência de diferença. Na linha do placebo a coluna de empresas mostra os tamanhos dos grupos A a M e N a Z.',
+          description:
+            'Tabela com uma linha por cenário: número de empresas, diferença alto menos baixo, intervalo de 95%, p de permutação e veredito. Todo veredito é sem evidência de diferença, e o placebo não é significativo.',
         },
       },
     },

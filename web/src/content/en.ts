@@ -228,6 +228,19 @@ export const en: SiteContent = {
         tags: ['pre-registered', 'benchmark', 'low power'],
         cta: 'Read the design',
       },
+      {
+        slug: 'cvm-leverage',
+        number: '06',
+        kind: 'Pre-registered',
+        title: 'Did Leverage Predict a Fall in Interest Coverage?',
+        question: 'Among listed non-financial companies, did interest coverage fall more at the highly leveraged ones between 2020 and 2025?',
+        headline: 'No evidence of a difference, and the point estimate has the wrong sign for the hypothesis.',
+        headlineNote:
+          'The high-leverage group fell less (median change -0.09 against -0.53, difference +0.44, 95% interval -0.63 to 1.46, p 0.106). 235 companies, and 126 of 373 dropped out for lack of a filing.',
+        method: 'CVM filings · bootstrap · permutation',
+        tags: ['pre-registered', 'bootstrap', 'survivorship'],
+        cta: 'Read the study',
+      },
     ],
     work: {
       heading: 'How I work',
@@ -1007,6 +1020,135 @@ export const en: SiteContent = {
           note: 'Headline sample, baseCalculo 0. Zero is the reference line.',
           description:
             'Line chart of forecast error by target year from 2002 to 2025, one line per origin, with a zero reference line. The largest misses are the under-forecasts of 2002, 2015 and 2021, mostly at the January origin.',
+        },
+      },
+    },
+    'cvm-leverage': {
+      metaTitle: 'Did Leverage Predict a Fall in Interest Coverage? — Anderson Tavares',
+      metaDescription:
+        'A pre-registered test on CVM filings of 235 non-financial listed companies. Between 2020 and 2025 interest coverage fell less, not more, at the highly leveraged ones, and the data show no evidence of a difference.',
+      kicker: 'Project 06 · Did Leverage Predict a Fall in Interest Coverage?',
+      shortTitle: 'Leverage and coverage',
+      title: 'Did Leverage Predict a Fall in Interest Coverage?',
+      deck:
+        'Listed Brazilian companies file annual statements with the securities regulator, the CVM. This study asks whether interest coverage fell more between fiscal 2020 and 2025 at companies that were highly leveraged in 2020. The groups, the test and the decision rule were fixed before any coverage figure was computed.',
+      heroStats: [
+        { value: '235', label: 'companies in the panel', note: 'Non-financial, with a consolidated filing in 2020 and 2025 and coverage defined in both. 126 of 373 are lost on the way.' },
+        { value: '+0.44', label: 'high minus low, median change', note: 'The high-leverage group fell less, the opposite of the hypothesis. 95% bootstrap interval -0.63 to 1.46.' },
+        { value: '0.106', label: 'permutation p', note: 'Above 0.05 and the interval includes zero: by the rule fixed in advance, no evidence of a difference.' },
+      ],
+      sectionLabels: {
+        question: 'The question',
+        why: 'Why it matters',
+        data: 'Data and scope',
+        method: 'Method',
+        findings: 'What the data shows',
+        implications: 'What the answer would mean',
+        limitations: 'Limitations',
+        reproduction: 'Reproduce it',
+      },
+      tocTitle: 'On this page',
+      question: [
+        'Among non-financial listed companies, did interest coverage fall more between fiscal 2020 and fiscal 2025 at companies that were highly leveraged in 2020 than at lightly leveraged ones?',
+        'Interest coverage is EBIT divided by financial expenses. Leverage is gross debt divided by total assets, measured in 2020. High is the top tercile of leverage and low is the bottom tercile.',
+      ],
+      why: [
+        'Interest rates rose across this period, so the expectation is that debt service weighed more on the companies carrying the most debt. That is a claim the filings can check.',
+        'The answer may well be no difference, and this page is written so that answer counts. It is the second study here on Brazilian economic data and the first on company filings.',
+      ],
+      data: [
+        'Source: the annual financial statements (DFP) and the company registry that the CVM publishes as open data (ODbL). The files are downloaded on demand and are not committed to this repository.',
+        'Population: non-financial companies with a consolidated filing in fiscal 2020 and fiscal 2025. Banks, insurers, brokerages and other financial intermediaries are excluded, and so is every holding company, using the sector in the registry.',
+        'Measures: EBIT is account 3.05 and financial expenses are account 3.06.02. A company-year with no net financial expense has no coverage and is left out of that year. Only the highest version of a restated filing is used.',
+        'Attrition: 373 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 126 of 373 drop out, which is a survivorship limit.',
+      ],
+      method: {
+        intro: [
+          'Every rule below was written down before any coverage figure was computed. The full specification is decision 0011 in the repository.',
+        ],
+        steps: [
+          'Outcome: the change in coverage per company, fiscal 2025 minus fiscal 2020. The test statistic is the difference in the median change, high group minus low group. Medians are used because coverage is skewed and can be negative.',
+          'Decision rule: the high group deteriorated more only if its median change is lower, the 95% bootstrap interval of the difference (2000 draws, seed 11) excludes zero, and the permutation p-value (5000 draws, seed 11) is below 0.05. Otherwise the report says no evidence of a difference.',
+          'Placebo: the same test on a split unrelated to leverage, company name A to M against N to Z. If the placebo also rejected, the result would not be reported as meaningful.',
+          'Sensitivities fixed in advance: quartiles instead of terciles, end year 2023 instead of 2025, individual instead of consolidated statements, and a version stratified on baseline coverage.',
+        ],
+      },
+      findings: {
+        intro: [
+          'In the headline, the median change in coverage was -0.09 in the high-leverage group (78 companies) and -0.53 in the low-leverage group (79). The difference, high minus low, is +0.44: the high group fell less, which is the opposite of the hypothesis.',
+          'The 95% bootstrap interval runs from -0.63 to 1.46 and the permutation p-value is 0.106. By the rule fixed in advance, the verdict is no evidence of a difference. The placebo, company name A to M against N to Z, is not significant either (p 0.196).',
+        ],
+        bullets: [
+          'The signs are mixed across specifications. Three of the five differences are positive (headline +0.44, quartiles +0.81, end year 2023 +0.27) and two are negative (individual statements -0.03, stratified on baseline coverage -0.37). No specification supports the hypothesis, and none contradicts it with confidence.',
+          'With quartiles the permutation p-value is 0.018, but the interval, -0.77 to 1.79, includes zero. The rule needs both, so the verdict stays no evidence of a difference. It is one of five tests and is reported as such.',
+          'With individual statements the panel grows to 363 companies and the difference is -0.03 (p 0.948). Stratifying on baseline coverage gives -0.37 (interval -1.61 to 0.62, p 0.516), using four strata.',
+          'The sample is small and the ratio is noisy. The intervals are wide enough to hold both a clear difference in either direction and none at all.',
+        ],
+        outro: [
+          'In short: the data do not show that leverage predicted a larger fall in coverage, and the point estimate leans the other way. They cannot rule out a real effect of either sign.',
+        ],
+      },
+      implications: {
+        intro: [
+          'What each answer licenses was decided before the answer existed, so the reading is not chosen afterwards.',
+        ],
+        items: [
+          {
+            title: 'If the high group had fallen more',
+            body: 'It would have been an association between 2020 leverage and the change in coverage, not a measured effect of interest rates.',
+          },
+          {
+            title: 'As it turned out',
+            body: 'No evidence of a difference. The study does not show that leverage was harmless, and it does not show that it was protective. The positive point estimate is not a finding.',
+          },
+          {
+            title: 'Either way',
+            body: 'Two years per company are not a rate cycle. The result describes this panel and these two years only.',
+          },
+        ],
+      },
+      limitations: [
+        'Survivorship. 126 of 373 non-financial companies with a filing drop out because they lack a filing in one of the two years. Companies that were delisted, restructured or stopped filing are not in the panel, and highly leveraged ones are the likeliest to be missing. If so, the high group looks better than it was. The attrition counts show the size of it and cannot repair it.',
+        'Fiscal 2020 is itself a shock year. A change in coverage from 2020 may be a recovery from 2020 rather than an effect of rates. The 2023 end year and the stratification on baseline coverage exist for this reason, and neither removes it.',
+        'Not causal. Leverage correlates with sector and asset type, and a company with low coverage in 2020 has more room to move.',
+        'The sector exclusion was done by hand from the registry. It uses the current sector, not the sector at the time, and it also covers every sector that begins with Emp. Adm. Part. Companies with no sector in the registry are not in the panel.',
+        'Coverage is a crude ratio. It is heavily skewed, can be negative, and depends on how a company classifies its financial expenses.',
+        'Two observations per company, not a path. The years 2020 and 2025 were chosen by me before the numbers were computed, not by the data.',
+        'Group sizes are 78 and 79 companies. The 78 middle-tercile companies are reported but not used in the test.',
+      ],
+      reproduction: {
+        intro:
+          'Download and load the CVM data, build the mart, export the company-year table and run the analysis.',
+        commands: [
+          'uv run python tasks.py cvm',
+          'uv run python tasks.py dbt-build',
+          'uv run python projects/06-cvm-leverage/scripts/analyse.py INPUT.csv',
+          'uv run python tasks.py web-export',
+        ],
+        note:
+          'The input columns are documented in the cvm_leverage.estimate module. The report is committed at projects/06-cvm-leverage/reports/cvm_leverage.json. The CVM data is open (ODbL), requires attribution, and is not committed.',
+      },
+      charts: {
+        results: {
+          title: 'Change in interest coverage, high against low leverage',
+          subtitle: 'Median change in coverage per company, fiscal 2025 minus fiscal 2020, in the headline groups.',
+          note: 'Terciles of fiscal-2020 leverage within the 235-company panel. The difference interval is a 95% percentile bootstrap and the p-value is a two-sided permutation test.',
+          description:
+            'Table with one row per group. The high-leverage group has 78 companies and a median change of -0.09. The low-leverage group has 79 companies and a median change of -0.53. The difference, high minus low, is +0.44, with an interval from -0.63 to 1.46 and a p-value of 0.106. The middle tercile, 78 companies, is not used in the test.',
+        },
+        differences: {
+          title: 'The difference, high minus low, in each specification',
+          subtitle: 'Median change in coverage, with its 95% interval. The line at zero is no difference; right of it the high group fell less.',
+          note: 'The headline and four sensitivities fixed in advance, and the placebo. Intervals are percentile bootstrap. No specification has an interval that excludes zero.',
+          description:
+            'Dot and interval chart with one row per specification and a zero line. The headline difference is +0.44, quartiles +0.81, end year 2023 +0.27, individual statements -0.03, stratified on baseline coverage -0.37, and the placebo +0.30. Every interval includes zero.',
+        },
+        sensitivities: {
+          title: 'Sensitivities and placebo',
+          subtitle: 'Fixed in decision 0011 before any coverage figure was computed. They sit next to the headline and do not replace it.',
+          note: 'Quartiles have p 0.018, but the interval includes zero, so the rule gives no evidence of a difference. The placebo columns show the A to M and N to Z group sizes.',
+          description:
+            'Table with one row per scenario: the number of companies, the difference high minus low, its 95% interval, the permutation p-value and the verdict. Every verdict is no evidence of a difference, and the placebo is not significant.',
         },
       },
     },

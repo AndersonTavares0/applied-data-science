@@ -28,6 +28,7 @@ from sqlalchemy import text  # noqa: E402
 OUT = REPO / "web" / "src" / "data"
 P02 = REPO / "projects" / "02-late-delivery" / "reports"
 P03 = REPO / "projects" / "03-voice-of-customer" / "reports"
+P06 = REPO / "projects" / "06-cvm-leverage" / "reports"
 P04 = REPO / "projects" / "04-route-or-period" / "reports"
 P05 = REPO / "projects" / "05-focus-vs-naive" / "reports"
 
@@ -285,6 +286,63 @@ def p05(conn) -> dict:
     return {"origins": origins, "errors": errors, "sensitivities": sensitivities}
 
 
+_COVERAGE_KEYS = (
+    "n_high",
+    "n_low",
+    "median_high",
+    "median_low",
+    "difference",
+    "ci_low",
+    "ci_high",
+    "p_value",
+)
+
+
+def p06() -> dict:
+    """The CVM leverage artifact, reshaped for the page. File only: no database needed."""
+    report = json.loads((P06 / "cvm_leverage.json").read_text(encoding="utf-8"))
+    steps = report["attrition"]["steps"]
+    head = report["headline"]
+    scenarios = [
+        {
+            "name": "headline",
+            "panel_companies": report["panel_companies"],
+            **{k: head[k] for k in _COVERAGE_KEYS},
+            "verdict": head["verdict"],
+        }
+    ]
+    for name, sens in report["sensitivities"].items():
+        scenarios.append(
+            {
+                "name": name,
+                "panel_companies": sens["panel_companies"],
+                **{k: sens[k] for k in _COVERAGE_KEYS},
+                "verdict": sens["verdict"],
+            }
+        )
+    placebo = report["placebo"]
+    scenarios.append(
+        {
+            "name": "placebo",
+            "panel_companies": None,
+            **{k: placebo[k] for k in _COVERAGE_KEYS},
+            "verdict": "not significant" if not placebo["significant"] else "significant",
+        }
+    )
+    return {
+        "start_year": report["start_year"],
+        "end_year": report["end_year"],
+        "panel_companies": report["panel_companies"],
+        "attrition": {
+            "non_financial_with_filing": steps["non_financial_with_filing"],
+            "both_years_present": steps["both_years_present"],
+            "coverage_defined_both_years": steps["coverage_defined_both_years"],
+        },
+        "n_middle_unused": head["n_middle_unused"],
+        "scenarios": scenarios,
+    }
+
+
 def main() -> int:
     settings = get_settings()
     engine = build_engine(settings)
@@ -294,6 +352,7 @@ def main() -> int:
     write("p02.json", p02())
     write("p03.json", p03())
     write("p04.json", p04())
+    write("p06.json", p06())
     return 0
 
 

@@ -109,6 +109,20 @@ const routes = [
     lang: 'pt-BR',
   },
   {
+    path: 'projects/cvm-leverage',
+    title: 'Did Leverage Predict a Fall in Interest Coverage? — Anderson Tavares',
+    description:
+      'A pre-registered test on CVM filings of 235 non-financial listed companies: coverage fell less, not more, at the highly leveraged ones, and the data show no evidence of a difference.',
+    lang: 'en',
+  },
+  {
+    path: 'pt/projects/cvm-leverage',
+    title: 'A alavancagem previu a queda da cobertura de juros? — Anderson Tavares',
+    description:
+      'Um teste pré-registrado com demonstrações da CVM de 235 empresas listadas não financeiras: a cobertura caiu menos, não mais, nas muito alavancadas, e os dados não mostram evidência de diferença.',
+    lang: 'pt-BR',
+  },
+  {
     path: 'about',
     title: 'About Anderson Tavares — Applied Data Science',
     description:
