@@ -1,6 +1,6 @@
 export type Lang = 'en' | 'pt'
 
-export type Slug = 'retail-analytics' | 'late-delivery' | 'voice-of-customer' | 'route-or-period'
+export type Slug = 'retail-analytics' | 'late-delivery' | 'voice-of-customer' | 'route-or-period' | 'focus-vs-naive'
 
 export type SectionId =
   | 'question'
@@ -36,6 +36,8 @@ export interface ProjectSummary {
   method: string
   tags: string[]
   cta: string
+  /** Not yet scored: the home dashboard shows 'Awaiting data' instead of 'Published'. */
+  placeholder?: boolean
 }
 
 export interface ProjectContent {
@@ -92,6 +94,7 @@ export interface DashboardContent {
     all: string
     search: string
     empty: string
+    awaiting: string
     columns: { study: string; method: string; result: string; status: string }
   }
 }

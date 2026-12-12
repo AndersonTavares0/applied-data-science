@@ -123,6 +123,7 @@ export const pt: SiteContent = {
       },
       studies: {
         title: 'Estudos',
+        awaiting: 'Aguardando dados',
         all: 'Todos',
         search: 'Filtrar estudos',
         empty: 'Nenhum estudo encontrado.',
@@ -213,6 +214,20 @@ export const pt: SiteContent = {
         method: 'SQL · dbt · Python · bootstrap',
         tags: ['dentro do vendedor', 'bootstrap', 'post hoc', 'revisão'],
         cta: 'Ler o estudo',
+      },
+      {
+        slug: 'focus-vs-naive',
+        number: '05',
+        kind: 'Pré-registrado',
+        title: 'O Focus supera uma regra ingênua?',
+        question: 'A previsão de inflação do Focus, do Banco Central, supera uma regra que não precisa de pesquisa?',
+        headline: 'Regras de avaliação fixadas antes de qualquer resultado. Sem resultado ainda.',
+        headlineNote:
+          'Vinte e quatro alvos anuais, duas referências ingênuas e a correção de Holm. Com esta amostra, nenhuma diferença é uma resposta provável. Placeholder: nada foi calculado ainda.',
+        method: 'Referências · Diebold-Mariano · Holm',
+        tags: ['pré-registrado', 'referência', 'baixo poder', 'placeholder'],
+        cta: 'Ler o desenho do estudo',
+        placeholder: true,
       },
     ],
     work: {
@@ -859,6 +874,125 @@ export const pt: SiteContent = {
           note: 'mart_seller_route_quarter. Os trimestres de referência começam em 2017 T1.',
           description:
             'Gráfico de barras agrupadas para sete destinos. O Rio sobe de 4,3% para 28,5%, a Bahia de 9,4% para 18,5%, Santa Catarina de 4,7% para 16,2%, o Rio Grande do Sul de 2,7% para 13,0%, Minas Gerais de 2,7% para 9,1%, o Paraná de 1,9% para 8,4% e São Paulo de 4,0% para 5,9%.',
+        },
+      },
+    },
+    'focus-vs-naive': {
+      metaTitle: 'O Focus supera uma regra ingênua? — Anderson Tavares',
+      metaDescription:
+        'Um placar pré-registrado da previsão de inflação do Focus, do Banco Central do Brasil, contra duas referências ingênuas. As regras de avaliação estão fixadas; os resultados estão pendentes.',
+      kicker: 'Projeto 05 · O Focus supera uma regra ingênua?',
+      shortTitle: 'Focus vs. ingênuo',
+      title: 'O Focus supera uma regra ingênua?',
+      deck:
+        'O Banco Central publica a mediana das previsões de analistas de mercado para a inflação anual, a pesquisa Focus. Este estudo a avalia, ano a ano, contra duas regras que não precisam de pesquisa. As regras de avaliação foram fixadas antes de qualquer erro ser calculado.',
+      heroStats: [
+        { value: '24', label: 'anos-calendário avaliados', note: 'IPCA de 2002 a 2025, composto a partir da série mensal. 2000 e 2001 são uma análise de sensibilidade.' },
+        { value: '4', label: 'origens por ano', note: 'A mediana do Focus na primeira pesquisa em ou após 15 de janeiro, abril, julho e outubro.' },
+        { value: '8', label: 'testes, Holm a 0,05', note: 'Diebold-Mariano com correção para amostra pequena, por origem e referência. Resultados pendentes.' },
+      ],
+      sectionLabels: {
+        question: 'A pergunta',
+        why: 'Por que importa',
+        data: 'Dados e escopo',
+        method: 'Método',
+        findings: 'O que os dados mostram',
+        implications: 'O que a resposta significaria',
+        limitations: 'Limitações',
+        reproduction: 'Reproduza',
+      },
+      tocTitle: 'Nesta página',
+      question: [
+        'A previsão do Focus para a inflação do ano-calendário prevê melhor do que uma regra que não precisa de pesquisa?',
+        'As duas regras são o IPCA dos últimos 12 meses publicado e o IPCA do ano-calendário anterior. Cada uma usa apenas informação pública na data da previsão.',
+      ],
+      why: [
+        'Uma pesquisa que não supera uma regra ingênua acrescenta custo sem acrescentar precisão. Uma que supera, com a mesma informação, faz uma afirmação que pode ser verificada.',
+        'É também o primeiro estudo deste site que testa uma previsão publicada, em vez de resultados de clientes. A resposta pode muito bem ser nenhuma diferença, e esta página foi escrita para que essa resposta conte.',
+      ],
+      data: [
+        'Alvo: IPCA do ano-calendário, composto a partir da série mensal (Banco Central, SGS 433), de 2002 a 2025. São 24 alvos.',
+        'Previsão: a mediana do Focus para o IPCA de cada ano-alvo, em quatro origens por ano: a primeira data de pesquisa em ou após 15 de janeiro, abril, julho e outubro. Uma previsão por alvo e origem.',
+        'Referências: o IPCA dos últimos 12 meses publicado antes da origem e o IPCA do ano-calendário anterior. Um valor conta como publicado na data de divulgação do IBGE.',
+        'O resultado principal começa em 2002. O painel da pesquisa era novo antes disso, e o início em 2002 vem de uma nota exploratória anterior; o relatório declara isso em vez de apresentá-lo como fixado de antemão.',
+      ],
+      method: {
+        intro: [
+          'Cada regra abaixo foi escrita antes de qualquer erro ser calculado. A especificação completa é a decisão 0010 do repositório.',
+        ],
+        steps: [
+          'Métricas por origem: RMSE, MAE, RMSE relativo (Focus dividido pela referência) e erro médio (previsto menos realizado).',
+          'Teste: Diebold-Mariano sobre as diferenças de erro quadrático, com a correção de Harvey-Leybourne-Newbold para amostra pequena. Um teste por origem e referência: oito no total.',
+          'Regra de decisão: o Focus é melhor somente se seu RMSE relativo for menor que 1 e o teste corrigido por Holm (família de oito, nível 0,05) rejeitar. Caso contrário, o relatório diz sem evidência de diferença. Diz que o Focus é pior somente se essa for a direção significativa.',
+          'Sensibilidades fixadas de antemão: sem 2015 e 2021, os dois grandes choques inflacionários; 2000 a 2025; baseCalculo = 1; e datas de divulgação aproximadas em todos os anos.',
+        ],
+      },
+      findings: {
+        intro: [
+          'Nenhum resultado foi calculado ainda. Esta página mostra por enquanto a estrutura de avaliação e as regras que vão produzir os números. Todas as células da tabela e todas as linhas do gráfico estão vazias, e um aviso marca isso.',
+        ],
+        bullets: [
+          'Leia a coluna de veredito antes do RMSE relativo. Um veredito de sem evidência de diferença é um resultado válido, e é o provável com esta amostra.',
+          'Compare cada origem com a sua própria referência. Um erro do Focus grande em uma origem e pequeno em outra é um achado sobre o momento, não sobre a média.',
+          'Olhe o gráfico de erros para anos que dominam. Dois choques inflacionários estão dentro da janela, e a sensibilidade sem eles é reportada junto.',
+        ],
+        outro: [
+          'O resultado será publicado nesta forma qualquer que seja, inclusive como nenhuma diferença.',
+        ],
+      },
+      implications: {
+        intro: [
+          'O que cada resposta autoriza foi decidido antes de a resposta existir, para que a leitura não seja escolhida depois.',
+        ],
+        items: [
+          {
+            title: 'Se o Focus não for melhor',
+            body: 'A pesquisa não acrescenta precisão mensurável sobre uma regra ingênua para estes horizontes. É uma afirmação só sobre precisão de previsão.',
+          },
+          {
+            title: 'Se o Focus for melhor',
+            body: 'O ganho está na previsão do ano-calendário contra estas duas referências. Não mostra que a previsão é não viesada, racional ou eficiente.',
+          },
+          {
+            title: 'De qualquer modo',
+            body: 'O Focus não é independente da política monetária. Suas expectativas alimentam as decisões do Banco Central, então superar uma regra ingênua não diz nada sobre se essas decisões estavam certas.',
+          },
+        ],
+      },
+      limitations: [
+        'Baixo poder. São 24 alvos anuais e quatro origens, portanto oito testes com correção de Holm. Um resultado de nenhuma diferença é um desfecho provável e legítimo, e será publicado como tal.',
+        'O início em 2002 é herdado de uma nota exploratória, não de uma hipótese fixada de antemão. O resultado principal diz isso, e 2000 a 2025 é reportado como sensibilidade.',
+        'O resultado principal usa baseCalculo = 0. O serviço não documenta o que este campo significa, então essa escolha não está verificada. baseCalculo = 1 é reportado ao lado.',
+        'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação, e a aproximação tem sensibilidade própria.',
+        'O Focus não é independente da política monetária. Suas expectativas alimentam as decisões do Banco Central, então superar uma regra ingênua não diz nada sobre racionalidade ou eficiência.',
+        'O teste de Holm é conservador com poucas observações, o que torna mais difícil declarar uma diferença real.',
+        'Fora do escopo desta versão: alvos mensais e as expectativas de Selic e câmbio.',
+        'Placeholder. Nenhum resultado foi calculado, então nada nesta página é um achado até que o arquivo de dados seja substituído e a marcação de placeholder seja removida.',
+      ],
+      reproduction: {
+        intro:
+          'O placar será escrito por um pipeline que ainda não foi construído. As regras acima são o contrato que esse pipeline deve seguir.',
+        commands: [
+          '# Ainda não construído: o pipeline do Focus e seu comando de tarefa chegam com o pull request de dados.',
+        ],
+        note:
+          'web/src/data/p05.json é um placeholder e tem placeholder: true. O aviso permanece até que um pipeline substitua o arquivo.',
+      },
+      charts: {
+        scorecard: {
+          title: 'O Focus contra duas referências ingênuas, por origem',
+          subtitle:
+            'Raiz do erro quadrático médio em pontos percentuais, e RMSE relativo. Abaixo de 1 significa que o Focus foi mais preciso que a referência.',
+          note: 'Dados de placeholder: ainda não há rodada de avaliação. O veredito é corrigido por Holm nos oito testes.',
+          description:
+            'Tabela com uma linha por origem: RMSE do Focus, os dois RMSE das referências, RMSE relativo contra cada referência e o veredito. Placeholder: todos os valores estão vazios.',
+        },
+        errors: {
+          title: 'Erro de previsão por ano-alvo, uma linha por origem',
+          subtitle: 'IPCA previsto menos realizado, em pontos percentuais. Um ponto acima de zero é uma superprevisão.',
+          note: 'Dados de placeholder: ainda não há rodada de avaliação. Zero é a linha de referência.',
+          description:
+            'Gráfico de linhas do erro de previsão por ano-alvo, de 2002 a 2025, uma linha por origem, com linha de referência em zero. Placeholder: nenhum ponto de dado.',
         },
       },
     },

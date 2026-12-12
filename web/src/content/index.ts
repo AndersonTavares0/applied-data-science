@@ -24,4 +24,10 @@ export function projectPath(lang: Lang, slug: Slug): string {
   return localize(lang, `/projects/${slug}`)
 }
 
-export const projectOrder: Slug[] = ['retail-analytics', 'late-delivery', 'voice-of-customer', 'route-or-period']
+export const projectOrder: Slug[] = [
+  'retail-analytics',
+  'late-delivery',
+  'voice-of-customer',
+  'route-or-period',
+  'focus-vs-naive',
+]

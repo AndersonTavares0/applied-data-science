@@ -1,0 +1,43 @@
+{
+  "placeholder": true,
+  "origins": [
+    {
+      "origin": "01-15",
+      "focus_rmse": null,
+      "bench_last12m_rmse": null,
+      "bench_prev_year_rmse": null,
+      "rel_rmse_last12m": null,
+      "rel_rmse_prev_year": null,
+      "verdict": null
+    },
+    {
+      "origin": "04-15",
+      "focus_rmse": null,
+      "bench_last12m_rmse": null,
+      "bench_prev_year_rmse": null,
+      "rel_rmse_last12m": null,
+      "rel_rmse_prev_year": null,
+      "verdict": null
+    },
+    {
+      "origin": "07-15",
+      "focus_rmse": null,
+      "bench_last12m_rmse": null,
+      "bench_prev_year_rmse": null,
+      "rel_rmse_last12m": null,
+      "rel_rmse_prev_year": null,
+      "verdict": null
+    },
+    {
+      "origin": "10-15",
+      "focus_rmse": null,
+      "bench_last12m_rmse": null,
+      "bench_prev_year_rmse": null,
+      "rel_rmse_last12m": null,
+      "rel_rmse_prev_year": null,
+      "verdict": null
+    }
+  ],
+  "errors": [],
+  "sensitivities": []
+}

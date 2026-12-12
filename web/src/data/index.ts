@@ -2,6 +2,7 @@ import p01Json from './p01.json'
 import p02Json from './p02.json'
 import p03Json from './p03.json'
 import p04Json from './p04.json'
+import p05Json from './p05.json'
 import type { Lang } from '../content/types'
 
 export interface P01Data {
@@ -344,6 +345,34 @@ export const p01 = p01Json as unknown as P01Data
 export const p02 = p02Json as unknown as P02Data
 export const p03 = p03Json as unknown as P03Data
 export const p04 = p04Json as unknown as P04Data
+
+/** Verdicts follow decision 0010: "better" needs relative RMSE below 1 AND a Holm-corrected rejection. */
+export type FocusVerdict = 'focus_better' | 'no_evidence_of_difference' | 'focus_worse'
+
+export interface P05Origin {
+  origin: string
+  focus_rmse: number | null
+  bench_last12m_rmse: number | null
+  bench_prev_year_rmse: number | null
+  rel_rmse_last12m: number | null
+  rel_rmse_prev_year: number | null
+  verdict: FocusVerdict | null
+}
+
+export interface P05Data {
+  /** While true the site shows a PLACEHOLDER DATA banner: no number in the file is a result. */
+  placeholder: boolean
+  origins: P05Origin[]
+  errors: { target_year: number; origin: string; error: number }[]
+  sensitivities: {
+    name: string
+    rel_rmse_last12m: number | null
+    rel_rmse_prev_year: number | null
+    verdict: FocusVerdict | null
+  }[]
+}
+
+export const p05 = p05Json as unknown as P05Data
 
 export const p01Derived = {
   // The committed chart excludes the launch and partial edge months; the API

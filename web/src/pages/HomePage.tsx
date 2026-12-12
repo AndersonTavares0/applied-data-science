@@ -64,7 +64,7 @@ function Dashboard({ lang }: { lang: Lang }) {
   const orders = useCountUp(p01.totals.orders)
   const late = useCountUp(lateRj)
   const recall = useCountUp(top.recall * 100)
-  const studies = useCountUp(t.home.projects.length, 900)
+  const studies = useCountUp(t.home.projects.filter((item) => !item.placeholder).length, 900)
 
   const kinds = [...new Set(t.home.projects.map((item) => item.kind))]
   const [query, setQuery] = useState('')
@@ -270,7 +270,9 @@ function Dashboard({ lang }: { lang: Lang }) {
                 </span>
                 <span className="text-sm text-muted">{item.method}</span>
                 <span className="text-sm leading-snug text-ink-soft">{item.headline}</span>
-                <span className="font-mono text-xs text-ink-soft">● {t.common.published}</span>
+                <span className="font-mono text-xs text-ink-soft">
+                  ● {item.placeholder ? d.studies.awaiting : t.common.published}
+                </span>
               </Link>
             ))}
           </div>
