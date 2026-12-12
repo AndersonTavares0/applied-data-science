@@ -111,7 +111,7 @@ export const en: SiteContent = {
         { value: '2', label: 'claims tested', note: 'Focus against naive rules, and leverage against interest coverage' },
         { value: '24', label: 'annual inflation targets scored', note: 'IPCA from 2002 to 2025, Study 05' },
         { value: '235', label: 'listed companies in the panel', note: 'Non-financial, with a filing in 2020 and 2025, Study 06' },
-        { value: '0', label: 'differences the data support', note: 'Both studies ended in no evidence of a difference' },
+        { value: '0', label: 'headline differences found', note: 'Both studies ended in no evidence of a difference' },
       ],
       scope: {
         heading: 'The data and its scope',
@@ -238,7 +238,7 @@ export const en: SiteContent = {
         question: 'Which levers actually move customer satisfaction and repeat purchase?',
         headline: 'R$ 16.0M in recorded payment value. 96.9% of customers buy exactly once.',
         headlineNote:
-          'Late delivery is concentrated on the São Paulo → Rio crossing: 14.17% late, against 4.49% within São Paulo. Project 04 shows most of the gap falls in 2017 Q4 to 2018 Q1. The pattern is associational; the data do not identify the carrier or the cause.',
+          'Late delivery is concentrated on the São Paulo → Rio crossing: 14.17% late, against 4.66% within São Paulo. Project 04 shows most of the gap falls in 2017 Q4 to 2018 Q1. The pattern is associational; the data do not identify the carrier or the cause.',
         method: 'PostgreSQL · dbt · SQL · Python',
         tags: ['dbt', 'PostgreSQL', 'cohorts', 'delivery'],
         cta: 'Read the case study',

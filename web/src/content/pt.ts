@@ -111,7 +111,7 @@ export const pt: SiteContent = {
         { value: '2', label: 'afirmações testadas', note: 'Focus contra regras ingênuas, e alavancagem contra cobertura de juros' },
         { value: '24', label: 'metas anuais de inflação avaliadas', note: 'IPCA de 2002 a 2025, estudo 05' },
         { value: '235', label: 'empresas listadas no painel', note: 'Não financeiras, com demonstração em 2020 e 2025, estudo 06' },
-        { value: '0', label: 'diferenças que os dados sustentam', note: 'Os dois estudos terminaram sem evidência de diferença' },
+        { value: '0', label: 'diferenças encontradas no resultado principal', note: 'Os dois estudos terminaram sem evidência de diferença' },
       ],
       scope: {
         heading: 'Os dados e seu escopo',
@@ -238,7 +238,7 @@ export const pt: SiteContent = {
         question: 'Quais alavancas realmente movem a satisfação do cliente e a recompra?',
         headline: 'R$ 16,0 mi de valor de pagamento registrado. 96,9% dos clientes compram uma única vez.',
         headlineNote:
-          'O atraso se concentra no corredor São Paulo → Rio: 14,17% de atraso, contra 4,49% dentro de São Paulo. O padrão é associativo; os dados não identificam a transportadora nem a causa.',
+          'O atraso se concentra no corredor São Paulo → Rio: 14,17% de atraso, contra 4,66% dentro de São Paulo. O padrão é associativo; os dados não identificam a transportadora nem a causa.',
         method: 'PostgreSQL · dbt · SQL · Python',
         tags: ['dbt', 'PostgreSQL', 'coortes', 'entrega'],
         cta: 'Ler o estudo de caso',
