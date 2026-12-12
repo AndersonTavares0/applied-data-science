@@ -5,6 +5,7 @@ import {
   BarChart3,
   Boxes,
   Home,
+  FlaskConical,
   Menu,
   MessageSquareText,
   Moon,
@@ -90,6 +91,7 @@ function NavList({ collapsed = false }: { collapsed?: boolean }) {
     <nav aria-label={t.nav.menu} className="flex flex-col gap-1">
       {entry(path('/'), t.nav.home, Home, { end: true })}
       {entry(path('/collections/olist'), t.nav.collection, Boxes)}
+      {entry(path('/collections/tested-claims'), t.nav.collectionTested, FlaskConical)}
       {collapsed ? (
         <hr className="my-2 border-rule" />
       ) : (

@@ -1,4 +1,4 @@
-import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { chartText } from '../../content/chartText'
 import type { ChartCopy, Lang } from '../../content/types'
 import { formatNumber, p05 } from '../../data'
@@ -12,7 +12,6 @@ interface Props {
 }
 
 const num = (value: number, lang: Lang) => formatNumber(value, lang, 2)
-const lineColors = [chartColors.onTime, chartColors.late, chartColors.alt, chartColors.brand]
 
 /** A table is data, not a picture, so it is not wrapped in ChartFrame's role="img". */
 export function ScorecardTable({ lang, copy, sourceLabel }: Props) {
@@ -64,50 +63,56 @@ export function ScorecardTable({ lang, copy, sourceLabel }: Props) {
   )
 }
 
-/** One line per origin: forecast minus realised, by target year. Zero is the reference line. */
+const originMonth: Record<string, number> = { jan: 0, apr: 3, jul: 6, oct: 9 }
+
+/**
+ * One small panel per origin on a shared scale. Four lines in one plot would need four
+ * identifiable colours for a signed error that mostly sits on the zero line; panels need none.
+ */
 export function ErrorByYearPlate({ lang, copy, sourceLabel }: Props) {
-  const years = [...new Set(p05.errors.map((row) => row.target_year))].sort((a, b) => a - b)
-  const data = years.map((year) => {
-    const point: Record<string, number> = { year }
-    for (const row of p05.errors.filter((item) => item.target_year === year)) point[row.origin] = row.error
-    return point
-  })
+  const all = p05.errors.map((row) => row.error)
+  const bound = Math.ceil(Math.max(...all.map(Math.abs)))
+  const monthName = (origin: string) =>
+    new Date(2000, originMonth[origin] ?? 0, 1).toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US', { month: 'long' })
 
   return (
     <ChartFrame copy={copy} sourceLabel={sourceLabel}>
-      <div className="h-[320px] w-full">
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
-          <LineChart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
-            <CartesianGrid stroke={chartColors.grid} vertical={false} />
-            <ReferenceLine y={0} stroke={chartColors.muted} strokeDasharray="4 4" />
-            <XAxis dataKey="year" tick={axisTickSmall} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-            <YAxis
-              tick={axisTickSmall}
-              tickLine={false}
-              axisLine={false}
-              width={44}
-              tickFormatter={(value: number) => formatNumber(value, lang, 1)}
-            />
-            <Tooltip
-              contentStyle={tooltipStyle}
-              itemStyle={tooltipItemStyle}
-              labelStyle={tooltipLabelStyle}
-              formatter={(value) => `${formatNumber(Number(value), lang, 2)} pp`}
-            />
-            <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-            {p05.origins.map((row, index) => (
-              <Line
-                key={row.origin}
-                isAnimationActive={false}
-                dataKey={row.origin}
-                name={row.origin}
-                stroke={lineColors[index % lineColors.length]}
-                strokeWidth={2}
-                dot={{ r: 2.5 }}
-              />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        {p05.origins.map((row) => {
+          const data = p05.errors
+            .filter((item) => item.origin === row.origin)
+            .map((item) => ({ year: item.target_year, error: item.error }))
+          return (
+            <div key={row.origin}>
+              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{monthName(row.origin)}</p>
+              <div className="h-[150px] w-full">
+                <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 360, height: 150 }}>
+                  <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                    <CartesianGrid stroke={chartColors.grid} vertical={false} />
+                    <ReferenceLine y={0} stroke={chartColors.muted} />
+                    <XAxis dataKey="year" tick={axisTickSmall} tickLine={false} axisLine={false} interval={5} />
+                    <YAxis
+                      domain={[-bound, bound]}
+                      tick={axisTickSmall}
+                      tickLine={false}
+                      axisLine={false}
+                      width={32}
+                      tickFormatter={(value: number) => formatNumber(value, lang, 0)}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'var(--surface-2)' }}
+                      contentStyle={tooltipStyle}
+                      itemStyle={tooltipItemStyle}
+                      labelStyle={tooltipLabelStyle}
+                      formatter={(value) => `${formatNumber(Number(value), lang, 2)} pp`}
+                    />
+                    <Bar dataKey="error" fill={chartColors.onTime} isAnimationActive={false} radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </ChartFrame>
   )

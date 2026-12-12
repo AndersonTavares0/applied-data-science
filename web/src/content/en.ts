@@ -8,6 +8,7 @@ export const en: SiteContent = {
     home: 'Home',
     projects: 'Studies',
     collection: 'Olist collection',
+    collectionTested: 'Tested claims',
     about: 'About',
     allProjects: 'All studies',
     menu: 'Menu',
@@ -39,7 +40,8 @@ export const en: SiteContent = {
     notFoundBody: 'The link may be old, or the page may have moved. The four case studies are still here.',
     notFoundCta: 'Go to the home page',
   },
-  collection: {
+  collections: {
+    olist: {
     metaTitle: 'E-commerce Operations & Customer Experience — Applied Data Science',
     metaDescription:
       'The first Applied Data Science collection: 99,441 Olist orders and four connected studies in measurement, prediction, complaint text and a test of the first answer, each with its limitations stated.',
@@ -90,20 +92,78 @@ export const en: SiteContent = {
         'No deployment recommendation. Study 02 is a case study in leakage and honest evaluation, not a production queue.',
       ],
     },
+    studiesRange: '01–04',
     cta: {
       primary: 'Start with the operations analysis',
       secondary: 'Read about the method',
+    },
+    },
+    'tested-claims': {
+      metaTitle: 'Tested claims — Applied Data Science',
+      metaDescription:
+        'Two plausible claims about Brazilian public data, each tested against rules, groups and tests written down before any result. Both ended in no evidence of a difference, and are published as such.',
+      eyebrow: 'Collection 02 · Tested claims',
+      title: 'Tested claims',
+      subtitle: 'Reproducible Studies in Data Science',
+      lead:
+        'Does a plausible claim survive a pre-specified test? Two studies on Brazilian public data: whether the central bank’s Focus forecast beats a naive rule, and whether highly leveraged companies saw their interest coverage fall more. The rules, the groups and the tests were written down before any result.',
+      stats: [
+        { value: '2', label: 'claims tested', note: 'Focus against naive rules, and leverage against interest coverage' },
+        { value: '24', label: 'annual inflation targets scored', note: 'IPCA from 2002 to 2025, Study 05' },
+        { value: '235', label: 'listed companies in the panel', note: 'Non-financial, with a filing in 2020 and 2025, Study 06' },
+        { value: '0', label: 'headline differences found', note: 'Both studies ended in no evidence of a difference' },
+      ],
+      scope: {
+        heading: 'The data and its scope',
+        paragraphs: [
+          'The studies use public data from the Banco Central do Brasil (the Focus survey), IBGE (the IPCA inflation series) and the CVM (annual financial statements of listed companies). The Banco Central and CVM data are open (ODbL) and credited; none of it is committed to this repository.',
+          'In each study the rules, the groups and the tests were written down before any result was computed, and the decision rule says in advance what each outcome would license. The result is then reported against that rule, not against what would have been a better story.',
+          'Both studies ended in no evidence of a difference, and are published as such. A null result here means the data, at this size and with this design, do not separate the claim from its absence. It does not show the claim is false.',
+        ],
+      },
+      studiesHeading: 'Two claims, one test each',
+      studiesIntro:
+        'Each study states its question, its pre-specified design, the result and what the data cannot support. The thread is the same in both: does a plausible claim survive a pre-specified test?',
+      method: {
+        heading: 'Written down before the result',
+        intro:
+          'The order of work is the method. A claim that is only specified after the numbers are in can always be made to fit.',
+        steps: [
+          'The question, the groups, the benchmark and the test are written into the study design before any error or coverage figure is computed.',
+          'The decision rule states in advance what each outcome would license, including the outcome that nothing is found.',
+          'The public data are downloaded on demand and scored by committed code. The published report is a committed JSON file the site reads.',
+          'Departures from the design are listed as such. Sensitivities are reported beside the headline and do not replace it.',
+        ],
+        note:
+          'Code is MIT. The Banco Central and CVM data are open (ODbL), require attribution and are not redistributed here.',
+      },
+      limitations: {
+        heading: 'What this collection does not establish',
+        intro:
+          'Two studies are not a literature. They test two specific claims on specific samples, and a failure to find a difference is not a proof of equality.',
+        items: [
+          'No proof of no difference. With 24 annual targets in Study 05 and 235 companies in Study 06, the tests have limited power, and each report says so.',
+          'No claim beyond the sample. Study 05 covers inflation from 2002 to 2025; Study 06 covers companies that filed in both 2020 and 2025, and the ones that dropped out are not observed.',
+          'No causal reading. Study 06 compares groups defined by 2020 leverage; it does not say that leverage caused any change in coverage.',
+          'No advice. Neither study tells anyone how to forecast inflation or what to do with a company’s capital structure.',
+        ],
+      },
+      studiesRange: '05–06',
+      cta: {
+        primary: 'Start with the Focus survey',
+        secondary: 'Read about the method',
+      },
     },
   },
   home: {
     dashboard: {
       heading: 'Data studies you can check, rerun and question.',
       lead:
-        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. The first collection follows one marketplace, Olist.',
+        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. Two collections so far: one marketplace (Olist) and tested claims on Brazilian public data.',
       kpis: {
-        studies: { label: 'Studies published', note: 'Olist collection, more to come' },
+        studies: { label: 'Studies published', note: 'Two collections: Olist, and tested claims' },
         orders: { label: 'Orders analysed', note: 'Sep 2016 to Oct 2018, nine tables' },
-        lane: { label: 'Late on São Paulo → Rio', note: 'against {value}% on São Paulo → São Paulo' },
+        lane: { label: 'Late on São Paulo → Rio', note: 'against {value}% on São Paulo → São Paulo', window: 'Concentrated in 2017 Q4 to 2018 Q1: +21.4 pp inside that window, +0.7 pp outside it (Study 04).' },
         recall: { label: 'Late orders in the riskiest 10%', note: '{value}× the base rate. Verdict: not deployment-ready' },
       },
       chart: {
@@ -116,6 +176,13 @@ export const en: SiteContent = {
         title: 'Behind every number',
         body: 'Models and their tests build together. Charts link to the query that made them.',
         steps: ['raw', 'dbt', 'tests', 'site'],
+      },
+      engineering: {
+        title: 'Built to be rerun',
+        body: 'Raw files are kept as text and typed only in dbt models. CI builds and tests those models on a synthetic fixture, and a scheduled refresh reruns the public-data studies.',
+        steps: ['raw text', 'tested dbt models', 'CI fixture', 'scheduled refresh'],
+        docs: 'dbt docs',
+        repo: 'GitHub repository',
       },
       limitation: {
         label: 'Limitation, kept on purpose',
@@ -171,7 +238,7 @@ export const en: SiteContent = {
         question: 'Which levers actually move customer satisfaction and repeat purchase?',
         headline: 'R$ 16.0M in recorded payment value. 96.9% of customers buy exactly once.',
         headlineNote:
-          'Late delivery is concentrated on the São Paulo → Rio crossing: 14.17% late, against 4.49% within São Paulo. Project 04 shows most of the gap falls in 2017 Q4 to 2018 Q1. The pattern is associational; the data do not identify the carrier or the cause.',
+          'Late delivery is concentrated on the São Paulo → Rio crossing: 14.17% late, against 4.66% within São Paulo. Project 04 shows most of the gap falls in 2017 Q4 to 2018 Q1. The pattern is associational; the data do not identify the carrier or the cause.',
         method: 'PostgreSQL · dbt · SQL · Python',
         tags: ['dbt', 'PostgreSQL', 'cohorts', 'delivery'],
         cta: 'Read the case study',
@@ -218,7 +285,7 @@ export const en: SiteContent = {
       {
         slug: 'focus-vs-naive',
         number: '05',
-        kind: 'Pre-registered',
+        kind: 'Tested',
         title: 'Does the Focus Survey Beat a Naive Rule?',
         question: 'Does the central bank’s Focus inflation forecast beat a rule that needs no survey?',
         headline: 'Focus has the lower error at every origin, but no test survives the correction.',
@@ -231,7 +298,7 @@ export const en: SiteContent = {
       {
         slug: 'cvm-leverage',
         number: '06',
-        kind: 'Pre-registered',
+        kind: 'Tested',
         title: 'Did Leverage Predict a Fall in Interest Coverage?',
         question: 'Among listed non-financial companies, did interest coverage fall more at the highly leveraged ones between 2020 and 2025?',
         headline: 'No evidence of a difference, and the point estimate has the wrong sign for the hypothesis.',
@@ -282,7 +349,7 @@ export const en: SiteContent = {
     closing: {
       heading: 'The measurement is the easy part. Deciding what it means is the work.',
       body:
-        'If you are hiring for data analyst or data scientist work, the method and the caveats are the part I would most like to discuss.',
+        'If you are hiring for data engineering or data analyst work, the pipeline, the tests and the caveats are the part I would most like to discuss.',
       cta: 'About and contact',
     },
   },
@@ -1015,11 +1082,11 @@ export const en: SiteContent = {
             'Table with one row per scenario: number of targets, range of relative RMSE, number of the eight tests where Focus is better, and the lowest Holm p-value with its origin and benchmark.',
         },
         errors: {
-          title: 'Forecast error by target year, one line per origin',
+          title: 'Forecast error by target year, one panel per origin',
           subtitle: 'Forecast minus realised IPCA in percentage points. A point above zero is an over-forecast.',
           note: 'Headline sample, baseCalculo 0. Zero is the reference line.',
           description:
-            'Line chart of forecast error by target year from 2002 to 2025, one line per origin, with a zero reference line. The largest misses are the under-forecasts of 2002, 2015 and 2021, mostly at the January origin.',
+            'Four small bar charts of forecast error by target year from 2002 to 2025, one per origin, on the same scale with a zero reference line. The largest misses are the under-forecasts of 2002, 2015 and 2021, mostly at the January origin.',
         },
       },
     },
@@ -1156,13 +1223,13 @@ export const en: SiteContent = {
   about: {
     metaTitle: 'About — Anderson Tavares',
     metaDescription:
-      'Data analyst working in SQL, dbt and Python. Marketplace and operations data, reproducible pipelines, and written analysis that states its limitations.',
+      'Data science student aiming at data engineering. SQL, dbt and Python, reproducible pipelines with tested models, and written analysis that states its limitations.',
     title: 'Anderson Tavares',
     intro: [
-      'Data analyst. I work in SQL as a first language, model data with dbt, and write the analysis so someone who does not write SQL can follow the argument and recheck the numbers.',
+      'Data science student, aiming at data engineering. I work in SQL as a first language, model data with dbt, and write the analysis so someone who does not write SQL can follow the argument and recheck the numbers.',
       'Most of my work is on marketplace and operations data, where the hard part is deciding what a number means. The four studies here are one dataset and four different questions: measurement, prediction, text and a test of the first answer.',
     ],
-    lookingFor: 'Looking for data analyst or data scientist roles.',
+    lookingFor: 'Looking for data engineering internships. Data analyst roles too.',
     toolsHeading: 'What I work with',
     tools: [
       { area: 'Querying and modelling', items: 'PostgreSQL, dbt, advanced SQL (window functions, CTEs), dimensional modelling' },
@@ -1201,7 +1268,7 @@ export const en: SiteContent = {
       'Code is MIT. The Olist dataset is CC BY-NC-SA 4.0, non-commercial, and is not redistributed here. All published numbers are aggregates from the tested marts; no raw review text is reproduced.',
   },
   footer: {
-    line: 'Applied Data Science — Reproducible Studies in Data Science. First collection: Olist e-commerce operations.',
+    line: 'Applied Data Science — Reproducible Studies in Data Science. Two collections: Olist e-commerce operations and tested claims on Brazilian public data.',
     source: 'Source and reproduction',
     licence: 'Code MIT · Data CC BY-NC-SA 4.0',
     note: 'Built as a static site. No tracking, no cookies, no analytics.',

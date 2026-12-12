@@ -39,6 +39,20 @@ const routes = [
     lang: 'pt-BR',
   },
   {
+    path: 'collections/tested-claims',
+    title: 'Tested claims — Applied Data Science',
+    description:
+      'Two plausible claims about Brazilian public data, each tested against rules, groups and tests written down before any result. Both ended in no evidence of a difference, and are published as such.',
+    lang: 'en',
+  },
+  {
+    path: 'pt/collections/tested-claims',
+    title: 'Afirmações testadas — Applied Data Science',
+    description:
+      'Duas afirmações plausíveis sobre dados públicos brasileiros, cada uma testada com regras, grupos e testes escritos antes de qualquer resultado. Ambas terminaram sem evidência de diferença e são publicadas assim.',
+    lang: 'pt-BR',
+  },
+  {
     path: 'projects/retail-analytics',
     title: 'E-commerce Performance & Fulfillment Analytics — Anderson Tavares',
     description:

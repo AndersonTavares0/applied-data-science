@@ -1,6 +1,6 @@
 import { en } from './en'
 import { pt } from './pt'
-import type { Lang, SiteContent, Slug } from './types'
+import type { CollectionSlug, Lang, SiteContent, Slug } from './types'
 
 export const content: Record<Lang, SiteContent> = { en, pt }
 
@@ -32,3 +32,9 @@ export const projectOrder: Slug[] = [
   'focus-vs-naive',
   'cvm-leverage',
 ]
+
+/** Which studies a collection lists, and which one its main button opens. */
+export const collectionConfig: Record<CollectionSlug, { studies: Slug[]; primary: Slug }> = {
+  olist: { studies: ['retail-analytics', 'late-delivery', 'voice-of-customer', 'route-or-period'], primary: 'retail-analytics' },
+  'tested-claims': { studies: ['focus-vs-naive', 'cvm-leverage'], primary: 'focus-vs-naive' },
+}
