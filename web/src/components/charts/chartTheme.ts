@@ -3,6 +3,7 @@ export const chartColors = {
   late: 'var(--chart-late)',
   nonDelivery: 'var(--chart-non-delivery)',
   alt: 'var(--chart-alt)',
+  accentMark: 'var(--chart-accent)',
   brand: 'var(--brand)',
   accent: 'var(--accent)',
   grid: 'var(--grid)',

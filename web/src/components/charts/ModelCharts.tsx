@@ -51,7 +51,10 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
           {ui.logistic}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.accent }} />
+          <span
+            className="h-2.5 w-2.5"
+            style={{ background: chartColors.accentMark, clipPath: 'polygon(50% 0, 100% 100%, 0 100%)' }}
+          />
           {ui.boosting}
         </span>
         <span className="text-muted">
@@ -122,7 +125,7 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
             />
             <ReferenceLine
               y={p02.test.late_rate * 100}
-              stroke={chartColors.late}
+              stroke={chartColors.muted}
               strokeDasharray="2 3"
               label={{
                 value: ui.observedRate,
@@ -142,7 +145,7 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
             <Scatter
               name={ui.boosting}
               data={data('boosting')}
-              fill={chartColors.accent}
+              fill={chartColors.accentMark}
               stroke="var(--surface)"
               strokeWidth={1}
               shape="triangle"
@@ -262,6 +265,17 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
             id: 'rolling',
             label: ui.rollingTab,
             content: (
+              <>
+              <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.onTime }} />
+                  {ui.logistic}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.accentMark }} />
+                  {ui.boosting}
+                </span>
+              </div>
               <div className="h-[300px] w-full sm:h-[330px]">
                 <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
                   <BarChart data={rolling} margin={{ top: 24, right: 12, bottom: 4, left: 0 }}>
@@ -299,12 +313,13 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
                     <Bar isAnimationActive={false} dataKey="logistic" fill={chartColors.onTime} radius={[2, 2, 0, 0]} maxBarSize={42}>
                       <LabelList dataKey="logisticLabel" position="top" fill="var(--muted)" fontSize={9} />
                     </Bar>
-                    <Bar isAnimationActive={false} dataKey="boosting" fill={chartColors.accent} radius={[2, 2, 0, 0]} maxBarSize={42}>
+                    <Bar isAnimationActive={false} dataKey="boosting" fill={chartColors.accentMark} radius={[2, 2, 0, 0]} maxBarSize={42}>
                       <LabelList dataKey="boostingLabel" position="top" fill="var(--muted)" fontSize={9} />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+              </>
             ),
           },
           {
@@ -406,7 +421,7 @@ export function ImportancePlate({ lang, copy, sourceLabel }: Props) {
               labelStyle={tooltipLabelStyle}
               formatter={(value) => [formatNumber(Number(value), lang, 3), ui.importance]}
             />
-            <Bar isAnimationActive={false} dataKey="value" fill={chartColors.brand} radius={[0, 2, 2, 0]} maxBarSize={14}>
+            <Bar isAnimationActive={false} dataKey="value" fill={chartColors.onTime} radius={[0, 2, 2, 0]} maxBarSize={14}>
               <LabelList dataKey="label" position="right" fill="var(--muted)" fontSize={10} />
             </Bar>
           </BarChart>

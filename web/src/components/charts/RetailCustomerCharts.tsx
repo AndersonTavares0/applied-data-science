@@ -2,9 +2,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ComposedChart,
   LabelList,
   Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -35,6 +35,8 @@ interface Props {
 export function CohortPlate({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
   const narrow = useNarrow()
+  const cohortLabel = (value: unknown) =>
+    lang === 'pt' ? `Mês ${value} após a compra` : `Month ${value} after first order`
   const data = p01Derived.cohort.map((row, index) => ({
     offset: row.month_offset,
     retention: row.retention_pct,
@@ -49,17 +51,46 @@ export function CohortPlate({ lang, copy, sourceLabel }: Props) {
     <ChartFrame copy={copy} sourceLabel={sourceLabel}>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.brand }} />
+          <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.onTime }} />
           {ui.retentionBars}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4" style={{ background: chartColors.accent }} />
+          <span className="h-0.5 w-4" style={{ background: chartColors.accentMark }} />
           {ui.eligibleLine}
         </span>
       </div>
-      <div className="h-[320px] w-full sm:h-[360px]">
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
-          <ComposedChart data={data} margin={{ top: 24, right: 8, bottom: 4, left: 0 }}>
+      <div className="h-[260px] w-full sm:h-[290px]">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 260 }}>
+          <BarChart data={data} margin={{ top: 24, right: 8, bottom: 12, left: 0 }}>
+            <CartesianGrid stroke={chartColors.grid} vertical={false} />
+            <XAxis dataKey="offset" tick={axisTickSmall} tickLine={false} axisLine={{ stroke: chartColors.rule }} hide />
+            <YAxis
+              tick={axisTickSmall}
+              tickLine={false}
+              axisLine={false}
+              width={44}
+              domain={[0, 0.6]}
+              ticks={[0, 0.2, 0.4, 0.6]}
+              tickFormatter={(value: number) => `${formatNumber(value, lang, 1)}%`}
+            />
+            <Tooltip
+              cursor={{ fill: 'var(--surface-2)' }}
+              contentStyle={tooltipStyle}
+              itemStyle={tooltipItemStyle}
+              labelStyle={tooltipLabelStyle}
+              labelFormatter={cohortLabel}
+              formatter={(value) => [formatPct(Number(value), lang, 2), ui.retention]}
+            />
+            <Bar isAnimationActive={false} dataKey="retention" fill={chartColors.onTime} radius={[2, 2, 0, 0]} maxBarSize={26}>
+              <LabelList dataKey="retentionLabel" position="top" fill="var(--muted)" fontSize={8.5} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      {/* Two scales, two charts: a second y-axis would invent a relation between them. */}
+      <div className="h-[130px] w-full">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 130 }}>
+          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
             <CartesianGrid stroke={chartColors.grid} vertical={false} />
             <XAxis
               dataKey="offset"
@@ -73,59 +104,33 @@ export function CohortPlate({ lang, copy, sourceLabel }: Props) {
                 fill: 'var(--muted)',
                 fontSize: 10,
               }}
+              height={34}
             />
             <YAxis
-              yAxisId="left"
               tick={axisTickSmall}
               tickLine={false}
               axisLine={false}
               width={44}
-              domain={[0, 0.6]}
-              ticks={[0, 0.2, 0.4, 0.6]}
-              tickFormatter={(value: number) => `${formatNumber(value, lang, 1)}%`}
-            />
-            <YAxis
-              yAxisId="right"
-              orientation="right"
-              tick={axisTickSmall}
-              tickLine={false}
-              axisLine={false}
-              width={48}
               domain={[0, 100000]}
               ticks={[0, 50000, 100000]}
               tickFormatter={(value: number) => `${formatNumber(value / 1000, lang, 0)}k`}
             />
             <Tooltip
-              cursor={{ fill: 'var(--surface-2)' }}
               contentStyle={tooltipStyle}
               itemStyle={tooltipItemStyle}
               labelStyle={tooltipLabelStyle}
-              labelFormatter={(value) =>
-                lang === 'pt' ? `Mês ${value} após a compra` : `Month ${value} after first order`
-              }
-              formatter={(value, name) => {
-                if (name === 'retention') return [formatPct(Number(value), lang, 2), ui.retention]
-                return [formatNumber(Number(value), lang), ui.eligible]
-              }}
+              labelFormatter={cohortLabel}
+              formatter={(value) => [formatNumber(Number(value), lang), ui.eligible]}
             />
-            <Bar isAnimationActive={false} yAxisId="left" dataKey="retention" fill={chartColors.brand} radius={[2, 2, 0, 0]} maxBarSize={26}>
-              <LabelList
-                dataKey="retentionLabel"
-                position="top"
-                fill="var(--muted)"
-                fontSize={8.5}
-              />
-            </Bar>
             <Line
-              yAxisId="right"
               type="monotone"
               dataKey="eligible"
-              stroke={chartColors.accent}
-              strokeWidth={1.5}
+              stroke={chartColors.accentMark}
+              strokeWidth={2}
               dot={false}
               isAnimationActive={false}
             />
-          </ComposedChart>
+          </LineChart>
         </ResponsiveContainer>
       </div>
     </ChartFrame>
@@ -150,7 +155,7 @@ function Lollipop({
   showLabel = true,
 }: LollipopShapeProps) {
   const cy = y + height / 2
-  const color = payload?.emphasis ? chartColors.accent : chartColors.brand
+  const color = payload?.emphasis ? chartColors.accentMark : chartColors.onTime
   return (
     <g>
       <line x1={x} x2={x + width} y1={cy} y2={cy} stroke={color} strokeWidth={1.5} />

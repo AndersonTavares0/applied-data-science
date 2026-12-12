@@ -23,6 +23,9 @@ interface Props {
   sourceLabel: string
 }
 
+// Recharts paints legend text in the series colour; text wears the text token.
+const legendInk = (value: string) => <span style={{ color: 'var(--ink-soft)' }}>{value}</span>
+
 /** "2017-10-01" -> "2017 Q4"; the mart's quarter starts are always the 1st of Jan/Apr/Jul/Oct. */
 const quarterLabel = (iso: string) => `${iso.slice(0, 4)} Q${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1}`
 
@@ -62,7 +65,7 @@ export function QuarterlyLanePlate({ lang, copy, sourceLabel }: Props) {
               labelStyle={tooltipLabelStyle}
               formatter={(value) => formatPct(Number(value), lang, 1)}
             />
-            <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+            <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendInk} />
             <Line
               isAnimationActive={false}
               dataKey="sp"
@@ -115,7 +118,7 @@ export function DestinationEpisodePlate({ lang, copy, sourceLabel }: Props) {
               labelStyle={tooltipLabelStyle}
               formatter={(value) => formatPct(Number(value), lang, 1)}
             />
-            <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+            <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendInk} />
             <Bar isAnimationActive={false} dataKey="reference" name={ui.reference} fill={chartColors.onTime} maxBarSize={14} />
             <Bar isAnimationActive={false} dataKey="episode" name={ui.episode} fill={chartColors.late} maxBarSize={14} />
           </BarChart>

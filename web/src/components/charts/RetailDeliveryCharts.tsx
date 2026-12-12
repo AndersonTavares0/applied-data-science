@@ -147,11 +147,11 @@ export function LateByStatePlate({ lang, copy, sourceLabel }: Props) {
     <ChartFrame copy={copy} sourceLabel={sourceLabel}>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.accent }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.accentMark }} />
           {lang === 'pt' ? 'São Paulo (maior mercado)' : 'São Paulo (largest market)'}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.brand }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
           {lang === 'pt' ? 'Outros estados' : 'Other states'}
         </span>
       </div>
@@ -203,7 +203,7 @@ export function LateByStatePlate({ lang, copy, sourceLabel }: Props) {
               {data.map((row) => (
                 <Cell
                   key={row.name}
-                  fill={row.name === 'SP' ? chartColors.accent : chartColors.brand}
+                  fill={row.name === 'SP' ? chartColors.accentMark : chartColors.onTime}
                 />
               ))}
               <LabelList
@@ -239,7 +239,7 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
     <ChartFrame copy={copy} sourceLabel={sourceLabel}>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.brand }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
           {ui.sameState}
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -295,7 +295,7 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
               {data.map((row) => (
                 <Cell
                   key={row.name}
-                  fill={row.intrastate ? chartColors.brand : chartColors.alt}
+                  fill={row.intrastate ? chartColors.onTime : chartColors.alt}
                 />
               ))}
               <LabelList
