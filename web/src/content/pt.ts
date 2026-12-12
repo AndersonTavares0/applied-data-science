@@ -123,6 +123,7 @@ export const pt: SiteContent = {
       },
       studies: {
         title: 'Estudos',
+        awaiting: 'Aguardando dados',
         all: 'Todos',
         search: 'Filtrar estudos',
         empty: 'Nenhum estudo encontrado.',
@@ -213,6 +214,19 @@ export const pt: SiteContent = {
         method: 'SQL · dbt · Python · bootstrap',
         tags: ['dentro do vendedor', 'bootstrap', 'post hoc', 'revisão'],
         cta: 'Ler o estudo',
+      },
+      {
+        slug: 'focus-vs-naive',
+        number: '05',
+        kind: 'Pré-registrado',
+        title: 'O Focus supera uma regra ingênua?',
+        question: 'A previsão de inflação do Focus, do Banco Central, supera uma regra que não precisa de pesquisa?',
+        headline: 'O Focus erra menos em todas as origens, mas nenhum teste resiste à correção.',
+        headlineNote:
+          'Vinte e quatro alvos anuais, duas referências ingênuas e a correção de Holm. O RMSE relativo vai de 0,48 a 0,96, e nenhum veredito atinge significância no resultado principal.',
+        method: 'Referências · Diebold-Mariano · Holm',
+        tags: ['pré-registrado', 'referência', 'baixo poder'],
+        cta: 'Ler o desenho do estudo',
       },
     ],
     work: {
@@ -859,6 +873,136 @@ export const pt: SiteContent = {
           note: 'mart_seller_route_quarter. Os trimestres de referência começam em 2017 T1.',
           description:
             'Gráfico de barras agrupadas para sete destinos. O Rio sobe de 4,3% para 28,5%, a Bahia de 9,4% para 18,5%, Santa Catarina de 4,7% para 16,2%, o Rio Grande do Sul de 2,7% para 13,0%, Minas Gerais de 2,7% para 9,1%, o Paraná de 1,9% para 8,4% e São Paulo de 4,0% para 5,9%.',
+        },
+      },
+    },
+    'focus-vs-naive': {
+      metaTitle: 'O Focus supera uma regra ingênua? — Anderson Tavares',
+      metaDescription:
+        'Placar pré-registrado da previsão de inflação do Focus, do Banco Central, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas com 24 alvos nenhuma diferença resiste à correção de Holm.',
+      kicker: 'Projeto 05 · O Focus supera uma regra ingênua?',
+      shortTitle: 'Focus vs. ingênuo',
+      title: 'O Focus supera uma regra ingênua?',
+      deck:
+        'O Banco Central publica a mediana das previsões de analistas de mercado para a inflação anual, a pesquisa Focus. Este estudo a avalia, ano a ano, contra duas regras que não precisam de pesquisa. As regras de avaliação foram fixadas antes de qualquer erro ser calculado.',
+      heroStats: [
+        { value: '24', label: 'anos-calendário avaliados', note: 'IPCA de 2002 a 2025, composto a partir da série mensal. 2000 e 2001 são uma análise de sensibilidade.' },
+        { value: '4', label: 'origens por ano', note: 'A mediana do Focus na primeira pesquisa em ou após 15 de janeiro, abril, julho e outubro.' },
+        { value: '8', label: 'testes, Holm a 0,05', note: 'Diebold-Mariano com correção para amostra pequena, por origem e referência. Nenhum rejeita no resultado principal.' },
+      ],
+      sectionLabels: {
+        question: 'A pergunta',
+        why: 'Por que importa',
+        data: 'Dados e escopo',
+        method: 'Método',
+        findings: 'O que os dados mostram',
+        implications: 'O que a resposta significaria',
+        limitations: 'Limitações',
+        reproduction: 'Reproduza',
+      },
+      tocTitle: 'Nesta página',
+      question: [
+        'A previsão do Focus para a inflação do ano-calendário prevê melhor do que uma regra que não precisa de pesquisa?',
+        'As duas regras são o IPCA dos últimos 12 meses publicado e o IPCA do ano-calendário anterior. Cada uma usa apenas informação pública na data da previsão.',
+      ],
+      why: [
+        'Uma pesquisa que não supera uma regra ingênua acrescenta custo sem acrescentar precisão. Uma que supera, com a mesma informação, faz uma afirmação que pode ser verificada.',
+        'É também o primeiro estudo deste site que testa uma previsão publicada, em vez de resultados de clientes. A resposta pode muito bem ser nenhuma diferença, e esta página foi escrita para que essa resposta conte.',
+      ],
+      data: [
+        'Alvo: IPCA do ano-calendário, composto a partir da série mensal (Banco Central, SGS 433), de 2002 a 2025. São 24 alvos.',
+        'Previsão: a mediana do Focus para o IPCA de cada ano-alvo, em quatro origens por ano: a primeira data de pesquisa em ou após 15 de janeiro, abril, julho e outubro. Uma previsão por alvo e origem.',
+        'Referências: o IPCA dos últimos 12 meses publicado antes da origem e o IPCA do ano-calendário anterior. Um valor conta como publicado na data de divulgação do IBGE.',
+        'O resultado principal começa em 2002. O painel da pesquisa era novo antes disso, e o início em 2002 vem de uma nota exploratória anterior; o relatório declara isso em vez de apresentá-lo como fixado de antemão.',
+      ],
+      method: {
+        intro: [
+          'Cada regra abaixo foi escrita antes de qualquer erro ser calculado. A especificação completa é a decisão 0010 do repositório.',
+        ],
+        steps: [
+          'Métricas por origem: RMSE, MAE, RMSE relativo (Focus dividido pela referência) e erro médio (previsto menos realizado).',
+          'Teste: Diebold-Mariano sobre as diferenças de erro quadrático, com a correção de Harvey-Leybourne-Newbold para amostra pequena. Um teste por origem e referência: oito no total.',
+          'Regra de decisão: o Focus é melhor somente se seu RMSE relativo for menor que 1 e o teste corrigido por Holm (família de oito, nível 0,05) rejeitar. Caso contrário, o relatório diz sem evidência de diferença. Diz que o Focus é pior somente se essa for a direção significativa.',
+          'Sensibilidades fixadas de antemão: sem 2015 e 2021, os dois grandes choques inflacionários; 2000 a 2025; baseCalculo = 1; e datas de divulgação aproximadas em todos os anos.',
+        ],
+      },
+      findings: {
+        intro: [
+          'O Focus tem o menor RMSE em todas as origens contra as duas referências. O RMSE relativo vai de 0,96 na origem de janeiro a 0,48 em outubro contra o IPCA do ano anterior. A diferença de erro aumenta ao longo do ano, o que é esperado quando as pesquisas mais tardias sabem mais.',
+          'Nenhum dos oito testes rejeita depois da correção de Holm. O mais forte é outubro contra o ano anterior: p bruto de 0,010 e 0,083 corrigido. Pela regra fixada de antemão, o veredito principal é sem evidência de diferença.',
+        ],
+        bullets: [
+          'O limite é a amostra, não o efeito. Com 24 alvos os testes têm pouco poder, então um ganho relativo grande ainda pode não rejeitar.',
+          'Sem 2015 e 2021, os dois grandes choques inflacionários, um dos oito testes passa da linha: outubro contra o ano anterior, Holm 0,049. Está reportado como sensibilidade. Foi definido pela regra, não depois, mas é um teste entre 32 no resultado principal e nas três sensibilidades.',
+          'Na origem de janeiro as duas referências são o mesmo número por construção: o último IPCA de 12 meses publicado é o de dezembro, que é o ano-calendário anterior. As duas linhas de janeiro são, portanto, idênticas.',
+          'O Focus tem viés para baixo em todas as origens no resultado principal: o erro médio fica entre cerca de -0,5 e -0,9 ponto percentual. É um fato descritivo, não um teste, e poucos anos o puxam: 2002, 2015 e 2021 são subprevisões grandes.',
+        ],
+        outro: [
+          'Em resumo: o Focus chega mais perto, e os dados ainda não separam isso do acaso com esta amostra.',
+        ],
+      },
+      implications: {
+        intro: [
+          'O que cada resposta autoriza foi decidido antes de a resposta existir, para que a leitura não seja escolhida depois.',
+        ],
+        items: [
+          {
+            title: 'Se o Focus não for melhor',
+            body: 'A pesquisa não acrescenta precisão mensurável sobre uma regra ingênua para estes horizontes. É uma afirmação só sobre precisão de previsão.',
+          },
+          {
+            title: 'Se o Focus for melhor',
+            body: 'O ganho está na previsão do ano-calendário contra estas duas referências. Não mostra que a previsão é não viesada, racional ou eficiente.',
+          },
+          {
+            title: 'De qualquer modo',
+            body: 'O Focus não é independente da política monetária. Suas expectativas alimentam as decisões do Banco Central, então superar uma regra ingênua não diz nada sobre se essas decisões estavam certas.',
+          },
+        ],
+      },
+      limitations: [
+        'Baixo poder. São 24 alvos anuais e quatro origens, portanto oito testes com correção de Holm. Um resultado de nenhuma diferença é um desfecho provável e legítimo, e será publicado como tal.',
+        'O início em 2002 é herdado de uma nota exploratória, não de uma hipótese fixada de antemão. O resultado principal diz isso, e 2000 a 2025 é reportado como sensibilidade.',
+        'O resultado principal usa baseCalculo = 0. O serviço não documenta o que este campo significa, então essa escolha não está verificada. baseCalculo = 1 é reportado ao lado.',
+        'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação, e a aproximação tem sensibilidade própria.',
+        'O Focus não é independente da política monetária. Suas expectativas alimentam as decisões do Banco Central, então superar uma regra ingênua não diz nada sobre racionalidade ou eficiência.',
+        'O teste de Holm é conservador com poucas observações, o que torna mais difícil declarar uma diferença real.',
+        'Fora do escopo desta versão: alvos mensais e as expectativas de Selic e câmbio.',
+      ],
+      reproduction: {
+        intro:
+          'Carregue os dados do Banco Central, construa o mart, exporte no contrato de entrada do script de avaliação e rode-o.',
+        commands: [
+          'uv run python tasks.py focus',
+          'uv run python tasks.py dbt-build',
+          'uv run python projects/05-focus-vs-naive/scripts/score.py INPUT.csv',
+          'uv run python tasks.py web-export',
+        ],
+        note:
+          'As colunas de entrada estão documentadas no módulo focus_score. O placar está versionado em projects/05-focus-vs-naive/reports/focus_scorecard.json. Os dados do Banco Central são abertos (ODbL) e não são versionados.',
+      },
+      charts: {
+        scorecard: {
+          title: 'O Focus contra duas referências ingênuas, por origem',
+          subtitle:
+            'Raiz do erro quadrático médio em pontos percentuais, e RMSE relativo. Abaixo de 1 significa que o Focus foi mais preciso que a referência.',
+          note: 'Resultado principal: 24 alvos, 2002 a 2025, baseCalculo 0. O veredito é corrigido por Holm nos oito testes e o p mostrado é o corrigido.',
+          description:
+            'Tabela com uma linha por origem: RMSE do Focus, os dois RMSE das referências, RMSE relativo contra cada referência e o veredito corrigido por Holm com o seu p. O RMSE relativo é menor que 1 em todas as linhas, e todo veredito é sem evidência de diferença.',
+        },
+        sensitivities: {
+          title: 'Sensibilidades fixadas de antemão',
+          subtitle: 'Os mesmos oito testes sob três escolhas alternativas. Ficam ao lado do resultado principal e não o substituem.',
+          note: 'Um dos 24 testes nos três cenários passa da linha de Holm. A quarta sensibilidade, datas de divulgação aproximadas em todos os anos, ainda não foi implementada.',
+          description:
+            'Tabela com uma linha por cenário: número de alvos, faixa do RMSE relativo, quantos dos oito testes o Focus é melhor, e o menor p de Holm com a sua origem e referência.',
+        },
+        errors: {
+          title: 'Erro de previsão por ano-alvo, uma linha por origem',
+          subtitle: 'IPCA previsto menos realizado, em pontos percentuais. Um ponto acima de zero é uma superprevisão.',
+          note: 'Amostra principal, baseCalculo 0. Zero é a linha de referência.',
+          description:
+            'Gráfico de linhas do erro de previsão por ano-alvo, de 2002 a 2025, uma linha por origem, com linha de referência em zero. Os maiores erros são as subprevisões de 2002, 2015 e 2021, sobretudo na origem de janeiro.',
         },
       },
     },

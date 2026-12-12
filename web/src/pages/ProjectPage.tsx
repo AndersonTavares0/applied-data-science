@@ -56,12 +56,14 @@ import RetailCharts from '../components/charts/bundles/RetailBundle'
 import ModelCharts from '../components/charts/bundles/ModelBundle'
 import VoiceCharts from '../components/charts/bundles/VoiceBundle'
 import RouteCharts from '../components/charts/bundles/RouteBundle'
+import FocusCharts from '../components/charts/bundles/FocusBundle'
 
 const bundles: Record<Slug, typeof RetailCharts> = {
   'retail-analytics': RetailCharts,
   'late-delivery': ModelCharts,
   'voice-of-customer': VoiceCharts,
   'route-or-period': RouteCharts,
+  'focus-vs-naive': FocusCharts,
 }
 
 function ChartGrid({

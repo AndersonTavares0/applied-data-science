@@ -29,6 +29,7 @@ OUT = REPO / "web" / "src" / "data"
 P02 = REPO / "projects" / "02-late-delivery" / "reports"
 P03 = REPO / "projects" / "03-voice-of-customer" / "reports"
 P04 = REPO / "projects" / "04-route-or-period" / "reports"
+P05 = REPO / "projects" / "05-focus-vs-naive" / "reports"
 
 
 def read(conn, sql: str) -> list[dict]:
@@ -218,11 +219,78 @@ def p04() -> dict:
     return json.loads((P04 / "route_vs_period.json").read_text(encoding="utf-8"))
 
 
+_ORIGINS = ("jan", "apr", "jul", "oct")
+_VERDICT = {
+    "Focus is better": "focus_better",
+    "no evidence of a difference": "no_evidence_of_difference",
+    "Focus is worse": "focus_worse",
+}
+
+
+def p05(conn) -> dict:
+    """The scorecard artifact, reshaped for the page, plus per-year errors from the mart."""
+    report = json.loads((P05 / "focus_scorecard.json").read_text(encoding="utf-8"))
+    cells = report["headline"]["cells"]
+
+    def cell(origin: str, bench: str) -> dict:
+        return next(c for c in cells if c["origin"] == origin and c["benchmark"] == bench)
+
+    origins = []
+    for o in _ORIGINS:
+        a, b = cell(o, "bench_last12m"), cell(o, "bench_prev_year")
+        origins.append(
+            {
+                "origin": o,
+                "focus_rmse": a["focus"]["rmse"],
+                "bench_last12m_rmse": a["bench"]["rmse"],
+                "bench_prev_year_rmse": b["bench"]["rmse"],
+                "rel_rmse_last12m": a["relative_rmse"],
+                "rel_rmse_prev_year": b["relative_rmse"],
+                "holm_p_last12m": a["holm_p"],
+                "holm_p_prev_year": b["holm_p"],
+                "verdict_last12m": _VERDICT[a["verdict"]],
+                "verdict_prev_year": _VERDICT[b["verdict"]],
+            }
+        )
+    sensitivities = []
+    for name, sens in report["sensitivities"].items():
+        sc = sens["cells"]
+        low = min(sc, key=lambda c: c["holm_p"])
+        sensitivities.append(
+            {
+                "name": name,
+                "n_years": len(sens["years"]),
+                "cells_better": sum(c["verdict"] == "Focus is better" for c in sc),
+                "cells_worse": sum(c["verdict"] == "Focus is worse" for c in sc),
+                "rel_rmse_min": min(c["relative_rmse"] for c in sc),
+                "rel_rmse_max": max(c["relative_rmse"] for c in sc),
+                "min_holm_p": low["holm_p"],
+                "min_holm_origin": low["origin"],
+                "min_holm_benchmark": low["benchmark"],
+            }
+        )
+    errors = read(
+        conn,
+        """
+        select target_year,
+               case origin_month
+                 when 1 then 'jan' when 4 then 'apr' when 7 then 'jul' else 'oct'
+               end as origin,
+               round(focus_error, 4) as error
+        from analytics_marts.fct_ipca_forecast_vs_actual
+        where base_calculo = 0 and in_headline_window and focus_error is not null
+        order by target_year, origin_month
+        """,
+    )
+    return {"origins": origins, "errors": errors, "sensitivities": sensitivities}
+
+
 def main() -> int:
     settings = get_settings()
     engine = build_engine(settings)
     with engine.connect() as conn:
         write("p01.json", p01(conn))
+        write("p05.json", p05(conn))
     write("p02.json", p02())
     write("p03.json", p03())
     write("p04.json", p04())

@@ -95,6 +95,20 @@ const routes = [
     lang: 'pt-BR',
   },
   {
+    path: 'projects/focus-vs-naive',
+    title: 'Does the Focus Survey Beat a Naive Rule? — Anderson Tavares',
+    description:
+      'A pre-registered scorecard for the Banco Central do Brasil Focus inflation forecast against two naive benchmarks. The scoring rules are fixed; the results are pending.',
+    lang: 'en',
+  },
+  {
+    path: 'pt/projects/focus-vs-naive',
+    title: 'O Focus supera uma regra ingênua? — Anderson Tavares',
+    description:
+      'Um placar pré-registrado da previsão de inflação do Focus, do Banco Central do Brasil, contra duas referências ingênuas. As regras de avaliação estão fixadas; os resultados estão pendentes.',
+    lang: 'pt-BR',
+  },
+  {
     path: 'about',
     title: 'About Anderson Tavares — Applied Data Science',
     description:
