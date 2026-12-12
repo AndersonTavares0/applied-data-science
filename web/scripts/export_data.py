@@ -273,7 +273,9 @@ def p05(conn) -> dict:
         conn,
         """
         select target_year,
-               case origin_month when 1 then 'jan' when 4 then 'apr' when 7 then 'jul' else 'oct' end as origin,
+               case origin_month
+                 when 1 then 'jan' when 4 then 'apr' when 7 then 'jul' else 'oct'
+               end as origin,
                round(focus_error, 4) as error
         from analytics_marts.fct_ipca_forecast_vs_actual
         where base_calculo = 0 and in_headline_window and focus_error is not null
