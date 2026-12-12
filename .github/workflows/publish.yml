@@ -30,6 +30,25 @@ jobs:
   build-deploy:
     name: build + publish
     runs-on: ubuntu-latest
+    # An empty throwaway database: `dbt docs generate` needs a connection to compile,
+    # but with --empty-catalog it reads no data. It only draws the lineage.
+    services:
+      db:
+        image: postgres:18 # same major as docker-compose.yml
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio # throwaway service container, not a secret
+          POSTGRES_DB: docs_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U portfolio -d docs_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: docs_ci
     steps:
       - uses: actions/checkout@v7
 
@@ -47,6 +66,24 @@ jobs:
       - name: Build
         working-directory: web
         run: npm run build
+
+      # The dbt documentation (model descriptions, tests and lineage of all projects) is
+      # served beside the site at /applied-data-science/dbt-docs/. No data, only metadata.
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Generate dbt docs
+        run: |
+          uv python install
+          uv sync --locked
+          uv run dbt docs generate --empty-catalog \
+            --project-dir projects/01-retail-analytics/dbt_project \
+            --profiles-dir projects/01-retail-analytics/dbt_project \
+            --target-path "$PWD/dbt-docs-out"
+          mkdir -p web/dist/dbt-docs
+          cp dbt-docs-out/index.html dbt-docs-out/manifest.json dbt-docs-out/catalog.json web/dist/dbt-docs/
 
       # The build copies index.html to 404.html so BrowserRouter deep links work
       # on GitHub Pages. `publish_dir` is the Vite output, not the repo root.
