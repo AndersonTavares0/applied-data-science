@@ -27,6 +27,32 @@ In practice, this means:
 - Do **not** redistribute the dataset inside this repository — the download
   script fetches it from its original home instead.
 
+### Banco Central do Brasil
+
+Used by Project 05 (Focus expectations and SGS series). Source:
+<https://dadosabertos.bcb.gov.br/>. Licence: Open Data Commons Open Database License
+(ODbL 1.0, <https://opendatacommons.org/licenses/odbl/1-0/>). Notice:
+
+> Contains information from Banco Central do Brasil (Expectativas de Mercado, SGS),
+> made available under the ODbL.
+
+The data are downloaded on demand and not redistributed here. See
+[decision 0012](decisions/0012-open-data-licences-and-attribution.md).
+
+### CVM (Comissão de Valores Mobiliários)
+
+Used by Project 06 (DFP financial statements and the company registry). Source:
+<https://dados.cvm.gov.br>. Licence: Open Data Commons Open Database License
+(ODbL 1.0, <https://opendatacommons.org/licenses/odbl/1-0/>). Notice:
+
+> Contains information from CVM, made available under the ODbL.
+
+The data are downloaded on demand and not redistributed here. See
+[decision 0012](decisions/0012-open-data-licences-and-attribution.md).
+
+Not verified: the licences of the IBGE release calendar (used for release dates in
+Project 05) and of IBGE SIDRA. Neither is stated here until it has been read.
+
 ## Tooling
 
 - [dbt](https://www.getdbt.com/) — data transformation and testing
