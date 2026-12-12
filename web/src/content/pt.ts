@@ -99,9 +99,9 @@ export const pt: SiteContent = {
     dashboard: {
       heading: 'Estudos de dados que você pode conferir, rodar de novo e questionar.',
       lead:
-        'Cada estudo traz a pergunta, os números, o pipeline por trás deles e o que os dados não dizem. A primeira coleção segue um marketplace, o Olist.',
+        'Cada estudo traz a pergunta, os números, o pipeline por trás deles e o que os dados não dizem. Duas coleções até agora: um marketplace (Olist) e afirmações testadas sobre dados públicos brasileiros.',
       kpis: {
-        studies: { label: 'Estudos publicados', note: 'Coleção Olist, com mais por vir' },
+        studies: { label: 'Estudos publicados', note: 'Duas coleções: Olist e afirmações testadas' },
         orders: { label: 'Pedidos analisados', note: 'Set 2016 a out 2018, nove tabelas' },
         lane: { label: 'Atraso de São Paulo → Rio', note: 'contra {value}% de São Paulo → São Paulo' },
         recall: { label: 'Atrasos nos 10% de maior risco', note: '{value}× a taxa de base. Veredito: não está pronto para produção' },
@@ -282,7 +282,7 @@ export const pt: SiteContent = {
     closing: {
       heading: 'Medir é a parte fácil. Decidir o que o número significa é o trabalho.',
       body:
-        'Se você está contratando para posições de analista ou cientista de dados, o método e as ressalvas são a parte que eu mais gostaria de discutir.',
+        'Se você está contratando para engenharia de dados ou análise de dados, o pipeline, os testes e as ressalvas são a parte que eu mais gostaria de discutir.',
       cta: 'Sobre e contato',
     },
   },
@@ -1011,11 +1011,11 @@ export const pt: SiteContent = {
             'Tabela com uma linha por cenário: número de alvos, faixa do RMSE relativo, quantos dos oito testes o Focus é melhor, e o menor p de Holm com a sua origem e referência.',
         },
         errors: {
-          title: 'Erro de previsão por ano-alvo, uma linha por origem',
+          title: 'Erro de previsão por ano-alvo, um painel por origem',
           subtitle: 'IPCA previsto menos realizado, em pontos percentuais. Um ponto acima de zero é uma superprevisão.',
           note: 'Amostra principal, baseCalculo 0. Zero é a linha de referência.',
           description:
-            'Gráfico de linhas do erro de previsão por ano-alvo, de 2002 a 2025, uma linha por origem, com linha de referência em zero. Os maiores erros são as subprevisões de 2002, 2015 e 2021, sobretudo na origem de janeiro.',
+            'Quatro gráficos de barras pequenos do erro de previsão por ano-alvo, de 2002 a 2025, um por origem, na mesma escala e com linha de referência em zero. Os maiores erros são as subprevisões de 2002, 2015 e 2021, sobretudo na origem de janeiro.',
         },
       },
     },
@@ -1152,13 +1152,13 @@ export const pt: SiteContent = {
   about: {
     metaTitle: 'Sobre — Anderson Tavares',
     metaDescription:
-      'Analista de dados com SQL, dbt e Python. Dados de marketplace e operações, pipelines reproduzíveis e análises escritas que declaram suas limitações.',
+      'Estudante de ciência de dados, com foco em engenharia de dados. SQL, dbt e Python, pipelines reproduzíveis com modelos testados e análises escritas que declaram suas limitações.',
     title: 'Anderson Tavares',
     intro: [
-      'Analista de dados. Trabalho com SQL como primeira língua, modelo dados com dbt e escrevo a análise de modo que alguém que não escreve SQL consiga acompanhar o argumento e reconferir os números.',
+      'Estudante de ciência de dados, com foco em engenharia de dados. Trabalho com SQL como primeira língua, modelo dados com dbt e escrevo a análise de modo que alguém que não escreve SQL consiga acompanhar o argumento e reconferir os números.',
       'A maior parte do meu trabalho é com dados de marketplace e de operações, onde a parte difícil é decidir o que um número significa. Os quatro estudos aqui são um conjunto de dados e quatro perguntas diferentes: medição, previsão, texto e um teste da primeira resposta.',
     ],
-    lookingFor: 'Em busca de posições de analista de dados ou cientista de dados.',
+    lookingFor: 'Em busca de estágio em engenharia de dados. Também vagas de analista de dados.',
     toolsHeading: 'Com o que eu trabalho',
     tools: [
       { area: 'Consulta e modelagem', items: 'PostgreSQL, dbt, SQL avançado (funções de janela, CTEs), modelagem dimensional' },
@@ -1197,7 +1197,7 @@ export const pt: SiteContent = {
       'O código é MIT. O conjunto Olist é CC BY-NC-SA 4.0, não comercial, e não é redistribuído aqui. Todos os números publicados são agregados dos marts testados; nenhum texto bruto de avaliação é reproduzido.',
   },
   footer: {
-    line: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados. Primeira coleção: operações de e-commerce Olist.',
+    line: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados. Duas coleções: operações de e-commerce Olist e afirmações testadas sobre dados públicos brasileiros.',
     source: 'Fonte e reprodução',
     licence: 'Código MIT · Dados CC BY-NC-SA 4.0',
     note: 'Site estático. Sem rastreamento, sem cookies, sem analytics.',
