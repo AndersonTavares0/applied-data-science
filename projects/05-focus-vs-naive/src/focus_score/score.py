@@ -1,0 +1,128 @@
+"""Scoring rules of decision 0010, as pure functions (no network, no database).
+
+Input contract (one row per target year, origin and `base_calculo`):
+
+    target_year     int    calendar year being forecast
+    origin          str    "jan" | "apr" | "jul" | "oct"
+    focus_forecast  float  Focus median for the year, percent
+    bench_last12m   float  last published 12-month IPCA before the origin
+    bench_prev_year float  previous calendar year's IPCA
+    realised        float  calendar-year IPCA compounded from SGS 433
+    base_calculo    int    0 (headline) or 1 (sensitivity)
+
+Errors are `forecast - realised`, in percentage points (docs/metrics.md).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ORIGINS = ("jan", "apr", "jul", "oct")
+BENCHMARKS = ("bench_last12m", "bench_prev_year")
+ALPHA = 0.05
+HEADLINE_YEARS = range(2002, 2026)
+
+
+def errors(df: pd.DataFrame, column: str) -> pd.Series:
+    """Forecast minus realised; positive means the forecast was too high."""
+    return df[column] - df["realised"]
+
+
+def metrics(err: np.ndarray) -> dict[str, float]:
+    err = np.asarray(err, dtype=float)
+    return {
+        "rmse": float(np.sqrt(np.mean(err**2))),
+        "mae": float(np.mean(np.abs(err))),
+        "mean_error": float(np.mean(err)),
+    }
+
+
+def dm_hln(e_focus: np.ndarray, e_bench: np.ndarray, lag: int | None = None) -> dict:
+    """Diebold-Mariano on squared-error differentials, HLN-corrected.
+
+    d_t = e_focus^2 - e_bench^2, so a negative statistic favours Focus.
+    Variance: Bartlett-weighted HAC with `lag` autocovariances, default
+    floor(n^(1/3)). Why not the textbook h-1 lags: each target year is forecast
+    once per origin, so the series is not overlapping and h = 1; but inflation
+    shocks persist across years, so some serial correlation in d_t is plausible
+    and a small data-driven lag is cheap insurance. The HLN factor uses h = 1,
+    sqrt((n-1)/n), and the p-value comes from t(n-1), two-sided.
+    """
+    d = np.asarray(e_focus, dtype=float) ** 2 - np.asarray(e_bench, dtype=float) ** 2
+    n = len(d)
+    if n < 3:
+        raise ValueError("need at least 3 targets for a DM test")
+    lag = int(np.floor(n ** (1 / 3))) if lag is None else lag
+    dc = d - d.mean()
+    gamma = [float(dc[k:] @ dc[: n - k]) / n for k in range(lag + 1)]
+    lrv = gamma[0] + 2 * sum((1 - k / (lag + 1)) * gamma[k] for k in range(1, lag + 1))
+    if lrv <= 1e-15:  # identical (or constant) differential: nothing to test
+        return {"n": n, "lag": lag, "dm": None, "hln": None, "p_value": 1.0}
+    dm = float(d.mean() / np.sqrt(lrv / n))
+    hln = dm * np.sqrt((n - 1) / n)
+    p = float(2 * stats.t.sf(abs(hln), df=n - 1))
+    return {"n": n, "lag": lag, "dm": dm, "hln": float(hln), "p_value": p}
+
+
+def holm(p_values: list[float]) -> list[float]:
+    """Holm step-down adjusted p-values, returned in the input order."""
+    m = len(p_values)
+    order = np.argsort(p_values)
+    adj = [0.0] * m
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (m - rank) * p_values[i])
+        adj[i] = min(1.0, running)
+    return adj
+
+
+def verdict(rel_rmse: float, adj_p: float, alpha: float = ALPHA) -> str:
+    """Decision rule: only a ratio below 1 AND a rejection counts as evidence."""
+    if adj_p < alpha:
+        if rel_rmse < 1:
+            return "Focus is better"
+        if rel_rmse > 1:
+            return "Focus is worse"
+    return "no evidence of a difference"
+
+
+def scorecard(df: pd.DataFrame, base_calculo: int = 0, years=HEADLINE_YEARS, drop_years=()) -> dict:
+    """Score one configuration: 4 origins x 2 benchmarks, Holm across the 8 tests."""
+    keep = set(years) - set(drop_years)
+    sub = df[(df["base_calculo"] == base_calculo) & df["target_year"].isin(keep)]
+    cells = []
+    for origin in ORIGINS:
+        o = sub[sub["origin"] == origin].sort_values("target_year")
+        if o.empty:
+            continue
+        ef = errors(o, "focus_forecast").to_numpy()
+        for bench in BENCHMARKS:
+            eb = errors(o, bench).to_numpy()
+            mf, mb = metrics(ef), metrics(eb)
+            cells.append(
+                {
+                    "origin": origin,
+                    "benchmark": bench,
+                    "focus": mf,
+                    "bench": mb,
+                    "relative_rmse": mf["rmse"] / mb["rmse"] if mb["rmse"] else None,
+                    "test": dm_hln(ef, eb),
+                }
+            )
+    adj = holm([c["test"]["p_value"] for c in cells])
+    for c, a in zip(cells, adj, strict=True):
+        c["holm_p"] = a
+        rel = c["relative_rmse"]
+        c["verdict"] = verdict(rel if rel is not None else 1.0, a)
+    return {"base_calculo": base_calculo, "years": sorted(keep), "cells": cells}
+
+
+def sensitivities(df: pd.DataFrame) -> dict[str, dict]:
+    """The sensitivities fixed in decision 0010 that need only this input."""
+    return {
+        "without_2015_2021": scorecard(df, drop_years=(2015, 2021)),
+        "years_2000_2025": scorecard(df, years=range(2000, 2026)),
+        "base_calculo_1": scorecard(df, base_calculo=1),
+    }
