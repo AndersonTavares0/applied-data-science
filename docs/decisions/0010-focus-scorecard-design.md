@@ -49,6 +49,22 @@ unless that direction is the one that is significant.
 **Out of scope for the first release.** Monthly targets and the Selic and exchange-rate
 expectations.
 
+## Details fixed during implementation (before the first result was read)
+
+- **Variance of the Diebold-Mariano statistic.** Bartlett-weighted HAC with
+  `floor(n^(1/3))` lags (2 at n = 24). Each target is forecast once per origin, so the
+  horizon is 1 and the textbook `h - 1 = 0` lags would ignore the serial correlation that
+  persistent inflation shocks can produce. The HLN factor uses h = 1 and the p-value comes
+  from t(n - 1), two-sided.
+- **Mart grain.** `fct_ipca_forecast_vs_actual` carries both `baseCalculo` values
+  (grain: target year x origin x `baseCalculo`) so the sensitivity needs no rebuild.
+  `baseCalculo = 1` only exists from 2014.
+- **January origin.** On the first survey date on or after 15 January the last published
+  12-month IPCA is December's, which equals the previous calendar year's IPCA. The two
+  benchmarks coincide at that origin by construction.
+- **Not implemented.** The "release dates approximated for every year" sensitivity needs
+  the benchmark recomputed in the mart.
+
 ## What it costs
 
 - **Low power.** 24 targets per origin. A "no evidence of a difference" at twelve
