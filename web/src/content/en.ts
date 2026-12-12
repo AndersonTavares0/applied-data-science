@@ -99,9 +99,9 @@ export const en: SiteContent = {
     dashboard: {
       heading: 'Data studies you can check, rerun and question.',
       lead:
-        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. The first collection follows one marketplace, Olist.',
+        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. Two collections so far: one marketplace (Olist) and tested claims on Brazilian public data.',
       kpis: {
-        studies: { label: 'Studies published', note: 'Olist collection, more to come' },
+        studies: { label: 'Studies published', note: 'Two collections: Olist, and tested claims' },
         orders: { label: 'Orders analysed', note: 'Sep 2016 to Oct 2018, nine tables' },
         lane: { label: 'Late on São Paulo → Rio', note: 'against {value}% on São Paulo → São Paulo' },
         recall: { label: 'Late orders in the riskiest 10%', note: '{value}× the base rate. Verdict: not deployment-ready' },
@@ -282,7 +282,7 @@ export const en: SiteContent = {
     closing: {
       heading: 'The measurement is the easy part. Deciding what it means is the work.',
       body:
-        'If you are hiring for data analyst or data scientist work, the method and the caveats are the part I would most like to discuss.',
+        'If you are hiring for data engineering or data analyst work, the pipeline, the tests and the caveats are the part I would most like to discuss.',
       cta: 'About and contact',
     },
   },
@@ -1015,11 +1015,11 @@ export const en: SiteContent = {
             'Table with one row per scenario: number of targets, range of relative RMSE, number of the eight tests where Focus is better, and the lowest Holm p-value with its origin and benchmark.',
         },
         errors: {
-          title: 'Forecast error by target year, one line per origin',
+          title: 'Forecast error by target year, one panel per origin',
           subtitle: 'Forecast minus realised IPCA in percentage points. A point above zero is an over-forecast.',
           note: 'Headline sample, baseCalculo 0. Zero is the reference line.',
           description:
-            'Line chart of forecast error by target year from 2002 to 2025, one line per origin, with a zero reference line. The largest misses are the under-forecasts of 2002, 2015 and 2021, mostly at the January origin.',
+            'Four small bar charts of forecast error by target year from 2002 to 2025, one per origin, on the same scale with a zero reference line. The largest misses are the under-forecasts of 2002, 2015 and 2021, mostly at the January origin.',
         },
       },
     },
@@ -1156,13 +1156,13 @@ export const en: SiteContent = {
   about: {
     metaTitle: 'About — Anderson Tavares',
     metaDescription:
-      'Data analyst working in SQL, dbt and Python. Marketplace and operations data, reproducible pipelines, and written analysis that states its limitations.',
+      'Data science student aiming at data engineering. SQL, dbt and Python, reproducible pipelines with tested models, and written analysis that states its limitations.',
     title: 'Anderson Tavares',
     intro: [
-      'Data analyst. I work in SQL as a first language, model data with dbt, and write the analysis so someone who does not write SQL can follow the argument and recheck the numbers.',
+      'Data science student, aiming at data engineering. I work in SQL as a first language, model data with dbt, and write the analysis so someone who does not write SQL can follow the argument and recheck the numbers.',
       'Most of my work is on marketplace and operations data, where the hard part is deciding what a number means. The four studies here are one dataset and four different questions: measurement, prediction, text and a test of the first answer.',
     ],
-    lookingFor: 'Looking for data analyst or data scientist roles.',
+    lookingFor: 'Looking for data engineering internships. Data analyst roles too.',
     toolsHeading: 'What I work with',
     tools: [
       { area: 'Querying and modelling', items: 'PostgreSQL, dbt, advanced SQL (window functions, CTEs), dimensional modelling' },
@@ -1201,7 +1201,7 @@ export const en: SiteContent = {
       'Code is MIT. The Olist dataset is CC BY-NC-SA 4.0, non-commercial, and is not redistributed here. All published numbers are aggregates from the tested marts; no raw review text is reproduced.',
   },
   footer: {
-    line: 'Applied Data Science — Reproducible Studies in Data Science. First collection: Olist e-commerce operations.',
+    line: 'Applied Data Science — Reproducible Studies in Data Science. Two collections: Olist e-commerce operations and tested claims on Brazilian public data.',
     source: 'Source and reproduction',
     licence: 'Code MIT · Data CC BY-NC-SA 4.0',
     note: 'Built as a static site. No tracking, no cookies, no analytics.',
