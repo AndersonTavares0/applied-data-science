@@ -87,7 +87,7 @@ export function RevenueMonthlyPlate({ lang, copy, sourceLabel }: Props) {
               {data.map((row) => (
                 <Cell
                   key={row.label}
-                  fill={row.isPeak ? chartColors.accent : chartColors.brand}
+                  fill={row.isPeak ? chartColors.accentMark : chartColors.onTime}
                 />
               ))}
             </Bar>
@@ -95,12 +95,12 @@ export function RevenueMonthlyPlate({ lang, copy, sourceLabel }: Props) {
               x={data.find((row) => row.isPeak)?.label}
               y={peak.revenue_brl / 1_000_000}
               r={3.5}
-              fill={chartColors.accent}
+              fill={chartColors.accentMark}
               stroke="var(--surface)"
               label={{
                 value: `Black Friday · ${formatMillions(peak.revenue_brl, lang)}`,
                 position: 'top',
-                fill: chartColors.accent,
+                fill: 'var(--ink-soft)',
                 fontSize: 11,
                 fontWeight: 600,
               }}
@@ -171,7 +171,7 @@ export function CategoryRevenuePlate({ lang, copy, sourceLabel }: Props) {
                 `${ui.orders} ${formatNumber(Number(item?.payload?.orders ?? 0), lang)} · ${ui.avgItem} ${formatBrl(Number(item?.payload?.avgPrice ?? 0), lang)}`,
               ]}
             />
-            <Bar isAnimationActive={false} dataKey="revenue" fill={chartColors.brand} radius={[0, 2, 2, 0]} maxBarSize={18}>
+            <Bar isAnimationActive={false} dataKey="revenue" fill={chartColors.onTime} radius={[0, 2, 2, 0]} maxBarSize={18}>
               <LabelList
                 dataKey="annotation"
                 position="right"

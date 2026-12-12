@@ -21,6 +21,7 @@
     --chart-late: #d97706;
     --chart-non-delivery: #808d9a;
     --chart-alt: #454f5b;
+    --chart-accent: #a34a08;
     color-scheme: light;
   }
 
@@ -38,10 +39,11 @@
     --late: #ffb454;
     --danger: #f08a7d;
     --grid: #1d242c;
-    --chart-on-time: #9aa8ff;
-    --chart-late: #ffb454;
+    --chart-on-time: #7886f0;
+    --chart-late: #d98a1f;
     --chart-non-delivery: #7a8794;
     --chart-alt: #cdd5de;
+    --chart-accent: #d98a1f;
     color-scheme: dark;
   }
 

@@ -239,7 +239,7 @@ export function CoherencePlate({ lang, copy, sourceLabel }: Props) {
           {ui.seed0}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.accent }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.accentMark }} />
           {ui.seedMean}
         </span>
       </div>
@@ -281,7 +281,7 @@ export function CoherencePlate({ lang, copy, sourceLabel }: Props) {
             />
             <ReferenceLine
               x={6}
-              stroke={chartColors.late}
+              stroke={chartColors.muted}
               strokeDasharray="4 3"
               label={{
                 value: 'k=6',
@@ -302,10 +302,10 @@ export function CoherencePlate({ lang, copy, sourceLabel }: Props) {
             <Line
               type="monotone"
               dataKey="mean"
-              stroke={chartColors.accent}
+              stroke={chartColors.accentMark}
               strokeWidth={2}
               strokeDasharray="5 3"
-              dot={{ r: 3.5, fill: chartColors.accent, stroke: 'var(--surface)' }}
+              dot={{ r: 3.5, fill: chartColors.accentMark, stroke: 'var(--surface)' }}
               activeDot={{ r: 5 }}
               isAnimationActive={false}
             />
