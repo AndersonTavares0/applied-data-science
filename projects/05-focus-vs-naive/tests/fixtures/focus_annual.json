@@ -1,0 +1,4 @@
+[
+  {"Indicador":"IPCA","IndicadorDetalhe":null,"Data":"2018-01-22","DataReferencia":"2018","Media":3.9,"Mediana":4.0,"DesvioPadrao":0.2,"Minimo":3.5,"Maximo":4.5,"numeroRespondentes":100,"baseCalculo":0},
+  {"Indicador":"IPCA","IndicadorDetalhe":null,"Data":"2018-01-22","DataReferencia":"2018","Media":3.9,"Mediana":4.1,"DesvioPadrao":0.2,"Minimo":null,"Maximo":null,"numeroRespondentes":null,"baseCalculo":1}
+]

@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: focus_raw
+    description: >
+      Open data from the Banco Central (Focus survey, SGS) and IBGE (release
+      calendar), loaded verbatim by `projects/05-focus-vs-naive/scripts/collect_and_load.py`.
+      Every column is TEXT. Source data are ODbL; see the Project 05 README.
+    schema: raw
+    tables:
+      - name: focus_annual
+        description: "Focus annual IPCA expectations: one row per survey date, target year and baseCalculo."
+      - name: focus_monthly
+        description: "Focus monthly IPCA expectations: one row per survey date, target month and baseCalculo."
+      - name: sgs_433
+        description: "SGS series 433, monthly IPCA in percent. Values are strings such as '0.62'."
+      - name: ibge_calendar_9256
+        description: "IBGE release calendar for product 9256 (IPCA), from 2017 onwards."
