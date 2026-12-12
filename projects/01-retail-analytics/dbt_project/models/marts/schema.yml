@@ -331,3 +331,101 @@ models:
           - not_null
       - name: order_value
         description: "Payment total at checkout. NULL for the one order with no payment row."
+
+  - name: dim_ipca_release
+    description: >
+      One row per IPCA month with its realised value, the date it became public and the
+      12-month compounded rate ending in that month. Release dates come from the IBGE
+      calendar from 2017; earlier ones are approximated as day 10 of the following month
+      and flagged.
+    columns:
+      - name: reference_month
+        description: "Primary key. First day of the IPCA month."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sgs_ipca')
+                field: reference_month
+      - name: ipca_pct
+        description: "Monthly IPCA in percent."
+        data_tests: [not_null]
+      - name: release_date
+        description: "Date the figure was published (or approximated, see release_is_approximate)."
+        data_tests: [not_null]
+      - name: release_is_approximate
+        description: "True when the release date is the day-10 approximation, not the IBGE calendar."
+        data_tests: [not_null]
+      - name: ipca_12m_pct
+        description: "IPCA compounded over the 12 months ending here; null without a full window."
+
+  - name: fct_ipca_forecast_vs_actual
+    description: >
+      One row per target year x origin (Jan/Apr/Jul/Oct) x baseCalculo: the Focus median
+      for the year, the realised IPCA, and two naive benchmarks (last published 12-month
+      IPCA; previous calendar year's IPCA) built only from figures released before the
+      origin date. Errors are forecast minus realised. baseCalculo is kept as a column;
+      its meaning is not verified. Only closed years (12 months of SGS data) appear.
+    columns:
+      - name: forecast_key
+        description: "Primary key: target year, origin month and baseCalculo joined with '|'."
+        data_tests: [unique, not_null]
+      - name: target_year
+        description: "Calendar year being forecast."
+        data_tests: [not_null]
+      - name: origin_month
+        description: "Month of the forecast origin."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 4, 7, 10]
+                quote: false
+      - name: base_calculo
+        description: "Source field baseCalculo, meaning not verified. Observed values: 0 and 1."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: origin_date
+        description: "First Focus survey date on or after the 15th of the origin month."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_focus_annual')
+                field: survey_date
+      - name: focus_median_pct
+        description: "Focus median expected IPCA for the target year, in percent."
+        data_tests: [not_null]
+      - name: realised_pct
+        description: "Realised calendar-year IPCA, compounded from SGS 433."
+        data_tests: [not_null]
+      - name: bench_last12m_pct
+        description: "12-month IPCA of the latest month released before the origin."
+      - name: bench_last12m_ref_month
+        description: "IPCA month used by the last-12-month benchmark."
+      - name: bench_last12m_release_date
+        description: "Release date of that month (approximate when the flag says so)."
+      - name: bench_last12m_release_approx
+        description: "True when that release date is approximated."
+      - name: bench_prev_year_pct
+        description: "Previous calendar year's IPCA; null if December was not yet released at the origin."
+      - name: bench_prev_year_ref_month
+        description: "December of the previous year, the month that closes the benchmark."
+      - name: bench_prev_year_release_date
+        description: "Release date of that December figure."
+      - name: bench_prev_year_release_approx
+        description: "True when that release date is approximated."
+      - name: focus_error
+        description: "Focus median minus realised, in percentage points."
+      - name: bench_last12m_error
+        description: "Last-12-month benchmark minus realised."
+      - name: bench_prev_year_error
+        description: "Previous-year benchmark minus realised."
+      - name: in_headline_window
+        description: "True for target years 2002-2025, the window fixed in decision 0010."
+        data_tests: [not_null]
