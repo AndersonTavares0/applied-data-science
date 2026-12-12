@@ -1,0 +1,7 @@
+review_id,order_id,review_score,review_comment_title,review_comment_message,review_creation_date,review_answer_timestamp
+synthetic-review-01,synthetic-order-01,5,,,2017-10-10 00:00:00,2017-10-11 09:00:00
+synthetic-review-02,synthetic-order-02,1,,Synthetic complaint text: late.,2017-12-01 00:00:00,2017-12-02 10:00:00
+synthetic-review-03,synthetic-order-03,4,Synthetic title,Synthetic praise text.,2017-12-21 00:00:00,2017-12-22 10:00:00
+synthetic-review-04,synthetic-order-06,2,,,2018-03-13 00:00:00,2018-03-14 10:00:00
+synthetic-review-05,synthetic-order-06,5,,Synthetic updated opinion.,2018-03-20 00:00:00,2018-03-21 10:00:00
+synthetic-review-06,synthetic-order-08,2,,,2018-02-15 00:00:00,2018-02-16 10:00:00

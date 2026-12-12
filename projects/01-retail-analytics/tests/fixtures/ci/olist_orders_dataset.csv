@@ -1,0 +1,9 @@
+order_id,customer_id,order_status,order_purchase_timestamp,order_approved_at,order_delivered_carrier_date,order_delivered_customer_date,order_estimated_delivery_date
+synthetic-order-01,synthetic-cust-01,delivered,2017-10-02 10:00:00,2017-10-02 10:30:00,2017-10-04 09:00:00,2017-10-09 14:00:00,2017-10-18 00:00:00
+synthetic-order-02,synthetic-cust-02,delivered,2017-11-05 09:00:00,2017-11-05 09:20:00,2017-11-07 10:00:00,2017-11-30 16:00:00,2017-11-22 00:00:00
+synthetic-order-03,synthetic-cust-03,delivered,2017-12-10 12:00:00,2017-12-10 12:15:00,2017-12-12 08:00:00,2017-12-20 11:00:00,2017-12-28 00:00:00
+synthetic-order-04,synthetic-cust-04,delivered,2018-01-15 15:00:00,2018-01-15 15:10:00,2018-01-17 09:00:00,2018-01-24 10:00:00,2018-02-05 00:00:00
+synthetic-order-05,synthetic-cust-05,canceled,2018-02-01 08:00:00,,,,2018-02-20 00:00:00
+synthetic-order-06,synthetic-cust-06,delivered,2018-03-03 13:00:00,2018-03-03 13:30:00,2018-03-05 10:00:00,2018-03-12 12:00:00,2018-03-25 00:00:00
+synthetic-order-07,synthetic-cust-07,shipped,2018-04-02 11:00:00,2018-04-02 11:20:00,2018-04-04 09:00:00,,2018-04-20 00:00:00
+synthetic-order-08,synthetic-cust-08,delivered,2018-01-20 17:00:00,2018-01-20 17:30:00,2018-01-22 09:00:00,2018-02-14 10:00:00,2018-02-08 00:00:00

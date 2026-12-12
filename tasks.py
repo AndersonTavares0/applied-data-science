@@ -209,6 +209,41 @@ def task_dbt_docs() -> None:
     )
 
 
+# Projects 05 and 06 read raw tables (Focus, SGS, IBGE, CVM) that the Olist fixture does not
+# provide, so the fixture build leaves them and everything downstream out, unit tests included
+# (dbt reads the columns of the real relations, which do not exist here). See docs/ci-fixture.md.
+CI_EXCLUDE = [
+    f"{model}+"
+    for model in (
+        "stg_cvm_companies",
+        "stg_cvm_statement_lines",
+        "stg_focus_annual",
+        "stg_focus_monthly",
+        "stg_sgs_ipca",
+        "stg_ibge_ipca_release",
+    )
+]
+CI_FIXTURE = PROJECT / "tests" / "fixtures" / "ci"
+
+
+def task_dbt_ci() -> None:
+    """Load the synthetic fixture into `raw`, then `dbt build` + `dbt docs generate`.
+
+    DESTRUCTIVE: the loader replaces the `raw` tables. It refuses to run unless
+    POSTGRES_DB ends in `_ci`, so it cannot overwrite the real `olist` database.
+    """
+    database = os.environ.get("POSTGRES_DB", "")
+    if not database.endswith("_ci"):
+        raise SystemExit(
+            f"[REFUSED] dbt-ci replaces the raw tables; POSTGRES_DB={database!r} does not end in "
+            "'_ci'. Point it at a throwaway database (see docs/ci-fixture.md)."
+        )
+    dbt = ["--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
+    run([sys.executable, str(SCRIPTS / "load_raw.py"), "--source", str(CI_FIXTURE)])
+    run(["dbt", "build", *dbt, "--exclude", *CI_EXCLUDE])
+    run(["dbt", "docs", "generate", *dbt, "--exclude", *CI_EXCLUDE])
+
+
 def task_test() -> None:
     """Run the Python test suite."""
     run(["pytest"])
@@ -346,6 +381,7 @@ TASKS: dict[str, tuple[str, object]] = {
     "focus": ("Collect Focus/SGS/IBGE data and load it into `raw`", task_focus),
     "cvm": ("Download CVM DFP + registry and load them into `raw`", task_cvm),
     "dbt-build": ("Build and test all dbt models", task_dbt_build),
+    "dbt-ci": ("Build + test dbt on the synthetic fixture (needs a *_ci database)", task_dbt_ci),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
     "test": ("Run the Python test suite", task_test),
     "lint": ("Check lint + formatting", task_lint),
