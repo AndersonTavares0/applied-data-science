@@ -176,6 +176,38 @@ cannot say why those two quarters were late.
 
 ---
 
+## Forecast error (Project 05)
+
+**Definition.** For one target and one origin, the error is `forecast - realised`, in
+percentage points of annual IPCA. A positive mean error means the forecast was too high
+on average. RMSE is the square root of the mean squared error, MAE the mean absolute
+error, and relative RMSE is the Focus RMSE divided by the benchmark's. A ratio below 1
+means Focus was closer.
+
+**The target is calendar-year IPCA compounded from the monthly series (SGS 433)**, not
+the figure quoted in a press release, so every number reproduces from the source.
+
+**One forecast per target and origin.** The origin is the first survey date on or after
+the 15th of January, April, July or October. Neighbouring survey dates for the same
+target are near duplicates, so using all of them would inflate the sample size without
+adding information. The effective sample is the number of scored years.
+
+**A benchmark may use only what was published before the origin.** A monthly value counts
+as published on its IBGE release date. Before 2017 that date is approximated as the 10th
+of the following month and the approximation is flagged wherever it matters.
+
+**The test is Diebold-Mariano with the Harvey-Leybourne-Newbold correction, with Holm
+across the eight tests.** The rules, the scored years and the sensitivities are in
+`docs/decisions/0010-focus-scorecard-design.md`, written before any error was computed.
+
+**Which panel value is used is not verified.** `baseCalculo` has no description in the
+service metadata. The default value is used and the other is reported as a sensitivity.
+
+**It does not show why a forecast is better or worse.** Beating a naive rule is not
+evidence of rationality or of information efficiency.
+
+---
+
 ## Review score
 
 **Definition.** `review_score`, an integer 1–5, left by the customer.

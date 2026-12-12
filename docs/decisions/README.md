@@ -38,6 +38,7 @@ anything older than the last change.
 | [0007](0007-temporal-holdout-and-feature-allow-list.md) | The late-delivery model is judged on a temporal holdout with a feature allow-list | Accepted |
 | [0008](0008-review-corpus-and-topic-model.md) | Complaints, not all reviews, and a compositional topic comparison | Accepted |
 | [0009](0009-a-route-effect-must-survive-seller-and-period.md) | A route effect must survive a within-seller, within-period comparison | Accepted |
+| [0010](0010-focus-scorecard-design.md) | The Focus scorecard is specified before it is scored | Accepted |
 
 ## Format
 
