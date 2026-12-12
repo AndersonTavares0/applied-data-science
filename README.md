@@ -170,6 +170,7 @@ tasks.py                        the analysis entry point
 | [Architecture](docs/architecture.md) | how the pieces fit, and why they are separated |
 | [Metrics](docs/metrics.md) | what every published number means — and does not mean |
 | [Data dictionary](docs/data-dictionary.md) | every table and column, with grain and caveats |
+| [dbt docs](https://AndersonTavares0.github.io/applied-data-science/dbt-docs/) | the model lineage, descriptions and tests of every project (metadata only, no data) |
 | [Decisions](docs/decisions/) | the evidence behind each methodological choice |
 | [Contributing](docs/CONTRIBUTING.md) | the workflow, and what a complete change looks like |
 
