@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { projectOrder } from '../content'
+import { collectionConfig } from '../content'
+import type { CollectionSlug } from '../content/types'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 
-export function CollectionPage() {
+export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const { lang, t, path, project } = useLang()
-  const collection = t.collection
+  const collection = t.collections[slug]
+  const config = collectionConfig[slug]
   useSeo(collection.metaTitle, collection.metaDescription, lang)
 
   return (
@@ -35,7 +37,7 @@ export function CollectionPage() {
             <p className="mt-6 max-w-prose text-lg leading-relaxed text-ink-soft">{collection.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link to={project('retail-analytics')}>
+                <Link to={project(config.primary)}>
                   {collection.cta.primary}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -82,12 +84,12 @@ export function CollectionPage() {
               <h2 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[2.4rem]">
                 {collection.studiesHeading}
               </h2>
-              <Badge variant="outline">01–03</Badge>
+              <Badge variant="outline">{collection.studiesRange}</Badge>
             </div>
             <p className="mt-3 text-[0.98rem] leading-relaxed text-ink-soft">{collection.studiesIntro}</p>
           </div>
-          <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-7">
-            {projectOrder.map((slug) => {
+          <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-7">
+            {config.studies.map((slug) => {
               const study = t.home.projects.find((item) => item.slug === slug)
               if (!study) return null
               return (

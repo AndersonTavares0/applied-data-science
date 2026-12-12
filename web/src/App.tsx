@@ -27,8 +27,10 @@ export function App() {
             <Route path="pt" element={<HomePage />} />
             <Route path="projects/:slug" element={projectPage} />
             <Route path="pt/projects/:slug" element={projectPage} />
-            <Route path="collections/olist" element={<CollectionPage />} />
-            <Route path="pt/collections/olist" element={<CollectionPage />} />
+            <Route path="collections/olist" element={<CollectionPage slug="olist" />} />
+            <Route path="pt/collections/olist" element={<CollectionPage slug="olist" />} />
+            <Route path="collections/tested-claims" element={<CollectionPage slug="tested-claims" />} />
+            <Route path="pt/collections/tested-claims" element={<CollectionPage slug="tested-claims" />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="pt/about" element={<AboutPage />} />
             <Route path="projects" element={<Navigate to="/#projects" replace />} />
