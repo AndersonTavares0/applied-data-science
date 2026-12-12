@@ -73,6 +73,22 @@ the test.
 coverage defined, by group) is published. Attrition is reported by group, because a company
 that leaves the sample is not a neutral event.
 
+## Details fixed during implementation (before any real figure was computed)
+
+- **Stratified sensitivity.** The mean of the within-stratum median differences (high minus
+  low) over baseline-coverage quartiles, weighted by stratum size. A stratum counts only if
+  each group has at least 2 companies. It is bootstrapped within each stratum and group and
+  permuted within strata.
+- **Bootstrap.** Companies are resampled within each leverage group, so group sizes stay fixed.
+- **Permutation p-value.** Two-sided, with add-one smoothing.
+- **Ties at tercile cuts.** Ties go to the extreme groups.
+- **Attrition table.** Terciles are cut on companies present in both years, so a company that
+  later drops out still has a group. The test uses terciles cut on the panel.
+- **Placebo.** A significant placebo sets the headline as not reportable and leaves the
+  verdict text unchanged.
+- **Other sensitivities.** The 2023 and individual-statement versions rebuild their own panel
+  and recompute their own cut points.
+
 ## What it costs
 
 - **Survivorship.** A company that was delisted, restructured or stopped filing between 2020
