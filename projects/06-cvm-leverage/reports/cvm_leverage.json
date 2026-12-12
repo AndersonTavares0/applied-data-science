@@ -1,0 +1,120 @@
+{
+  "start_year": 2020,
+  "end_year": 2025,
+  "panel_companies": 235,
+  "attrition": {
+    "steps": {
+      "non_financial_with_filing": 373,
+      "both_years_present": 247,
+      "coverage_defined_both_years": 235,
+      "leverage_defined_panel": 235
+    },
+    "by_group": {
+      "low": {
+        "both_years_present": 83,
+        "coverage_defined_both_years": 77,
+        "leverage_defined_panel": 77
+      },
+      "middle": {
+        "both_years_present": 82,
+        "coverage_defined_both_years": 79,
+        "leverage_defined_panel": 79
+      },
+      "high": {
+        "both_years_present": 82,
+        "coverage_defined_both_years": 79,
+        "leverage_defined_panel": 79
+      },
+      "no_leverage": {
+        "both_years_present": 0,
+        "coverage_defined_both_years": 0,
+        "leverage_defined_panel": 0
+      }
+    }
+  },
+  "headline": {
+    "n_high": 78,
+    "n_low": 79,
+    "n_strata_used": 1,
+    "median_high": -0.09123301705663428,
+    "median_low": -0.5310129697423592,
+    "difference": 0.43977995268572495,
+    "ci_low": -0.627644586756194,
+    "ci_high": 1.455581176693261,
+    "p_value": 0.10597880423915217,
+    "n_middle_unused": 78,
+    "verdict": "no evidence of a difference",
+    "reportable": true
+  },
+  "placebo": {
+    "n_high": 160,
+    "n_low": 74,
+    "n_strata_used": 1,
+    "median_high": -0.004518038724929896,
+    "median_low": -0.3008303212776126,
+    "difference": 0.2963122825526827,
+    "ci_low": -0.370641765693344,
+    "ci_high": 0.9077539406866225,
+    "p_value": 0.19556088782243553,
+    "significant": false
+  },
+  "sensitivities": {
+    "quartiles": {
+      "n_high": 59,
+      "n_low": 59,
+      "n_strata_used": 1,
+      "median_high": -0.10533099214509356,
+      "median_low": -0.9111078469019102,
+      "difference": 0.8057768547568167,
+      "ci_low": -0.7700793764688829,
+      "ci_high": 1.7898680922826484,
+      "p_value": 0.01759648070385923,
+      "n_middle_unused": 117,
+      "verdict": "no evidence of a difference",
+      "panel_companies": 235
+    },
+    "end_year_2023": {
+      "n_high": 85,
+      "n_low": 85,
+      "n_strata_used": 1,
+      "median_high": -0.2338452631002712,
+      "median_low": -0.50636988834668,
+      "difference": 0.27252462524640875,
+      "ci_low": -0.8077654767676778,
+      "ci_high": 1.1105993390307582,
+      "p_value": 0.3225354929014197,
+      "n_middle_unused": 84,
+      "verdict": "no evidence of a difference",
+      "panel_companies": 254
+    },
+    "individual_statements": {
+      "n_high": 121,
+      "n_low": 121,
+      "n_strata_used": 1,
+      "median_high": -0.14868346800588972,
+      "median_low": -0.12362347472228286,
+      "difference": -0.025059993283606866,
+      "ci_low": -0.7138515452193406,
+      "ci_high": 1.0123319839771077,
+      "p_value": 0.9478104379124175,
+      "n_middle_unused": 121,
+      "verdict": "no evidence of a difference",
+      "panel_companies": 363
+    },
+    "stratified_baseline_coverage": {
+      "n_high": 78,
+      "n_low": 79,
+      "n_strata_used": 4,
+      "median_high": -0.09123301705663428,
+      "median_low": -0.5310129697423592,
+      "difference": -0.3706817734578429,
+      "ci_low": -1.6101206040990532,
+      "ci_high": 0.6159914168933112,
+      "p_value": 0.5158968206358728,
+      "n_middle_unused": 78,
+      "verdict": "no evidence of a difference",
+      "panel_companies": 235
+    }
+  },
+  "stratified_aggregation": "mean of within-stratum median differences (high minus low) over baseline-coverage quartiles, weighted by stratum size; strata need 2+ companies per group"
+}
