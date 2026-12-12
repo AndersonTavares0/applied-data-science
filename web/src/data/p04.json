@@ -1,0 +1,196 @@
+{
+ "origin": "SP",
+ "episode": [
+  "2017-10-01",
+  "2018-01-01"
+ ],
+ "reference_start": "2017-01-01",
+ "min_orders": 10,
+ "episode_is_post_hoc": true,
+ "overall": {
+  "sellers": 182,
+  "gap_pp": 9.44,
+  "ci_low_pp": 7.88,
+  "ci_high_pp": 10.97,
+  "weighted_gap_pp": 10.15
+ },
+ "in_episode": {
+  "sellers": 69,
+  "gap_pp": 21.36,
+  "ci_low_pp": 18.29,
+  "ci_high_pp": 24.28,
+  "weighted_gap_pp": 22.86
+ },
+ "outside_episode": {
+  "sellers": 108,
+  "gap_pp": 0.67,
+  "ci_low_pp": -0.38,
+  "ci_high_pp": 1.82,
+  "weighted_gap_pp": 0.58
+ },
+ "quarterly": [
+  {
+   "purchase_quarter": "2016-10-01",
+   "customer_state": "RJ",
+   "delivered_orders": 18,
+   "late_orders": 0,
+   "late_pct": 0.0
+  },
+  {
+   "purchase_quarter": "2016-10-01",
+   "customer_state": "SP",
+   "delivered_orders": 59,
+   "late_orders": 1,
+   "late_pct": 1.69
+  },
+  {
+   "purchase_quarter": "2017-01-01",
+   "customer_state": "RJ",
+   "delivered_orders": 417,
+   "late_orders": 18,
+   "late_pct": 4.32
+  },
+  {
+   "purchase_quarter": "2017-01-01",
+   "customer_state": "SP",
+   "delivered_orders": 1267,
+   "late_orders": 32,
+   "late_pct": 2.53
+  },
+  {
+   "purchase_quarter": "2017-04-01",
+   "customer_state": "RJ",
+   "delivered_orders": 783,
+   "late_orders": 31,
+   "late_pct": 3.96
+  },
+  {
+   "purchase_quarter": "2017-04-01",
+   "customer_state": "SP",
+   "delivered_orders": 2566,
+   "late_orders": 125,
+   "late_pct": 4.87
+  },
+  {
+   "purchase_quarter": "2017-07-01",
+   "customer_state": "RJ",
+   "delivered_orders": 1138,
+   "late_orders": 42,
+   "late_pct": 3.69
+  },
+  {
+   "purchase_quarter": "2017-07-01",
+   "customer_state": "SP",
+   "delivered_orders": 3576,
+   "late_orders": 87,
+   "late_pct": 2.43
+  },
+  {
+   "purchase_quarter": "2017-10-01",
+   "customer_state": "RJ",
+   "delivered_orders": 1617,
+   "late_orders": 405,
+   "late_pct": 25.05
+  },
+  {
+   "purchase_quarter": "2017-10-01",
+   "customer_state": "SP",
+   "delivered_orders": 5182,
+   "late_orders": 259,
+   "late_pct": 5.0
+  },
+  {
+   "purchase_quarter": "2018-01-01",
+   "customer_state": "RJ",
+   "delivered_orders": 1711,
+   "late_orders": 542,
+   "late_pct": 31.68
+  },
+  {
+   "purchase_quarter": "2018-01-01",
+   "customer_state": "SP",
+   "delivered_orders": 6419,
+   "late_orders": 421,
+   "late_pct": 6.56
+  },
+  {
+   "purchase_quarter": "2018-04-01",
+   "customer_state": "RJ",
+   "delivered_orders": 1535,
+   "late_orders": 82,
+   "late_pct": 5.34
+  },
+  {
+   "purchase_quarter": "2018-04-01",
+   "customer_state": "SP",
+   "delivered_orders": 6783,
+   "late_orders": 159,
+   "late_pct": 2.34
+  },
+  {
+   "purchase_quarter": "2018-07-01",
+   "customer_state": "RJ",
+   "delivered_orders": 830,
+   "late_orders": 27,
+   "late_pct": 3.25
+  },
+  {
+   "purchase_quarter": "2018-07-01",
+   "customer_state": "SP",
+   "delivered_orders": 4461,
+   "late_orders": 341,
+   "late_pct": 7.64
+  }
+ ],
+ "destinations": [
+  {
+   "customer_state": "SP",
+   "episode_orders": 11601,
+   "episode_late_pct": 5.86,
+   "reference_orders": 18653,
+   "reference_late_pct": 3.99
+  },
+  {
+   "customer_state": "RJ",
+   "episode_orders": 3328,
+   "episode_late_pct": 28.46,
+   "reference_orders": 4703,
+   "reference_late_pct": 4.25
+  },
+  {
+   "customer_state": "MG",
+   "episode_orders": 3028,
+   "episode_late_pct": 9.15,
+   "reference_orders": 4280,
+   "reference_late_pct": 2.69
+  },
+  {
+   "customer_state": "RS",
+   "episode_orders": 1376,
+   "episode_late_pct": 13.01,
+   "reference_orders": 2154,
+   "reference_late_pct": 2.74
+  },
+  {
+   "customer_state": "PR",
+   "episode_orders": 1229,
+   "episode_late_pct": 8.38,
+   "reference_orders": 1840,
+   "reference_late_pct": 1.9
+  },
+  {
+   "customer_state": "SC",
+   "episode_orders": 987,
+   "episode_late_pct": 16.21,
+   "reference_orders": 1313,
+   "reference_late_pct": 4.72
+  },
+  {
+   "customer_state": "BA",
+   "episode_orders": 906,
+   "episode_late_pct": 18.54,
+   "reference_orders": 1369,
+   "reference_late_pct": 9.42
+  }
+ ]
+}

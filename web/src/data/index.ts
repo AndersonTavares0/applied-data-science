@@ -1,6 +1,7 @@
 import p01Json from './p01.json'
 import p02Json from './p02.json'
 import p03Json from './p03.json'
+import p04Json from './p04.json'
 import type { Lang } from '../content/types'
 
 export interface P01Data {
@@ -306,9 +307,43 @@ export interface P03Data {
   }
 }
 
+export interface P04Gap {
+  sellers: number
+  gap_pp: number
+  ci_low_pp: number
+  ci_high_pp: number
+  weighted_gap_pp: number
+}
+
+export interface P04Data {
+  origin: string
+  episode: [string, string]
+  reference_start: string
+  min_orders: number
+  episode_is_post_hoc: boolean
+  overall: P04Gap
+  in_episode: P04Gap
+  outside_episode: P04Gap
+  quarterly: {
+    purchase_quarter: string
+    customer_state: string
+    delivered_orders: number
+    late_orders: number
+    late_pct: number
+  }[]
+  destinations: {
+    customer_state: string
+    episode_orders: number
+    episode_late_pct: number
+    reference_orders: number
+    reference_late_pct: number
+  }[]
+}
+
 export const p01 = p01Json as unknown as P01Data
 export const p02 = p02Json as unknown as P02Data
 export const p03 = p03Json as unknown as P03Data
+export const p04 = p04Json as unknown as P04Data
 
 export const p01Derived = {
   // The committed chart excludes the launch and partial edge months; the API

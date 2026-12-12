@@ -201,6 +201,19 @@ export const pt: SiteContent = {
         tags: ['LDA', 'composicional', 'seleção', 'auditoria'],
         cta: 'Ler o estudo de caso',
       },
+      {
+        slug: 'route-or-period',
+        number: '04',
+        kind: 'Testado',
+        title: 'O atraso é da rota ou do período?',
+        question: 'O atraso acompanha a rota São Paulo→Rio ou o calendário?',
+        headline: 'Entre os mesmos vendedores a diferença é de +21,4 pp em dois trimestres e +0,7 pp fora deles.',
+        headlineNote:
+          'Um episódio, não um efeito permanente da rota. A janela foi escolhida depois de ver os dados, e o conjunto não diz o que aconteceu.',
+        method: 'SQL · dbt · Python · bootstrap',
+        tags: ['dentro do vendedor', 'bootstrap', 'post hoc', 'revisão'],
+        cta: 'Ler o estudo',
+      },
     ],
     work: {
       heading: 'Como eu trabalho',
@@ -724,6 +737,128 @@ export const pt: SiteContent = {
           note: 'review_scope.json. Um maior peso abaixo de 0,5 significa que nenhum tema domina; a entropia normalizada média é 0,522 em escala 0–1. A atribuição dura é uma simplificação, e ela é mensurável.',
           description:
             'Barras de estatísticas: 22,7% das reclamações têm o maior peso abaixo de 0,5, 7,5% abaixo de 0,4, e 31,7% têm um segundo tópico em 0,3 ou mais. A entropia normalizada média é 0,522 em uma escala de 0 a 1.',
+        },
+      },
+    },
+    'route-or-period': {
+      metaTitle: 'O atraso é da rota ou do período? — Anderson Tavares',
+      metaDescription:
+        'Entre os mesmos vendedores, São Paulo→Rio atrasa 21 pontos a mais no 4º tri de 2017 e 1º de 2018, e não atrasa mais que São Paulo→São Paulo nos outros trimestres: um episódio, não um efeito permanente da rota.',
+      kicker: 'Projeto 04 · O atraso é da rota ou do período?',
+      shortTitle: 'Rota ou período',
+      title: 'O atraso é da rota ou do período?',
+      deck:
+        'Os projetos 01 a 03 localizaram o atraso no corredor São Paulo→Rio. Este estudo testa essa afirmação contra as duas coisas que um número agregado esconde: qual vendedor enviou e quando.',
+      heroStats: [
+        { value: '+9,4 pp', label: 'diferença no mesmo vendedor, todos os trimestres', note: 'São Paulo→Rio menos São Paulo→São Paulo, 182 vendedores, intervalo de 95% de 7,9 a 11,0.' },
+        { value: '+21,4 pp', label: 'dentro do 4º tri 2017 ao 1º tri 2018', note: '69 vendedores, intervalo de 18,3 a 24,3. A janela foi escolhida depois de ver a série.' },
+        { value: '+0,7 pp', label: 'fora dessa janela', note: '108 vendedores, intervalo de −0,4 a 1,8. A diferença não se distingue de zero.' },
+      ],
+      sectionLabels: {
+        question: 'A pergunta',
+        why: 'Por que importa',
+        data: 'Dados e escopo',
+        method: 'Método',
+        findings: 'O que os dados mostram',
+        implications: 'O que eu faria',
+        limitations: 'Limitações',
+        reproduction: 'Reproduza',
+      },
+      tocTitle: 'Nesta página',
+      question: [
+        'Os estudos anteriores dizem que o atraso se concentra em São Paulo→Rio: 14,17% das entregas atrasadas contra 4,66% em São Paulo→São Paulo. É um número agregado sobre 25 meses e sobre todos os vendedores que enviam por essas rotas.',
+        'Duas histórias diferentes produzem esse número. Em uma, a rota é lenta e continua lenta. Na outra, mudam os vendedores ou o calendário. A pergunta é qual delas os dados sustentam.',
+      ],
+      why: [
+        'Corrigir a causa errada custa dinheiro e não muda nada. Renegociar uma transportadora para uma rota permanentemente lenta e absorver uma interrupção pontual são decisões diferentes.',
+        'Também testa uma conclusão minha. Uma afirmação que publiquei deve poder falhar.',
+      ],
+      data: [
+        'A tabela é a mart_seller_route_quarter: pedidos entregues e atrasados por vendedor, estado de destino e trimestre da compra, para pedidos atendidos por um único vendedor. Pedidos com itens de vários vendedores não têm um vendedor a quem atribuir o atraso e ficam de fora.',
+        'A análise usa vendedores de São Paulo, que enviam tanto para São Paulo quanto para o Rio. Nesses pedidos a diferença agregada é 14,25% contra 4,70%, próxima dos 14,17% e 4,66% do Projeto 01, que cobre todo pedido com um único estado de vendedor.',
+        'Os trimestres são pela data da compra. 2016 tem poucos pedidos para dar uma taxa e fica fora do período de referência.',
+      ],
+      method: {
+        intro: ['Duas comparações, cada uma removendo uma explicação.'],
+        steps: [
+          'Dentro do vendedor. Para cada vendedor de São Paulo com ao menos 10 pedidos entregues em cada estado, calcula-se a taxa de atraso no Rio menos a própria taxa em São Paulo. A média das diferenças conta um vendedor uma vez.',
+          'O intervalo é um bootstrap percentil que reamostra vendedores, 2.000 sorteios, porque pedidos do mesmo vendedor não são independentes.',
+          'Dentro do período. Repete-se a diferença dentro do vendedor para pedidos comprados entre o 4º tri de 2017 e o 1º de 2018 e para o restante, e compara-se cada destino consigo mesmo nos dois períodos.',
+          'A janela foi escolhida depois de ler a série trimestral, então a divisão é descritiva e está marcada assim em todo o texto.',
+        ],
+      },
+      findings: {
+        intro: [
+          'Somando todos os trimestres, os mesmos vendedores atrasam 9,4 pontos a mais no Rio do que em São Paulo. É uma diferença real e sobrevive à comparação por vendedor, então a mistura de vendedores sozinha não a explica.',
+        ],
+        bullets: [
+          'A diferença não é uniforme. Dentro do 4º tri 2017 ao 1º tri 2018 ela é de 21,4 pontos. Fora, é de 0,7 ponto, com intervalo de −0,4 a 1,8.',
+          'Fora da janela, São Paulo→Rio atrasa 4,3% e São Paulo→São Paulo 4,0%. A rota não é mais lenta nesses trimestres.',
+          'Dentro da janela, a parcela atrasada de São Paulo→Rio foi de 25,0% no 4º tri de 2017 e 31,7% no 1º de 2018, e voltou a 5,3% no 2º de 2018.',
+        ],
+        outro: [
+          'Outros destinos também atrasaram nos mesmos trimestres: Minas Gerais 9,1% contra 2,7%, Rio Grande do Sul 13,0% contra 2,7%, Santa Catarina 16,2% contra 4,7%. O Rio foi o pior, com 28,5% contra 4,3%, então foi o mais atingido e não o único.',
+        ],
+      },
+      implications: {
+        intro: ['Os dados apontam para um período, com o Rio como pior caso. Não dizem o que aconteceu.'],
+        items: [
+          {
+            title: 'Não tratar a rota como permanentemente ruim',
+            body: 'Uma mudança permanente na rota São Paulo→Rio atacaria algo que, fora de dois trimestres, não mostra diferença em relação a São Paulo→São Paulo.',
+          },
+          {
+            title: 'Investigar o que mudou nesses dois trimestres',
+            body: 'Volume de alta temporada, uma interrupção de transportadora ou um evento regional caberiam. Separá-los exige volume de encomendas, identidade da transportadora e um registro de incidentes, que este conjunto não traz.',
+          },
+          {
+            title: 'Monitorar por rota e por trimestre',
+            body: 'Uma taxa de atraso agregada escondeu um episódio por 25 meses. Uma taxa por rota e por trimestre o teria mostrado enquanto acontecia.',
+          },
+        ],
+      },
+      limitations: [
+        'A janela do episódio foi escolhida depois de ver os dados, então a divisão dentro e fora dela é descritiva, não um teste de hipótese definida antes.',
+        'Só pedidos de um único vendedor entram, e cada vendedor precisa de ao menos 10 pedidos entregues em cada estado. 69 vendedores qualificam dentro da janela e 108 fora, entre 182 no total.',
+        'Os dados não trazem transportadora, volume de encomendas nem registro de eventos. Localizam o episódio e não o explicam.',
+        'A comparação é de vendedores de São Paulo enviando para o Rio e para São Paulo. Não diz nada sobre outras origens.',
+        'Isso revisa os projetos 01 a 03, que liam a rota como o achado. Os números agregados deles continuam corretos; a leitura como efeito permanente da rota não se sustenta.',
+      ],
+      reproduction: {
+        intro:
+          'Um script lê a mart testada e escreve um relatório pequeno com todos os números desta página. É determinístico dado o seed.',
+        commands: [
+          'uv run python tasks.py db-up',
+          'uv run python tasks.py data',
+          'uv run python tasks.py load',
+          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py route',
+          'uv run pytest',
+        ],
+        note:
+          'route escreve projects/04-route-or-period/reports/route_vs_period.json. Só agregados são escritos; nenhum identificador de pedido ou vendedor sai do banco.',
+      },
+      charts: {
+        quarterly: {
+          title: 'São Paulo→Rio atrasou em dois trimestres, não nos demais',
+          subtitle: 'Parcela dos pedidos entregues que chegou atrasada, por trimestre da compra, para vendedores de São Paulo',
+          note: 'mart_seller_route_quarter. 2016 foi omitido por ter poucos pedidos. A faixa sombreada é o episódio, escolhido depois de ler a série.',
+          description:
+            'Gráfico de linhas por trimestre da compra, de 2017 T1 a 2018 T3. São Paulo→Rio fica entre 3,3% e 5,3% em todos os trimestres, exceto 2017 T4 com 25,0% e 2018 T1 com 31,7%. São Paulo→São Paulo fica entre 2,3% e 7,6%.',
+        },
+        gap: {
+          title: 'Os mesmos vendedores atrasam mais no Rio só dentro do episódio',
+          subtitle: 'Diferença por vendedor na taxa de atraso, São Paulo→Rio menos São Paulo→São Paulo, com intervalo de 95%',
+          note: 'Bootstrap sobre vendedores, 2.000 sorteios. Cada vendedor conta uma vez. A divisão pelo episódio é post hoc.',
+          description:
+            'Gráfico de ponto e barra de erro. Todos os trimestres: mais 9,4 pontos, intervalo de 7,9 a 11,0. Dentro do episódio: mais 21,4, intervalo de 18,3 a 24,3. Fora do episódio: mais 0,7, intervalo de menos 0,4 a 1,8.',
+        },
+        destinations: {
+          title: 'Outros destinos atrasaram nos mesmos trimestres, o Rio mais',
+          subtitle: 'Parcela atrasada dentro do episódio contra os outros trimestres, vendedores de São Paulo',
+          note: 'mart_seller_route_quarter. Os trimestres de referência começam em 2017 T1.',
+          description:
+            'Gráfico de barras agrupadas para sete destinos. O Rio sobe de 4,3% para 28,5%, a Bahia de 9,4% para 18,5%, Santa Catarina de 4,7% para 16,2%, o Rio Grande do Sul de 2,7% para 13,0%, Minas Gerais de 2,7% para 9,1%, o Paraná de 1,9% para 8,4% e São Paulo de 4,0% para 5,9%.',
         },
       },
     },

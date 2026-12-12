@@ -201,6 +201,19 @@ export const en: SiteContent = {
         tags: ['LDA', 'compositional', 'selection', 'audit'],
         cta: 'Read the case study',
       },
+      {
+        slug: 'route-or-period',
+        number: '04',
+        kind: 'Tested',
+        title: 'Is Late Delivery the Route or the Period?',
+        question: 'Does lateness travel with the São Paulo to Rio route, or with the calendar?',
+        headline: 'Within the same sellers the gap is +21.4 pp in two quarters and +0.7 pp outside them.',
+        headlineNote:
+          'An episode, not a permanent route effect. The window was chosen after reading the data, and the dataset cannot say what happened.',
+        method: 'SQL · dbt · Python · bootstrap',
+        tags: ['within-seller', 'bootstrap', 'post hoc', 'revision'],
+        cta: 'Read the case study',
+      },
     ],
     work: {
       heading: 'How I work',
@@ -724,6 +737,132 @@ export const en: SiteContent = {
           note: 'review_scope.json. A largest weight below 0.5 means no single theme dominates; mean normalized entropy is 0.522 on a 0–1 scale. Hard assignment is a simplification, and it is measurable.',
           description:
             'Stat bars: 22.7% of complaints have a largest topic weight below 0.5, 7.5% below 0.4, and 31.7% have a second topic at or above 0.3. Mean normalised entropy is 0.522 on a 0–1 scale.',
+        },
+      },
+    },
+    'route-or-period': {
+      metaTitle: 'Is Late Delivery the Route or the Period? — Anderson Tavares',
+      metaDescription:
+        'Within the same sellers, São Paulo to Rio is 21 points later in 2017 Q4 to 2018 Q1 and no later than São Paulo to São Paulo in other quarters: an episode, not a permanent route effect.',
+      kicker: 'Project 04 · Is Late Delivery the Route or the Period?',
+      shortTitle: 'Route or period',
+      title: 'Is Late Delivery the Route or the Period?',
+      deck:
+        'Projects 01 to 03 located late delivery on the São Paulo to Rio crossing. This study tests that claim against the two things a pooled number hides: which seller shipped, and when.',
+      heroStats: [
+        { value: '+9.4 pp', label: 'same-seller gap, all quarters', note: 'São Paulo to Rio minus São Paulo to São Paulo, 182 sellers, 95% interval 7.9 to 11.0.' },
+        { value: '+21.4 pp', label: 'inside 2017 Q4 to 2018 Q1', note: '69 sellers, interval 18.3 to 24.3. The window was chosen after reading the series.' },
+        { value: '+0.7 pp', label: 'outside that window', note: '108 sellers, interval −0.4 to 1.8. The gap is indistinguishable from zero.' },
+      ],
+      sectionLabels: {
+        question: 'The question',
+        why: 'Why it matters',
+        data: 'Data and scope',
+        method: 'Method',
+        findings: 'What the data shows',
+        implications: 'What I would do',
+        limitations: 'Limitations',
+        reproduction: 'Reproduce it',
+      },
+      tocTitle: 'On this page',
+      question: [
+        'The earlier studies say late delivery concentrates on São Paulo to Rio: 14.17% of deliveries late against 4.66% for São Paulo to São Paulo. That is a pooled number over 25 months and over every seller who ships on those lanes.',
+        'Two different stories produce it. In one, the route is slow and stays slow. In the other, the sellers or the calendar differ. The question is which one the data support.',
+      ],
+      why: [
+        'A fix that targets the wrong cause costs money and changes nothing. Renegotiating a carrier for a permanently slow route and absorbing a one-off disruption are different decisions.',
+        'It also tests my own earlier conclusion. A claim I published should be allowed to fail.',
+      ],
+      data: [
+        'The table is mart_seller_route_quarter: delivered and late orders per seller, destination state and purchase quarter, for orders fulfilled by a single seller. Orders with items from several sellers have no one seller to hold responsible and are excluded.',
+        'The analysis uses sellers in São Paulo, who ship to both São Paulo and Rio. On these orders the pooled gap is 14.25% against 4.70%, close to the 14.17% and 4.66% of Project 01, which covers every order with a single seller state.',
+        'Quarters are by purchase date. 2016 has too few orders to give a rate and is left out of the reference period.',
+      ],
+      method: {
+        intro: [
+          'Two comparisons, each removing one explanation.',
+        ],
+        steps: [
+          'Within seller. For each São Paulo seller with at least 10 delivered orders to each state, take its Rio late rate minus its own São Paulo late rate. Average the gaps, one per seller.',
+          'The interval is a percentile bootstrap that resamples sellers, 2,000 draws, because orders from one seller are not independent.',
+          'Within period. Repeat the within-seller gap for orders bought inside 2017 Q4 to 2018 Q1 and for the rest, and compare each destination with itself across the two.',
+          'The window was chosen after reading the quarterly series, so the split is descriptive and is labelled that way throughout.',
+        ],
+      },
+      findings: {
+        intro: [
+          'Across all quarters, the same sellers are 9.4 points later on Rio than on São Paulo. That is a real gap and it survives the seller comparison, so seller mix alone does not explain it.',
+        ],
+        bullets: [
+          'The gap is not spread evenly. Inside 2017 Q4 to 2018 Q1 it is 21.4 points. Outside it is 0.7 points, with an interval from −0.4 to 1.8.',
+          'Outside the window, São Paulo to Rio is 4.3% late and São Paulo to São Paulo is 4.0%. The route is not slower in those quarters.',
+          'Inside the window the São Paulo to Rio late share was 25.0% in 2017 Q4 and 31.7% in 2018 Q1, then 5.3% in 2018 Q2.',
+        ],
+        outro: [
+          'Other destinations were late in the same quarters: Minas Gerais 9.1% against 2.7%, Rio Grande do Sul 13.0% against 2.7%, Santa Catarina 16.2% against 4.7%. Rio was the worst at 28.5% against 4.3%, so it was hit hardest rather than hit alone.',
+        ],
+      },
+      implications: {
+        intro: [
+          'The data point to a period, with Rio the worst case. They do not say what happened.',
+        ],
+        items: [
+          {
+            title: 'Do not treat the lane as permanently bad',
+            body: 'A standing change to the São Paulo to Rio route would target something that, outside two quarters, shows no gap against São Paulo to São Paulo.',
+          },
+          {
+            title: 'Look at what changed in those two quarters',
+            body: 'Peak-season volume, a carrier disruption or a regional event would each fit. Telling them apart needs parcel volumes, carrier identity and an incident log, none of which this dataset carries.',
+          },
+          {
+            title: 'Monitor by lane and by quarter',
+            body: 'A pooled late rate hid an episode for 25 months. A rate per lane per quarter would have shown it as it happened.',
+          },
+        ],
+      },
+      limitations: [
+        'The episode window was chosen after reading the data, so the in-window and out-of-window split is descriptive, not a test of a hypothesis fixed beforehand.',
+        'Only orders from a single seller are counted, and a seller needs at least 10 delivered orders to each state. 69 sellers qualify inside the window and 108 outside, out of 182 overall.',
+        'The data carry no carrier, no parcel volume and no event log. They locate the episode and cannot explain it.',
+        'The comparison is São Paulo sellers shipping to Rio and to São Paulo. It says nothing about other origins.',
+        'This revises Projects 01 to 03, which read the lane as the finding. Their pooled figures are still correct; the reading of them as a permanent route effect is not supported.',
+      ],
+      reproduction: {
+        intro:
+          'One script reads the tested mart and writes a small report with every number on this page. It is deterministic given the seed.',
+        commands: [
+          'uv run python tasks.py db-up',
+          'uv run python tasks.py data',
+          'uv run python tasks.py load',
+          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py route',
+          'uv run pytest',
+        ],
+        note:
+          'route writes projects/04-route-or-period/reports/route_vs_period.json. Only aggregates are written; no order or seller identifiers leave the database.',
+      },
+      charts: {
+        quarterly: {
+          title: 'São Paulo to Rio was late in two quarters, not in the rest',
+          subtitle: 'Share of delivered orders that arrived late, by purchase quarter, for São Paulo sellers',
+          note: 'mart_seller_route_quarter. 2016 is omitted because it has too few orders. The shaded band is the episode, chosen after reading the series.',
+          description:
+            'Line chart by purchase quarter from 2017 Q1 to 2018 Q3. São Paulo to Rio runs between 3.3% and 5.3% in every quarter except 2017 Q4 at 25.0% and 2018 Q1 at 31.7%. São Paulo to São Paulo stays between 2.3% and 7.6%.',
+        },
+        gap: {
+          title: 'The same sellers are later on Rio only inside the episode',
+          subtitle: 'Per-seller late-rate gap, São Paulo to Rio minus São Paulo to São Paulo, with a 95% interval',
+          note: 'Bootstrap over sellers, 2,000 draws. Each seller counts once. The episode split is post hoc.',
+          description:
+            'Dot and whisker chart. All quarters: plus 9.4 points, interval 7.9 to 11.0. Inside the episode: plus 21.4, interval 18.3 to 24.3. Outside the episode: plus 0.7, interval minus 0.4 to 1.8.',
+        },
+        destinations: {
+          title: 'Other destinations were late in the same quarters, Rio most',
+          subtitle: 'Late share inside the episode against the other quarters, São Paulo sellers',
+          note: 'mart_seller_route_quarter. Reference quarters start in 2017 Q1.',
+          description:
+            'Grouped bar chart for seven destinations. Rio rises from 4.3% to 28.5%, Bahia from 9.4% to 18.5%, Santa Catarina from 4.7% to 16.2%, Rio Grande do Sul from 2.7% to 13.0%, Minas Gerais from 2.7% to 9.1%, Paraná from 1.9% to 8.4% and São Paulo from 4.0% to 5.9%.',
         },
       },
     },
