@@ -56,9 +56,9 @@ scored as (
 
     select
         *,
-        ntile(5) over (order by recency_days desc) as r_score,
+        ntile(5) over (order by recency_days desc, customer_unique_id) as r_score,
         least(frequency, 5)                        as f_score,
-        ntile(5) over (order by monetary asc)      as m_score
+        ntile(5) over (order by monetary asc, customer_unique_id) as m_score
 
     from with_recency
 

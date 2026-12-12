@@ -1980,38 +1980,38 @@
  "rfm": [
   {
    "rfm_segment": "Others",
-   "customers": 41100,
-   "share_pct": 42.77,
-   "avg_spend_brl": 201.04,
+   "customers": 41058,
+   "share_pct": 42.73,
+   "avg_spend_brl": 201.32,
    "avg_recency_days": 362.0
   },
   {
    "rfm_segment": "New / promising",
-   "customers": 37132,
+   "customers": 37133,
    "share_pct": 38.64,
-   "avg_spend_brl": 165.41,
+   "avg_spend_brl": 165.29,
    "avg_recency_days": 141.0
   },
   {
    "rfm_segment": "Lost / low value",
-   "customers": 15741,
-   "share_pct": 16.38,
-   "avg_spend_brl": 55.78,
+   "customers": 15785,
+   "share_pct": 16.43,
+   "avg_spend_brl": 55.77,
    "avg_recency_days": 448.0
   },
   {
    "rfm_segment": "Champions",
-   "customers": 1066,
+   "customers": 1065,
    "share_pct": 1.11,
-   "avg_spend_brl": 382.14,
+   "avg_spend_brl": 382.32,
    "avg_recency_days": 137.0
   },
   {
    "rfm_segment": "At risk (repeat customer)",
-   "customers": 1057,
+   "customers": 1055,
    "share_pct": 1.1,
-   "avg_spend_brl": 301.37,
-   "avg_recency_days": 433.0
+   "avg_spend_brl": 301.43,
+   "avg_recency_days": 434.0
   }
  ],
  "orderStatus": [

@@ -261,6 +261,13 @@ message that quietly ranks the best customers as the worst.
 **The snapshot date is the day after the last order in the data**, so no customer
 can have a negative recency.
 
+**Ties are broken by `customer_unique_id`.** Recency and spend have many tied
+values, and `ntile` splits a tie across buckets in whatever order the database
+happens to return the rows. Without a tiebreaker the same data gave segment counts
+that differed by a few customers between runs. Ordering by `customer_unique_id`
+after the score makes the buckets reproducible; it is an arbitrary but fixed rule,
+not a claim that one tied customer is better than another.
+
 **`f_score` is the order count capped at five**, not an `ntile`: 1 order scores
 1, 2 scores 2, and 5+ scores 5. 96.9% of customers ordered exactly once, so an
 `ntile` would split that tied mass arbitrarily and invent high-frequency
