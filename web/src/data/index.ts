@@ -3,6 +3,7 @@ import p02Json from './p02.json'
 import p03Json from './p03.json'
 import p04Json from './p04.json'
 import p05Json from './p05.json'
+import p06Json from './p06.json'
 import type { Lang } from '../content/types'
 
 export interface P01Data {
@@ -381,6 +382,36 @@ export interface P05Data {
 }
 
 export const p05 = p05Json as unknown as P05Data
+
+/** Decision 0011: the headline plus its sensitivities and the placebo, as exported by p06(). */
+export interface P06Scenario {
+  name: 'headline' | 'quartiles' | 'end_year_2023' | 'individual_statements' | 'stratified_baseline_coverage' | 'placebo'
+  panel_companies: number | null
+  n_high: number
+  n_low: number
+  median_high: number
+  median_low: number
+  difference: number
+  ci_low: number
+  ci_high: number
+  p_value: number
+  verdict: 'no evidence of a difference' | 'not significant' | 'significant'
+}
+
+export interface P06Data {
+  start_year: number
+  end_year: number
+  panel_companies: number
+  attrition: {
+    non_financial_with_filing: number
+    both_years_present: number
+    coverage_defined_both_years: number
+  }
+  n_middle_unused: number
+  scenarios: P06Scenario[]
+}
+
+export const p06 = p06Json as unknown as P06Data
 
 export const p01Derived = {
   // The committed chart excludes the launch and partial edge months; the API

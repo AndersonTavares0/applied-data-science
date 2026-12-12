@@ -57,6 +57,7 @@ import ModelCharts from '../components/charts/bundles/ModelBundle'
 import VoiceCharts from '../components/charts/bundles/VoiceBundle'
 import RouteCharts from '../components/charts/bundles/RouteBundle'
 import FocusCharts from '../components/charts/bundles/FocusBundle'
+import CvmCharts from '../components/charts/bundles/CvmBundle'
 
 const bundles: Record<Slug, typeof RetailCharts> = {
   'retail-analytics': RetailCharts,
@@ -64,6 +65,7 @@ const bundles: Record<Slug, typeof RetailCharts> = {
   'voice-of-customer': VoiceCharts,
   'route-or-period': RouteCharts,
   'focus-vs-naive': FocusCharts,
+  'cvm-leverage': CvmCharts,
 }
 
 function ChartGrid({

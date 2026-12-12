@@ -30,4 +30,5 @@ export const projectOrder: Slug[] = [
   'voice-of-customer',
   'route-or-period',
   'focus-vs-naive',
+  'cvm-leverage',
 ]

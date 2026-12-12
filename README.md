@@ -40,11 +40,12 @@ The published site is a static React application in [`web/`](web/); the original
 | 03 | [Customer Complaint Topic Modeling & Comparative Analysis](https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer) | What do late and on-time customers complain about? | Late = parcel; on-time = product |
 | 04 | [Is Late Delivery the Route or the Period?](https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period) | Does lateness travel with the São Paulo → Rio route, or with the calendar? | Same-seller gap +21.4 pp in 2017 Q4–2018 Q1, +0.7 pp outside it |
 
-A second collection, on Brazilian economic data, starts with a study that is not about Olist:
+A second collection, on Brazilian economic data, is not about Olist:
 
 | # | Study | Question | Headline |
 |---|---|---|---|
 | 05 | [Does the Focus Survey Beat a Naive Rule?](https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive) | Does the Banco Central Focus inflation forecast beat two rules that need no survey? | Lower RMSE at every origin (relative 0.48 to 0.96), but no test survives the Holm correction with 24 targets. Data: Banco Central do Brasil and IBGE, open (ODbL) |
+| 06 | [Did Leverage Predict a Fall in Interest Coverage?](https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage) | Among non-financial listed companies, did interest coverage fall more between 2020 and 2025 at those that were highly leveraged in 2020? | No evidence of a difference (n = 235): the high group fell less, not more (+0.44, 95% interval -0.63 to 1.46, p 0.106). Data: CVM open data (ODbL) |
 
 Every page is also available in Portuguese: [pt/](https://AndersonTavares0.github.io/applied-data-science/pt/).
 
