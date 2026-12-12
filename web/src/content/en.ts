@@ -391,6 +391,7 @@ export const en: SiteContent = {
         'The dataset is the Olist Brazilian e-commerce dataset: 99,441 orders placed between September 2016 and October 2018, across nine related tables — orders, items, payments, reviews, products, sellers, customers, geolocation and category translation.',
         'The analysis covers 96,476 deliveries with an observed delivery timestamp. Orders without one are kept as separate buckets rather than imputed: cancelled or unavailable, still open at the snapshot, and eight delivered orders with a missing timestamp. They are not one outcome.',
         'Two scope limits shape every number. The snapshot ends on 17 October 2018, so September and October 2018 are partial months. Reviews are self-selected: only customers who chose to write appear, and their satisfaction is not the population’s. There is no cost, margin, refund or carrier data.',
+        'The unit of analysis is the order for delivery, money and reviews, and the person (customer_unique_id) for repeat purchase: 96,096 people placed the 99,441 orders.',
       ],
       method: {
         intro: [
@@ -461,6 +462,7 @@ export const en: SiteContent = {
         'The dataset has no carrier identifier. The lane finding says where the delay concentrates; it cannot identify the carrier or the cause.',
         'Lane figures cover 96,411 of 96,476 delivered orders. The 65 orders whose items came from sellers in more than one state have no single lane.',
         'Where delivery timestamps are missing, 2,965 orders are excluded from delivery statistics rather than imputed, and kept as separate buckets where the customer experience is the subject.',
+        'This study is exploratory: the repo shows no hypothesis fixed before the analysis. The lane finding came from drilling into the state gap (decision 0006), and its concentration in two quarters appeared later (decision 0009). Every finding is an association, not a cause.',
       ],
       reproduction: {
         intro:
@@ -571,6 +573,7 @@ export const en: SiteContent = {
         'The target is is_late: the delivery date is strictly after the promised date. Orders without an observed delivery timestamp have no label and are excluded. That is not the same as “never delivered”: the 2,965 excluded orders are mostly in flight or cancelled at the end of the dataset (1,107 shipped, 619 cancelled, 609 unavailable, and smaller statuses).',
         'Training uses purchases before 2018-01-01 and deliveries before 2018-04-01. The three-month gap is the point. A naive rule — purchase before April, keep only delivered orders — drops every order still in transit on 1 April. Those 3,852 orders are not random: 39.1% were late. Removing them makes the training set look easier than the population it must predict.',
         'After the gap, the mature training set is 43,691 orders at 5.61% late. The test is purchases on or after 2018-04-01 with an observed label: 32,150 orders at 4.42% late. January–March 2018 is kept as a retrospective description only, because its 12.89% late rate reflects the 2018-02/03 backlog.',
+        'The unit is one order: one row per delivered order with a label, using only information available at checkout.',
       ],
       method: {
         intro: [
@@ -637,6 +640,7 @@ export const en: SiteContent = {
         'Multi-seller orders lose their origin. 1,285 orders have no single seller state; imputation keeps them in evaluation but weakens geography for those rows.',
         'Feature importance is associational. Shuffling promise_days breaks its correlation with lane difficulty, so the drop is not the causal effect of changing the promise.',
         'There is no cost model. The dataset has no intervention cost, refund value or margin. The capacity framing avoids inventing one; a real deployment would compare the cost of reviewing an order with the cost of a late delivery.',
+        'The study is exploratory, not pre-registered. The split and training rule were revised after a first run, whose 2.35× lift came from a training sample selected on delivery speed (decision 0007); the final design was shaped on this data.',
       ],
       reproduction: {
         intro:
@@ -720,6 +724,7 @@ export const en: SiteContent = {
         'On-time orders: 89,941, with 35,138 comments (39.07%) and 6,490 low-star comments (7.22%). Late orders: 6,535, with 3,762 comments (57.57%) and 2,747 low-star comments (42.04%).',
         'The selection is the first finding, not a caveat at the end. A late order is 1.47 times as likely to receive a written review, and a low-star review is 5.8 times as likely. Late orders are 6.8% of deliveries but 29.7% of the complaints we can read. Every share below is a share of complaints, not of orders or customers.',
         'The corpus contains 9,237 low-star comments; 9,139 retain at least two tokens after normalisation, so 98 one-word verdicts such as “ruim” are dropped. A further 3,039 low-star reviews carry no written comment and never enter.',
+        'The unit is one complaint: the latest 1–2 star review with a written comment for one delivered order, 9,139 in all.',
       ],
       method: {
         intro: [
@@ -788,6 +793,7 @@ export const en: SiteContent = {
         'One marketplace and one period: Olist, September 2016 to October 2018. The vocabulary and the delivery operation are specific to it.',
         'The label is the promise, not the carrier scan. is_late means the delivered timestamp is after the promised date. There is no carrier, route or warehouse, so “delivery problem” cannot be assigned to a responsible party.',
         'The manual audit is one analyst’s reading of 30 complaints. It supports the broad reading of the corpus, not the exact assignment of an individual complaint.',
+        'The study is largely exploratory. Decision 0008 fixes the corpus rules and joins the delivery label after the topics are fitted, but six topics was the initial choice, not an optimum set in advance, and claims were corrected in later commits. The adjusted p-values cover the six topics only.',
       ],
       reproduction: {
         intro:
