@@ -40,6 +40,7 @@ anything older than the last change.
 | [0009](0009-a-route-effect-must-survive-seller-and-period.md) | A route effect must survive a within-seller, within-period comparison | Accepted |
 | [0010](0010-focus-scorecard-design.md) | The Focus scorecard is specified before it is scored | Accepted |
 | [0011](0011-cvm-leverage-and-interest-coverage-design.md) | The CVM leverage question is specified before it is answered | Accepted |
+| [0012](0012-open-data-licences-and-attribution.md) | Open data is credited in every produced work, and only aggregates are published | Accepted |
 
 ## Format
 
