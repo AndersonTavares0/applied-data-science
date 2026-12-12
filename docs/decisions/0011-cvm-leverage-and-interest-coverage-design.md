@@ -89,6 +89,25 @@ that leaves the sample is not a neutral event.
 - **Other sensitivities.** The 2023 and individual-statement versions rebuild their own panel
   and recompute their own cut points.
 
+## Details fixed during the data build (before any coverage figure was computed)
+
+- **Own-year rows only.** Only the current-year rows (`ULTIMO`) of each file feed the mart. The
+  previous-year rows stay in staging, so a restated prior year is not mixed in.
+- **Two periods in one year.** If a company files two period ends for the same fiscal year, the
+  latest period end wins, then the highest `VERSAO`.
+- **Repeated or conflicting accounts.** An account that appears with different values in the
+  same filing is set to null and counted, so it never becomes a coverage figure.
+- **Sector exclusion is wider than the literal text above.** Eight financial strings are
+  excluded (Bancos, Arrendamento Mercantil, Bolsas de Valores/Mercadorias e Futuros, Crédito
+  Imobiliário, Factoring, Intermediação Financeira, Seguradoras e Corretoras, Securitização de
+  Recebíveis) and every sector that starts with `Emp. Adm. Part`, which also covers the
+  "no main sector" holdings. Companies with no sector in the registry have a null flag and are
+  not in the analysed population.
+- **Gross debt** is null, not zero, when a company reports neither loan account.
+- **Balance identity.** Assets equal liabilities plus equity within 1 currency unit for all
+  but 5 of 7,082 company-years in the data; the failures are named in the data PR and are
+  warned on, not hidden.
+
 ## What it costs
 
 - **Survivorship.** A company that was delisted, restructured or stopped filing between 2020
