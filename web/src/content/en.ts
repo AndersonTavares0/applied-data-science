@@ -353,7 +353,7 @@ export const en: SiteContent = {
           'Recorded payment value includes cancelled and unavailable orders — 1,234 orders and R$ 269,735.11, about 1.7% — because a payment was recorded. Excluding them would be a different but equally defensible definition. The report states which one is in use.',
         ],
         outro: [
-          'The Rio estimate is an association, not a causal forecast. At São Paulo’s late rate, about 940 of Rio’s 1,495 late orders over the 25-month snapshot would not have been late. Applying the observed review behaviour — 49.36% of late orders score ≤2 against 9.27% of on-time orders — implies roughly 377 fewer one- and two-star reviews over the snapshot. That is cumulative over the observed period, not an annual rate.',
+          'The Rio estimate is an association, not a causal forecast. At São Paulo’s late rate, about 940 of Rio’s 1,495 late orders over the 25-month snapshot would not have been late. Applying the observed review behaviour — 62.39% of late orders score ≤2 against 9.27% of on-time orders — implies roughly 499 fewer one- and two-star reviews over the snapshot. That is cumulative over the observed period, not an annual rate.',
         ],
       },
       implications: {

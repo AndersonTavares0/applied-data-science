@@ -329,8 +329,8 @@ and higher lateness go together.
 12,353 deliveries, and it is late **2.7×** as often as São Paulo. If Rio
 performed at São Paulo's rate, roughly **940 of its 1,495 late orders over the
 25-month snapshot would not be late**. Applying the review behaviour of late
-orders (49.36% scoring ≤2) against on-time orders (9.27%), that is on the order
-of **377 fewer one- and two-star reviews over the snapshot** from Rio alone.
+orders (62.39% scoring ≤2) against on-time orders (9.27%), that is on the order
+of **499 fewer one- and two-star reviews over the snapshot** from Rio alone.
 That is a cumulative association over the observed period, not an annual rate.
 
 That estimate is an association, not a causal forecast. I have not shown that

@@ -540,3 +540,24 @@ coverage figure was computed.
 **It does not show that higher rates caused a fall in coverage.** It compares groups that
 differ in many ways besides leverage, over two fiscal years, in a sample that loses the
 companies that left the market.
+
+## Low reviews attributed to late delivery (Olist)
+
+The "about 499 fewer one- and two-star reviews" figure is `940 x (62.39% - 9.27%)`. 940 is the
+number of Rio late orders that would not have been late at São Paulo's late rate. 62.39% is the
+share of reviewed late orders with a score of 2 or less, over **all** late orders; 9.27% is the same
+share for on-time orders. Reproduce:
+
+```sql
+select is_late,
+       count(*) filter (where review_score is not null)                      as reviewed,
+       round(100.0 * count(*) filter (where review_score <= 2)
+             / count(*) filter (where review_score is not null), 2)          as pct_score_le2
+from analytics_marts.fct_orders
+where is_late is not null
+group by 1;
+```
+
+An earlier version used 49.36%, which is the rate of the "late: up to 7 days" bucket only, and
+reported 377. The bucket rate understates the all-late rate, so the figure was corrected. It is a
+cumulative association over the 25-month snapshot, not a causal or annual figure.

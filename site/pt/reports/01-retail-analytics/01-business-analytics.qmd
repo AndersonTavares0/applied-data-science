@@ -334,8 +334,8 @@ mais altos andam juntos.
 entregas, e atrasa **2.7×** mais do que São Paulo. Se o Rio tivesse o desempenho
 de São Paulo, cerca de **940 de seus 1,495 pedidos atrasados ao longo dos 25
 meses do recorte não estariam atrasados**. Aplicando o comportamento de avaliação
-dos pedidos atrasados (49.36% com nota ≤2) em contraste com os pedidos no prazo
-(9.27%), isso equivale a cerca de **377 avaliações de uma e duas estrelas a menos
+dos pedidos atrasados (62.39% com nota ≤2) em contraste com os pedidos no prazo
+(9.27%), isso equivale a cerca de **499 avaliações de uma e duas estrelas a menos
 ao longo do recorte** só do Rio. É uma associação acumulada no período observado,
 não uma taxa anual.
 

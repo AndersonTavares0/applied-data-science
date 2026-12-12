@@ -353,7 +353,7 @@ export const pt: SiteContent = {
           'O valor de pagamento registrado inclui pedidos cancelados e indisponíveis — 1.234 pedidos e R$ 269.735,11, cerca de 1,7% — porque houve pagamento registrado. Excluí-los seria uma definição diferente e igualmente defensável. O relatório declara qual está em uso.',
         ],
         outro: [
-          'A estimativa do Rio é uma associação, não uma previsão causal. À taxa de São Paulo, cerca de 940 dos 1.495 pedidos atrasados do Rio ao longo dos 25 meses não teriam atrasado. Aplicando o comportamento observado de avaliação — 49,36% dos pedidos atrasados dão nota ≤2 contra 9,27% dos pedidos no prazo — isso implica cerca de 377 avaliações de uma e duas estrelas a menos no recorte. É cumulativo no período observado, não uma taxa anual.',
+          'A estimativa do Rio é uma associação, não uma previsão causal. À taxa de São Paulo, cerca de 940 dos 1.495 pedidos atrasados do Rio ao longo dos 25 meses não teriam atrasado. Aplicando o comportamento observado de avaliação — 62,39% dos pedidos atrasados dão nota ≤2 contra 9,27% dos pedidos no prazo — isso implica cerca de 499 avaliações de uma e duas estrelas a menos no recorte. É cumulativo no período observado, não uma taxa anual.',
         ],
       },
       implications: {
