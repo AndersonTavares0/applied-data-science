@@ -10,9 +10,10 @@ Applied Data Science — a portfolio of reproducible studies in data science bui
 
 > In this marketplace, late delivery is the strongest signal of customer
 > dissatisfaction, and it is concentrated on the crossing between São Paulo and
-> Rio. The data localise the problem; they do not identify the cause or rule out
-> seller behaviour. I **measured** it (Project 01), **predicted** it
-> (Project 02), and **analysed the complaint text** (Project 03).
+> Rio, mostly in two quarters (2017 Q4 to 2018 Q1). The data localise the problem;
+> they do not identify the cause or rule out seller behaviour. I **measured** it
+> (Project 01), **predicted** it (Project 02), **analysed the complaint text**
+> (Project 03), and **tested whether it is the route or the period** (Project 04).
 
 Project 01 is the E-commerce Performance & Fulfillment Analytics study on the Olist Brazilian e-commerce dataset: raw CSVs → PostgreSQL → dbt → a published case study.
 

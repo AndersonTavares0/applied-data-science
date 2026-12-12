@@ -38,4 +38,4 @@ claim is therefore "an episode that hit Rio hardest", not "a permanent bad route
   event log, so a strike, a peak-season backlog or a regional disruption cannot be
   told apart. The page says so.
 - **It revises earlier copy.** Statements that read lateness as a property of the
-  lane need the temporal qualification, which is done in the site change that follows.
+  lane need the temporal qualification. The site copy and the READMEs are revised in the change that adds the Project 04 page. The Quarto archive under `site/` is kept as originally written and is not deployed, so its lane wording predates this decision.

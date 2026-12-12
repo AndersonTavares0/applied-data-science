@@ -36,18 +36,18 @@ export const pt: SiteContent = {
     builtWith: 'Feito com React, TypeScript, Tailwind e Recharts',
     contact: 'Contato',
     notFoundTitle: 'Esta página não existe.',
-    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os três estudos de caso continuam aqui.',
+    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os quatro estudos de caso continuam aqui.',
     notFoundCta: 'Ir para a página inicial',
   },
   collection: {
     metaTitle: 'Operações de E-commerce e Experiência do Cliente — Applied Data Science',
     metaDescription:
-      'A primeira coleção do Applied Data Science: 99.441 pedidos da Olist e três estudos conectados de medição, previsão e texto de reclamações, cada um com suas limitações declaradas.',
+      'A primeira coleção do Applied Data Science: 99.441 pedidos da Olist e quatro estudos conectados de medição, previsão, texto de reclamações e um teste da primeira resposta, cada um com suas limitações declaradas.',
     eyebrow: 'Coleção 01 · Operações de e-commerce Olist',
     title: 'Operações de E-commerce e Experiência do Cliente',
     subtitle: 'Estudos Reproduzíveis em Ciência de Dados',
     lead:
-      'Um marketplace brasileiro, 99.441 pedidos entre setembro de 2016 e outubro de 2018, e três estudos que perguntam o que aconteceu, o que pode ser ordenado no checkout e o que os clientes escreveram quando o pacote deu errado.',
+      'Um marketplace brasileiro, 99.441 pedidos entre setembro de 2016 e outubro de 2018, e quatro estudos que perguntam o que aconteceu, o que pode ser ordenado no checkout, o que os clientes escreveram quando o pacote deu errado e se a primeira resposta se sustenta.',
     stats: [
       { value: '99.441', label: 'pedidos analisados', note: 'setembro de 2016 – outubro de 2018' },
       { value: 'R$ 16,0 mi', label: 'valor de pagamento registrado', note: 'Registros de pagamento, não receita realizada' },
@@ -58,11 +58,11 @@ export const pt: SiteContent = {
       heading: 'O conjunto de dados e seu escopo',
       paragraphs: [
         'A coleção é construída sobre o conjunto Olist de e-commerce brasileiro: nove tabelas relacionadas com pedidos, itens, pagamentos, avaliações, produtos, vendedores, clientes, geolocalização e tradução de categorias. Todo número publicado vem de modelos em PostgreSQL e dbt que são testados antes de chegar a um gráfico.',
-        'Os três estudos compartilham um grão e uma janela temporal. O estudo 01 mede receita, retenção e desfechos de entrega. O estudo 02 aprende apenas com características disponíveis no checkout e valida em pedidos feitos depois do corte. O estudo 03 lê as reclamações escritas de pedidos entregues e compara atrasados com pontuais.',
+        'Os estudos compartilham um conjunto de dados e uma janela temporal. O estudo 01 mede receita, retenção e desfechos de entrega. O estudo 02 aprende apenas com características disponíveis no checkout e valida em pedidos feitos depois do corte. O estudo 03 lê as reclamações escritas de pedidos entregues e compara atrasados com pontuais. O estudo 04 testa a primeira conclusão: compara cada vendedor consigo mesmo e cada trimestre com os demais para perguntar se o atraso é da rota ou do período.',
         'A janela termina em 17 de outubro de 2018, então os dois últimos meses são parciais. Não há dado de reembolso, custo, margem ou identificador de transportadora, e as avaliações são auto-selecionadas. Esses limites aparecem em cada estudo, não ficam guardados aqui.',
       ],
     },
-    studiesHeading: 'Três estudos, um fio',
+    studiesHeading: 'Quatro estudos, um fio',
     studiesIntro:
       'Cada estudo declara a pergunta, o escopo, o método, o resultado e o que os dados não sustentam. Leia na ordem ou comece pela pergunta mais próxima do seu trabalho.',
     method: {
@@ -83,7 +83,7 @@ export const pt: SiteContent = {
       intro:
         'A coleção localiza um problema e o mede. Ela não o explica, não o precifica e não prova que mudar uma variável mudaria o desfecho.',
       items: [
-        'Nenhuma afirmação causal sobre atraso. O corredor entre São Paulo e Rio é onde o atraso se concentra, mas os dados não têm transportadora, transferência ou atribuição de rota. O comportamento dos vendedores não está descartado.',
+        'Nenhuma afirmação causal sobre atraso. Nos dados agregados o corredor entre São Paulo e Rio é onde o atraso se concentra, e o Projeto 04 mostra que a maior parte cai em dois trimestres. Os dados não têm transportadora, transferência ou atribuição de rota. O comportamento dos vendedores não está descartado.',
         'Nenhuma receita realizada. O valor de pagamento registrado é o valor bruto da tabela de pagamentos, incluindo frete e pedidos cancelados que ainda têm registro de pagamento.',
         'Nenhuma população de clientes. O corpus de reclamações é selecionado pelo desfecho e por quem escolheu escrever; avaliações positivas não são modeladas.',
         'Nenhum segundo marketplace ou período posterior. O vocabulário, o prazo e a operação de entrega pertencem à Olist entre setembro de 2016 e outubro de 2018.',
@@ -107,7 +107,7 @@ export const pt: SiteContent = {
         recall: { label: 'Atrasos nos 10% de maior risco', note: '{value}× a taxa de base. Veredito: não está pronto para produção' },
       },
       chart: {
-        title: 'Uma rota atrasa três vezes mais',
+        title: 'Agregada em 25 meses, uma rota atrasa três vezes mais',
         subtitle: 'Parcela das entregas que chegaram atrasadas, por rota vendedor-cliente',
         question: 'A pergunta que responde: onde o fulfillment falha?',
         source: 'Fonte: mart_late_delivery_by_lane',
@@ -138,9 +138,9 @@ export const pt: SiteContent = {
     lead:
       'Eu medi isso em 99.441 pedidos da Olist. Depois fiz as duas perguntas que vêm a seguir: um modelo consegue ver o risco no checkout, e o que os clientes realmente escrevem quando o pacote dá errado?',
     thesis:
-      'A primeira coleção traz um conjunto de dados e três perguntas: quais alavancas movem satisfação e recompra, é possível ordenar atrasos com honestidade, e do que falam as reclamações nas palavras dos próprios clientes?',
+      'A primeira coleção traz um conjunto de dados e quatro perguntas: quais alavancas movem satisfação e recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes, e a primeira resposta resiste a um teste contra vendedores e tempo?',
     primaryCta: 'Ler a análise de operações',
-    secondaryCta: 'Ver os três estudos',
+    secondaryCta: 'Ver os quatro estudos',
     collectionCard: {
       eyebrow: 'Primeira coleção · Operações de e-commerce Olist',
       title: 'Operações de E-commerce e Experiência do Cliente',
@@ -158,7 +158,7 @@ export const pt: SiteContent = {
       footnote:
         'Nota média da avaliação. 6.535 de 96.476 entregas — 6,77% — chegaram depois da data prometida. É uma associação, não um efeito causal.',
     },
-    projectsHeading: 'Três estudos, um fio',
+    projectsHeading: 'Quatro estudos, um fio',
     projectsIntro:
       'Cada estudo de caso declara a pergunta, o escopo, o método, o resultado e o que os dados não sustentam. As limitações fazem parte do argumento, não são uma nota de rodapé.',
     projects: [
@@ -263,12 +263,12 @@ export const pt: SiteContent = {
     'retail-analytics': {
       metaTitle: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce — Anderson Tavares',
       metaDescription:
-        '99.441 pedidos da Olist em PostgreSQL e dbt: R$ 16,0 mi de valor de pagamento registrado, recompra de 3,12% e um problema de atraso concentrado no corredor São Paulo → Rio.',
+        '99.441 pedidos da Olist em PostgreSQL e dbt: R$ 16,0 mi de valor de pagamento registrado, recompra de 3,12% e uma diferença de atraso no corredor São Paulo → Rio que cai sobretudo em dois trimestres.',
       kicker: 'Projeto 01 · Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
       shortTitle: 'Análise de fulfillment',
       title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
       deck:
-        'Uma análise de 99.441 pedidos em dbt e PostgreSQL. A descoberta incômoda é que este é um negócio de aquisição, e que o atraso se concentra em um corredor, sem que a qualidade dos vendedores o explique.',
+        'Uma análise de 99.441 pedidos em dbt e PostgreSQL. A descoberta incômoda é que este é um negócio de aquisição, e que o atraso se concentra em um corredor, sobretudo em dois trimestres, sem que a qualidade dos vendedores o explique.',
       heroStats: [
         { value: 'R$ 16,0 mi', label: 'de valor de pagamento registrado em 25 meses', note: 'Ticket médio de R$ 160,99; o frete é 14,1% disso. É valor pago, não receita realizada após reembolsos.' },
         { value: '96,9%', label: 'dos clientes compram uma vez', note: '3,12% compram de novo alguma vez; 0,48% no mês calendário seguinte.' },
@@ -287,7 +287,7 @@ export const pt: SiteContent = {
       tocTitle: 'Nesta página',
       question: [
         'A pergunta era quais alavancas realmente movem a satisfação do cliente e a recompra, e não o que aconteceu. O marketplace tinha 99.441 pedidos e uma nota de avaliação para quase todos. As alavancas óbvias — marketing, fidelidade, descontos, qualidade do vendedor — precisavam ser separadas daquela para a qual os dados insistiam em apontar.',
-        'Três descobertas saíram disso. O valor de pagamento registrado cresce por aquisição, não por retenção. A data prometida é conservadora em quase todo lugar. E a minoria de entregas atrasadas não se distribui igualmente pelo país: concentra-se em uma única travessia.',
+        'Três descobertas saíram disso. O valor de pagamento registrado cresce por aquisição, não por retenção. A data prometida é conservadora em quase todo lugar. E a minoria de entregas atrasadas não se distribui igualmente pelo país: concentra-se em uma única travessia, e o Projeto 04 mostra que sobretudo em dois trimestres.',
       ],
       why: [
         'Se 96,9% dos clientes nunca fazem um segundo pedido, um programa de fidelidade gastaria dinheiro para influenciar uma decisão que quase ninguém está tomando. A pergunta de crescimento passa a ser como adquirir mais clientes ou elevar o valor por visita. É um modelo operacional diferente do que um painel de retenção sugere.',
@@ -320,7 +320,7 @@ export const pt: SiteContent = {
           '6.535 de 96.476 entregas chegaram depois da data prometida, 6,77%. Pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Depois de uma semana de atraso, cerca de 80% dos avaliadores dão uma ou duas estrelas, contra 9,27% no prazo.',
           'São Paulo atrasa em 4,49% de 40.495 entregas. O Rio de Janeiro atrasa em 12,10% de 12.353; a Bahia em 12,16%; o Ceará em 13,76%. O pedido entregue médio chega 11,88 dias antes, então a promessa é conservadora em quase todo lugar.',
           'O comportamento dos vendedores não explica a diferença. Eles despacham em cerca de três dias nos corredores com volume. Um vendedor do Rio entregando dentro do Rio atrasa 4,76% das vezes, próximo dos 4,66% de São Paulo, e 53 dos 65 vendedores que enviam para os dois estados vão pior para o Rio. Isso torna a qualidade do vendedor uma explicação improvável como causa única, mas não a descarta.',
-          'O corredor é onde o problema se concentra. São Paulo → Rio carrega 8.129 das 12.353 entregas do Rio e atrasa 14,17%. Todo corredor interno com pelo menos 250 entregas fica em 4,8% ou menos. A mediana na travessia é 12,8 dias e o nonagésimo percentil é 31,0, então o problema está na cauda. É uma associação observada: o corredor indica onde investigar a transportadora e a transferência, não prova que a rota cause o atraso.',
+          'Agregado nos 25 meses, o corredor é onde o problema se concentra, e o Projeto 04 mostra que a maior parte cai no 4º tri de 2017 e no 1º de 2018. São Paulo → Rio carrega 8.129 das 12.353 entregas do Rio e atrasa 14,17%. Todo corredor interno com pelo menos 250 entregas fica em 4,8% ou menos. A mediana na travessia é 12,8 dias e o nonagésimo percentil é 31,0, então o problema está na cauda. É uma associação observada: o corredor indica onde investigar a transportadora e a transferência, não prova que a rota cause o atraso.',
           'São Paulo → Rio também tem a promessa mais curta: 27,0 dias, contra 30,3 no corredor mais distante São Paulo → Rio Grande do Sul, cuja mediana é 13,9 dias e o p90 é 27,1. Três dias a mais na promessa registrariam 11,60% em vez de 14,17%; sete a mais registrariam 8,37%.',
           'O valor dos itens por categoria soma R$ 13,59 mi contra R$ 16,0 mi de pagamentos porque conta apenas o preço do item. A diferença é frete, não erro. As dez maiores entre 74 categorias respondem por 62,4% do valor dos itens.',
           'O valor de pagamento registrado inclui pedidos cancelados e indisponíveis — 1.234 pedidos e R$ 269.735,11, cerca de 1,7% — porque houve pagamento registrado. Excluí-los seria uma definição diferente e igualmente defensável. O relatório declara qual está em uso.',
@@ -331,13 +331,13 @@ export const pt: SiteContent = {
       },
       implications: {
         intro: [
-          'A recomendação vem de onde o atraso se concentra, não do tamanho da diferença nas avaliações. O corredor é o primeiro lugar a investigar; isso não é uma conclusão sobre culpa dos vendedores.',
+          'A recomendação vem de onde o atraso se concentra, não do tamanho da diferença nas avaliações. O corredor é o primeiro lugar a investigar, e o Projeto 04 o restringe a um período; isso não é uma conclusão sobre culpa dos vendedores.',
         ],
         items: [
           {
-            title: 'Investigar o corredor São Paulo → Rio, não apenas a qualidade dos vendedores',
+            title: 'Investigar o que aconteceu no corredor São Paulo → Rio, não apenas a qualidade dos vendedores',
             body:
-              'A travessia carrega dois terços dos pedidos do Rio com 14,17% de atraso. A pergunta para as transportadoras é por que o nonagésimo percentil é de 31 dias em um corredor cuja mediana é 12,8, e por que 379 pedidos chegam mais de duas semanas depois da promessa. Não existe identificador de transportadora, então isso exige o lado operacional, não outra consulta.',
+              'A travessia carrega dois terços dos pedidos do Rio com 14,17% de atraso, e a maior parte desse excesso cai no 4º tri de 2017 e no 1º de 2018 (Projeto 04). A pergunta para as transportadoras é por que o nonagésimo percentil é de 31 dias em um corredor cuja mediana é 12,8, e por que 379 pedidos chegam mais de duas semanas depois da promessa. Não existe identificador de transportadora, então isso exige o lado operacional, não outra consulta.',
           },
           {
             title: 'Depois recalibrar a promessa, corredor por corredor',
@@ -529,7 +529,7 @@ export const pt: SiteContent = {
           {
             title: 'Manter a pergunta operacional em primeiro lugar',
             body:
-              'O modelo confirma que o prazo e o par de estados vendedor–cliente carregam o sinal. Ele não diz que mudar o prazo causa um resultado melhor. A pergunta causal segue sendo a do corredor do Projeto 01.',
+              'O modelo confirma que o prazo e o par de estados vendedor–cliente carregam o sinal. Ele não diz que mudar o prazo causa um resultado melhor. A pergunta causal segue sendo a do corredor do Projeto 01, restringida pelo Projeto 04 a um período.',
           },
         ],
       },
@@ -870,7 +870,7 @@ export const pt: SiteContent = {
     title: 'Anderson Tavares',
     intro: [
       'Analista de dados. Trabalho com SQL como primeira língua, modelo dados com dbt e escrevo a análise de modo que alguém que não escreve SQL consiga acompanhar o argumento e reconferir os números.',
-      'A maior parte do meu trabalho é com dados de marketplace e de operações, onde a parte difícil é decidir o que um número significa. Os três estudos aqui são um conjunto de dados e três perguntas diferentes: medição, previsão e texto.',
+      'A maior parte do meu trabalho é com dados de marketplace e de operações, onde a parte difícil é decidir o que um número significa. Os quatro estudos aqui são um conjunto de dados e quatro perguntas diferentes: medição, previsão, texto e um teste da primeira resposta.',
     ],
     lookingFor: 'Em busca de posições de analista de dados ou cientista de dados.',
     toolsHeading: 'Com o que eu trabalho',

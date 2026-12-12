@@ -1,6 +1,6 @@
 # 0006. A lane is a pair of states
 
-**Status:** Accepted
+**Status:** Accepted. Its reading of the lane as the answer is qualified by [0009](0009-a-route-effect-must-survive-seller-and-period.md): the gap falls mostly in 2017 Q4 to 2018 Q1.
 **Date:** 2026-10-14
 
 ## The situation

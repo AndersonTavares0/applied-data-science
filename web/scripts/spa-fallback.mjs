@@ -28,14 +28,14 @@ const routes = [
     path: 'collections/olist',
     title: 'E-commerce Operations & Customer Experience — Applied Data Science',
     description:
-      'The first Applied Data Science collection: 99,441 Olist orders and three connected studies in measurement, prediction and complaint text, each with its limitations stated.',
+      'The first Applied Data Science collection: 99,441 Olist orders and four connected studies in measurement, prediction, complaint text and a test of the first answer, each with its limitations stated.',
     lang: 'en',
   },
   {
     path: 'pt/collections/olist',
     title: 'Operações de E-commerce e Experiência do Cliente — Applied Data Science',
     description:
-      'A primeira coleção do Applied Data Science: 99.441 pedidos da Olist e três estudos conectados de medição, previsão e texto de reclamações, cada um com suas limitações declaradas.',
+      'A primeira coleção do Applied Data Science: 99.441 pedidos da Olist e quatro estudos conectados de medição, previsão, texto de reclamações e um teste da primeira resposta, cada um com suas limitações declaradas.',
     lang: 'pt-BR',
   },
   {
@@ -98,14 +98,14 @@ const routes = [
     path: 'about',
     title: 'About Anderson Tavares — Applied Data Science',
     description:
-      'How the three Olist case studies were built: reproducible SQL and dbt models, temporal validation, text analysis, and an explicit account of what the data cannot support.',
+      'How the four Olist case studies were built: reproducible SQL and dbt models, temporal validation, text analysis, and an explicit account of what the data cannot support.',
     lang: 'en',
   },
   {
     path: 'pt/about',
     title: 'Sobre Anderson Tavares — Applied Data Science',
     description:
-      'Como os três estudos da Olist foram construídos: SQL e modelos dbt reproduzíveis, validação temporal, análise de texto e uma explicação explícita do que os dados não sustentam.',
+      'Como os quatro estudos da Olist foram construídos: SQL e modelos dbt reproduzíveis, validação temporal, análise de texto e uma explicação explícita do que os dados não sustentam.',
     lang: 'pt-BR',
   },
 ]
