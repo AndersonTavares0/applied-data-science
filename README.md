@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/ci.yml/badge.svg)](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/ci.yml)
 [![Publish](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/publish.yml/badge.svg)](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/publish.yml)
+[![Refresh Focus data](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/refresh-focus.yml/badge.svg)](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/refresh-focus.yml)
+[![Refresh CVM data](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/refresh-cvm.yml/badge.svg)](https://github.com/AndersonTavares0/applied-data-science/actions/workflows/refresh-cvm.yml)
 [![Live site](https://img.shields.io/badge/live-site-1f6feb?logo=githubpages&logoColor=white)](https://AndersonTavares0.github.io/applied-data-science/)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![dbt](https://img.shields.io/badge/dbt-PostgreSQL-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com/)
@@ -22,7 +24,7 @@
 **What it shows**
 
 - A raw layer that keeps every column as text, staging that casts safely, and a dbt project of tested models, run in CI on a small synthetic fixture on every pull request.
-- Scheduled GitHub Actions refreshes of the public-data sources, with offline tests that need no network or database.
+- Scheduled GitHub Actions refreshes of the public-data sources (the two refresh badges above show the last run), with offline tests that need no network or database. A refresh reloads and tests the data; the published study results are computed once and are not recalculated by it.
 - Decision records written before results (`docs/decisions/`), metric definitions in one place (`docs/metrics.md`), and a limitations section on every study.
 - Licences handled on purpose: the Olist data is CC BY-NC-SA and is never committed; the Banco Central and CVM data are ODbL and credited (decision 0012).
 
