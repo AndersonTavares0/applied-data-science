@@ -507,3 +507,25 @@ being over-represented among late orders is an association between a delivery
 outcome and the subject of a complaint. It is not evidence that lateness caused
 that complaint, and the selected corpus makes even the association descriptive of
 complainers rather than of all customers.
+
+## Interest coverage and leverage (Project 06)
+
+**Interest coverage** is EBIT divided by financial expenses, both from the consolidated
+income statement: EBIT is account `3.05` and financial expenses are the negative of
+account `3.06.02`. A company-year whose financial expenses are zero or positive has no
+coverage and is left out of that year. The ratio can be negative and is heavily skewed, so
+the project compares medians.
+
+**Leverage** is gross debt divided by total assets: loans and financing, current (`2.01.04`)
+and non-current (`2.02.01`), over account `1`.
+
+**Restated filings.** For each company and fiscal year only the highest `VERSAO` is used,
+and amounts are converted to currency units with `ESCALA_MOEDA`.
+
+**The groups, the test and the placebo** are fixed in
+`docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md`, written before any
+coverage figure was computed.
+
+**It does not show that higher rates caused a fall in coverage.** It compares groups that
+differ in many ways besides leverage, over two fiscal years, in a sample that loses the
+companies that left the market.
