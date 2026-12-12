@@ -254,6 +254,40 @@ models:
         data_tests:
           - not_null
 
+  - name: mart_seller_route_quarter
+    description: >
+      Delivered and late orders per seller, destination state and purchase
+      quarter, for orders fulfilled by a single seller. It exists so Project 04
+      can compare a seller with itself across destinations and a route with
+      itself across periods, which the pooled lane mart cannot do. Orders
+      split across sellers are excluded because they have no single seller.
+    columns:
+      - name: route_key
+        description: >
+          The grain as one string, seller_id | customer_state | purchase_quarter.
+        data_tests:
+          - unique
+          - not_null
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sellers')
+                field: seller_id
+      - name: customer_state
+        data_tests:
+          - not_null
+      - name: purchase_quarter
+        data_tests:
+          - not_null
+      - name: delivered_orders
+        data_tests:
+          - not_null
+      - name: late_orders
+        data_tests:
+          - not_null
+
   - name: mart_order_features
     description: >
       One row per order for the Project 02 late-delivery model. Every column

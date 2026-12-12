@@ -142,6 +142,40 @@ dataset does not carry.
 
 ---
 
+## Within-seller route gap (Project 04)
+
+**Definition.** For sellers in São Paulo, the gap is `late rate on orders to Rio de
+Janeiro` minus `late rate on orders to São Paulo`, computed for each seller on its
+own orders and then averaged across sellers, in percentage points. It comes from
+`mart_seller_route_quarter` through `projects/04-route-or-period/src/route_period/estimate.py`.
+
+**Why per seller.** A route can look late only because the sellers who use it are
+late. Comparing each seller with itself removes that. Each seller counts once, so a
+large seller cannot decide the result; `weighted_gap_pp` weights by the seller's Rio
+orders and is reported next to it as a check.
+
+**A seller needs at least 10 delivered orders to each state.** The threshold is on
+each side, not on the total, because a seller with 400 São Paulo orders and 3 Rio
+orders has no usable Rio rate. The count of qualifying sellers is always reported.
+
+**The interval resamples sellers.** Orders from one seller are not independent, so
+the 95% interval is a percentile bootstrap over sellers (2,000 draws, seed 7), not
+over orders.
+
+**Only single-seller orders are counted.** An order with items from more than one
+seller has no single seller to hold responsible and is left out of the mart.
+
+**The episode is post hoc.** The window 2017Q4 to 2018Q1 was chosen after reading
+the quarterly series, so the in-episode and outside-episode split is descriptive.
+Quarters are by purchase date, and the reference period starts in 2017Q1 because
+2016 has too few orders to give a rate.
+
+**It locates, it does not explain.** The gap is large only inside the episode, and
+the data carry no carrier, no volume of parcels in transit and no event log. They
+cannot say why those two quarters were late.
+
+---
+
 ## Review score
 
 **Definition.** `review_score`, an integer 1–5, left by the customer.
