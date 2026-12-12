@@ -8,6 +8,7 @@ export const pt: SiteContent = {
     home: 'Início',
     projects: 'Estudos',
     collection: 'Coleção Olist',
+    collectionTested: 'Afirmações testadas',
     about: 'Sobre',
     allProjects: 'Todos os estudos',
     menu: 'Menu',
@@ -39,7 +40,8 @@ export const pt: SiteContent = {
     notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os quatro estudos de caso continuam aqui.',
     notFoundCta: 'Ir para a página inicial',
   },
-  collection: {
+  collections: {
+    olist: {
     metaTitle: 'Operações de E-commerce e Experiência do Cliente — Applied Data Science',
     metaDescription:
       'A primeira coleção do Applied Data Science: 99.441 pedidos da Olist e quatro estudos conectados de medição, previsão, texto de reclamações e um teste da primeira resposta, cada um com suas limitações declaradas.',
@@ -90,9 +92,67 @@ export const pt: SiteContent = {
         'Nenhuma recomendação de implantação. O estudo 02 é um caso sobre vazamento e avaliação honesta, não uma fila de produção.',
       ],
     },
+    studiesRange: '01–04',
     cta: {
       primary: 'Começar pela análise de operações',
       secondary: 'Ler sobre o método',
+    },
+    },
+    'tested-claims': {
+      metaTitle: 'Afirmações testadas — Applied Data Science',
+      metaDescription:
+        'Duas afirmações plausíveis sobre dados públicos brasileiros, cada uma testada com regras, grupos e testes escritos antes de qualquer resultado. Ambas terminaram sem evidência de diferença e são publicadas assim.',
+      eyebrow: 'Coleção 02 · Afirmações testadas',
+      title: 'Afirmações testadas',
+      subtitle: 'Estudos Reproduzíveis em Ciência de Dados',
+      lead:
+        'Uma afirmação plausível sobrevive a um teste pré-especificado? Dois estudos com dados públicos brasileiros: se a previsão Focus do banco central supera uma regra ingênua e se as empresas muito alavancadas tiveram uma queda maior na cobertura de juros. As regras, os grupos e os testes foram escritos antes de qualquer resultado.',
+      stats: [
+        { value: '2', label: 'afirmações testadas', note: 'Focus contra regras ingênuas, e alavancagem contra cobertura de juros' },
+        { value: '24', label: 'metas anuais de inflação avaliadas', note: 'IPCA de 2002 a 2025, estudo 05' },
+        { value: '235', label: 'empresas listadas no painel', note: 'Não financeiras, com demonstração em 2020 e 2025, estudo 06' },
+        { value: '0', label: 'diferenças que os dados sustentam', note: 'Os dois estudos terminaram sem evidência de diferença' },
+      ],
+      scope: {
+        heading: 'Os dados e seu escopo',
+        paragraphs: [
+          'Os estudos usam dados públicos do Banco Central do Brasil (a pesquisa Focus), do IBGE (a série de inflação IPCA) e da CVM (demonstrações financeiras anuais de empresas listadas). Os dados do Banco Central e da CVM são abertos (ODbL) e creditados; nenhum deles é versionado neste repositório.',
+          'Em cada estudo, as regras, os grupos e os testes foram escritos antes de qualquer resultado ser calculado, e a regra de decisão diz de antemão o que cada desfecho autorizaria. O resultado é então relatado contra essa regra, não contra o que seria uma história melhor.',
+          'Os dois estudos terminaram sem evidência de diferença e são publicados assim. Um resultado nulo aqui significa que os dados, neste tamanho e com este desenho, não separam a afirmação de sua ausência. Não mostra que a afirmação é falsa.',
+        ],
+      },
+      studiesHeading: 'Duas afirmações, um teste cada',
+      studiesIntro:
+        'Cada estudo declara a pergunta, o desenho pré-especificado, o resultado e o que os dados não sustentam. O fio é o mesmo nos dois: uma afirmação plausível sobrevive a um teste pré-especificado?',
+      method: {
+        heading: 'Escrito antes do resultado',
+        intro:
+          'A ordem do trabalho é o método. Uma afirmação especificada só depois de os números chegarem sempre pode ser ajustada para caber.',
+        steps: [
+          'A pergunta, os grupos, a referência e o teste são escritos no desenho do estudo antes de qualquer erro ou cobertura ser calculado.',
+          'A regra de decisão diz de antemão o que cada desfecho autorizaria, inclusive o desfecho de nada ser encontrado.',
+          'Os dados públicos são baixados sob demanda e avaliados por código versionado. O relatório publicado é um arquivo JSON versionado que o site lê.',
+          'Desvios do desenho são listados como tal. Sensibilidades aparecem ao lado do resultado principal e não o substituem.',
+        ],
+        note:
+          'O código é MIT. Os dados do Banco Central e da CVM são abertos (ODbL), exigem atribuição e não são redistribuídos aqui.',
+      },
+      limitations: {
+        heading: 'O que esta coleção não estabelece',
+        intro:
+          'Dois estudos não são uma literatura. Eles testam duas afirmações específicas em amostras específicas, e não encontrar diferença não prova igualdade.',
+        items: [
+          'Nenhuma prova de ausência de diferença. Com 24 metas anuais no estudo 05 e 235 empresas no estudo 06, os testes têm poder limitado, e cada relatório diz isso.',
+          'Nenhuma afirmação além da amostra. O estudo 05 cobre a inflação de 2002 a 2025; o estudo 06 cobre empresas que apresentaram demonstração em 2020 e 2025, e as que saíram do painel não são observadas.',
+          'Nenhuma leitura causal. O estudo 06 compara grupos definidos pela alavancagem de 2020; não diz que a alavancagem causou qualquer mudança na cobertura.',
+          'Nenhum conselho. Nenhum dos estudos diz a ninguém como prever inflação ou o que fazer com a estrutura de capital de uma empresa.',
+        ],
+      },
+      studiesRange: '05–06',
+      cta: {
+        primary: 'Começar pelo Focus',
+        secondary: 'Ler sobre o método',
+      },
     },
   },
   home: {
@@ -103,7 +163,7 @@ export const pt: SiteContent = {
       kpis: {
         studies: { label: 'Estudos publicados', note: 'Duas coleções: Olist e afirmações testadas' },
         orders: { label: 'Pedidos analisados', note: 'Set 2016 a out 2018, nove tabelas' },
-        lane: { label: 'Atraso de São Paulo → Rio', note: 'contra {value}% de São Paulo → São Paulo' },
+        lane: { label: 'Atraso de São Paulo → Rio', note: 'contra {value}% de São Paulo → São Paulo', window: 'Concentrado no 4º tri de 2017 e 1º de 2018: +21,4 pp dentro dessa janela, +0,7 pp fora dela (estudo 04).' },
         recall: { label: 'Atrasos nos 10% de maior risco', note: '{value}× a taxa de base. Veredito: não está pronto para produção' },
       },
       chart: {
@@ -116,6 +176,13 @@ export const pt: SiteContent = {
         title: 'Por trás de cada número',
         body: 'Os modelos e seus testes rodam juntos. Cada gráfico aponta para a consulta que o gerou.',
         steps: ['raw', 'dbt', 'testes', 'site'],
+      },
+      engineering: {
+        title: 'Feito para ser rodado de novo',
+        body: 'Os arquivos brutos ficam como texto e só ganham tipo nos modelos dbt. O CI constrói e testa esses modelos sobre uma amostra sintética, e uma atualização agendada roda de novo os estudos com dados públicos.',
+        steps: ['texto bruto', 'modelos dbt testados', 'amostra no CI', 'atualização agendada'],
+        docs: 'Documentação dbt',
+        repo: 'Repositório no GitHub',
       },
       limitation: {
         label: 'Limitação, mantida de propósito',
@@ -218,7 +285,7 @@ export const pt: SiteContent = {
       {
         slug: 'focus-vs-naive',
         number: '05',
-        kind: 'Pré-registrado',
+        kind: 'Testado',
         title: 'O Focus supera uma regra ingênua?',
         question: 'A previsão de inflação do Focus, do Banco Central, supera uma regra que não precisa de pesquisa?',
         headline: 'O Focus erra menos em todas as origens, mas nenhum teste resiste à correção.',
@@ -231,7 +298,7 @@ export const pt: SiteContent = {
       {
         slug: 'cvm-leverage',
         number: '06',
-        kind: 'Pré-registrado',
+        kind: 'Testado',
         title: 'A alavancagem previu a queda da cobertura de juros?',
         question: 'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025?',
         headline: 'Sem evidência de diferença, e a estimativa pontual tem o sinal oposto ao da hipótese.',

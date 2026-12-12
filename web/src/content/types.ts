@@ -2,6 +2,8 @@ export type Lang = 'en' | 'pt'
 
 export type Slug = 'retail-analytics' | 'late-delivery' | 'voice-of-customer' | 'route-or-period' | 'focus-vs-naive' | 'cvm-leverage'
 
+export type CollectionSlug = 'olist' | 'tested-claims'
+
 export type SectionId =
   | 'question'
   | 'why'
@@ -74,6 +76,8 @@ export interface CollectionContent {
   studiesIntro: string
   method: { heading: string; intro: string; steps: string[]; note: string }
   limitations: { heading: string; intro: string; items: string[] }
+  /** Badge next to the studies heading, e.g. '01–03'. */
+  studiesRange: string
   cta: { primary: string; secondary: string }
 }
 
@@ -83,11 +87,12 @@ export interface DashboardContent {
   kpis: {
     studies: { label: string; note: string }
     orders: { label: string; note: string }
-    lane: { label: string; note: string }
+    lane: { label: string; note: string; window: string }
     recall: { label: string; note: string }
   }
   chart: { title: string; subtitle: string; question: string; source: string }
   pipeline: { title: string; body: string; steps: string[] }
+  engineering: { title: string; body: string; steps: string[]; docs: string; repo: string }
   limitation: { label: string; body: string }
   studies: {
     title: string
@@ -158,6 +163,7 @@ export interface NavContent {
   home: string
   projects: string
   collection: string
+  collectionTested: string
   about: string
   allProjects: string
   menu: string
@@ -194,7 +200,7 @@ export interface SiteContent {
   lang: Lang
   htmlLang: string
   nav: NavContent
-  collection: CollectionContent
+  collections: Record<CollectionSlug, CollectionContent>
   home: HomeContent
   projects: Record<Slug, ProjectContent>
   about: AboutContent

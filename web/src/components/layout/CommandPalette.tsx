@@ -41,6 +41,7 @@ export function CommandPalette({
     return [
       { id: 'home', group: 'pages', label: t.nav.home, run: go(path('/')) },
       { id: 'collection', group: 'pages', label: t.nav.collection, run: go(path('/collections/olist')) },
+      { id: 'collection-tested', group: 'pages', label: t.nav.collectionTested, run: go(path('/collections/tested-claims')) },
       ...projectOrder.map((slug) => ({
         id: slug,
         group: 'pages' as const,

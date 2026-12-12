@@ -146,7 +146,9 @@ function Dashboard({ lang }: { lang: Lang }) {
           note={d.kpis.lane.note.replace('{value}', formatDecimal(lateSp, lang, 2))}
           tone="late"
           delay="0.15s"
-        />
+        >
+          <p className="mt-3 text-[13px] leading-snug text-late">{d.kpis.lane.window}</p>
+        </Kpi>
         <Kpi
           label={d.kpis.recall.label}
           value={`${formatDecimal(recall, lang, 1)}%`}
@@ -182,7 +184,8 @@ function Dashboard({ lang }: { lang: Lang }) {
               </div>
             ))}
           </div>
-          <p className="mt-6 border-t border-rule pt-4 text-sm leading-relaxed text-muted">{d.chart.question}</p>
+          <p className="mt-5 text-sm leading-relaxed text-ink-soft">{d.kpis.lane.window}</p>
+          <p className="mt-4 border-t border-rule pt-4 text-sm leading-relaxed text-muted">{d.chart.question}</p>
         </section>
 
         <section
@@ -213,6 +216,38 @@ function Dashboard({ lang }: { lang: Lang }) {
           </div>
         </section>
       </div>
+
+      <section
+        className="anim-rise mt-4 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl border border-rule bg-surface p-6"
+        style={{ '--d': '0.32s' } as React.CSSProperties}
+      >
+        <div className="min-w-0 flex-1 basis-80">
+          <h2 className="font-sans text-xl font-semibold tracking-[-0.01em] text-ink">{d.engineering.title}</h2>
+          <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-muted">{d.engineering.body}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+          {d.engineering.steps.map((step, index) => (
+            <div key={step} className="contents">
+              <span className="rounded-md border border-rule px-2 py-1 text-ink-soft">{step}</span>
+              {index < d.engineering.steps.length - 1 ? <span className="text-muted" aria-hidden="true">→</span> : null}
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="https://AndersonTavares0.github.io/applied-data-science/dbt-docs/"
+            className="inline-flex h-9 items-center rounded-lg border border-rule px-3 text-sm text-ink-soft no-underline transition-colors hover:border-brand hover:text-brand"
+          >
+            {d.engineering.docs}
+          </a>
+          <a
+            href="https://github.com/AndersonTavares0/applied-data-science"
+            className="inline-flex h-9 items-center rounded-lg border border-rule px-3 text-sm text-ink-soft no-underline transition-colors hover:border-brand hover:text-brand"
+          >
+            {d.engineering.repo}
+          </a>
+        </div>
+      </section>
 
       <section
         id="projects"
