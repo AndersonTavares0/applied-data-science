@@ -391,6 +391,7 @@ export const pt: SiteContent = {
         'O conjunto é o Olist Brazilian e-commerce dataset: 99.441 pedidos feitos entre setembro de 2016 e outubro de 2018, em nove tabelas relacionadas — pedidos, itens, pagamentos, avaliações, produtos, vendedores, clientes, geolocalização e tradução de categorias.',
         'A análise cobre 96.476 entregas com data de entrega observada. Pedidos sem essa data ficam em grupos separados em vez de imputados: cancelado ou indisponível, em aberto no snapshot e oito pedidos entregues sem data. Eles não são um único desfecho.',
         'Dois limites de escopo moldam todos os números. O recorte termina em 17 de outubro de 2018, então setembro e outubro de 2018 são meses parciais. As avaliações são autosselecionadas: só aparecem clientes que escolheram escrever, e a satisfação deles não é a da população. Não há dados de custo, margem, reembolso ou transportadora.',
+        'A unidade de análise é o pedido para entrega, dinheiro e avaliações, e a pessoa (customer_unique_id) para recompra: 96.096 pessoas fizeram os 99.441 pedidos.',
       ],
       method: {
         intro: [
@@ -461,6 +462,7 @@ export const pt: SiteContent = {
         'O conjunto não tem identificador de transportadora. A descoberta do corredor diz onde o atraso se concentra; não identifica a transportadora nem a causa.',
         'Os números de corredor cobrem 96.411 das 96.476 entregas. Os 65 pedidos cujos itens vieram de vendedores em mais de um estado não têm corredor único.',
         'Onde falta data de entrega, 2.965 pedidos são excluídos das estatísticas de entrega em vez de imputados, e mantidos em grupos separados quando o tema é a experiência do cliente.',
+        'Este estudo é exploratório: o repositório não mostra hipótese fixada antes da análise. A descoberta do corredor veio de investigar a diferença entre estados (decisão 0006), e sua concentração em dois trimestres apareceu depois (decisão 0009). Toda descoberta é uma associação, não uma causa.',
       ],
       reproduction: {
         intro:
@@ -571,6 +573,7 @@ export const pt: SiteContent = {
         'O alvo é is_late: a data de entrega é estritamente posterior à data prometida. Pedidos sem data de entrega observada não têm rótulo e ficam fora. Isso não é o mesmo que “nunca entregue”: os 2.965 pedidos excluídos estão majoritariamente em trânsito ou cancelados no fim do conjunto (1.107 enviados, 619 cancelados, 609 indisponíveis e status menores).',
         'O treino usa compras antes de 2018-01-01 e entregas antes de 2018-04-01. O intervalo de três meses é o ponto. Uma regra ingênua — compra antes de abril, manter só entregues — descarta todo pedido ainda em trânsito em 1º de abril. Esses 3.852 pedidos não são aleatórios: 39,1% estavam atrasados. Removê-los faz o treino parecer mais fácil que a população que ele deve prever.',
         'Depois do intervalo, o treino maduro tem 43.691 pedidos com 5,61% de atraso. O teste são compras a partir de 2018-04-01 com rótulo observado: 32.150 pedidos com 4,42% de atraso. Janeiro–março de 2018 fica apenas como descrição retrospectiva, porque sua taxa de 12,89% reflete o backlog de fevereiro/março de 2018.',
+        'A unidade é o pedido: uma linha por pedido entregue com rótulo, usando apenas informação disponível no checkout.',
       ],
       method: {
         intro: [
@@ -637,6 +640,7 @@ export const pt: SiteContent = {
         'Pedidos com vários vendedores perdem a origem. 1.285 pedidos não têm um único estado de vendedor; a imputação os mantém na avaliação, mas enfraquece a geografia nessas linhas.',
         'A importância dos atributos é associacional. Embaralhar promise_days quebra sua correlação com a dificuldade do corredor, então a queda não é o efeito causal de mudar a promessa.',
         'Não há modelo de custo. O conjunto não tem custo de intervenção, valor de reembolso ou margem. A abordagem por capacidade evita inventar um; uma implantação real compararia o custo de revisar um pedido com o custo de um atraso.',
+        'O estudo é exploratório, não pré-registrado. A divisão e a regra de treino foram revisadas após uma primeira execução, cujo lift de 2,35× vinha de uma amostra de treino selecionada pela velocidade de entrega (decisão 0007); o desenho final foi moldado nestes dados.',
       ],
       reproduction: {
         intro:
@@ -720,6 +724,7 @@ export const pt: SiteContent = {
         'Pedidos no prazo: 89.941, com 35.138 comentários (39,07%) e 6.490 comentários de nota baixa (7,22%). Pedidos atrasados: 6.535, com 3.762 comentários (57,57%) e 2.747 comentários de nota baixa (42,04%).',
         'A seleção é a primeira descoberta, não uma ressalva no fim. Um pedido atrasado tem 1,47 vez mais chance de receber avaliação escrita, e uma avaliação de nota baixa tem 5,8 vezes mais chance. Pedidos atrasados são 6,8% das entregas mas 29,7% das reclamações que conseguimos ler. Toda participação abaixo é participação nas reclamações, não nos pedidos ou clientes.',
         'O corpus contém 9.237 comentários de nota baixa; 9.139 mantêm ao menos dois tokens após normalização, então 98 veredictos de uma palavra como “ruim” são descartados. Outros 3.039 comentários de nota baixa não têm texto e nunca entram.',
+        'A unidade é a reclamação: a avaliação de 1–2 estrelas mais recente, com comentário escrito, de um pedido entregue, 9.139 no total.',
       ],
       method: {
         intro: [
@@ -788,6 +793,7 @@ export const pt: SiteContent = {
         'Um marketplace e um período: Olist, setembro de 2016 a outubro de 2018. O vocabulário e a operação de entrega são específicos.',
         'O rótulo é a promessa, não o scan da transportadora. is_late significa que a data de entrega é posterior à data prometida. Não há transportadora, rota ou armazém, então “problema de entrega” não pode ser atribuído a um responsável.',
         'A auditoria manual é a leitura de um analista sobre 30 reclamações. Ela sustenta a leitura ampla do corpus, não a atribuição exata de uma reclamação individual.',
+        'O estudo é em grande parte exploratório. A decisão 0008 fixa as regras do corpus e junta o rótulo de entrega depois do ajuste dos tópicos, mas seis tópicos foi a escolha inicial, não um ótimo definido antes, e afirmações foram corrigidas em commits posteriores. Os p-valores ajustados cobrem apenas os seis tópicos.',
       ],
       reproduction: {
         intro:
