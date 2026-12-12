@@ -1,0 +1,11 @@
+order_id,order_item_id,product_id,seller_id,shipping_limit_date,price,freight_value
+synthetic-order-01,1,synthetic-prod-01,synthetic-seller-01,2017-10-05 10:00:00,50.00,10.00
+synthetic-order-01,2,synthetic-prod-02,synthetic-seller-01,2017-10-05 10:00:00,30.00,8.50
+synthetic-order-02,1,synthetic-prod-01,synthetic-seller-01,2017-11-08 09:00:00,80.00,20.00
+synthetic-order-03,1,synthetic-prod-01,synthetic-seller-01,2017-12-13 12:00:00,45.00,12.00
+synthetic-order-03,2,synthetic-prod-02,synthetic-seller-02,2017-12-13 12:00:00,60.00,15.00
+synthetic-order-04,1,synthetic-prod-03,synthetic-seller-02,2018-01-18 15:00:00,25.00,9.00
+synthetic-order-05,1,synthetic-prod-01,synthetic-seller-01,2018-02-04 08:00:00,50.00,10.00
+synthetic-order-06,1,synthetic-prod-02,synthetic-seller-02,2018-03-06 13:00:00,70.00,18.00
+synthetic-order-07,1,synthetic-prod-01,synthetic-seller-01,2018-04-05 11:00:00,55.00,11.00
+synthetic-order-08,1,synthetic-prod-02,synthetic-seller-01,2018-01-23 17:00:00,65.00,22.00
