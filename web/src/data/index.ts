@@ -351,25 +351,33 @@ export type FocusVerdict = 'focus_better' | 'no_evidence_of_difference' | 'focus
 
 export interface P05Origin {
   origin: string
-  focus_rmse: number | null
-  bench_last12m_rmse: number | null
-  bench_prev_year_rmse: number | null
-  rel_rmse_last12m: number | null
-  rel_rmse_prev_year: number | null
-  verdict: FocusVerdict | null
+  focus_rmse: number
+  bench_last12m_rmse: number
+  bench_prev_year_rmse: number
+  rel_rmse_last12m: number
+  rel_rmse_prev_year: number
+  holm_p_last12m: number
+  holm_p_prev_year: number
+  verdict_last12m: FocusVerdict
+  verdict_prev_year: FocusVerdict
+}
+
+export interface P05Sensitivity {
+  name: 'without_2015_2021' | 'years_2000_2025' | 'base_calculo_1'
+  n_years: number
+  cells_better: number
+  cells_worse: number
+  rel_rmse_min: number
+  rel_rmse_max: number
+  min_holm_p: number
+  min_holm_origin: string
+  min_holm_benchmark: 'bench_last12m' | 'bench_prev_year'
 }
 
 export interface P05Data {
-  /** While true the site shows a PLACEHOLDER DATA banner: no number in the file is a result. */
-  placeholder: boolean
   origins: P05Origin[]
   errors: { target_year: number; origin: string; error: number }[]
-  sensitivities: {
-    name: string
-    rel_rmse_last12m: number | null
-    rel_rmse_prev_year: number | null
-    verdict: FocusVerdict | null
-  }[]
+  sensitivities: P05Sensitivity[]
 }
 
 export const p05 = p05Json as unknown as P05Data

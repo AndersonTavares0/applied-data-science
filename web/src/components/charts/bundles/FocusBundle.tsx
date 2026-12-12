@@ -1,5 +1,5 @@
 import type { ChartCopy, Lang } from '../../../content/types'
-import { ErrorByYearPlate, PlaceholderBanner, ScorecardTable } from '../FocusCharts'
+import { ErrorByYearPlate, ScorecardTable, SensitivityTable } from '../FocusCharts'
 
 interface BundleProps {
   lang: Lang
@@ -12,13 +12,10 @@ export default function FocusCharts({ lang, copy, sourceLabel, part }: BundlePro
   const props = (key: string) => ({ lang, copy: copy[key], sourceLabel })
   return part === 1 ? (
     <>
-      <PlaceholderBanner lang={lang} />
       <ScorecardTable {...props('scorecard')} />
+      <SensitivityTable {...props('sensitivities')} />
     </>
   ) : (
-    <>
-      <PlaceholderBanner lang={lang} />
-      <ErrorByYearPlate {...props('errors')} />
-    </>
+    <ErrorByYearPlate {...props('errors')} />
   )
 }

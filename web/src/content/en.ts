@@ -221,13 +221,12 @@ export const en: SiteContent = {
         kind: 'Pre-registered',
         title: 'Does the Focus Survey Beat a Naive Rule?',
         question: 'Does the central bank’s Focus inflation forecast beat a rule that needs no survey?',
-        headline: 'Scoring rules fixed before any result. No result yet.',
+        headline: 'Focus has the lower error at every origin, but no test survives the correction.',
         headlineNote:
-          'Twenty-four annual targets, two naive benchmarks and a Holm correction. At this sample size no difference is a likely answer. Placeholder: nothing is computed yet.',
+          'Twenty-four annual targets, two naive benchmarks and a Holm correction. Relative RMSE runs from 0.48 to 0.96, and no verdict reaches significance in the headline.',
         method: 'Benchmarks · Diebold-Mariano · Holm',
-        tags: ['pre-registered', 'benchmark', 'low power', 'placeholder'],
+        tags: ['pre-registered', 'benchmark', 'low power'],
         cta: 'Read the design',
-        placeholder: true,
       },
     ],
     work: {
@@ -884,7 +883,7 @@ export const en: SiteContent = {
     'focus-vs-naive': {
       metaTitle: 'Does the Focus Survey Beat a Naive Rule? — Anderson Tavares',
       metaDescription:
-        'A pre-registered scorecard for the Banco Central do Brasil Focus inflation forecast against two naive benchmarks. The scoring rules are fixed; the results are pending.',
+        'A pre-registered scorecard of the Banco Central do Brasil Focus inflation forecast against two naive benchmarks, 2002 to 2025. Focus has the lower error, but with 24 targets no difference survives the Holm correction.',
       kicker: 'Project 05 · Does the Focus Survey Beat a Naive Rule?',
       shortTitle: 'Focus vs naive',
       title: 'Does the Focus Survey Beat a Naive Rule?',
@@ -893,7 +892,7 @@ export const en: SiteContent = {
       heroStats: [
         { value: '24', label: 'calendar years scored', note: 'IPCA from 2002 to 2025, compounded from the monthly series. 2000 and 2001 are a sensitivity.' },
         { value: '4', label: 'origins a year', note: 'The Focus median at the first survey on or after 15 January, April, July and October.' },
-        { value: '8', label: 'tests, Holm at 0.05', note: 'Diebold-Mariano with a small-sample correction, per origin and benchmark. Results pending.' },
+        { value: '8', label: 'tests, Holm at 0.05', note: 'Diebold-Mariano with a small-sample correction, per origin and benchmark. None rejects in the headline.' },
       ],
       sectionLabels: {
         question: 'The question',
@@ -933,15 +932,17 @@ export const en: SiteContent = {
       },
       findings: {
         intro: [
-          'No result has been computed yet. This page currently shows the scoring structure and the rules that will produce the numbers. Every table cell and chart line is empty, and a banner marks it.',
+          'Focus has the lower RMSE at every origin against both benchmarks. The relative RMSE runs from 0.96 at the January origin to 0.48 in October against the previous year’s IPCA. The error gap widens as the year goes on, which is what one expects when later surveys know more.',
+          'None of the eight tests rejects after the Holm correction. The strongest is October against the previous year: raw p of 0.010, Holm-corrected 0.083. By the rule fixed in advance, the headline verdict is no evidence of a difference.',
         ],
         bullets: [
-          'Read the verdict column before the relative RMSE. A verdict of no evidence of a difference is a valid result, and it is the likely one at this sample size.',
-          'Compare each origin with its own benchmark. A Focus error that is large at one origin and small at another is a timing finding, not an average one.',
-          'Check the error chart for years that dominate. Two inflation shocks sit inside the window, and the sensitivity without them is reported alongside.',
+          'The sample is the limit, not the effect. With 24 targets the tests have little power, so a large relative gain can still fail to reject.',
+          'Without 2015 and 2021, the two large inflation shocks, one of the eight tests crosses the line: October against the previous year, Holm 0.049. It is reported as a sensitivity. It was chosen by the rule, not after the fact, but it is one test out of 32 across the headline and the three sensitivities.',
+          'At the January origin the two benchmarks are the same number by construction: the last published 12-month IPCA is December’s, which is the previous calendar year. The two January rows are therefore identical.',
+          'Focus is biased low at every origin in the headline: the mean error is between about -0.5 and -0.9 percentage points. That is a descriptive fact, not a test, and a few years drive it: 2002, 2015 and 2021 are large under-forecasts.',
         ],
         outro: [
-          'The result will be published in this form whichever way it falls, including as no difference.',
+          'In short: Focus is closer, and the data cannot yet separate that from chance at this sample size.',
         ],
       },
       implications: {
@@ -971,32 +972,41 @@ export const en: SiteContent = {
         'Focus is not independent of policy. Its expectations feed the central bank’s decisions, so beating a naive rule says nothing about rationality or efficiency.',
         'Holm is conservative with few observations, which makes a real difference harder to declare.',
         'Out of scope for this release: monthly targets, and the Selic and exchange-rate expectations.',
-        'Placeholder. No result has been computed, so nothing on this page is a finding until the data file is replaced and the placeholder flag is removed.',
       ],
       reproduction: {
         intro:
-          'The scorecard will be written by a pipeline that is not built yet. The rules above are the contract that pipeline must follow.',
+          'Load the Banco Central data, build the mart, export it in the input contract of the scoring script and run it.',
         commands: [
-          '# Not built yet: the Focus pipeline and its task command arrive with the data pull request.',
+          'uv run python tasks.py focus',
+          'uv run python tasks.py dbt-build',
+          'uv run python projects/05-focus-vs-naive/scripts/score.py INPUT.csv',
+          'uv run python tasks.py web-export',
         ],
         note:
-          'web/src/data/p05.json is a placeholder and carries placeholder: true. The banner stays until a pipeline replaces the file.',
+          'The input columns are documented in the focus_score module. The scorecard is committed at projects/05-focus-vs-naive/reports/focus_scorecard.json. The Banco Central data is open (ODbL) and is not committed.',
       },
       charts: {
         scorecard: {
           title: 'Focus against two naive benchmarks, by origin',
           subtitle:
             'Root mean squared error in percentage points, and relative RMSE. Below 1 means Focus was more accurate than the benchmark.',
-          note: 'Placeholder data: no scoring run yet. The verdict is Holm-corrected across the eight tests.',
+          note: 'Headline: 24 targets, 2002 to 2025, baseCalculo 0. The verdict is Holm-corrected across the eight tests and the p-value shown is the corrected one.',
           description:
-            'Table with one row per origin: Focus RMSE, the two benchmark RMSEs, relative RMSE against each benchmark, and the verdict. Placeholder: every value is empty.',
+            'Table with one row per origin: Focus RMSE, the two benchmark RMSEs, relative RMSE against each benchmark, and the Holm-corrected verdict with its p-value. Relative RMSE is below 1 in every row, and every verdict is no evidence of a difference.',
+        },
+        sensitivities: {
+          title: 'Sensitivities fixed in advance',
+          subtitle: 'The same eight tests under three alternative choices. They sit next to the headline and do not replace it.',
+          note: 'One of the 24 tests across the three scenarios crosses the Holm line. The fourth sensitivity, release dates approximated for every year, is not implemented yet.',
+          description:
+            'Table with one row per scenario: number of targets, range of relative RMSE, number of the eight tests where Focus is better, and the lowest Holm p-value with its origin and benchmark.',
         },
         errors: {
           title: 'Forecast error by target year, one line per origin',
           subtitle: 'Forecast minus realised IPCA in percentage points. A point above zero is an over-forecast.',
-          note: 'Placeholder data: no scoring run yet. Zero is the reference line.',
+          note: 'Headline sample, baseCalculo 0. Zero is the reference line.',
           description:
-            'Line chart of forecast error by target year from 2002 to 2025, one line per origin, with a zero reference line. Placeholder: no data points.',
+            'Line chart of forecast error by target year from 2002 to 2025, one line per origin, with a zero reference line. The largest misses are the under-forecasts of 2002, 2015 and 2021, mostly at the January origin.',
         },
       },
     },
