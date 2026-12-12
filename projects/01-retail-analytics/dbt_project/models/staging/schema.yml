@@ -119,3 +119,80 @@ models:
     columns:
       - name: category_name
         data_tests: [unique, not_null]
+
+  - name: stg_focus_annual
+    description: >
+      Focus annual IPCA expectations, typed. One row per survey date, target
+      year and baseCalculo. The meaning of baseCalculo is NOT verified (the
+      service metadata does not state it); it is kept as a column and never
+      assumed.
+    columns:
+      - name: focus_key
+        description: "Primary key: survey date, target year and baseCalculo joined with '|'."
+        data_tests: [unique, not_null]
+      - name: survey_date
+        description: "Date of the survey round."
+        data_tests: [not_null]
+      - name: target_year
+        description: "Calendar year being forecast."
+        data_tests: [not_null]
+      - name: base_calculo
+        description: "Source field baseCalculo, unexplained by the source. Observed values: 0 and 1."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: median_pct
+        description: "Median expected annual IPCA, in percent."
+        data_tests: [not_null]
+
+  - name: stg_focus_monthly
+    description: >
+      Focus monthly IPCA expectations, typed. One row per survey date, target
+      month and baseCalculo (meaning not verified, as in stg_focus_annual).
+    columns:
+      - name: focus_key
+        description: "Primary key: survey date, target month and baseCalculo joined with '|'."
+        data_tests: [unique, not_null]
+      - name: survey_date
+        description: "Date of the survey round."
+        data_tests: [not_null]
+      - name: target_month
+        description: "First day of the month being forecast."
+        data_tests: [not_null]
+      - name: base_calculo
+        description: "Source field baseCalculo, unexplained by the source."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: median_pct
+        description: "Median expected monthly IPCA, in percent."
+        data_tests: [not_null]
+
+  - name: stg_sgs_ipca
+    description: "Realised monthly IPCA (SGS 433), percent change on the previous month. One row per month."
+    columns:
+      - name: reference_month
+        description: "Primary key. First day of the month."
+        data_tests: [unique, not_null]
+      - name: ipca_pct
+        description: "Monthly IPCA in percent."
+        data_tests: [not_null]
+
+  - name: stg_ibge_ipca_release
+    description: "IBGE release date of each IPCA reference month. Covers 2017 onwards only."
+    columns:
+      - name: calendar_id
+        description: "Primary key, IBGE calendar item id."
+        data_tests: [unique, not_null]
+      - name: reference_month
+        description: "First day of the month the release describes."
+        data_tests: [unique, not_null]
+      - name: release_date
+        description: "Date IBGE published the figure."
+        data_tests: [not_null]
