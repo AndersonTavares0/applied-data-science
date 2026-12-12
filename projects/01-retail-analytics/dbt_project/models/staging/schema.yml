@@ -196,3 +196,60 @@ models:
       - name: release_date
         description: "Date IBGE published the figure."
         data_tests: [not_null]
+
+  - name: stg_cvm_statement_lines
+    description: >
+      One row per line of a CVM DFP statement (balance sheet assets and liabilities, income
+      statement) for the six accounts the project uses, typed and converted to currency units.
+      Every line is kept, including the previous-year rows (`is_own_year` false) and lines the
+      source repeats, so there is no unique key; `fct_company_year` resolves them.
+    columns:
+      - name: statement
+        description: "BPA, BPP or DRE."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BPA", "BPP", "DRE"]
+      - name: cd_cvm
+        description: "CVM company code, as an integer (the source zero-pads it)."
+        data_tests: [not_null]
+      - name: statement_scope
+        description: "con (consolidated) or ind (individual), read from the source file name."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["con", "ind"]
+      - name: fiscal_year
+        description: "Fiscal year of the value: the file year for ULTIMO rows, the year before for PENULTIMO rows."
+        data_tests: [not_null]
+      - name: exercise_order
+        description: "ULTIMO (the file's own year) or PENULTIMO (the year before)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ULTIMO", "PENULTIMO"]
+      - name: currency_scale
+        description: "ESCALA_MOEDA as filed: MIL (thousands) or UNIDADE."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["MIL", "UNIDADE"]
+      - name: versao
+        description: "Filing version; a higher number is a later restatement."
+        data_tests: [not_null]
+      - name: amount
+        description: "VL_CONTA in currency units (thousands multiplied out)."
+        data_tests: [not_null]
+
+  - name: stg_cvm_companies
+    description: "CVM company registry, one row per company code, with the registry's current sector."
+    columns:
+      - name: cd_cvm
+        description: "Primary key: CVM company code."
+        data_tests: [unique, not_null]
+      - name: sector
+        description: "SETOR_ATIV as in the registry; NULL when the registry leaves it blank."

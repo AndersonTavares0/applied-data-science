@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: cvm_raw
+    description: >
+      Open data from the Comissao de Valores Mobiliarios (CVM): the annual DFP statements of listed
+      companies and the company registry, loaded by `projects/06-cvm-leverage/scripts/collect_and_load.py`.
+      Every column is TEXT. Only six accounts are kept from the statements (1, 2, 2.01.04, 2.02.01, 3.05,
+      3.06.02). Source data are ODbL; see the Project 06 README.
+    schema: raw
+    tables:
+      - name: cvm_bpa
+        description: "DFP balance sheet, assets (BPA), consolidated and individual, fiscal 2020 to 2025 files."
+      - name: cvm_bpp
+        description: "DFP balance sheet, liabilities and equity (BPP), consolidated and individual."
+      - name: cvm_dre
+        description: "DFP income statement (DRE), consolidated and individual."
+      - name: cvm_cad
+        description: "Company registry (cad_cia_aberta.csv), company-level columns only. Some companies repeat."

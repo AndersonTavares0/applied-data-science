@@ -429,3 +429,51 @@ models:
       - name: in_headline_window
         description: "True for target years 2002-2025, the window fixed in decision 0010."
         data_tests: [not_null]
+
+  - name: fct_company_year
+    description: >
+      One row per CVM company x fiscal year x statement scope, from DFP filings (decision 0011):
+      own-year lines only, latest period end then highest VERSAO, amounts in currency units.
+      Interest coverage is EBIT over financial expenses and is NULL when financial expenses are
+      not a cost. Leverage is gross debt over total assets. Definitions: docs/metrics.md.
+    columns:
+      - name: company_year_key
+        description: "Primary key: cd_cvm, fiscal year and scope joined with '|'."
+        data_tests: [unique, not_null]
+      - name: cd_cvm
+        description: "CVM company code."
+        data_tests: [not_null]
+      - name: fiscal_year
+        description: "Fiscal year of the filing's own period."
+        data_tests: [not_null]
+      - name: statement_scope
+        description: "con (consolidated) or ind (individual)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["con", "ind"]
+      - name: sector
+        description: "Registry sector (the current one, not the sector at the time); NULL if the company is not in the registry."
+      - name: is_financial_or_holding
+        description: "True for the financial and holding sectors excluded by decision 0011; NULL when the sector is unknown."
+      - name: source_versao
+        description: "VERSAO of the filing used."
+        data_tests: [not_null]
+      - name: ambiguous_accounts
+        description: "Accounts the filing repeats with different values; those accounts are NULL here."
+        data_tests: [not_null]
+      - name: total_assets
+        description: "Account 1, Ativo Total, in currency units."
+      - name: total_liabilities_and_equity
+        description: "Account 2, Passivo Total, in currency units."
+      - name: ebit
+        description: "Account 3.05, result before financial result and taxes."
+      - name: financial_expenses
+        description: "Minus account 3.06.02, so a cost is positive."
+      - name: gross_debt
+        description: "Account 2.01.04 plus 2.02.01 (loans and financing, current and non-current)."
+      - name: leverage
+        description: "gross_debt / total_assets."
+      - name: interest_coverage
+        description: "ebit / financial_expenses; NULL unless financial expenses are positive."

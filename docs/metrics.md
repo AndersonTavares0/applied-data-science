@@ -522,6 +522,17 @@ and non-current (`2.02.01`), over account `1`.
 **Restated filings.** For each company and fiscal year only the highest `VERSAO` is used,
 and amounts are converted to currency units with `ESCALA_MOEDA`.
 
+How the model (`fct_company_year`) applies these, where the decision left a gap:
+
+- Only rows from the file of their own fiscal year (`ORDEM_EXERC` ULTIMO) are used; the
+  PENULTIMO rows are kept in staging and ignored.
+- For each company, scope (consolidated or individual) and year the latest period end wins
+  (a few companies file a short transition period in the same year), then the highest `VERSAO`.
+- An account a filing repeats with different values is ambiguous and left NULL, not guessed.
+- Gross debt is NULL when neither `2.01.04` nor `2.02.01` is reported, not zero.
+- Holdings are every registry sector starting `Emp. Adm. Part`, not only the plain
+  `Emp. Adm. Participações`; the list is in `macros/cvm_sectors.sql`.
+
 **The groups, the test and the placebo** are fixed in
 `docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md`, written before any
 coverage figure was computed.
