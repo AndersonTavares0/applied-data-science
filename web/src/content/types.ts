@@ -1,6 +1,6 @@
 export type Lang = 'en' | 'pt'
 
-export type Slug = 'retail-analytics' | 'late-delivery' | 'voice-of-customer'
+export type Slug = 'retail-analytics' | 'late-delivery' | 'voice-of-customer' | 'route-or-period'
 
 export type SectionId =
   | 'question'

@@ -36,18 +36,18 @@ export const en: SiteContent = {
     builtWith: 'Built with React, TypeScript, Tailwind and Recharts',
     contact: 'Contact',
     notFoundTitle: 'This page does not exist.',
-    notFoundBody: 'The link may be old, or the page may have moved. The three case studies are still here.',
+    notFoundBody: 'The link may be old, or the page may have moved. The four case studies are still here.',
     notFoundCta: 'Go to the home page',
   },
   collection: {
     metaTitle: 'E-commerce Operations & Customer Experience — Applied Data Science',
     metaDescription:
-      'The first Applied Data Science collection: 99,441 Olist orders and three connected studies in measurement, prediction and complaint text, each with its limitations stated.',
+      'The first Applied Data Science collection: 99,441 Olist orders and four connected studies in measurement, prediction, complaint text and a test of the first answer, each with its limitations stated.',
     eyebrow: 'Collection 01 · Olist e-commerce operations',
     title: 'E-commerce Operations & Customer Experience',
     subtitle: 'Reproducible Studies in Data Science',
     lead:
-      'One Brazilian marketplace, 99,441 orders between September 2016 and October 2018, and three studies that ask what happened, what can be ranked at checkout, and what customers wrote when the parcel went wrong.',
+      'One Brazilian marketplace, 99,441 orders between September 2016 and October 2018, and four studies that ask what happened, what can be ranked at checkout, what customers wrote when the parcel went wrong, and whether the first answer holds.',
     stats: [
       { value: '99,441', label: 'orders analysed', note: 'September 2016 – October 2018' },
       { value: 'R$ 16.0M', label: 'recorded payment value', note: 'Payment records, not realized revenue' },
@@ -58,11 +58,11 @@ export const en: SiteContent = {
       heading: 'The dataset and its scope',
       paragraphs: [
         'The collection is built on the Olist Brazilian e-commerce dataset: nine related tables covering orders, items, payments, reviews, products, sellers, customers, geolocation and category translation. Every published number comes from PostgreSQL and dbt models that are tested before anything reaches a chart.',
-        'The three studies share one grain and one time window. Study 01 measures revenue, retention and delivery outcomes. Study 02 learns only from features available at checkout and validates on orders placed after the cutoff. Study 03 reads the written complaints attached to delivered orders and compares late against on-time outcomes.',
+        'The studies share one dataset and one time window. Study 01 measures revenue, retention and delivery outcomes. Study 02 learns only from features available at checkout and validates on orders placed after the cutoff. Study 03 reads the written complaints attached to delivered orders and compares late against on-time outcomes. Study 04 tests the first finding: it compares each seller with itself and each quarter with the others to ask whether the delay is the route or the period.',
         'The window closes on 17 October 2018, so the final two months are partial. There is no refund, cost, margin or carrier identifier, and reviews are self-selected. Those limits are repeated in each study rather than parked here.',
       ],
     },
-    studiesHeading: 'Three studies, one thread',
+    studiesHeading: 'Four studies, one thread',
     studiesIntro:
       'Each study states its question, scope, method, result and what the data cannot support. Read them in order, or start with the question closest to your work.',
     method: {
@@ -83,7 +83,7 @@ export const en: SiteContent = {
       intro:
         'The collection localises a problem and measures it. It does not explain it, price it, or prove that changing one variable would change the outcome.',
       items: [
-        'No causal claim about late delivery. The crossing between São Paulo and Rio is where lateness concentrates, but the data have no carrier, hand-off or route assignment. Seller behaviour is not ruled out.',
+        'No causal claim about late delivery. In the pooled data the crossing between São Paulo and Rio is where lateness concentrates, and Project 04 shows most of it falls in two quarters. The data have no carrier, hand-off or route assignment. Seller behaviour is not ruled out.',
         'No realized revenue. Recorded payment value is the gross amount in the payment table, including freight and cancelled orders that still carry a payment record.',
         'No population of customers. The complaint corpus is selected by outcome and by who chose to write; positive reviews are not modelled.',
         'No second marketplace or later period. The vocabulary, the promise and the delivery operation belong to Olist between September 2016 and October 2018.',
@@ -107,7 +107,7 @@ export const en: SiteContent = {
         recall: { label: 'Late orders in the riskiest 10%', note: '{value}× the base rate. Verdict: not deployment-ready' },
       },
       chart: {
-        title: 'One lane is late three times as often',
+        title: 'Pooled over 25 months, one lane is late three times as often',
         subtitle: 'Share of delivered orders that arrived late, by seller-to-customer lane',
         question: 'The question it answers: where does fulfilment fail?',
         source: 'Source: mart_late_delivery_by_lane',
@@ -138,9 +138,9 @@ export const en: SiteContent = {
     lead:
       'I measured it across 99,441 Olist orders. Then I asked the two questions that follow: can a model see the risk at checkout, and what do customers actually write when the parcel goes wrong?',
     thesis:
-      'The first collection brings one dataset and three questions: which levers move satisfaction and repeat purchase, can late orders be ranked honestly, and what do the complaints say in the customers’ own words?',
+      'The first collection brings one dataset and four questions: which levers move satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer survive a test against sellers and time?',
     primaryCta: 'Read the operations analysis',
-    secondaryCta: 'See all three studies',
+    secondaryCta: 'See all four studies',
     collectionCard: {
       eyebrow: 'First collection · Olist e-commerce operations',
       title: 'E-commerce Operations & Customer Experience',
@@ -158,7 +158,7 @@ export const en: SiteContent = {
       footnote:
         'Mean review score. 6,535 of 96,476 deliveries — 6.77% — arrived after the promised date. This is an association, not a causal effect.',
     },
-    projectsHeading: 'Three studies, one thread',
+    projectsHeading: 'Four studies, one thread',
     projectsIntro:
       'Each case study states its question, its scope, the method, the result, and what the data cannot support. The limitations are part of the argument, not a footnote.',
     projects: [
@@ -170,7 +170,7 @@ export const en: SiteContent = {
         question: 'Which levers actually move customer satisfaction and repeat purchase?',
         headline: 'R$ 16.0M in recorded payment value. 96.9% of customers buy exactly once.',
         headlineNote:
-          'Late delivery is concentrated on the São Paulo → Rio crossing: 14.17% late, against 4.49% within São Paulo. The pattern is associational; the data do not identify the carrier or the cause.',
+          'Late delivery is concentrated on the São Paulo → Rio crossing: 14.17% late, against 4.49% within São Paulo. Project 04 shows most of the gap falls in 2017 Q4 to 2018 Q1. The pattern is associational; the data do not identify the carrier or the cause.',
         method: 'PostgreSQL · dbt · SQL · Python',
         tags: ['dbt', 'PostgreSQL', 'cohorts', 'delivery'],
         cta: 'Read the case study',
@@ -199,6 +199,19 @@ export const en: SiteContent = {
           'On-time complaints are about the product: 68.9% against 18.1%. The corpus is selected by outcome, and the report states that before the result.',
         method: 'Python · NLP · LDA topic modelling',
         tags: ['LDA', 'compositional', 'selection', 'audit'],
+        cta: 'Read the case study',
+      },
+      {
+        slug: 'route-or-period',
+        number: '04',
+        kind: 'Tested',
+        title: 'Is Late Delivery the Route or the Period?',
+        question: 'Does lateness travel with the São Paulo to Rio route, or with the calendar?',
+        headline: 'Within the same sellers the gap is +21.4 pp in two quarters and +0.7 pp outside them.',
+        headlineNote:
+          'An episode, not a permanent route effect. The window was chosen after reading the data, and the dataset cannot say what happened.',
+        method: 'SQL · dbt · Python · bootstrap',
+        tags: ['within-seller', 'bootstrap', 'post hoc', 'revision'],
         cta: 'Read the case study',
       },
     ],
@@ -250,12 +263,12 @@ export const en: SiteContent = {
     'retail-analytics': {
       metaTitle: 'E-commerce Performance & Fulfillment Analytics — Anderson Tavares',
       metaDescription:
-        '99,441 Olist orders in PostgreSQL and dbt: R$ 16.0M in recorded payment value, a 3.12% repeat rate, and a late-delivery problem concentrated on the São Paulo → Rio crossing.',
+        '99,441 Olist orders in PostgreSQL and dbt: R$ 16.0M in recorded payment value, a 3.12% repeat rate, and a late-delivery gap on the São Paulo → Rio crossing that falls mostly in two quarters.',
       kicker: 'Project 01 · E-commerce Performance & Fulfillment Analytics',
       shortTitle: 'Fulfilment analytics',
       title: 'E-commerce Performance & Fulfillment Analytics',
       deck:
-        'A dbt and PostgreSQL analysis of 99,441 orders. The uncomfortable finding is that this is an acquisition business, and that lateness is concentrated on one crossing rather than explained by seller quality.',
+        'A dbt and PostgreSQL analysis of 99,441 orders. The uncomfortable finding is that this is an acquisition business, and that lateness concentrates on one crossing, mostly in two quarters, rather than being explained by seller quality.',
       heroStats: [
         { value: 'R$ 16.0M', label: 'recorded payment value in 25 months', note: 'R$ 160.99 average order; freight is 14.1% of it. This is payment value, not realized revenue after refunds.' },
         { value: '96.9%', label: 'customers buy exactly once', note: '3.12% ever repeat; 0.48% in the next calendar month.' },
@@ -274,7 +287,7 @@ export const en: SiteContent = {
       tocTitle: 'On this page',
       question: [
         'The question was which levers actually move customer satisfaction and repeat purchase, rather than what happened. The marketplace had 99,441 orders and a review score for almost every one. The obvious levers — marketing, loyalty, discounts, seller quality — needed to be separated from the one the data kept pointing at.',
-        'Three findings came out of it. Recorded payment value grows through acquisition, not retention. The promised delivery date is conservative almost everywhere. And the minority of late deliveries is not spread evenly across the country: it concentrates on a single crossing.',
+        'Three findings came out of it. Recorded payment value grows through acquisition, not retention. The promised delivery date is conservative almost everywhere. And the minority of late deliveries is not spread evenly across the country: it concentrates on a single crossing, and Project 04 shows mostly in two quarters.',
       ],
       why: [
         'If 96.9% of customers never place a second order, a loyalty programme would spend money to influence a decision almost nobody is making. The growth question becomes how to acquire more customers or raise order value per visit. That is a different operating model from the one a retention dashboard implies.',
@@ -307,7 +320,7 @@ export const en: SiteContent = {
           '6,535 of 96,476 deliveries arrived after the promised date, 6.77%. Late orders average 2.27 stars against 4.29 for on-time orders. Beyond a week late, about 80% of reviewers give one or two stars, against 9.27% of on-time reviewers.',
           'São Paulo is late on 4.49% of 40,495 deliveries. Rio de Janeiro is late on 12.10% of 12,353; Bahia on 12.16%; Ceará on 13.76%. The average delivered order arrives 11.88 days early, so the promise is conservative almost everywhere.',
           'Seller behaviour does not explain the gap. Sellers dispatch in about three days on lanes with volume. A Rio seller delivering inside Rio is late 4.76% of the time, close to São Paulo’s 4.66%, and 53 of the 65 sellers that ship to both states are worse into Rio. That makes seller quality an unlikely sole explanation, but it does not rule it out.',
-          'The lane is where the problem concentrates. São Paulo → Rio carries 8,129 of Rio’s 12,353 deliveries and is late 14.17%. Every intrastate lane with at least 250 deliveries sits at 4.8% or below. The median on the crossing is 12.8 days and the ninetieth percentile is 31.0, so the tail is the problem. This is an observed association: the route marks where to investigate the carrier and hand-off, not proof that the route itself causes the delay.',
+          'Pooled over the 25 months, the lane is where the problem concentrates, and Project 04 shows most of it falls in 2017 Q4 to 2018 Q1. São Paulo → Rio carries 8,129 of Rio’s 12,353 deliveries and is late 14.17%. Every intrastate lane with at least 250 deliveries sits at 4.8% or below. The median on the crossing is 12.8 days and the ninetieth percentile is 31.0, so the tail is the problem. This is an observed association: the route marks where to investigate the carrier and hand-off, not proof that the route itself causes the delay.',
           'São Paulo → Rio also carries the thinnest promise: 27.0 days, against 30.3 for the farther São Paulo → Rio Grande do Sul lane, whose median is 13.9 days and p90 is 27.1. Three more days on the promise would report 11.60% instead of 14.17%; seven more would report 8.37%.',
           'Category item value sums to R$ 13.59M against R$ 16.0M of recorded payments because it counts item price only. The gap is freight, not a mistake. The top ten of 74 categories account for 62.4% of item value.',
           'Recorded payment value includes cancelled and unavailable orders — 1,234 orders and R$ 269,735.11, about 1.7% — because a payment was recorded. Excluding them would be a different but equally defensible definition. The report states which one is in use.',
@@ -318,13 +331,13 @@ export const en: SiteContent = {
       },
       implications: {
         intro: [
-          'The recommendation follows from where the delay concentrates, not from the size of the review gap. The lane is the first place to investigate; this is not a finding about seller fault.',
+          'The recommendation follows from where the delay concentrates, not from the size of the review gap. The lane is the first place to investigate, and Project 04 narrows it further to a period; this is not a finding about seller fault.',
         ],
         items: [
           {
-            title: 'Investigate the São Paulo → Rio crossing, not seller quality alone',
+            title: 'Investigate what happened on the São Paulo → Rio crossing, not seller quality alone',
             body:
-              'The crossing carries two thirds of Rio’s orders at 14.17% late. The question for the carriers is why the ninetieth percentile is 31 days on a lane whose median is 12.8, and why 379 orders arrive more than two weeks after the promise. No carrier identifier exists, so this needs the operational side, not another query.',
+              'The crossing carries two thirds of Rio’s orders at 14.17% late, and most of that excess falls in 2017 Q4 to 2018 Q1 (Project 04). The question for the carriers is why the ninetieth percentile is 31 days on a lane whose median is 12.8, and why 379 orders arrive more than two weeks after the promise. No carrier identifier exists, so this needs the operational side, not another query.',
           },
           {
             title: 'Then recalibrate the promise, lane by lane',
@@ -516,7 +529,7 @@ export const en: SiteContent = {
           {
             title: 'Keep the operational question first',
             body:
-              'The model confirms that the promise and the seller–customer state pair carry the signal. It does not say that changing the promise causes a better outcome. The causal question remains the corridor question from Project 01.',
+              'The model confirms that the promise and the seller–customer state pair carry the signal. It does not say that changing the promise causes a better outcome. The causal question remains the corridor question from Project 01, narrowed by Project 04 to a period.',
           },
         ],
       },
@@ -727,6 +740,132 @@ export const en: SiteContent = {
         },
       },
     },
+    'route-or-period': {
+      metaTitle: 'Is Late Delivery the Route or the Period? — Anderson Tavares',
+      metaDescription:
+        'Within the same sellers, São Paulo to Rio is 21 points later in 2017 Q4 to 2018 Q1 and no later than São Paulo to São Paulo in other quarters: an episode, not a permanent route effect.',
+      kicker: 'Project 04 · Is Late Delivery the Route or the Period?',
+      shortTitle: 'Route or period',
+      title: 'Is Late Delivery the Route or the Period?',
+      deck:
+        'Projects 01 to 03 located late delivery on the São Paulo to Rio crossing. This study tests that claim against the two things a pooled number hides: which seller shipped, and when.',
+      heroStats: [
+        { value: '+9.4 pp', label: 'same-seller gap, all quarters', note: 'São Paulo to Rio minus São Paulo to São Paulo, 182 sellers, 95% interval 7.9 to 11.0.' },
+        { value: '+21.4 pp', label: 'inside 2017 Q4 to 2018 Q1', note: '69 sellers, interval 18.3 to 24.3. The window was chosen after reading the series.' },
+        { value: '+0.7 pp', label: 'outside that window', note: '108 sellers, interval −0.4 to 1.8. The gap is indistinguishable from zero.' },
+      ],
+      sectionLabels: {
+        question: 'The question',
+        why: 'Why it matters',
+        data: 'Data and scope',
+        method: 'Method',
+        findings: 'What the data shows',
+        implications: 'What I would do',
+        limitations: 'Limitations',
+        reproduction: 'Reproduce it',
+      },
+      tocTitle: 'On this page',
+      question: [
+        'The earlier studies say late delivery concentrates on São Paulo to Rio: 14.17% of deliveries late against 4.66% for São Paulo to São Paulo. That is a pooled number over 25 months and over every seller who ships on those lanes.',
+        'Two different stories produce it. In one, the route is slow and stays slow. In the other, the sellers or the calendar differ. The question is which one the data support.',
+      ],
+      why: [
+        'A fix that targets the wrong cause costs money and changes nothing. Renegotiating a carrier for a permanently slow route and absorbing a one-off disruption are different decisions.',
+        'It also tests my own earlier conclusion. A claim I published should be allowed to fail.',
+      ],
+      data: [
+        'The table is mart_seller_route_quarter: delivered and late orders per seller, destination state and purchase quarter, for orders fulfilled by a single seller. Orders with items from several sellers have no one seller to hold responsible and are excluded.',
+        'The analysis uses sellers in São Paulo, who ship to both São Paulo and Rio. On these orders the pooled gap is 14.25% against 4.70%, close to the 14.17% and 4.66% of Project 01, which covers every order with a single seller state.',
+        'Quarters are by purchase date. 2016 has too few orders to give a rate and is left out of the reference period.',
+      ],
+      method: {
+        intro: [
+          'Two comparisons, each removing one explanation.',
+        ],
+        steps: [
+          'Within seller. For each São Paulo seller with at least 10 delivered orders to each state, take its Rio late rate minus its own São Paulo late rate. Average the gaps, one per seller.',
+          'The interval is a percentile bootstrap that resamples sellers, 2,000 draws, because orders from one seller are not independent.',
+          'Within period. Repeat the within-seller gap for orders bought inside 2017 Q4 to 2018 Q1 and for the rest, and compare each destination with itself across the two.',
+          'The window was chosen after reading the quarterly series, so the split is descriptive and is labelled that way throughout.',
+        ],
+      },
+      findings: {
+        intro: [
+          'Across all quarters, the same sellers are 9.4 points later on Rio than on São Paulo. That is a real gap and it survives the seller comparison, so seller mix alone does not explain it.',
+        ],
+        bullets: [
+          'The gap is not spread evenly. Inside 2017 Q4 to 2018 Q1 it is 21.4 points. Outside it is 0.7 points, with an interval from −0.4 to 1.8.',
+          'Outside the window, São Paulo to Rio is 4.3% late and São Paulo to São Paulo is 4.0%. The route is not slower in those quarters.',
+          'Inside the window the São Paulo to Rio late share was 25.0% in 2017 Q4 and 31.7% in 2018 Q1, then 5.3% in 2018 Q2.',
+        ],
+        outro: [
+          'Other destinations were late in the same quarters: Minas Gerais 9.1% against 2.7%, Rio Grande do Sul 13.0% against 2.7%, Santa Catarina 16.2% against 4.7%. Rio was the worst at 28.5% against 4.3%, so it was hit hardest rather than hit alone.',
+        ],
+      },
+      implications: {
+        intro: [
+          'The data point to a period, with Rio the worst case. They do not say what happened.',
+        ],
+        items: [
+          {
+            title: 'Do not treat the lane as permanently bad',
+            body: 'A standing change to the São Paulo to Rio route would target something that, outside two quarters, shows no gap against São Paulo to São Paulo.',
+          },
+          {
+            title: 'Look at what changed in those two quarters',
+            body: 'Peak-season volume, a carrier disruption or a regional event would each fit. Telling them apart needs parcel volumes, carrier identity and an incident log, none of which this dataset carries.',
+          },
+          {
+            title: 'Monitor by lane and by quarter',
+            body: 'A pooled late rate hid an episode for 25 months. A rate per lane per quarter would have shown it as it happened.',
+          },
+        ],
+      },
+      limitations: [
+        'The episode window was chosen after reading the data, so the in-window and out-of-window split is descriptive, not a test of a hypothesis fixed beforehand.',
+        'Only orders from a single seller are counted, and a seller needs at least 10 delivered orders to each state. 69 sellers qualify inside the window and 108 outside, out of 182 overall.',
+        'The data carry no carrier, no parcel volume and no event log. They locate the episode and cannot explain it.',
+        'The comparison is São Paulo sellers shipping to Rio and to São Paulo. It says nothing about other origins.',
+        'This revises Projects 01 to 03, which read the lane as the finding. Their pooled figures are still correct; the reading of them as a permanent route effect is not supported.',
+      ],
+      reproduction: {
+        intro:
+          'One script reads the tested mart and writes a small report with every number on this page. It is deterministic given the seed.',
+        commands: [
+          'uv run python tasks.py db-up',
+          'uv run python tasks.py data',
+          'uv run python tasks.py load',
+          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py route',
+          'uv run pytest',
+        ],
+        note:
+          'route writes projects/04-route-or-period/reports/route_vs_period.json. Only aggregates are written; no order or seller identifiers leave the database.',
+      },
+      charts: {
+        quarterly: {
+          title: 'São Paulo to Rio was late in two quarters, not in the rest',
+          subtitle: 'Share of delivered orders that arrived late, by purchase quarter, for São Paulo sellers',
+          note: 'mart_seller_route_quarter. 2016 is omitted because it has too few orders. The shaded band is the episode, chosen after reading the series.',
+          description:
+            'Line chart by purchase quarter from 2017 Q1 to 2018 Q3. São Paulo to Rio runs between 3.3% and 5.3% in every quarter except 2017 Q4 at 25.0% and 2018 Q1 at 31.7%. São Paulo to São Paulo stays between 2.3% and 7.6%.',
+        },
+        gap: {
+          title: 'The same sellers are later on Rio only inside the episode',
+          subtitle: 'Per-seller late-rate gap, São Paulo to Rio minus São Paulo to São Paulo, with a 95% interval',
+          note: 'Bootstrap over sellers, 2,000 draws. Each seller counts once. The episode split is post hoc.',
+          description:
+            'Dot and whisker chart. All quarters: plus 9.4 points, interval 7.9 to 11.0. Inside the episode: plus 21.4, interval 18.3 to 24.3. Outside the episode: plus 0.7, interval minus 0.4 to 1.8.',
+        },
+        destinations: {
+          title: 'Other destinations were late in the same quarters, Rio most',
+          subtitle: 'Late share inside the episode against the other quarters, São Paulo sellers',
+          note: 'mart_seller_route_quarter. Reference quarters start in 2017 Q1.',
+          description:
+            'Grouped bar chart for seven destinations. Rio rises from 4.3% to 28.5%, Bahia from 9.4% to 18.5%, Santa Catarina from 4.7% to 16.2%, Rio Grande do Sul from 2.7% to 13.0%, Minas Gerais from 2.7% to 9.1%, Paraná from 1.9% to 8.4% and São Paulo from 4.0% to 5.9%.',
+        },
+      },
+    },
   },
   about: {
     metaTitle: 'About — Anderson Tavares',
@@ -735,7 +874,7 @@ export const en: SiteContent = {
     title: 'Anderson Tavares',
     intro: [
       'Data analyst. I work in SQL as a first language, model data with dbt, and write the analysis so someone who does not write SQL can follow the argument and recheck the numbers.',
-      'Most of my work is on marketplace and operations data, where the hard part is deciding what a number means. The three studies here are one dataset and three different questions: measurement, prediction and text.',
+      'Most of my work is on marketplace and operations data, where the hard part is deciding what a number means. The four studies here are one dataset and four different questions: measurement, prediction, text and a test of the first answer.',
     ],
     lookingFor: 'Looking for data analyst or data scientist roles.',
     toolsHeading: 'What I work with',

@@ -11,7 +11,10 @@
 --   * If the route is the problem, the badness travels with the lane, and the
 --     same seller is late far more often on one side of the country.
 --
--- The report's answer is the lane. The evidence is in this table: handover to
+-- The pooled table points at the lane. Project 04 (`mart_seller_route_quarter`)
+-- then shows that the gap falls mostly in 2017Q4 to 2018Q1, so read the lane as
+-- where the delay concentrated, not as a permanent property. The evidence is in
+-- this table: handover to
 -- the carrier takes about three days on lanes with volume in the dataset
 -- (`avg_handling_days`), so sellers are dispatching on schedule whatever the
 -- destination, while `avg_transit_days` ranges from under 4 days to nearly 20.

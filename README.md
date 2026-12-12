@@ -31,13 +31,14 @@ The published site is a static React application in [`web/`](web/); the original
 | Complaint corpus | 9,139 written 1–2★ complaints from delivered orders |
 | Site | React 19 + TypeScript + Tailwind, EN/PT, light/dark, GitHub Pages |
 
-## The three studies
+## The studies
 
 | # | Study | Question | Headline |
 |---|---|---|---|
-| 01 | [E-commerce Performance & Fulfillment Analytics](https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics) | Which levers actually move satisfaction and repeat purchase? | 96.9% of customers buy once; lateness concentrates on one crossing |
+| 01 | [E-commerce Performance & Fulfillment Analytics](https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics) | Which levers actually move satisfaction and repeat purchase? | 96.9% of customers buy once; lateness concentrates on one crossing, mostly in two quarters |
 | 02 | [Late-Delivery Risk Prediction & Temporal Validation](https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery) | Can orders be ranked at checkout without leaking the future? | Modest ranking signal; **no-go** as a production queue |
 | 03 | [Customer Complaint Topic Modeling & Comparative Analysis](https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer) | What do late and on-time customers complain about? | Late = parcel; on-time = product |
+| 04 | [Is Late Delivery the Route or the Period?](https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period) | Does lateness travel with the São Paulo → Rio route, or with the calendar? | Same-seller gap +21.4 pp in 2017 Q4–2018 Q1, +0.7 pp outside it |
 
 Every page is also available in Portuguese: [pt/](https://AndersonTavares0.github.io/applied-data-science/pt/).
 
@@ -48,7 +49,7 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 - **Recorded payment value is R$ 16.0M.** That is the gross value in the payment table, including freight and 1,234 cancelled/unavailable orders that still had a payment record. It is not realized revenue: there is no refund, cost or margin data.
 - **This is an acquisition business.** 93,099 of 96,096 customers placed exactly one order (96.88%); 2,997 ever placed a second (3.12%). Ordering again in the next calendar month is **0.48%**, not a 30-day retention rate, and the 25-month window truncates later returns.
 - **Lateness is 6.77%** (6,535 / 96,476 delivered orders). Late orders average 2.27 stars against 4.29 for on-time orders.
-- **The lane matters as a description, not a proven cause.** São Paulo → Rio is late 14.17% of the time against 4.49% within São Paulo. The data localise the problem to the crossing; they do not identify the carrier, the hand-off, or the cause, and seller quality is not ruled out. The report recommends investigating the crossing, not blaming sellers.
+- **The lane matters as a description, not a proven cause.** São Paulo → Rio is late 14.17% of the time against 4.49% within São Paulo, pooled over 25 months; Project 04 shows the gap falls mostly in 2017 Q4 to 2018 Q1. The data localise the problem to the crossing; they do not identify the carrier, the hand-off, or the cause, and seller quality is not ruled out. The report recommends investigating the crossing, not blaming sellers.
 - **RFM is reported but weak.** With 96.9% of customers ordering once, frequency is a count capped at five, not a meaningful quintile.
 
 ### 02 · Late-Delivery Risk Prediction & Temporal Validation

@@ -55,6 +55,14 @@ function Paragraphs({ items }: { items: string[] }) {
 import RetailCharts from '../components/charts/bundles/RetailBundle'
 import ModelCharts from '../components/charts/bundles/ModelBundle'
 import VoiceCharts from '../components/charts/bundles/VoiceBundle'
+import RouteCharts from '../components/charts/bundles/RouteBundle'
+
+const bundles: Record<Slug, typeof RetailCharts> = {
+  'retail-analytics': RetailCharts,
+  'late-delivery': ModelCharts,
+  'voice-of-customer': VoiceCharts,
+  'route-or-period': RouteCharts,
+}
 
 function ChartGrid({
   slug,
@@ -69,8 +77,7 @@ function ChartGrid({
 }) {
   const { t } = useLang()
   const copy: Record<string, ChartCopy> = t.projects[slug].charts
-  const Bundle =
-    slug === 'retail-analytics' ? RetailCharts : slug === 'late-delivery' ? ModelCharts : VoiceCharts
+  const Bundle = bundles[slug]
   return <Bundle lang={lang} copy={copy} sourceLabel={sourceLabel} part={part} />
 }
 

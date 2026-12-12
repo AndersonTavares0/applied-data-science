@@ -28,6 +28,7 @@ from sqlalchemy import text  # noqa: E402
 OUT = REPO / "web" / "src" / "data"
 P02 = REPO / "projects" / "02-late-delivery" / "reports"
 P03 = REPO / "projects" / "03-voice-of-customer" / "reports"
+P04 = REPO / "projects" / "04-route-or-period" / "reports"
 
 
 def read(conn, sql: str) -> list[dict]:
@@ -213,6 +214,10 @@ def p03() -> dict:
     return {**scope, "tables": csvs}
 
 
+def p04() -> dict:
+    return json.loads((P04 / "route_vs_period.json").read_text(encoding="utf-8"))
+
+
 def main() -> int:
     settings = get_settings()
     engine = build_engine(settings)
@@ -220,6 +225,7 @@ def main() -> int:
         write("p01.json", p01(conn))
     write("p02.json", p02())
     write("p03.json", p03())
+    write("p04.json", p04())
     return 0
 
 

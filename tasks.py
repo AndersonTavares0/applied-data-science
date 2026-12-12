@@ -41,6 +41,7 @@ MODEL_SCRIPTS = MODEL_PROJECT / "scripts"
 VOICE_PROJECT = ROOT / "projects" / "03-voice-of-customer"
 VOICE_SRC = VOICE_PROJECT / "src"
 VOICE_SCRIPTS = VOICE_PROJECT / "scripts"
+ROUTE_SCRIPTS = ROOT / "projects" / "04-route-or-period" / "scripts"
 
 # The Quarto archive is its own project with its own root, so it can be rendered
 # without the rest of the repository in reach. Every Quarto command therefore
@@ -269,6 +270,15 @@ def task_publish() -> None:
     run(["quarto", "publish", "gh-pages", "--no-render"], cwd=SITE)
 
 
+def task_route() -> None:
+    """Test whether lateness travels with the route or the period (Project 04).
+
+    Reads `mart_seller_route_quarter`, so it needs a built database. The report
+    it writes is committed, so publishing never touches it.
+    """
+    run([sys.executable, str(ROUTE_SCRIPTS / "analyse.py")])
+
+
 def task_pipeline() -> None:
     """The full reproducible pipeline, in order."""
     task_load()
@@ -276,6 +286,7 @@ def task_pipeline() -> None:
     task_charts()
     task_train()
     task_topics()
+    task_route()
     task_test()
 
 
@@ -311,6 +322,7 @@ TASKS: dict[str, tuple[str, object]] = {
     "charts": ("Regenerate the report charts from the marts", task_charts),
     "train": ("Train and evaluate the late-delivery model", task_train),
     "topics": ("Fit the review topic model and regenerate its figures", task_topics),
+    "route": ("Route-or-period analysis for Project 04", task_route),
     "dbt-build": ("Build and test all dbt models", task_dbt_build),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
     "test": ("Run the Python test suite", task_test),

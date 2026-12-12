@@ -25,7 +25,8 @@ Four questions, each answered with SQL against a tested model:
 3. **Do they come back?** Monthly cohort retention. The headline finding is
    brutal: repeat purchase is close to nonexistent in this dataset.
 4. **Does delivery performance explain satisfaction?** It does, and the delay is
-   not the sellers: it is created in the crossing between São Paulo and Rio.
+   not the sellers: it is concentrated in the crossing between São Paulo and Rio
+   (Project 04 shows mostly in two quarters, 2017 Q4 to 2018 Q1).
    Delivery-time distributions, the late rate by lane, and the relationship between
    `review_score` and lateness.
 
