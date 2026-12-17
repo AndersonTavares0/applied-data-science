@@ -41,6 +41,7 @@ anything older than the last change.
 | [0010](0010-focus-scorecard-design.md) | The Focus scorecard is specified before it is scored | Accepted |
 | [0011](0011-cvm-leverage-and-interest-coverage-design.md) | The CVM leverage question is specified before it is answered | Accepted |
 | [0012](0012-open-data-licences-and-attribution.md) | Open data is credited in every produced work, and only aggregates are published | Accepted |
+| [0013](0013-observational-copy-and-scenario-assumptions.md) | Copy states observations and scenario assumptions, not stronger claims | Accepted |
 
 ## Format
 

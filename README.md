@@ -18,8 +18,8 @@
 
 **Two collections, six studies**
 
-- **Olist e-commerce operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is the strongest signal of customer dissatisfaction.* The studies measure it, predict it, read the complaint text and test whether it is the route or the period.
-- **Tested claims** (studies 05 and 06): Brazilian public data (Banco Central, IBGE, CVM) where the rules, groups and tests were written down **before** any result. Both ended in "no evidence of a difference", and both are published as such.
+- **Olist e-commerce operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is where the observed review-score gap concentrates.* The studies measure the association, predict lateness, read the complaint text and test whether the gap survives sellers and time (a post hoc episode split).
+- **Tested claims** (studies 05 and 06): Brazilian public data (Banco Central, IBGE, CVM) where the rules, groups and tests were written into the repository **before** any result (an internal pre-specification recorded in git, not an external registry entry). Both ended in "no evidence of a difference", and both are published as such.
 
 **What it shows**
 
@@ -47,7 +47,7 @@ The published site is a static React application in [`web/`](web/); the original
 
 | # | Study | Question | Headline |
 |---|---|---|---|
-| 01 | [E-commerce Performance & Fulfillment Analytics](https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics) | Which levers actually move satisfaction and repeat purchase? | 96.9% of customers buy once; lateness concentrates on one crossing, mostly in two quarters |
+| 01 | [E-commerce Performance & Fulfillment Analytics](https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics) | Which factors are associated with satisfaction and repeat purchase? | 96.9% of customers buy once; lateness concentrates on one crossing, mostly in two quarters |
 | 02 | [Late-Delivery Risk Prediction & Temporal Validation](https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery) | Can orders be ranked at checkout without leaking the future? | Modest ranking signal; **no-go** as a production queue |
 | 03 | [Customer Complaint Topic Modeling & Comparative Analysis](https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer) | What do late and on-time customers complain about? | Late = parcel; on-time = product |
 | 04 | [Is Late Delivery the Route or the Period?](https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period) | Does lateness travel with the São Paulo → Rio route, or with the calendar? | Same-seller gap +21.4 pp in 2017 Q4–2018 Q1, +0.7 pp outside it |
@@ -56,8 +56,8 @@ A second collection, on Brazilian economic data, is not about Olist:
 
 | # | Study | Question | Headline |
 |---|---|---|---|
-| 05 | [Does the Focus Survey Beat a Naive Rule?](https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive) | Does the Banco Central Focus inflation forecast beat two rules that need no survey? | Lower RMSE at every origin (relative 0.48 to 0.96), but no test survives the Holm correction with 24 targets. Data: Banco Central do Brasil and IBGE, open (ODbL) |
-| 06 | [Did Leverage Predict a Fall in Interest Coverage?](https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage) | Among non-financial listed companies, did interest coverage fall more between 2020 and 2025 at those that were highly leveraged in 2020? | No evidence of a difference (n = 235): the high group fell less, not more (+0.44, 95% interval -0.63 to 1.46, p 0.106). Data: CVM open data (ODbL) |
+| 05 | [Does the Focus Survey Beat a Naive Rule?](https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive) | Does the Focus survey median compiled by the Banco Central beat two rules that need no survey? | Lower RMSE at every origin (relative 0.48 to 0.96), but no test survives the Holm correction with 24 targets. Data: Banco Central do Brasil and IBGE, open (ODbL) |
+| 06 | [Did Leverage Predict a Fall in Interest Coverage?](https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage) | Among non-financial listed companies, did interest coverage fall more between 2020 and 2025 at those that were highly leveraged in 2020? | No evidence of a difference (n = 235): the point estimate is +0.44, the opposite direction, with a 95% interval of -0.63 to 1.46 (p 0.106) that includes zero. Data: CVM open data (ODbL) |
 
 Every page is also available in Portuguese: [pt/](https://AndersonTavares0.github.io/applied-data-science/pt/).
 
@@ -66,7 +66,7 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 ### 01 · E-commerce Performance & Fulfillment Analytics
 
 - **Recorded payment value is R$ 16.0M.** That is the gross value in the payment table, including freight and 1,234 cancelled/unavailable orders that still had a payment record. It is not realized revenue: there is no refund, cost or margin data.
-- **This is an acquisition business.** 93,099 of 96,096 customers placed exactly one order (96.88%); 2,997 ever placed a second (3.12%). Ordering again in the next calendar month is **0.48%**, not a 30-day retention rate, and the 25-month window truncates later returns.
+- **Almost every customer in this window bought once.** 93,099 of 96,096 customers placed exactly one order (96.88%); 2,997 ever placed a second (3.12%). Ordering again in the next calendar month is **0.48%**, not a 30-day retention rate, and the 25-month window truncates later returns, so this describes the window rather than proving nobody returned.
 - **Lateness is 6.77%** (6,535 / 96,476 delivered orders). Late orders average 2.27 stars against 4.29 for on-time orders.
 - **The lane matters as a description, not a proven cause.** São Paulo → Rio is late 14.17% of the time against 4.66% within São Paulo, pooled over 25 months; Project 04 shows the gap falls mostly in 2017 Q4 to 2018 Q1. The data localise the problem to the crossing; they do not identify the carrier, the hand-off, or the cause, and seller quality is not ruled out. The report recommends investigating the crossing, not blaming sellers.
 - **RFM is reported but weak.** With 96.9% of customers ordering once, frequency is a count capped at five, not a meaningful quintile.

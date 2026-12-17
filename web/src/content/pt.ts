@@ -61,7 +61,7 @@ export const pt: SiteContent = {
       paragraphs: [
         'A coleção é construída sobre o conjunto Olist de e-commerce brasileiro: nove tabelas relacionadas com pedidos, itens, pagamentos, avaliações, produtos, vendedores, clientes, geolocalização e tradução de categorias. Todo número publicado vem de modelos em PostgreSQL e dbt que são testados antes de chegar a um gráfico.',
         'Os estudos compartilham um conjunto de dados e uma janela temporal. O estudo 01 mede receita, retenção e desfechos de entrega. O estudo 02 aprende apenas com características disponíveis no checkout e valida em pedidos feitos depois do corte. O estudo 03 lê as reclamações escritas de pedidos entregues e compara atrasados com pontuais. O estudo 04 testa a primeira conclusão: compara cada vendedor consigo mesmo e cada trimestre com os demais para perguntar se o atraso é da rota ou do período.',
-        'A janela termina em 17 de outubro de 2018, então os dois últimos meses são parciais. Não há dado de reembolso, custo, margem ou identificador de transportadora, e as avaliações são auto-selecionadas. Esses limites aparecem em cada estudo, não ficam guardados aqui.',
+        'A janela termina em 17 de outubro de 2018, então os dois últimos meses são parciais. Não há dado de reembolso, custo, margem ou identificador de transportadora. As notas de avaliação são quase censitárias — 98.673 de 99.441 pedidos têm uma — mas comentários escritos são selecionados: só 57,57% dos pedidos atrasados e 39,07% dos pontuais têm comentário, e o Estudo 03 modela o corpus selecionado de 9.139 comentários de nota baixa. Esses limites aparecem em cada estudo, não ficam guardados aqui.',
       ],
     },
     studiesHeading: 'Quatro estudos, um fio',
@@ -106,7 +106,7 @@ export const pt: SiteContent = {
       title: 'Afirmações testadas',
       subtitle: 'Estudos Reproduzíveis em Ciência de Dados',
       lead:
-        'Uma afirmação plausível sobrevive a um teste pré-especificado? Dois estudos com dados públicos brasileiros: se a previsão Focus do banco central supera uma regra ingênua e se as empresas muito alavancadas tiveram uma queda maior na cobertura de juros. As regras, os grupos e os testes foram escritos antes de qualquer resultado.',
+        'Uma afirmação plausível sobrevive a um teste pré-especificado? Dois estudos com dados públicos brasileiros: se a mediana de previsões compilada na pesquisa Focus do Banco Central supera uma regra ingênua e se as empresas muito alavancadas tiveram uma queda maior na cobertura de juros. As regras, os grupos e os testes foram escritos no repositório antes de qualquer resultado.',
       stats: [
         { value: '2', label: 'afirmações testadas', note: 'Focus contra regras ingênuas, e alavancagem contra cobertura de juros' },
         { value: '24', label: 'metas anuais de inflação avaliadas', note: 'IPCA de 2002 a 2025, estudo 05' },
@@ -117,7 +117,7 @@ export const pt: SiteContent = {
         heading: 'Os dados e seu escopo',
         paragraphs: [
           'Os estudos usam dados públicos do Banco Central do Brasil (a pesquisa Focus), do IBGE (a série de inflação IPCA) e da CVM (demonstrações financeiras anuais de empresas listadas). Os dados do Banco Central e da CVM são abertos (ODbL) e creditados; nenhum deles é versionado neste repositório.',
-          'Em cada estudo, as regras, os grupos e os testes foram escritos antes de qualquer resultado ser calculado, e a regra de decisão diz de antemão o que cada desfecho autorizaria. O resultado é então relatado contra essa regra, não contra o que seria uma história melhor.',
+          'Em cada estudo, as regras, os grupos e os testes foram escritos no repositório antes de qualquer resultado ser calculado (uma pré-especificação interna registrada no git, não um registro externo), e a regra de decisão diz de antemão o que cada desfecho autorizaria. O resultado é então relatado contra essa regra, não contra o que seria uma história melhor.',
           'Os dois estudos terminaram sem evidência de diferença e são publicados assim. Um resultado nulo aqui significa que os dados, neste tamanho e com este desenho, não separam a afirmação de sua ausência. Não mostra que a afirmação é falsa.',
         ],
       },
@@ -199,14 +199,14 @@ export const pt: SiteContent = {
     },
     metaTitle: 'Applied Data Science — Anderson Tavares',
     metaDescription:
-      'O atraso na entrega é o sinal mais forte de insatisfação do cliente neste marketplace. Medido em 99.441 pedidos, previsto com honestidade e explicado por 9.139 reclamações escritas.',
+      'O atraso na entrega é onde a insatisfação do cliente se concentra neste marketplace: pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Medido em 99.441 pedidos, previsto com honestidade e lido em 9.139 reclamações escritas.',
     eyebrow: 'Applied Data Science · Anderson Tavares',
     subtitle: 'Estudos Reproduzíveis em Ciência de Dados',
-    title: 'O atraso na entrega é o sinal mais forte de insatisfação do cliente.',
+    title: 'O atraso na entrega é onde a insatisfação do cliente se concentra.',
     lead:
       'Eu medi isso em 99.441 pedidos da Olist. Depois fiz as duas perguntas que vêm a seguir: um modelo consegue ver o risco no checkout, e o que os clientes realmente escrevem quando o pacote dá errado?',
     thesis:
-      'A primeira coleção traz um conjunto de dados e quatro perguntas: quais alavancas movem satisfação e recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes, e a primeira resposta resiste a um teste contra vendedores e tempo?',
+      'A primeira coleção traz um conjunto de dados e quatro perguntas: quais fatores estão associados à satisfação e à recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes, e a primeira resposta resiste a um teste contra vendedores e tempo?',
     primaryCta: 'Ler a análise de operações',
     secondaryCta: 'Ver os quatro estudos',
     collectionCard: {
@@ -235,7 +235,7 @@ export const pt: SiteContent = {
         number: '01',
         kind: 'Medido',
         title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
-        question: 'Quais alavancas realmente movem a satisfação do cliente e a recompra?',
+        question: 'Quais fatores estão associados à satisfação do cliente e à recompra?',
         headline: 'R$ 16,0 mi de valor de pagamento registrado. 96,9% dos clientes compram uma única vez.',
         headlineNote:
           'O atraso se concentra no corredor São Paulo → Rio: 14,17% de atraso, contra 4,66% dentro de São Paulo. O padrão é associativo; os dados não identificam a transportadora nem a causa.',
@@ -287,12 +287,12 @@ export const pt: SiteContent = {
         number: '05',
         kind: 'Testado',
         title: 'O Focus supera uma regra ingênua?',
-        question: 'A previsão de inflação do Focus, do Banco Central, supera uma regra que não precisa de pesquisa?',
+        question: 'A mediana de previsões da pesquisa Focus, compilada pelo Banco Central, supera uma regra que não precisa de pesquisa?',
         headline: 'O Focus erra menos em todas as origens, mas nenhum teste resiste à correção.',
         headlineNote:
           'Vinte e quatro alvos anuais, duas referências ingênuas e a correção de Holm. O RMSE relativo vai de 0,48 a 0,96, e nenhum veredito atinge significância no resultado principal.',
         method: 'Referências · Diebold-Mariano · Holm',
-        tags: ['pré-registrado', 'referência', 'baixo poder'],
+        tags: ['pré-especificado', 'referência', 'baixo poder'],
         cta: 'Ler o desenho do estudo',
       },
       {
@@ -303,9 +303,9 @@ export const pt: SiteContent = {
         question: 'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025?',
         headline: 'Sem evidência de diferença, e a estimativa pontual tem o sinal oposto ao da hipótese.',
         headlineNote:
-          'O grupo de alta alavancagem caiu menos (variação mediana de -0,09 contra -0,53, diferença de +0,44, intervalo de 95% de -0,63 a 1,46, p de 0,106). 235 empresas, e 126 de 373 saíram da amostra por falta de demonstração.',
+          'A variação mediana do grupo de alta alavancagem aponta para o outro lado (-0,09 contra -0,53, diferença de +0,44), mas o intervalo de 95% de -0,63 a 1,46 inclui zero e o p é 0,106. 235 empresas, e 138 de 373 saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos.',
         method: 'Demonstrações da CVM · bootstrap · permutação',
-        tags: ['pré-registrado', 'bootstrap', 'sobrevivência'],
+        tags: ['pré-especificado', 'bootstrap', 'sobrevivência'],
         cta: 'Ler o estudo',
       },
     ],
@@ -362,7 +362,7 @@ export const pt: SiteContent = {
       shortTitle: 'Análise de fulfillment',
       title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
       deck:
-        'Uma análise de 99.441 pedidos em dbt e PostgreSQL. A descoberta incômoda é que este é um negócio de aquisição, e que o atraso se concentra em um corredor, sobretudo em dois trimestres, sem que a qualidade dos vendedores o explique.',
+        'Uma análise de 99.441 pedidos em dbt e PostgreSQL. Em uma janela de 25 meses quase todo cliente comprou uma vez, e o atraso se concentra em um corredor, sobretudo em dois trimestres. Os dados descrevem essa associação; não identificam a causa nem descartam variação dos vendedores ao longo do tempo.',
       heroStats: [
         { value: 'R$ 16,0 mi', label: 'de valor de pagamento registrado em 25 meses', note: 'Ticket médio de R$ 160,99; o frete é 14,1% disso. É valor pago, não receita realizada após reembolsos.' },
         { value: '96,9%', label: 'dos clientes compram uma vez', note: '3,12% compram de novo alguma vez; 0,48% no mês calendário seguinte.' },
@@ -380,17 +380,17 @@ export const pt: SiteContent = {
       },
       tocTitle: 'Nesta página',
       question: [
-        'A pergunta era quais alavancas realmente movem a satisfação do cliente e a recompra, e não o que aconteceu. O marketplace tinha 99.441 pedidos e uma nota de avaliação para quase todos. As alavancas óbvias — marketing, fidelidade, descontos, qualidade do vendedor — precisavam ser separadas daquela para a qual os dados insistiam em apontar.',
-        'Três descobertas saíram disso. O valor de pagamento registrado cresce por aquisição, não por retenção. A data prometida é conservadora em quase todo lugar. E a minoria de entregas atrasadas não se distribui igualmente pelo país: concentra-se em uma única travessia, e o Projeto 04 mostra que sobretudo em dois trimestres.',
+        'A pergunta era quais fatores medidos nos registros estão associados à satisfação do cliente e à recompra, e não o que aconteceu. O marketplace tinha 99.441 pedidos e uma nota de avaliação para quase todos. Fatores candidatos como marketing, fidelidade e descontos não estão nos dados, então não puderam ser testados; a análise mede as associações que os registros sustentam.',
+        'Três descobertas saíram disso. Nesta janela de 25 meses, 96,9% dos clientes nunca fizeram um segundo pedido. A data prometida é conservadora em quase todo lugar. E a minoria de entregas atrasadas não se distribui igualmente pelo país: concentra-se em uma única travessia, e o Projeto 04 mostra a maior parte desse excesso em dois trimestres (uma janela escolhida depois de ler a série).',
       ],
       why: [
-        'Se 96,9% dos clientes nunca fazem um segundo pedido, um programa de fidelidade gastaria dinheiro para influenciar uma decisão que quase ninguém está tomando. A pergunta de crescimento passa a ser como adquirir mais clientes ou elevar o valor por visita. É um modelo operacional diferente do que um painel de retenção sugere.',
-        'A descoberta sobre entrega importa por um segundo motivo: é a relação mais forte do conjunto de dados. Um pedido atrasado tem média de 2,27 estrelas; um pedido no prazo tem 4,29. As condições associadas ao atraso também respondem por boa parte da insatisfação que o marketplace consegue medir.',
+        'Nesta janela, 96,9% dos clientes nunca fazem um segundo pedido, então a recompra é uma parte pequena da atividade observada. Os dados não podem dizer se um programa de fidelidade mudaria isso; mostram que quase todos os pedidos e o valor de pagamento registrado vêm de clientes de um pedido. A pergunta operacional passa a ser aquisição ou valor por visita, não uma base de retenção que não está lá.',
+        'Entre os desfechos de entrega medidos, pedidos atrasados recebem notas muito mais baixas: 2,27 estrelas contra 4,29 no prazo. É uma associação observada, não um comparativo com todos os outros fatores do marketplace, e não estabelece que o atraso seja o sinal mais forte possível de insatisfação.',
       ],
       data: [
         'O conjunto é o Olist Brazilian e-commerce dataset: 99.441 pedidos feitos entre setembro de 2016 e outubro de 2018, em nove tabelas relacionadas — pedidos, itens, pagamentos, avaliações, produtos, vendedores, clientes, geolocalização e tradução de categorias.',
         'A análise cobre 96.476 entregas com data de entrega observada. Pedidos sem essa data ficam em grupos separados em vez de imputados: cancelado ou indisponível, em aberto no snapshot e oito pedidos entregues sem data. Eles não são um único desfecho.',
-        'Dois limites de escopo moldam todos os números. O recorte termina em 17 de outubro de 2018, então setembro e outubro de 2018 são meses parciais. As avaliações são autosselecionadas: só aparecem clientes que escolheram escrever, e a satisfação deles não é a da população. Não há dados de custo, margem, reembolso ou transportadora.',
+        'Dois limites de escopo moldam todos os números. O recorte termina em 17 de outubro de 2018, então setembro e outubro de 2018 são meses parciais. As notas de avaliação são quase censitárias — 98.673 de 99.441 pedidos têm uma — mas nota não é comentário escrito. Só 57,57% dos pedidos atrasados e 39,07% dos pontuais têm comentário, e o Projeto 03 modela o corpus selecionado de 9.139 comentários de nota baixa. Não há dados de custo, margem, reembolso ou transportadora.',
         'A unidade de análise é o pedido para entrega, dinheiro e avaliações, e a pessoa (customer_unique_id) para recompra: 96.096 pessoas fizeram os 99.441 pedidos.',
       ],
       method: {
@@ -409,19 +409,19 @@ export const pt: SiteContent = {
           'O valor de pagamento registrado foi de R$ 16.008.872,12 em 99.441 pedidos, média de R$ 160,99. O frete é R$ 2,25 mi, ou 14,1% do que os clientes pagaram. Novembro de 2017 é o maior mês, com R$ 1,19 mi (53% acima de outubro) em 7.544 pedidos — consistente com a Black Friday.',
         ],
         bullets: [
-          'Este é um negócio de aquisição. 93.099 dos 96.096 clientes fizeram exatamente um pedido (96,88%). 2.997 fizeram um segundo alguma vez, taxa de recompra de 3,12%. Clientes de um pedido respondem por 94,1% do valor de pagamento registrado; os de recompra, por 5,9%.',
+          'Quase todo cliente nesta janela comprou uma vez. 93.099 dos 96.096 clientes fizeram exatamente um pedido (96,88%), e 2.997 fizeram um segundo alguma vez (3,12%). Clientes de um pedido respondem por 94,1% do valor de pagamento registrado; os de recompra, por 5,9%. A janela de 25 meses trunca retornos posteriores, então isso descreve a janela e não prova que esses clientes nunca voltaram.',
           'Comprar de novo no mês calendário seguinte é 0,48%, e a retenção fica perto de 0,2% depois disso. Ela não cai de uma base alta; começa baixa. O deslocamento é um mês calendário, não uma janela de 30 dias, e a janela de 25 meses trunca quem voltaria mais tarde. O número é um piso.',
           'O RFM é reportado, mas é fraco. A frequência quase não varia quando 96,9% dos clientes compram uma vez, então o score de frequência é a contagem limitada a cinco, não um quintil. “Champions” significa comprou recentemente, gastou bem e voltou ao menos uma vez — 1.066 clientes, não um grande segmento fiel.',
           '6.535 de 96.476 entregas chegaram depois da data prometida, 6,77%. Pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Depois de uma semana de atraso, cerca de 80% dos avaliadores dão uma ou duas estrelas, contra 9,27% no prazo.',
           'São Paulo atrasa em 4,49% de 40.495 entregas. O Rio de Janeiro atrasa em 12,10% de 12.353; a Bahia em 12,16%; o Ceará em 13,76%. O pedido entregue médio chega 11,88 dias antes, então a promessa é conservadora em quase todo lugar.',
-          'O comportamento dos vendedores não explica a diferença. Eles despacham em cerca de três dias nos corredores com volume. Um vendedor do Rio entregando dentro do Rio atrasa 4,76% das vezes, próximo dos 4,66% de São Paulo, e 53 dos 65 vendedores que enviam para os dois estados vão pior para o Rio. Isso torna a qualidade do vendedor uma explicação improvável como causa única, mas não a descarta.',
+          'O tempo de despacho dos vendedores não explica a diferença sozinho. Eles despacham em cerca de três dias nos corredores com volume. Um vendedor do Rio entregando dentro do Rio atrasa 4,76% das vezes, próximo dos 4,66% de São Paulo, e 53 dos 65 vendedores que enviam para os dois estados vão pior para o Rio. Isso torna o tempo de despacho ou a qualidade do vendedor uma explicação improvável como causa única, mas não descarta variação dos vendedores ao longo do tempo nem outros efeitos de vendedor.',
           'Agregado nos 25 meses, o corredor é onde o problema se concentra, e o Projeto 04 mostra que a maior parte cai no 4º tri de 2017 e no 1º de 2018. São Paulo → Rio carrega 8.129 das 12.353 entregas do Rio e atrasa 14,17%. Todo corredor interno com pelo menos 250 entregas fica em 4,8% ou menos. A mediana na travessia é 12,8 dias e o nonagésimo percentil é 31,0, então o problema está na cauda. É uma associação observada: o corredor indica onde investigar a transportadora e a transferência, não prova que a rota cause o atraso.',
           'São Paulo → Rio também tem a promessa mais curta: 27,0 dias, contra 30,3 no corredor mais distante São Paulo → Rio Grande do Sul, cuja mediana é 13,9 dias e o p90 é 27,1. Três dias a mais na promessa registrariam 11,60% em vez de 14,17%; sete a mais registrariam 8,37%.',
           'O valor dos itens por categoria soma R$ 13,59 mi contra R$ 16,0 mi de pagamentos porque conta apenas o preço do item. A diferença é frete, não erro. As dez maiores entre 74 categorias respondem por 62,4% do valor dos itens.',
           'O valor de pagamento registrado inclui pedidos cancelados e indisponíveis — 1.234 pedidos e R$ 269.735,11, cerca de 1,7% — porque houve pagamento registrado. Excluí-los seria uma definição diferente e igualmente defensável. O relatório declara qual está em uso.',
         ],
         outro: [
-          'A estimativa do Rio é uma associação, não uma previsão causal. À taxa de São Paulo, cerca de 940 dos 1.495 pedidos atrasados do Rio ao longo dos 25 meses não teriam atrasado. Aplicando o comportamento observado de avaliação — 62,39% dos pedidos atrasados dão nota ≤2 contra 9,27% dos pedidos no prazo — isso implica cerca de 499 avaliações de uma e duas estrelas a menos no recorte. É cumulativo no período observado, não uma taxa anual.',
+          'A estimativa do Rio é uma associação, não uma previsão causal. Um cenário ilustrativo explicita suas premissas: colocar as 12.353 entregas do Rio na taxa de atraso observada de São Paulo, 4,49%, contra os 12,10% do Rio, implicaria cerca de 940 pedidos atrasados a menos ao longo dos 25 meses — um deslocamento de composição, não uma previsão para um pacote. Supondo que pedidos atrasados tenham nota ≤2 na proporção observada de 62,39% e os pontuais em 9,27%, isso implicaria cerca de 499 avaliações de uma e duas estrelas a menos (940 × 53,12 pontos percentuais). O cenário supõe composição e propensões de nota fixas e que os pedidos reatribuídos se pareçam com os atuais atrasados do Rio. É cumulativo no período observado, não uma taxa anual nem um efeito causal.',
         ],
       },
       implications: {
@@ -453,7 +453,7 @@ export const pt: SiteContent = {
       },
       limitations: [
         'O conjunto é um recorte de setembro de 2016 a outubro de 2018, não um feed ao vivo. Setembro e outubro de 2018 são parciais. Tudo aqui é uma observação de um período, não uma tendência.',
-        'As avaliações são autosselecionadas. 98.673 de 99.441 pedidos têm avaliação, mas só aparecem clientes que escolheram escrever. Uma média de 4,29 entre respondentes não é uma média de 4,29 entre todos os clientes.',
+        'As notas de avaliação são quase censitárias — 98.673 de 99.441 pedidos têm uma — mas as médias descrevem os 768 pedidos sem nota só por suposição. Comentários escritos são muito mais selecionados: só 57,57% dos pedidos atrasados e 39,07% dos pontuais têm um, e comentários de nota baixa são ainda mais selecionados. O Projeto 03 trata esse corpus selecionado explicitamente.',
         '“Valor de pagamento registrado” significa o valor bruto registrado na tabela de pagamentos. Não há custo, margem, reembolso ou devolução, então nenhuma afirmação sobre lucro é possível — apenas sobre dinheiro arrecadado.',
         'O valor de pagamento registrado inclui 1.234 pedidos depois cancelados ou marcados como indisponíveis, R$ 269.735,11, porque houve pagamento registrado. Excluí-los seria uma definição diferente e igualmente defensável.',
         'customer_unique_id é derivado e imperfeito. As descobertas de recompra são um piso, não um teto; uma pessoa que muda os dados pode aparecer duas vezes.',
@@ -562,7 +562,7 @@ export const pt: SiteContent = {
       },
       tocTitle: 'Nesta página',
       question: [
-        'O Projeto 01 estabeleceu que o atraso na entrega é o sinal mais forte de insatisfação e que o atraso se concentra no corredor São Paulo → Rio. Este projeto faz a pergunta voltada ao futuro: no momento em que o pedido é feito, é possível ordenar os pedidos pelo risco de chegar atrasado?',
+        'O Projeto 01 mediu o atraso pelo lado do pedido e encontrou uma grande diferença de nota — pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo — com atraso concentrado no corredor São Paulo → Rio. Este projeto faz a pergunta voltada ao futuro: no momento em que o pedido é feito, é possível ordenar os pedidos pelo risco de chegar atrasado?',
         'A resposta é sim, fracamente. O ranking é melhor que uma baseline por estado do cliente e pior que uma fila pronta para produção. A parte interessante não é a AUC; é a regra de seleção que fazia uma versão anterior parecer melhor do que era.',
       ],
       why: [
@@ -611,7 +611,7 @@ export const pt: SiteContent = {
           {
             title: 'Não implantar isto como fila de triagem ainda',
             body:
-              'O lift é modesto, a curva de capacidade é irregular e não há modelo de custo. Um piloto prospectivo é defensável apenas se a operação conseguir medir a taxa de atraso dos pedidos revisados contra os não revisados, com capacidade e regra de decisão pré-registradas.',
+              'O lift é modesto, a curva de capacidade é irregular e não há modelo de custo. Um piloto prospectivo é defensável apenas se a operação conseguir medir a taxa de atraso dos pedidos revisados contra os não revisados, com capacidade e regra de decisão fixadas de antemão.',
           },
           {
             title: 'Não expor o score como probabilidade para o cliente',
@@ -640,7 +640,7 @@ export const pt: SiteContent = {
         'Pedidos com vários vendedores perdem a origem. 1.285 pedidos não têm um único estado de vendedor; a imputação os mantém na avaliação, mas enfraquece a geografia nessas linhas.',
         'A importância dos atributos é associacional. Embaralhar promise_days quebra sua correlação com a dificuldade do corredor, então a queda não é o efeito causal de mudar a promessa.',
         'Não há modelo de custo. O conjunto não tem custo de intervenção, valor de reembolso ou margem. A abordagem por capacidade evita inventar um; uma implantação real compararia o custo de revisar um pedido com o custo de um atraso.',
-        'O estudo é exploratório, não pré-registrado. A divisão e a regra de treino foram revisadas após uma primeira execução, cujo lift de 2,35× vinha de uma amostra de treino selecionada pela velocidade de entrega (decisão 0007); o desenho final foi moldado nestes dados.',
+        'O estudo é exploratório e não foi pré-especificado. A divisão e a regra de treino foram revisadas após uma primeira execução, cujo lift de 2,35× vinha de uma amostra de treino selecionada pela velocidade de entrega (decisão 0007); o desenho final foi moldado nestes dados.',
       ],
       reproduction: {
         intro:
@@ -712,12 +712,12 @@ export const pt: SiteContent = {
       },
       tocTitle: 'Nesta página',
       question: [
-        'O Projeto 01 mediu o atraso pelo lado do pedido e encontrou o sinal mais forte de insatisfação. Este projeto lê o outro lado: o texto em português que os clientes realmente escreveram. A pergunta é do que eles reclamam, e se isso muda quando o pacote chega atrasado.',
+        'O Projeto 01 mediu o atraso pelo lado do pedido e encontrou uma grande diferença de nota: pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Este projeto lê o outro lado: o texto em português que os clientes realmente escreveram. A pergunta é do que eles reclamam, e se isso muda quando o pacote chega atrasado.',
         'A resposta curta é que muda quase completamente. Reclamações de atrasados são sobre o pacote. Reclamações de pedidos no prazo são sobre o produto. É um resultado mais útil que um único score de sentimento porque as duas falhas têm donos diferentes.',
       ],
       why: [
         'Uma única fila de “baixa satisfação” esconde dois problemas operacionais diferentes. Um pedido atrasado que nunca chegou precisa da operação de entrega. Um pedido no prazo com a cor errada precisa de catálogo, qualidade ou embalagem. Encaminhar os dois para a mesma equipe porque ambos deram uma estrela desperdiça o sinal que está no texto.',
-        'O resultado também muda como o volume de avaliações deve ser lido. Pedidos atrasados são 6,8% das entregas mas 29,7% do corpus de reclamações, porque são mais avaliados e muito mais avaliados mal. Uma contagem de reclamações sem denominador não é uma métrica de satisfação.',
+        'O resultado também muda como o volume de avaliações deve ser lido. Pedidos atrasados são 6,8% das entregas mas 29,7% do corpus de reclamações, porque são mais propensos a ter comentário escrito (57,57% contra 39,07%) e muito mais propensos a ter comentário de nota baixa (42,04% contra 7,22%). As notas em si são quase censitárias; o comentário escrito é que é selecionado. Uma contagem de reclamações sem denominador não é uma métrica de satisfação.',
       ],
       data: [
         'Há 99.224 linhas de avaliação, mas a maioria dos pedidos não tem comentário escrito, e os que têm são selecionados pelo desfecho. Restringindo a pedidos entregues e à avaliação mais recente por pedido, chega-se a 96.476 entregas.',
@@ -965,12 +965,12 @@ export const pt: SiteContent = {
     'focus-vs-naive': {
       metaTitle: 'O Focus supera uma regra ingênua? — Anderson Tavares',
       metaDescription:
-        'Placar pré-registrado da previsão de inflação do Focus, do Banco Central, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas com 24 alvos nenhuma diferença resiste à correção de Holm.',
+        'Placar pré-especificado da mediana da pesquisa Focus, compilada pelo Banco Central do Brasil, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas com 24 alvos nenhuma diferença resiste à correção de Holm.',
       kicker: 'Projeto 05 · O Focus supera uma regra ingênua?',
       shortTitle: 'Focus vs. ingênuo',
       title: 'O Focus supera uma regra ingênua?',
       deck:
-        'O Banco Central publica a mediana das previsões de analistas de mercado para a inflação anual, a pesquisa Focus. Este estudo a avalia, ano a ano, contra duas regras que não precisam de pesquisa. As regras de avaliação foram fixadas antes de qualquer erro ser calculado.',
+        'O Banco Central do Brasil publica a pesquisa Focus, uma mediana das previsões de analistas de mercado para a inflação anual. Este estudo avalia essa mediana, ano a ano, contra duas regras que não precisam de pesquisa. As regras de avaliação foram fixadas no repositório antes de qualquer erro ser calculado.',
       heroStats: [
         { value: '24', label: 'anos-calendário avaliados', note: 'IPCA de 2002 a 2025, composto a partir da série mensal. 2000 e 2001 são uma análise de sensibilidade.' },
         { value: '4', label: 'origens por ano', note: 'A mediana do Focus na primeira pesquisa em ou após 15 de janeiro, abril, julho e outubro.' },
@@ -988,7 +988,7 @@ export const pt: SiteContent = {
       },
       tocTitle: 'Nesta página',
       question: [
-        'A previsão do Focus para a inflação do ano-calendário prevê melhor do que uma regra que não precisa de pesquisa?',
+        'A mediana da pesquisa Focus para a inflação do ano-calendário prevê melhor do que uma regra que não precisa de pesquisa?',
         'As duas regras são o IPCA dos últimos 12 meses publicado e o IPCA do ano-calendário anterior. Cada uma usa apenas informação pública na data da previsão.',
       ],
       why: [
@@ -1003,7 +1003,7 @@ export const pt: SiteContent = {
       ],
       method: {
         intro: [
-          'Cada regra abaixo foi escrita antes de qualquer erro ser calculado. A especificação completa é a decisão 0010 do repositório.',
+          'Cada regra abaixo foi escrita no repositório antes de qualquer erro ser calculado — uma pré-especificação interna registrada no git, não um registro externo. A especificação completa é a decisão 0010.',
         ],
         steps: [
           'Métricas por origem: RMSE, MAE, RMSE relativo (Focus dividido pela referência) e erro médio (previsto menos realizado).',
@@ -1050,7 +1050,7 @@ export const pt: SiteContent = {
         'Baixo poder. São 24 alvos anuais e quatro origens, portanto oito testes com correção de Holm. Um resultado de nenhuma diferença é um desfecho provável e legítimo, e será publicado como tal.',
         'O início em 2002 é herdado de uma nota exploratória, não de uma hipótese fixada de antemão. O resultado principal diz isso, e 2000 a 2025 é reportado como sensibilidade.',
         'O resultado principal usa baseCalculo = 0. O serviço não documenta o que este campo significa, então essa escolha não está verificada. baseCalculo = 1 é reportado ao lado.',
-        'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação, e a aproximação tem sensibilidade própria.',
+        'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação. A quarta sensibilidade pré-especificada, que aproxima datas de divulgação em todos os anos, ainda não foi implementada, então essa aproximação não tem placar separado.',
         'O Focus não é independente da política monetária. Suas expectativas alimentam as decisões do Banco Central, então superar uma regra ingênua não diz nada sobre racionalidade ou eficiência.',
         'O teste de Holm é conservador com poucas observações, o que torna mais difícil declarar uma diferença real.',
         'Fora do escopo desta versão: alvos mensais e as expectativas de Selic e câmbio.',
@@ -1095,15 +1095,15 @@ export const pt: SiteContent = {
     'cvm-leverage': {
       metaTitle: 'A alavancagem previu a queda da cobertura de juros? — Anderson Tavares',
       metaDescription:
-        'Teste pré-registrado com demonstrações da CVM de 235 empresas listadas não financeiras. Entre 2020 e 2025 a cobertura de juros caiu menos, não mais, nas muito alavancadas, e os dados não mostram evidência de diferença.',
+        'Teste pré-especificado com demonstrações da CVM de 235 empresas listadas não financeiras. Entre 2020 e 2025 a variação mediana da cobertura de juros aponta para o outro lado nas muito alavancadas, mas o intervalo de 95% inclui zero e os dados não mostram evidência de diferença.',
       kicker: 'Projeto 06 · A alavancagem previu a queda da cobertura de juros?',
       shortTitle: 'Alavancagem e cobertura',
       title: 'A alavancagem previu a queda da cobertura de juros?',
       deck:
         'As empresas listadas no Brasil entregam demonstrações anuais ao regulador do mercado de capitais, a CVM. Este estudo pergunta se a cobertura de juros caiu mais entre os exercícios de 2020 e 2025 nas empresas muito alavancadas em 2020. Os grupos, o teste e a regra de decisão foram fixados antes de qualquer cobertura ser calculada.',
       heroStats: [
-        { value: '235', label: 'empresas no painel', note: 'Não financeiras, com demonstração consolidada em 2020 e 2025 e cobertura definida nos dois anos. 126 de 373 se perdem no caminho.' },
-        { value: '+0,44', label: 'alto menos baixo, variação mediana', note: 'O grupo de alta alavancagem caiu menos, o oposto da hipótese. Intervalo bootstrap de 95% de -0,63 a 1,46.' },
+        { value: '235', label: 'empresas no painel', note: 'Não financeiras, com demonstração consolidada em 2020 e 2025 e cobertura definida nos dois anos. 138 de 373 saem do painel: 126 não têm demonstração em um dos anos e 12 têm nos dois sem cobertura definida em ambos.' },
+        { value: '+0,44', label: 'alto menos baixo, variação mediana', note: 'A variação mediana do grupo de alta alavancagem aponta para o outro lado, o oposto da hipótese. Intervalo bootstrap de 95% de -0,63 a 1,46 inclui zero.' },
         { value: '0,106', label: 'p de permutação', note: 'Acima de 0,05 e com o intervalo incluindo zero: pela regra fixada antes, sem evidência de diferença.' },
       ],
       sectionLabels: {
@@ -1129,7 +1129,7 @@ export const pt: SiteContent = {
         'Fonte: as demonstrações financeiras anuais (DFP) e o cadastro de companhias que a CVM publica como dados abertos (ODbL). Os arquivos são baixados sob demanda e não são versionados neste repositório.',
         'População: empresas não financeiras com demonstração consolidada nos exercícios de 2020 e 2025. Bancos, seguradoras, corretoras e outros intermediários financeiros ficam de fora, assim como toda holding, pelo setor do cadastro.',
         'Medidas: o EBIT é a conta 3.05 e as despesas financeiras são a conta 3.06.02. Um ano-empresa sem despesa financeira líquida não tem cobertura e fica fora daquele ano. Só a versão mais alta de uma demonstração reapresentada é usada.',
-        'Atrito: 373 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 126 de 373 saem da amostra, o que é um limite de sobrevivência.',
+        'Atrito: 373 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 138 de 373 saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. É um limite de sobrevivência.',
       ],
       method: {
         intro: [
@@ -1144,7 +1144,7 @@ export const pt: SiteContent = {
       },
       findings: {
         intro: [
-          'No resultado principal, a variação mediana da cobertura foi de -0,09 no grupo de alta alavancagem (78 empresas) e de -0,53 no de baixa (79). A diferença, alto menos baixo, é de +0,44: o grupo alto caiu menos, o oposto da hipótese.',
+          'No resultado principal, a variação mediana da cobertura foi de -0,09 no grupo de alta alavancagem (78 empresas) e de -0,53 no de baixa (79). A diferença, alto menos baixo, é de +0,44, apontando no sentido oposto ao da hipótese; o intervalo abaixo inclui zero, então o veredito é sem evidência de diferença.',
           'O intervalo bootstrap de 95% vai de -0,63 a 1,46 e o p de permutação é 0,106. Pela regra fixada antes, o veredito é sem evidência de diferença. O placebo, nome da empresa de A a M contra N a Z, também não é significativo (p 0,196).',
         ],
         bullets: [
@@ -1177,7 +1177,7 @@ export const pt: SiteContent = {
         ],
       },
       limitations: [
-        'Sobrevivência. 126 de 373 empresas não financeiras com demonstração saem da amostra por falta de demonstração em um dos dois anos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel, e as muito alavancadas são as mais prováveis de faltar. Se for o caso, o grupo alto parece melhor do que foi. As contagens de atrito mostram o tamanho e não conseguem repará-lo.',
+        'Sobrevivência. 138 de 373 empresas não financeiras com demonstração saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel. Se a ausência variar com a alavancagem, o painel sobrevivente pode ser enviesado em qualquer direção; as contagens de atrito mostram o tamanho e não conseguem repará-lo.',
         'O exercício de 2020 é, ele próprio, um ano de choque. A variação da cobertura desde 2020 pode ser recuperação de 2020, e não efeito dos juros. O ano final 2023 e a estratificação pela cobertura inicial existem por isso, e nenhum dos dois remove o problema.',
         'Não é causal. A alavancagem se correlaciona com o setor e o tipo de ativo, e uma empresa com cobertura baixa em 2020 tem mais espaço para se mover.',
         'A exclusão de setores foi feita à mão a partir do cadastro. Usa o setor atual, não o da época, e cobre também todo setor que começa com Emp. Adm. Part. Empresas sem setor no cadastro não estão no painel.',

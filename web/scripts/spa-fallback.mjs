@@ -14,14 +14,14 @@ const routes = [
     path: '',
     title: 'Applied Data Science — Reproducible Studies in Data Science',
     description:
-      'Applied Data Science: late delivery is the strongest signal of customer dissatisfaction in this marketplace. Measured across 99,441 Olist orders, predicted honestly, and explained through 9,139 written complaints.',
+      'Applied Data Science: late delivery is where customer dissatisfaction concentrates in this marketplace — late orders average 2.27 stars against 4.29 on time. Measured across 99,441 Olist orders, predicted honestly, and read through 9,139 written complaints.',
     lang: 'en',
   },
   {
     path: 'pt',
     title: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados',
     description:
-      'Applied Data Science: o atraso na entrega é o sinal mais forte de insatisfação do cliente neste marketplace. Medido em 99.441 pedidos da Olist, previsto com honestidade e explicado por 9.139 reclamações escritas.',
+      'Applied Data Science: o atraso na entrega é onde a insatisfação do cliente se concentra neste marketplace — pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Medido em 99.441 pedidos da Olist, previsto com honestidade e lido em 9.139 reclamações escritas.',
     lang: 'pt-BR',
   },
   {
@@ -56,14 +56,14 @@ const routes = [
     path: 'projects/retail-analytics',
     title: 'E-commerce Performance & Fulfillment Analytics — Anderson Tavares',
     description:
-      'A dbt and PostgreSQL analysis of 99,441 Olist orders: acquisition rather than retention, a promise that is conservative almost everywhere, and lateness concentrated on one crossing.',
+      'A dbt and PostgreSQL analysis of 99,441 Olist orders: mostly one-order customers in a 25-month window, a promise that is conservative almost everywhere, and lateness concentrated on one crossing.',
     lang: 'en',
   },
   {
     path: 'pt/projects/retail-analytics',
     title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce — Anderson Tavares',
     description:
-      'Uma análise em dbt e PostgreSQL de 99.441 pedidos da Olist: aquisição em vez de retenção, um prazo conservador em quase todo o país e atraso concentrado em um corredor.',
+      'Uma análise em dbt e PostgreSQL de 99.441 pedidos da Olist: clientes majoritariamente de um pedido em uma janela de 25 meses, um prazo conservador em quase todo o país e atraso concentrado em um corredor.',
     lang: 'pt-BR',
   },
   {
@@ -112,28 +112,28 @@ const routes = [
     path: 'projects/focus-vs-naive',
     title: 'Does the Focus Survey Beat a Naive Rule? — Anderson Tavares',
     description:
-      'A pre-registered scorecard for the Banco Central do Brasil Focus inflation forecast against two naive benchmarks. The scoring rules are fixed; the results are pending.',
+      'A pre-specified scorecard of the Focus survey median compiled by the Banco Central do Brasil against two naive benchmarks, 2002 to 2025. Focus has the lower error, but with 24 targets no difference survives the Holm correction.',
     lang: 'en',
   },
   {
     path: 'pt/projects/focus-vs-naive',
     title: 'O Focus supera uma regra ingênua? — Anderson Tavares',
     description:
-      'Um placar pré-registrado da previsão de inflação do Focus, do Banco Central do Brasil, contra duas referências ingênuas. As regras de avaliação estão fixadas; os resultados estão pendentes.',
+      'Um placar pré-especificado da mediana da pesquisa Focus, compilada pelo Banco Central do Brasil, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas com 24 alvos nenhuma diferença resiste à correção de Holm.',
     lang: 'pt-BR',
   },
   {
     path: 'projects/cvm-leverage',
     title: 'Did Leverage Predict a Fall in Interest Coverage? — Anderson Tavares',
     description:
-      'A pre-registered test on CVM filings of 235 non-financial listed companies: coverage fell less, not more, at the highly leveraged ones, and the data show no evidence of a difference.',
+      'A pre-specified test on CVM filings of 235 non-financial listed companies: the median coverage change points the other way at the highly leveraged ones, but the 95% interval includes zero and the data show no evidence of a difference.',
     lang: 'en',
   },
   {
     path: 'pt/projects/cvm-leverage',
     title: 'A alavancagem previu a queda da cobertura de juros? — Anderson Tavares',
     description:
-      'Um teste pré-registrado com demonstrações da CVM de 235 empresas listadas não financeiras: a cobertura caiu menos, não mais, nas muito alavancadas, e os dados não mostram evidência de diferença.',
+      'Um teste pré-especificado com demonstrações da CVM de 235 empresas listadas não financeiras: a variação mediana da cobertura aponta para o outro lado nas muito alavancadas, mas o intervalo de 95% inclui zero e os dados não mostram evidência de diferença.',
     lang: 'pt-BR',
   },
   {

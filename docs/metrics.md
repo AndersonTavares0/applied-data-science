@@ -179,8 +179,11 @@ cannot say why those two quarters were late.
 ## Forecast error (Project 05)
 
 **Definition.** For one target and one origin, the error is `forecast - realised`, in
-percentage points of annual IPCA. A positive mean error means the forecast was too high
-on average. RMSE is the square root of the mean squared error, MAE the mean absolute
+percentage points of annual IPCA. The "Focus forecast" is the median of market
+analysts' expectations for calendar-year IPCA compiled in the Banco Central do Brasil
+Focus survey (`ExpectativasMercadoAnuais`); it is not a forecast produced by the
+Banco Central itself. A positive mean error means the forecast was too high on
+average. RMSE is the square root of the mean squared error, MAE the mean absolute
 error, and relative RMSE is the Focus RMSE divided by the benchmark's. A ratio below 1
 means Focus was closer.
 
@@ -198,7 +201,8 @@ of the following month and the approximation is flagged wherever it matters.
 
 **The test is Diebold-Mariano with the Harvey-Leybourne-Newbold correction, with Holm
 across the eight tests.** The rules, the scored years and the sensitivities are in
-`docs/decisions/0010-focus-scorecard-design.md`, written before any error was computed.
+`docs/decisions/0010-focus-scorecard-design.md`, an internal pre-specification
+recorded in git before any error was computed (not an external registry entry).
 
 **Which panel value is used is not verified.** `baseCalculo` has no description in the
 service metadata. The default value is used and the other is reported as a sensitivity.
@@ -216,8 +220,12 @@ evidence of rationality or of information efficiency.
 integers and a two-decimal average hides a real difference between 4.296 and
 4.30.
 
-**Reviews are self-selected.** Only customers who chose to write one appear. This
-is not the satisfaction of the population, and the report says so.
+**Review scores are near-census; written comments are selected.** 98,673 of 99,441
+orders carry a review score, so 768 have none; averages describe the scored orders,
+not a perfectly complete census. A written comment is much rarer and selected by
+outcome: 57.57% of late orders and 39.07% of on-time orders carry one, and 42.04%
+against 7.22% carry a low-star comment. Project 03 models the selected complaint
+corpus, not the population of all orders.
 
 **One review per order is used in `fct_orders`, not all of them.** 99,224 review
 rows cover 98,673 distinct orders, so a direct join would inflate order counts,
@@ -537,16 +545,28 @@ How the model (`fct_company_year`) applies these, where the decision left a gap:
 `docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md`, written before any
 coverage figure was computed.
 
+**Attrition is counted in two steps.** Of 373 non-financial companies with a filing,
+126 lack a filing in one of the two years (leaving 247 with both) and 12 more have
+filings in both but no coverage defined in both (leaving the 235-company panel), so
+138 of 373 leave the panel.
+
 **It does not show that higher rates caused a fall in coverage.** It compares groups that
 differ in many ways besides leverage, over two fiscal years, in a sample that loses the
-companies that left the market.
+companies that left the market; if missingness relates to leverage, the surviving panel
+can be biased in either direction.
 
 ## Low reviews attributed to late delivery (Olist)
 
-The "about 499 fewer one- and two-star reviews" figure is `940 x (62.39% - 9.27%)`. 940 is the
-number of Rio late orders that would not have been late at São Paulo's late rate. 62.39% is the
-share of reviewed late orders with a score of 2 or less, over **all** late orders; 9.27% is the same
-share for on-time orders. Reproduce:
+The "about 499 fewer one- and two-star reviews" figure is an **illustrative scenario**,
+`940 x (62.39% - 9.27%)`, not a causal forecast or a prediction for any individual
+parcel. 940 is the implied reduction in late orders if all 12,353 Rio deliveries had
+São Paulo's observed 4.49% late rate rather than Rio's 12.10%
+(`12,353 x (12.10% - 4.49%) ≈ 940`). It assumes the delivery composition and all
+other conditions stay fixed under that counterfactual. 62.39% is the share of reviewed
+late orders with a score of 2 or less over **all** late orders; 9.27% is the same share
+for on-time orders. Multiplying 940 by that 53.12 percentage-point difference assumes
+reassigned orders resemble the current late orders and that score propensities stay
+fixed. Reproduce:
 
 ```sql
 select is_late,
