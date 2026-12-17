@@ -339,6 +339,10 @@ def p06() -> dict:
             "non_financial_with_filing": steps["non_financial_with_filing"],
             "both_years_present": steps["both_years_present"],
             "coverage_defined_both_years": steps["coverage_defined_both_years"],
+            "left_panel": steps["non_financial_with_filing"] - steps["coverage_defined_both_years"],
+            "missing_filing": steps["non_financial_with_filing"] - steps["both_years_present"],
+            "undefined_coverage": steps["both_years_present"]
+            - steps["coverage_defined_both_years"],
         },
         "n_middle_unused": head["n_middle_unused"],
         "scenarios": scenarios,

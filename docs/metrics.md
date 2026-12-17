@@ -549,6 +549,11 @@ coverage figure was computed.
 126 lack a filing in one of the two years (leaving 247 with both) and 12 more have
 filings in both but no coverage defined in both (leaving the 235-company panel), so
 138 of 373 leave the panel.
+For the attrition breakdown by leverage group, tercile cutpoints are calculated on the
+235-company tested panel and applied to every company with a defined 2020 leverage,
+including companies that later leave the panel. Companies without baseline leverage
+are counted in an explicit `no_baseline_leverage` bucket. This assigns dropouts for
+description; it does not repair selection bias or make the tested groups causal.
 
 **It does not show that higher rates caused a fall in coverage.** It compares groups that
 differ in many ways besides leverage, over two fiscal years, in a sample that loses the

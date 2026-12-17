@@ -10,8 +10,30 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import pytest
+from voice.topics import K4_GROUPS, TOPIC_GROUPS, validate_group_partition
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
+
+
+def test_topic_groupings_are_complete_disjoint_partitions() -> None:
+    validate_group_partition(TOPIC_GROUPS, 6)
+    validate_group_partition(K4_GROUPS, 4)
+
+
+@pytest.mark.parametrize(
+    ("groups", "n_topics"),
+    [
+        ({"first": (0, 1), "second": (1, 2)}, 3),
+        ({"first": (0,), "second": (2,)}, 3),
+        ({"first": (0, 3)}, 3),
+    ],
+)
+def test_invalid_topic_grouping_fails_loudly(
+    groups: dict[str, tuple[int, ...]], n_topics: int
+) -> None:
+    with pytest.raises(ValueError, match="partition"):
+        validate_group_partition(groups, n_topics)
 
 
 def _scope() -> dict:

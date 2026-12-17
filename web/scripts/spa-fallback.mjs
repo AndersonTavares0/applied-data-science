@@ -98,14 +98,14 @@ const routes = [
     path: 'projects/route-or-period',
     title: 'Is Late Delivery the Route or the Period? — Anderson Tavares',
     description:
-      'Within the same sellers, São Paulo to Rio is 21 points later in 2017 Q4 to 2018 Q1 and no later than São Paulo to São Paulo in other quarters: an episode, not a permanent route effect.',
+      'Among sellers observed in each split, the São Paulo–Rio gap is 21.36 points in a post hoc episode and 0.67 outside (95% interval −0.38 to 1.82). Other destinations also worsened; this describes an episode, not a clean route-versus-period test.',
     lang: 'en',
   },
   {
     path: 'pt/projects/route-or-period',
     title: 'O atraso é da rota ou do período? — Anderson Tavares',
     description:
-      'Entre os mesmos vendedores, São Paulo→Rio atrasa 21 pontos a mais no 4º tri de 2017 e 1º de 2018, e não atrasa mais que São Paulo→São Paulo nos outros trimestres: um episódio, não um efeito permanente da rota.',
+      'Entre os vendedores observados em cada recorte, a diferença São Paulo–Rio é 21,36 pontos em um episódio definido a posteriori e 0,67 fora dele (intervalo de 95%: −0,38 a 1,82). Outros destinos também pioraram; é uma descrição do episódio, não um teste puro de rota contra período.',
     lang: 'pt-BR',
   },
   {

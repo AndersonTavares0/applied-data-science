@@ -5,7 +5,10 @@
  "attrition": {
   "non_financial_with_filing": 373,
   "both_years_present": 247,
-  "coverage_defined_both_years": 235
+  "coverage_defined_both_years": 235,
+  "left_panel": 138,
+  "missing_filing": 126,
+  "undefined_coverage": 12
  },
  "n_middle_unused": 78,
  "scenarios": [
