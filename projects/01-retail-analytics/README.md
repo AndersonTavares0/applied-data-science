@@ -1,7 +1,8 @@
 # Project 01 — Retail Analytics on Olist
 
-**Question.** Which levers actually move customer satisfaction and repeat purchase
-in this marketplace?
+**Question.** Which factors measured in the records are associated with customer
+satisfaction and repeat purchase in this marketplace? Marketing spend, loyalty
+enrolment and discounts are not in the data, so they could not be tested.
 
 **Status.** Complete and published. The report and the one-page decision memo are
 live at <https://AndersonTavares0.github.io/applied-data-science/>.
@@ -24,11 +25,13 @@ Four questions, each answered with SQL against a tested model:
    every customer look like a one-time buyer.
 3. **Do they come back?** Monthly cohort retention. The headline finding is
    brutal: repeat purchase is close to nonexistent in this dataset.
-4. **Does delivery performance explain satisfaction?** It does, and the delay is
-   not the sellers: it is concentrated in the crossing between São Paulo and Rio
-   (Project 04 shows mostly in two quarters, 2017 Q4 to 2018 Q1).
-   Delivery-time distributions, the late rate by lane, and the relationship between
-   `review_score` and lateness.
+4. **Is delivery performance associated with satisfaction?** Yes, observationally:
+   late orders average 2.27 stars against 4.29 on time, and lateness is concentrated
+   in the crossing between São Paulo and Rio (Project 04 shows most of the excess in
+   a post hoc window, 2017 Q4 to 2018 Q1). Delivery-time distributions, the late rate
+   by lane, and the relationship between `review_score` and lateness. The data do not
+   establish that lateness is the strongest factor in the marketplace or rule out
+   seller variation.
 
 Deliverables: the [report](../../site/reports/01-retail-analytics/01-business-analytics.qmd)
 and a [one-page decision memo](../../site/reports/01-retail-analytics/00-executive-memo.qmd).
@@ -110,8 +113,10 @@ Stated now, before the numbers, because they shape how the numbers should be rea
   about 2018 holiday behaviour is one observation, not a trend.
 - **`customer_unique_id` is the closest thing to a person, and it is imperfect**
   — it is derived, so a customer who changes their details may appear twice.
-- **Reviews are self-selected.** Only customers who chose to leave a review
-  appear; their satisfaction is not the satisfaction of the population.
+- **Review scores are near-census; written comments are not.** 98,673 of 99,441
+  orders carry a score (768 do not), but only 57.57% of late orders and 39.07% of
+  on-time orders carry a comment. The complaint corpus in Project 03 is selected by
+  outcome and its shares describe complainers, not all customers.
 - **No cost, margin, or return data.** "Revenue" throughout means gross
   merchandise value as recorded in the payment table.
 - **Delivery timestamps can be missing** for orders that were not delivered, and

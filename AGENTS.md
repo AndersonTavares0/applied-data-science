@@ -8,12 +8,14 @@ one is a bug.
 
 Applied Data Science — a portfolio of reproducible studies in data science built on real operational data. The first collection is **Olist e-commerce operations** (*E-commerce Operations & Customer Experience*). The thesis of that collection, stated once:
 
-> In this marketplace, late delivery is the strongest signal of customer
-> dissatisfaction, and it is concentrated on the crossing between São Paulo and
-> Rio, mostly in two quarters (2017 Q4 to 2018 Q1). The data localise the problem;
-> they do not identify the cause or rule out seller behaviour. I **measured** it
-> (Project 01), **predicted** it (Project 02), **analysed the complaint text**
-> (Project 03), and **tested whether it is the route or the period** (Project 04).
+> In this marketplace, late delivery is where the observed review-score gap
+> concentrates, and lateness is concentrated on the crossing between São Paulo and
+> Rio, mostly in two quarters (2017 Q4 to 2018 Q1, a window chosen after reading
+> the series). The data localise the problem; they do not identify the cause,
+> benchmark lateness against every other factor, or rule out seller variation. I
+> **measured** the association (Project 01), **predicted** lateness (Project 02),
+> **analysed the complaint text** (Project 03), and **described whether the gap is
+> the route or the period** (Project 04).
 
 Project 01 is the E-commerce Performance & Fulfillment Analytics study on the Olist Brazilian e-commerce dataset: raw CSVs → PostgreSQL → dbt → a published case study.
 
