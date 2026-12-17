@@ -129,7 +129,7 @@ npm run preview
 
 Regenerate the site data after rebuilding all required marts and report artefacts with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
 
-The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 123 Python tests, a dbt parse, and the frontend typecheck/build from committed JSON.
+The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 133 Python tests, a dbt parse, and the frontend typecheck/build from committed JSON.
 
 ## Repository map
 

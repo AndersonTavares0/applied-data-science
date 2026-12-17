@@ -39,9 +39,10 @@ def _check(df: pd.DataFrame) -> None:
         raise ValueError(f"missing columns: {sorted(missing)}")
 
 
-def _terciles(lev: pd.Series, k: int = 3) -> pd.Series:
-    """'low' (<= first cut), 'high' (>= last cut), else 'middle'. Ties go to the extremes."""
-    lo, hi = lev.quantile(1 / k), lev.quantile(1 - 1 / k)
+def _terciles(lev: pd.Series, k: int = 3, *, reference: pd.Series | None = None) -> pd.Series:
+    """Classify values using cuts from `reference` (or `lev` when omitted)."""
+    cut_source = lev if reference is None else reference.dropna()
+    lo, hi = cut_source.quantile(1 / k), cut_source.quantile(1 - 1 / k)
     return pd.Series(np.where(lev <= lo, "low", np.where(lev >= hi, "high", "middle")), lev.index)
 
 
@@ -70,10 +71,10 @@ def build_panel(
     """The analysed panel and the attrition table.
 
     Panel = non-financial companies with coverage defined in BOTH years (and a start-year
-    leverage, without which there is no group). Attrition counts each step overall and by
-    leverage tercile; the terciles for that table are cut on the companies present in both
-    years, so a company that later drops out still has a group and attrition is not
-    reported as neutral. The terciles used by the TEST are cut on the panel (decision 0011).
+    leverage, without which they cannot enter a tested group). Attrition groups use the
+    same leverage cutpoints as the test, but apply them to every available start-year
+    leverage. Companies without a usable baseline leverage remain visible in an explicit
+    `no_baseline_leverage` bucket rather than disappearing from the attrition table.
     """
     w = _wide(df, scope, start, end)
     both = w[w["in_start"] & w["in_end"]]
@@ -81,10 +82,10 @@ def build_panel(
     panel = cov[cov["leverage"].notna()].copy()
     panel["change"] = panel["cov_end"] - panel["cov_start"]
 
-    grp = pd.Series("no_leverage", both.index)
-    has = both["leverage"].notna()
-    grp[has] = _terciles(both.loc[has, "leverage"])
-    levels = ["low", "middle", "high", "no_leverage"]
+    grp = pd.Series("no_baseline_leverage", w.index, dtype="object")
+    has = w["leverage"].notna()
+    grp.loc[has] = _terciles(w.loc[has, "leverage"], reference=panel["leverage"])
+    levels = ["low", "middle", "high", "no_baseline_leverage"]
     attrition = {
         "steps": {
             "non_financial_with_filing": len(w),
@@ -94,7 +95,8 @@ def build_panel(
         },
         "by_group": {
             g: {
-                "both_years_present": int((grp == g).sum()),
+                "non_financial_with_filing": int((grp == g).sum()),
+                "both_years_present": int((grp[both.index] == g).sum()),
                 "coverage_defined_both_years": int((grp[cov.index] == g).sum()),
                 "leverage_defined_panel": int((grp[panel.index] == g).sum()),
             }

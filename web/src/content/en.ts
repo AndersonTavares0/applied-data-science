@@ -60,7 +60,7 @@ export const en: SiteContent = {
       heading: 'The dataset and its scope',
       paragraphs: [
         'The collection is built on the Olist Brazilian e-commerce dataset: nine related tables covering orders, items, payments, reviews, products, sellers, customers, geolocation and category translation. Every published number comes from PostgreSQL and dbt models that are tested before anything reaches a chart.',
-        'The studies share one dataset and one time window. Study 01 measures revenue, retention and delivery outcomes. Study 02 learns only from features available at checkout and validates on orders placed after the cutoff. Study 03 reads the written complaints attached to delivered orders and compares late against on-time outcomes. Study 04 tests the first finding: it compares each seller with itself and each quarter with the others to ask whether the delay is the route or the period.',
+        'The studies share one dataset and one time window. Study 01 measures revenue, retention and delivery outcomes. Study 02 learns only from features available at checkout and validates on orders placed after the cutoff. Study 03 reads written complaints attached to delivered orders. Study 04 describes how the route gap varies across sellers and a post hoc episode; it does not isolate route from period.',
         'The window closes on 17 October 2018, so the final two months are partial. There is no refund, cost, margin or carrier identifier. Review scores are near-census — 98,673 of 99,441 orders carry one — but written comments are selected: only 57.6% of late orders and 39.1% of on-time orders have a comment, and Study 03 models the 9,139 low-star comments. Those limits are repeated in each study rather than parked here.',
       ],
     },
@@ -75,7 +75,7 @@ export const en: SiteContent = {
         'Raw CSVs are downloaded from a pinned revision and loaded as text. Casting, renaming and empty-cell handling happen only in dbt staging.',
         'Every mart carries a description and tested keys. dbt build runs 91 data tests, including retention at month zero and agreement between the late flag and days late.',
         'Python reads the tested marts for the model and the complaint analysis. The site consumes committed JSON exports, so the frontend never queries a database.',
-        'One task runner rebuilds the pipeline. 123 Python tests cover the data contracts, temporal split, metrics and text analysis without a network or a database.',
+        'One task runner rebuilds the pipeline. 133 Python tests cover the data contracts, temporal split, metrics and text analysis without a network or a database.',
       ],
       note:
         'The dataset is about 126 MB and is not committed. Code is MIT; the data is CC BY-NC-SA 4.0 and stays with Olist.',
@@ -275,9 +275,9 @@ export const en: SiteContent = {
         kind: 'Tested',
         title: 'Is Late Delivery the Route or the Period?',
         question: 'Does lateness travel with the São Paulo to Rio route, or with the calendar?',
-        headline: 'Within the same sellers the gap is +21.4 pp in two quarters and +0.7 pp outside them.',
+        headline: 'The within-seller gap is +21.4 pp in a post hoc episode and +0.7 pp outside it.',
         headlineNote:
-          'An episode, not a permanent route effect. The window was chosen after reading the data, and the dataset cannot say what happened.',
+          'An exploratory episode description, not a pure route-versus-period test. Sellers differ between the two splits, and the dataset cannot say what happened.',
         method: 'SQL · dbt · Python · bootstrap',
         tags: ['within-seller', 'bootstrap', 'post hoc', 'revision'],
         cta: 'Read the case study',
@@ -343,7 +343,7 @@ export const en: SiteContent = {
       { value: '99,441', label: 'orders analysed' },
       { value: 'PostgreSQL + dbt', label: 'tested pipeline' },
       { value: '91', label: 'dbt data tests' },
-      { value: '123', label: 'Python tests' },
+      { value: '133', label: 'Python tests' },
       { value: 'EN / PT', label: 'every page translated' },
     ],
     closing: {
@@ -591,7 +591,7 @@ export const en: SiteContent = {
           'Logistic regression reaches ROC AUC 0.685 (95% interval 0.671–0.698) and average precision 0.082 (0.076–0.091) against a 4.42% base rate. Gradient boosting reaches AUC 0.679 and AP 0.087. The paired bootstrap difference in AP is −0.0048 (−0.0122 to +0.0036); the interval includes zero, so this holdout does not distinguish them.',
         ],
         bullets: [
-          'At 10% capacity — 3,215 orders — the model finds 280 late orders: 8.7% precision, 19.7% recall and 1.97× lift. The 95% bootstrap intervals are 7.7–9.6% precision, 17.7–21.7% recall and 1.77–2.17× lift.',
+          'At 10% capacity — 3,215 orders — the model finds 280 late orders: 8.7% precision, 19.7% recall and 1.97× lift. The 95% percentile intervals use 500 bootstrap resamples, so tail resolution is limited: 7.7–9.6% precision, 17.7–21.7% recall and 1.77–2.17× lift.',
           'Precision rises with capacity, but the gain flattens. At 5% capacity, 1,608 orders, precision is 7.7% and recall 8.7%; at 20%, 6,430 orders, precision is 9.2% and recall 41.8%. The top 5% is the least pure slice of the curve, so the model should not be used as a narrow shortlist.',
           'A customer-state baseline captures 12.2% of late orders at 10% capacity, 5.4% precision and 1.22× lift. The model’s 8.7% precision is better, but the gain is modest.',
           'The aggregate probability level is close: mean prediction is 4.26% against 4.42% observed. The deciles are not uniformly calibrated. Middle and upper-middle bins under-predict — the ninth decile predicts 7.0% and observes 9.8% — while the top decile over-predicts, 12.3% against 8.7%. The calibration slope is 0.82 with intercept −0.47. The score is a ranking, not a probability for an individual order.',
@@ -633,6 +633,7 @@ export const en: SiteContent = {
       limitations: [
         'The signal is modest. AUC 0.685 and top-decile lift 1.97× are not enough to justify deployment without a cost model and a prospective pilot.',
         'There is one holdout and a moving regime. Monthly AUC ranges from 0.60 to 0.79 and rolling origins from 0.59 to 0.62. A production decision needs a longer rolling evaluation.',
+        'The reported percentile intervals use 500 bootstrap resamples, which gives limited resolution in the tails. They resample orders, not customers, so repeated orders by the same customer are not clustered.',
         'Excluded orders are not a random sample. 2,965 orders have no observable late label; most are in flight or cancelled at the end of the dataset. The model says nothing about whether a cancelled order would have been late.',
         'The training gap costs data. Training before 2018-01-01 avoids delivery-speed selection but discards the period with the highest late rate, January–March 2018.',
         'No carrier or warehouse identifier. The dataset stops at seller and state, so the most plausible operational cause of lateness is not in the model.',
@@ -843,12 +844,12 @@ export const en: SiteContent = {
     'route-or-period': {
       metaTitle: 'Is Late Delivery the Route or the Period? — Anderson Tavares',
       metaDescription:
-        'Within the same sellers, São Paulo to Rio is 21 points later in 2017 Q4 to 2018 Q1 and no later than São Paulo to São Paulo in other quarters: an episode, not a permanent route effect.',
+        'Among the sellers observed in each split, the São Paulo–Rio gap is 21.36 points in a post hoc episode and 0.67 outside it (95% interval −0.38 to 1.82). Other destinations also worsened; this describes an episode, not a clean route-versus-period test.',
       kicker: 'Project 04 · Is Late Delivery the Route or the Period?',
       shortTitle: 'Route or period',
       title: 'Is Late Delivery the Route or the Period?',
       deck:
-        'Projects 01 to 03 located late delivery on the São Paulo to Rio crossing. This study tests that claim against the two things a pooled number hides: which seller shipped, and when.',
+        'Projects 01 to 03 located late delivery on the São Paulo to Rio crossing. This study describes that gap within sellers and across a post hoc period split, while checking whether the episode also appears elsewhere.',
       heroStats: [
         { value: '+9.4 pp', label: 'same-seller gap, all quarters', note: 'São Paulo to Rio minus São Paulo to São Paulo, 182 sellers, 95% interval 7.9 to 11.0.' },
         { value: '+21.4 pp', label: 'inside 2017 Q4 to 2018 Q1', note: '69 sellers, interval 18.3 to 24.3. The window was chosen after reading the series.' },
@@ -891,25 +892,25 @@ export const en: SiteContent = {
       },
       findings: {
         intro: [
-          'Across all quarters, the same sellers are 9.4 points later on Rio than on São Paulo. That is a real gap and it survives the seller comparison, so seller mix alone does not explain it.',
+          'Across all quarters, the same sellers are 9.4 points later on Rio than on São Paulo. The within-seller comparison removes stable seller mix, but not seller-by-time changes or other time-varying confounders.',
         ],
         bullets: [
           'The gap is not spread evenly. Inside 2017 Q4 to 2018 Q1 it is 21.4 points. Outside it is 0.7 points, with an interval from −0.4 to 1.8.',
-          'Outside the window, São Paulo to Rio is 4.3% late and São Paulo to São Paulo is 4.0%. The route is not slower in those quarters.',
+          'Outside the window, São Paulo to Rio is 4.3% late and São Paulo to São Paulo is 4.0%; the estimated gap is small and its interval includes zero. This does not establish that the route has no persistent effect.',
           'Inside the window the São Paulo to Rio late share was 25.0% in 2017 Q4 and 31.7% in 2018 Q1, then 5.3% in 2018 Q2.',
         ],
         outro: [
-          'Other destinations were late in the same quarters: Minas Gerais 9.1% against 2.7%, Rio Grande do Sul 13.0% against 2.7%, Santa Catarina 16.2% against 4.7%. Rio was the worst at 28.5% against 4.3%, so it was hit hardest rather than hit alone.',
+          'Other destinations also worsened in the episode: Minas Gerais 9.1% against 4.0%, Rio Grande do Sul 13.0% against 2.7%, Santa Catarina 16.2% against 4.7%, Bahia 18.5% against 9.4%, and Paraná 8.4% against 1.9%. Rio was the worst at 28.5% against 4.3%, so the episode was broader than one corridor.',
         ],
       },
       implications: {
         intro: [
-          'The data point to a period, with Rio the worst case. They do not say what happened.',
+          'The data show excess concentration on the corridor during a broader episode, with Rio the worst case. They do not identify what happened or separate route, period and seller-by-time effects.',
         ],
         items: [
           {
-            title: 'Do not treat the lane as permanently bad',
-            body: 'A standing change to the São Paulo to Rio route would target something that, outside two quarters, shows no gap against São Paulo to São Paulo.',
+            title: 'Do not infer a permanent lane effect from this split',
+            body: 'Outside the selected window the estimated gap is small and its interval includes zero, but this is not evidence that a permanent route effect is absent.',
           },
           {
             title: 'Look at what changed in those two quarters',
@@ -923,10 +924,11 @@ export const en: SiteContent = {
       },
       limitations: [
         'The episode window was chosen after reading the data, so the in-window and out-of-window split is descriptive, not a test of a hypothesis fixed beforehand.',
-        'Only orders from a single seller are counted, and a seller needs at least 10 delivered orders to each state. 69 sellers qualify inside the window and 108 outside, out of 182 overall.',
+        'Only orders from a single seller are counted, and a seller needs at least 10 delivered orders to each state. 69 sellers qualify inside the window and 108 outside, out of 182 overall; the sets differ, so the split is not a paired comparison of a fixed seller panel.',
+        'The within-seller comparison removes time-invariant seller differences but not seller-by-period changes, product mix, price, shipping cost or promised delivery time. Other destinations also rise in the episode.',
         'The data carry no carrier, no parcel volume and no event log. They locate the episode and cannot explain it.',
         'The comparison is São Paulo sellers shipping to Rio and to São Paulo. It says nothing about other origins.',
-        'This revises Projects 01 to 03, which read the lane as the finding. Their pooled figures are still correct; the reading of them as a permanent route effect is not supported.',
+        'The result is an exploratory description of an episode and corridor, not a pure route-versus-period decomposition or evidence that seller variation is absent.',
       ],
       reproduction: {
         intro:
@@ -951,7 +953,7 @@ export const en: SiteContent = {
             'Line chart by purchase quarter from 2017 Q1 to 2018 Q3. São Paulo to Rio runs between 3.3% and 5.3% in every quarter except 2017 Q4 at 25.0% and 2018 Q1 at 31.7%. São Paulo to São Paulo stays between 2.3% and 7.6%.',
         },
         gap: {
-          title: 'The same sellers are later on Rio only inside the episode',
+          title: 'The within-seller gap is largest inside the episode',
           subtitle: 'Per-seller late-rate gap, São Paulo to Rio minus São Paulo to São Paulo, with a 95% interval',
           note: 'Bootstrap over sellers, 2,000 draws. Each seller counts once. The episode split is post hoc.',
           description:

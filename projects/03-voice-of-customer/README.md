@@ -17,7 +17,10 @@ The LDA model uses six topics as a granularity choice, not a proven optimum.
 Seed refits show moderate topic stability; the broad delivery/product contrast
 survives the four-topic sensitivity. Hard assignment hides mixed-topic
 comments, so the report also compares full topic weights. The manual audit is
-one analyst's small sample and does not estimate individual-label accuracy.
+one analyst's small sample (20 clearly consistent, 5 partial, 5 dominated by
+another theme) and does not estimate individual-label accuracy. Aggregate counts
+are reported, but no row-level audit file is committed; individual judgments
+cannot be independently reproduced here without source review text.
 
 ## Reproduce
 

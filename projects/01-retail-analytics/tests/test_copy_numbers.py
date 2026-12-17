@@ -27,6 +27,10 @@ PUBLIC_COPY = [
     REPO / "projects" / "01-retail-analytics" / "README.md",
     REPO / "web" / "scripts" / "spa-fallback.mjs",
 ]
+ROUTE_COPY = [
+    *COPY_FILES,
+    REPO / "web" / "scripts" / "spa-fallback.mjs",
+]
 BANNED_CLAIMS = [
     "strongest signal of customer",
     "sinal mais forte de insatisfação",
@@ -158,6 +162,23 @@ def test_copy_states_attrition_sensitivity_and_focus_definition(
     text = _text(path)
     for phrase in required:
         assert phrase in text, f"missing required copy fact: {phrase!r}"
+
+
+@pytest.mark.parametrize("path", ROUTE_COPY, ids=lambda p: p.name)
+def test_route_period_copy_names_post_hoc_scope_and_other_destinations(path: Path) -> None:
+    text = _text(path)
+    required = (
+        ("post hoc episode", "interval includes zero", "Other destinations")
+        if path.name != "pt.ts"
+        else ("posteriori", "intervalo inclui zero", "Outros destinos")
+    )
+    for phrase in required:
+        assert phrase.lower() in text.lower(), f"missing route-period scope language: {phrase!r}"
+    assert (
+        "not a clean route-versus-period test" in text
+        if path.name != "pt.ts"
+        else ("não um teste puro de rota contra período" in text)
+    )
 
 
 def test_metrics_states_scenario_assumptions_and_review_selection() -> None:

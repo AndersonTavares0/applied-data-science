@@ -75,7 +75,7 @@ export const pt: SiteContent = {
         'Os CSVs brutos são baixados de uma revisão fixada e carregados como texto. Conversões, renomeações e tratamento de células vazias acontecem só no staging do dbt.',
         'Cada mart tem descrição e chaves testadas. O dbt build roda 91 testes de dados, incluindo retenção no mês zero e concordância entre o flag de atraso e os dias de atraso.',
         'O Python lê os marts testados para o modelo e para a análise de reclamações. O site consome exportações JSON versionadas, então o frontend nunca consulta um banco.',
-        'Um único task runner reconstrói o pipeline. 123 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas e a análise de texto sem rede nem banco.',
+        'Um único task runner reconstrói o pipeline. 133 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas e a análise de texto sem rede nem banco.',
       ],
       note:
         'O conjunto tem cerca de 126 MB e não é versionado. O código é MIT; os dados são CC BY-NC-SA 4.0 e permanecem com a Olist.',
@@ -275,9 +275,9 @@ export const pt: SiteContent = {
         kind: 'Testado',
         title: 'O atraso é da rota ou do período?',
         question: 'O atraso acompanha a rota São Paulo→Rio ou o calendário?',
-        headline: 'Entre os mesmos vendedores a diferença é de +21,4 pp em dois trimestres e +0,7 pp fora deles.',
+        headline: 'A diferença dentro do vendedor é +21,4 pp no episódio definido a posteriori e +0,7 pp fora dele.',
         headlineNote:
-          'Um episódio, não um efeito permanente da rota. A janela foi escolhida depois de ver os dados, e o conjunto não diz o que aconteceu.',
+          'Uma descrição exploratória do episódio, não um teste puro de rota contra período. Os vendedores diferem entre os recortes, e o conjunto não diz o que aconteceu.',
         method: 'SQL · dbt · Python · bootstrap',
         tags: ['dentro do vendedor', 'bootstrap', 'post hoc', 'revisão'],
         cta: 'Ler o estudo',
@@ -343,7 +343,7 @@ export const pt: SiteContent = {
       { value: '99.441', label: 'pedidos analisados' },
       { value: 'PostgreSQL + dbt', label: 'pipeline testado' },
       { value: '91', label: 'testes de dados no dbt' },
-      { value: '123', label: 'testes em Python' },
+      { value: '133', label: 'testes em Python' },
       { value: 'EN / PT', label: 'todas as páginas traduzidas' },
     ],
     closing: {
@@ -591,7 +591,7 @@ export const pt: SiteContent = {
           'A regressão logística alcança ROC AUC 0,685 (intervalo de 95%: 0,671–0,698) e precisão média 0,082 (0,076–0,091) contra uma taxa base de 4,42%. O gradient boosting alcança AUC 0,679 e AP 0,087. A diferença pareada de bootstrap em AP é −0,0048 (−0,0122 a +0,0036); o intervalo inclui zero, então esta amostra não distingue os dois.',
         ],
         bullets: [
-          'Com 10% de capacidade — 3.215 pedidos — o modelo encontra 280 atrasados: 8,7% de precisão, 19,7% de recall e 1,97× de lift. Os intervalos de bootstrap de 95% são 7,7–9,6% de precisão, 17,7–21,7% de recall e 1,77–2,17× de lift.',
+          'Com 10% de capacidade — 3.215 pedidos — o modelo encontra 280 atrasados: 8,7% de precisão, 19,7% de recall e 1,97× de lift. Os intervalos percentis de 95% usam 500 reamostragens bootstrap, então a resolução das caudas é limitada: 7,7–9,6% de precisão, 17,7–21,7% de recall e 1,77–2,17× de lift.',
           'A precisão sobe com a capacidade, mas o ganho achata. Com 5% de capacidade, 1.608 pedidos, a precisão é 7,7% e o recall 8,7%; com 20%, 6.430 pedidos, a precisão é 9,2% e o recall 41,8%. O topo de 5% é a fatia menos pura da curva, então o modelo não deve ser usado como uma lista curta estreita.',
           'Uma baseline por estado do cliente captura 12,2% dos atrasos com 10% de capacidade, 5,4% de precisão e 1,22× de lift. A precisão de 8,7% do modelo é melhor, mas o ganho é modesto.',
           'O nível agregado da probabilidade está próximo: previsão média de 4,26% contra 4,42% observados. Os decis não são uniformemente calibrados. As faixas intermediárias e médio-altas subestimam — o nono decil prevê 7,0% e observa 9,8% — enquanto o topo superestima, 12,3% contra 8,7%. A inclinação de calibração é 0,82, com intercepto −0,47. O score é um ranking, não uma probabilidade para um pedido individual.',
@@ -633,6 +633,7 @@ export const pt: SiteContent = {
       limitations: [
         'O sinal é modesto. AUC 0,685 e lift de 1,97× no decil superior não bastam para justificar implantação sem modelo de custo e piloto prospectivo.',
         'Há uma única amostra e um regime em movimento. A AUC mensal vai de 0,60 a 0,79 e as origens móveis de 0,59 a 0,62. Uma decisão de produção precisa de avaliação móvel mais longa.',
+        'Os intervalos percentis reportados usam 500 reamostragens bootstrap, o que limita a resolução nas caudas. A reamostragem é por pedido, não por cliente; pedidos repetidos do mesmo cliente não são agrupados.',
         'Os pedidos excluídos não são uma amostra aleatória. 2.965 pedidos não têm rótulo de atraso observável; a maioria está em trânsito ou cancelada no fim do conjunto. O modelo nada diz sobre se um pedido cancelado teria atrasado.',
         'O intervalo de treino custa dados. Treinar antes de 2018-01-01 evita a seleção por velocidade de entrega, mas descarta o período com a maior taxa de atraso, janeiro–março de 2018.',
         'Sem identificador de transportadora ou armazém. O conjunto para em vendedor e estado, então a causa operacional mais plausível do atraso não está no modelo.',
@@ -843,12 +844,12 @@ export const pt: SiteContent = {
     'route-or-period': {
       metaTitle: 'O atraso é da rota ou do período? — Anderson Tavares',
       metaDescription:
-        'Entre os mesmos vendedores, São Paulo→Rio atrasa 21 pontos a mais no 4º tri de 2017 e 1º de 2018, e não atrasa mais que São Paulo→São Paulo nos outros trimestres: um episódio, não um efeito permanente da rota.',
+        'Entre os vendedores observados em cada recorte, a diferença São Paulo–Rio é 21,36 pontos em um episódio definido a posteriori e 0,67 fora dele (intervalo de 95%: −0,38 a 1,82). Outros destinos também pioraram; é uma descrição do episódio, não um teste puro de rota contra período.',
       kicker: 'Projeto 04 · O atraso é da rota ou do período?',
       shortTitle: 'Rota ou período',
       title: 'O atraso é da rota ou do período?',
       deck:
-        'Os projetos 01 a 03 localizaram o atraso no corredor São Paulo→Rio. Este estudo testa essa afirmação contra as duas coisas que um número agregado esconde: qual vendedor enviou e quando.',
+        'Os projetos 01 a 03 localizaram o atraso no corredor São Paulo→Rio. Este estudo descreve essa diferença dentro dos vendedores e entre um episódio definido a posteriori e o restante, verificando também se o episódio aparece em outros destinos.',
       heroStats: [
         { value: '+9,4 pp', label: 'diferença no mesmo vendedor, todos os trimestres', note: 'São Paulo→Rio menos São Paulo→São Paulo, 182 vendedores, intervalo de 95% de 7,9 a 11,0.' },
         { value: '+21,4 pp', label: 'dentro do 4º tri 2017 ao 1º tri 2018', note: '69 vendedores, intervalo de 18,3 a 24,3. A janela foi escolhida depois de ver a série.' },
@@ -889,23 +890,23 @@ export const pt: SiteContent = {
       },
       findings: {
         intro: [
-          'Somando todos os trimestres, os mesmos vendedores atrasam 9,4 pontos a mais no Rio do que em São Paulo. É uma diferença real e sobrevive à comparação por vendedor, então a mistura de vendedores sozinha não a explica.',
+          'Somando todos os trimestres, os mesmos vendedores atrasam 9,4 pontos a mais no Rio do que em São Paulo. A comparação dentro do vendedor remove diferenças estáveis entre vendedores, mas não mudanças de vendedor ao longo do tempo nem outros confundidores variáveis no tempo.',
         ],
         bullets: [
           'A diferença não é uniforme. Dentro do 4º tri 2017 ao 1º tri 2018 ela é de 21,4 pontos. Fora, é de 0,7 ponto, com intervalo de −0,4 a 1,8.',
-          'Fora da janela, São Paulo→Rio atrasa 4,3% e São Paulo→São Paulo 4,0%. A rota não é mais lenta nesses trimestres.',
+          'Fora da janela, São Paulo→Rio atrasa 4,3% e São Paulo→São Paulo 4,0%; a diferença estimada é pequena e seu intervalo inclui zero. Isso não demonstra que a rota não tenha efeito permanente.',
           'Dentro da janela, a parcela atrasada de São Paulo→Rio foi de 25,0% no 4º tri de 2017 e 31,7% no 1º de 2018, e voltou a 5,3% no 2º de 2018.',
         ],
         outro: [
-          'Outros destinos também atrasaram nos mesmos trimestres: Minas Gerais 9,1% contra 2,7%, Rio Grande do Sul 13,0% contra 2,7%, Santa Catarina 16,2% contra 4,7%. O Rio foi o pior, com 28,5% contra 4,3%, então foi o mais atingido e não o único.',
+          'Outros destinos também pioraram no episódio: Minas Gerais 9,1% contra 4,0%, Rio Grande do Sul 13,0% contra 2,7%, Santa Catarina 16,2% contra 4,7%, Bahia 18,5% contra 9,4% e Paraná 8,4% contra 1,9%. O Rio foi o pior, com 28,5% contra 4,3%: o episódio foi mais amplo que um corredor.',
         ],
       },
       implications: {
-        intro: ['Os dados apontam para um período, com o Rio como pior caso. Não dizem o que aconteceu.'],
+        intro: ['Os dados mostram concentração excedente no corredor durante um episódio mais amplo, com o Rio como pior caso. Não identificam o que aconteceu nem separam efeitos de rota, período e vendedor×tempo.'],
         items: [
           {
-            title: 'Não tratar a rota como permanentemente ruim',
-            body: 'Uma mudança permanente na rota São Paulo→Rio atacaria algo que, fora de dois trimestres, não mostra diferença em relação a São Paulo→São Paulo.',
+            title: 'Não infira um efeito permanente da rota deste recorte',
+            body: 'Fora da janela escolhida, a diferença estimada é pequena e o intervalo inclui zero, mas isso não prova ausência de um efeito permanente da rota.',
           },
           {
             title: 'Investigar o que mudou nesses dois trimestres',
@@ -919,10 +920,11 @@ export const pt: SiteContent = {
       },
       limitations: [
         'A janela do episódio foi escolhida depois de ver os dados, então a divisão dentro e fora dela é descritiva, não um teste de hipótese definida antes.',
-        'Só pedidos de um único vendedor entram, e cada vendedor precisa de ao menos 10 pedidos entregues em cada estado. 69 vendedores qualificam dentro da janela e 108 fora, entre 182 no total.',
+        'Só pedidos de um único vendedor entram, e cada vendedor precisa de ao menos 10 pedidos entregues em cada estado. 69 vendedores qualificam dentro da janela e 108 fora, entre 182 no total; os conjuntos diferem, portanto não é um painel pareado fixo de vendedores.',
+        'A comparação dentro do vendedor remove diferenças estáveis entre vendedores, mas não mudanças de vendedor×período, mix de produtos, preço, frete ou prazo prometido. Outros destinos também sobem no episódio.',
         'Os dados não trazem transportadora, volume de encomendas nem registro de eventos. Localizam o episódio e não o explicam.',
         'A comparação é de vendedores de São Paulo enviando para o Rio e para São Paulo. Não diz nada sobre outras origens.',
-        'Isso revisa os projetos 01 a 03, que liam a rota como o achado. Os números agregados deles continuam corretos; a leitura como efeito permanente da rota não se sustenta.',
+        'O resultado é uma descrição exploratória de um episódio e corredor, não uma decomposição pura entre rota e período nem evidência de ausência de variação entre vendedores.',
       ],
       reproduction: {
         intro:
@@ -947,7 +949,7 @@ export const pt: SiteContent = {
             'Gráfico de linhas por trimestre da compra, de 2017 T1 a 2018 T3. São Paulo→Rio fica entre 3,3% e 5,3% em todos os trimestres, exceto 2017 T4 com 25,0% e 2018 T1 com 31,7%. São Paulo→São Paulo fica entre 2,3% e 7,6%.',
         },
         gap: {
-          title: 'Os mesmos vendedores atrasam mais no Rio só dentro do episódio',
+          title: 'A diferença dentro do vendedor é maior no episódio',
           subtitle: 'Diferença por vendedor na taxa de atraso, São Paulo→Rio menos São Paulo→São Paulo, com intervalo de 95%',
           note: 'Bootstrap sobre vendedores, 2.000 sorteios. Cada vendedor conta uma vez. A divisão pelo episódio é post hoc.',
           description:

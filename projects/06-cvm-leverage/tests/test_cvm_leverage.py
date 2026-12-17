@@ -73,8 +73,34 @@ def test_attrition_adds_up() -> None:
     s = a["steps"]
     assert s["non_financial_with_filing"] == 59 and s["both_years_present"] == 54
     assert s["coverage_defined_both_years"] == 49 == s["leverage_defined_panel"] == len(panel)
-    for step in ("both_years_present", "coverage_defined_both_years", "leverage_defined_panel"):
+    for step in (
+        "non_financial_with_filing",
+        "both_years_present",
+        "coverage_defined_both_years",
+        "leverage_defined_panel",
+    ):
         assert sum(g[step] for g in a["by_group"].values()) == s[step]
+
+
+def test_attrition_distinguishes_missing_filings_from_undefined_coverage() -> None:
+    _, attrition = build_panel(make(n=60))
+    steps = attrition["steps"]
+    assert steps["non_financial_with_filing"] - steps["coverage_defined_both_years"] == (
+        steps["non_financial_with_filing"] - steps["both_years_present"]
+    ) + (steps["both_years_present"] - steps["coverage_defined_both_years"])
+
+
+def test_attrition_assigns_dropouts_by_baseline_leverage_or_explicitly_unassigned() -> None:
+    df = make(n=30)
+    df = df[~((df["cd_cvm"] < 5) & (df["fiscal_year"] == 2025))]
+    df = df[~((df["cd_cvm"] == 29) & (df["fiscal_year"] == 2020))]
+
+    panel, attrition = build_panel(df)
+    groups = attrition["by_group"]
+
+    assert groups["low"]["non_financial_with_filing"] > groups["low"]["both_years_present"]
+    assert groups["no_baseline_leverage"]["non_financial_with_filing"] == 1
+    assert 29 not in panel.index
 
 
 def test_significant_placebo_flags_the_result() -> None:

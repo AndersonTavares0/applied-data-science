@@ -28,6 +28,8 @@ sys.path.insert(0, str(PROJECT / "src"))
 from voice.stats import group_prevalence, topic_prevalence  # noqa: E402
 from voice.text import MIN_TOKENS, normalize_text  # noqa: E402
 from voice.topics import (  # noqa: E402
+    K4_GROUPS,
+    TOPIC_GROUPS,
     coherence_by_topic_count,
     fit_topic_model,
     soft_assignment_summary,
@@ -35,6 +37,7 @@ from voice.topics import (  # noqa: E402
     topic_stability,
     topic_terms_frame,
     umass_coherence,
+    validate_group_partition,
 )
 
 TOPIC_COUNT = 6
@@ -74,20 +77,6 @@ SHORT_LABELS_PT = (
     "Atraso / demora",
     "Item errado / troca",
 )
-# The delay topic is kept separate: its audit cases were often product
-# complaints, so folding it into logistics would inflate that headline.
-TOPIC_GROUPS = {
-    "Delivery and non-receipt": (1, 3),
-    "Product": (0, 2, 5),
-    "Mixed or general": (4,),
-}
-# The four-topic alternative is a sensitivity check on the headline split.
-# Topics 1 and 3 carry delivery/non-receipt/defect vocabulary; topics 0 and 2
-# carry product and order-completeness complaints.
-K4_GROUPS = {
-    "Delivery and non-receipt": (1, 3),
-    "Product": (0, 2),
-}
 STRINGS = {
     "en": {
         "gap_title": "Complaint topics over-represented among late orders",
@@ -238,6 +227,8 @@ def plot_mix(table: pd.DataFrame, language: str, destination: Path) -> None:
 
 
 def main() -> int:
+    validate_group_partition(TOPIC_GROUPS, TOPIC_COUNT)
+    validate_group_partition(K4_GROUPS, 4)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     (FIGURE_DIR / "pt").mkdir(parents=True, exist_ok=True)
 

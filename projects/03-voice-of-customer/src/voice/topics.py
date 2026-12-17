@@ -13,6 +13,23 @@ from sklearn.metrics import adjusted_rand_score
 
 from voice.text import build_vectorizer
 
+TOPIC_GROUPS = {
+    "Delivery and non-receipt": (1, 3),
+    "Product": (0, 2, 5),
+    "Mixed or general": (4,),
+}
+K4_GROUPS = {
+    "Delivery and non-receipt": (1, 3),
+    "Product": (0, 2),
+}
+
+
+def validate_group_partition(groups: dict[str, Sequence[int]], n_topics: int) -> None:
+    """Fail if analyst-defined groups omit, duplicate or reference an unknown topic."""
+    assigned = [topic for topics in groups.values() for topic in topics]
+    if sorted(assigned) != list(range(n_topics)):
+        raise ValueError(f"topic groups must partition indices 0..{n_topics - 1}: {groups}")
+
 
 def fit_topic_model(
     texts: Sequence[str],
