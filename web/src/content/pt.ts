@@ -75,7 +75,7 @@ export const pt: SiteContent = {
         'Os CSVs brutos são baixados de uma revisão fixada e carregados como texto. Conversões, renomeações e tratamento de células vazias acontecem só no staging do dbt.',
         'Cada mart tem descrição e chaves testadas. O dbt build roda 91 testes de dados, incluindo retenção no mês zero e concordância entre o flag de atraso e os dias de atraso.',
         'O Python lê os marts testados para o modelo e para a análise de reclamações. O site consome exportações JSON versionadas, então o frontend nunca consulta um banco.',
-        'Um único task runner reconstrói o pipeline. 54 testes em Python cobrem o contrato de features, a divisão temporal, as métricas e a normalização de texto sem rede nem banco.',
+        'Um único task runner reconstrói o pipeline. 123 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas e a análise de texto sem rede nem banco.',
       ],
       note:
         'O conjunto tem cerca de 126 MB e não é versionado. O código é MIT; os dados são CC BY-NC-SA 4.0 e permanecem com a Olist.',
@@ -343,7 +343,7 @@ export const pt: SiteContent = {
       { value: '99.441', label: 'pedidos analisados' },
       { value: 'PostgreSQL + dbt', label: 'pipeline testado' },
       { value: '91', label: 'testes de dados no dbt' },
-      { value: '54', label: 'testes em Python' },
+      { value: '123', label: 'testes em Python' },
       { value: 'EN / PT', label: 'todas as páginas traduzidas' },
     ],
     closing: {

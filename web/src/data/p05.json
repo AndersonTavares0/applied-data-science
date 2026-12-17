@@ -543,9 +543,9 @@
    "min_holm_origin": "oct",
    "min_holm_benchmark": "bench_prev_year"
   },
-  {
-   "name": "years_2000_2025",
-   "n_years": 26,
+   {
+    "name": "years_2000_2025",
+    "n_years": 25,
    "cells_better": 0,
    "cells_worse": 0,
    "rel_rmse_min": 0.4838405413839331,
@@ -556,7 +556,7 @@
   },
   {
    "name": "base_calculo_1",
-   "n_years": 24,
+    "n_years": 12,
    "cells_better": 0,
    "cells_worse": 0,
    "rel_rmse_min": 0.28549494148365157,

@@ -127,9 +127,9 @@ npm run build      # typecheck + production bundle in web/dist
 npm run preview
 ```
 
-Regenerate the site data after a pipeline change with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
+Regenerate the site data after rebuilding all required marts and report artefacts with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
 
-The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 54 Python tests, a dbt parse, and the frontend typecheck/build from committed JSON.
+The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 123 Python tests, a dbt parse, and the frontend typecheck/build from committed JSON.
 
 ## Repository map
 
@@ -151,6 +151,10 @@ projects/03-voice-of-customer/  Customer Complaint Topic Modeling & Comparative 
   scripts/analyze_reviews.py     topics, prevalence, coherence, stability
   reports/                       scope, terms, prevalence, groups, k-sensitivity
   tests/                         pure Python, no network or database
+
+projects/04-route-or-period/    Within-seller route and post hoc episode analysis
+projects/05-focus-vs-naive/     Focus survey median against naive IPCA benchmarks
+projects/06-cvm-leverage/       Leverage and interest-coverage panel study
 
 web/                            published React site
   src/data/                     committed JSON exports of tested marts

@@ -75,7 +75,7 @@ export const en: SiteContent = {
         'Raw CSVs are downloaded from a pinned revision and loaded as text. Casting, renaming and empty-cell handling happen only in dbt staging.',
         'Every mart carries a description and tested keys. dbt build runs 91 data tests, including retention at month zero and agreement between the late flag and days late.',
         'Python reads the tested marts for the model and the complaint analysis. The site consumes committed JSON exports, so the frontend never queries a database.',
-        'One task runner rebuilds the pipeline. 54 Python tests cover the feature contract, the temporal split, the metrics and the text normalisation without a network or a database.',
+        'One task runner rebuilds the pipeline. 123 Python tests cover the data contracts, temporal split, metrics and text analysis without a network or a database.',
       ],
       note:
         'The dataset is about 126 MB and is not committed. Code is MIT; the data is CC BY-NC-SA 4.0 and stays with Olist.',
@@ -343,7 +343,7 @@ export const en: SiteContent = {
       { value: '99,441', label: 'orders analysed' },
       { value: 'PostgreSQL + dbt', label: 'tested pipeline' },
       { value: '91', label: 'dbt data tests' },
-      { value: '54', label: 'Python tests' },
+      { value: '123', label: 'Python tests' },
       { value: 'EN / PT', label: 'every page translated' },
     ],
     closing: {

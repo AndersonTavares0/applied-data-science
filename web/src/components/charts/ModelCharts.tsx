@@ -160,6 +160,7 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
 
 export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
+  const baseRate = p02.test.late_rate * 100
   const data = p02.models.logistic.capacity.map((row) => ({
     capacity: `${formatNumber(row.capacity * 100, lang, 0)}%`,
     precision: row.precision * 100,
@@ -189,7 +190,7 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
               }}
             />
             <YAxis
-              domain={[0, 12]}
+              domain={[0, Math.max(12, Math.ceil(baseRate / 3) * 3)]}
               ticks={[0, 3, 6, 9, 12]}
               tick={axisTickSmall}
               tickLine={false}
@@ -205,7 +206,7 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
               formatter={(value) => [formatPct(Number(value), lang, 1), ui.precision]}
             />
             <ReferenceLine
-              y={p02.test.late_rate * 100}
+              y={baseRate}
               stroke={chartColors.muted}
               strokeDasharray="4 3"
             />

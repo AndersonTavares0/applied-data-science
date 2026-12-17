@@ -19,7 +19,7 @@ uv run python tasks.py topics       # complaint topic model and figures
 uv run python tasks.py test         # Python tests
 ```
 
-Or `uv run python tasks.py pipeline` for the whole analysis chain. The React site is a separate build: `uv run python tasks.py web-export` then `uv run python tasks.py web-build`.
+Or `uv run python tasks.py pipeline` for the whole analysis chain. The site export is separate: `uv run python tasks.py web-export` (requires all source marts) followed by `uv run python tasks.py web-build`.
 
 Never call `docker`, `dbt` or `pytest` directly. `tasks.py` is what loads `.env`
 and sets `PYTHONPATH`, and dbt does not read `.env` on its own.
@@ -29,7 +29,7 @@ and sets `PYTHONPATH`, and dbt does not read `.env` on its own.
 - `load` prints all nine tables with matching row counts, `ok` on each
 - `dbt-build` ends with `PASS=111 ERROR=0` (20 models + 91 data tests)
 - `topics` ends with `9,139 usable complaints from 9,237 low-star comments`
-- `pytest` ends with `54 passed`
+- `pytest` ends with `123 passed` (the exact count can change as tests are added)
 
 Row counts on a correct load: customers 99,441 · geolocation 1,000,163 ·
 order_items 112,650 · order_payments 103,886 · order_reviews 99,224 ·

@@ -12,11 +12,12 @@ applied-data-science/
 ├── data/                         raw CSVs — git-ignored, with a README explaining the source
 ├── docs/                         governance, metrics, dictionary, decisions, contributing
 ├── projects/
-│   └── 01-retail-analytics/
-│       ├── dbt_project/          staging views and mart tables
-│       ├── scripts/              thin entry points (download, load, charts)
-│       ├── src/retail/           the data layer as importable modules
-│       └── tests/                Python tests, no network and no database required
+│   ├── 01-retail-analytics/      Olist warehouse, dbt models and data layer
+│   ├── 02-late-delivery/         checkout-time risk model and temporal evaluation
+│   ├── 03-voice-of-customer/     selected review corpus and topic analysis
+│   ├── 04-route-or-period/       within-seller route/period analysis
+│   ├── 05-focus-vs-naive/        Focus survey forecast scorecard
+│   └── 06-cvm-leverage/          leverage and interest-coverage study
 ├── web/                          the published React site (TypeScript + Tailwind)
 │   ├── src/data/                 committed JSON exports of the tested marts
 │   ├── src/content/              typed EN/PT copy
@@ -40,9 +41,12 @@ applied-data-science/
 
 The website is a React application rooted at `web/`. It is deliberately a
 separate build from the analysis: `web/scripts/export_data.py` reads the tested
-marts and the Project 02/03 report artifacts once and writes typed JSON into
-`web/src/data/`, so the site never needs PostgreSQL or the 126 MB dataset. The
-committed JSON is the contract between the analysis and the presentation.
+marts and the Project 02–06 report artifacts once and writes JSON into
+`web/src/data/`, so the site build never needs PostgreSQL or the 126 MB dataset.
+The committed JSON is the contract between the analysis and the presentation.
+`tasks.py web-export` refreshes it when all of its source marts and report
+artifacts are available; `tasks.py pipeline` covers the Olist analyses and does
+not download the separate Focus or CVM datasets.
 
 Routing is client-side with React Router under the `/applied-data-science/` base path.
 The production build is a static bundle in `web/dist/`; a postbuild step copies
@@ -124,7 +128,7 @@ seen a CSV from Olist.
 | Keys are keys | `unique` + `not_null` on every primary key, `relationships` on foreign keys |
 | Values are valid | `accepted_values` on statuses, payment types and scores |
 | Business rules hold | Singular tests in `dbt_project/tests/` |
-| No silent breakage | CI runs lint, tests and a full `dbt build` on every pull request |
+| No silent breakage | CI runs lint, tests, dbt parsing and a synthetic-fixture dbt build on every pull request |
 
 The organising principle throughout: **make the wrong thing loud.** A test that
 can only fail when something is genuinely broken is worth more than ten that
