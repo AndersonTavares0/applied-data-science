@@ -260,7 +260,9 @@ def p05(conn) -> dict:
         sensitivities.append(
             {
                 "name": name,
-                "n_years": len(sens["years"]),
+                # Count the effective sample for this scenario, not configured
+                # target years that may have no observed forecasts.
+                "n_years": sc[0]["test"]["n"],
                 "cells_better": sum(c["verdict"] == "Focus is better" for c in sc),
                 "cells_worse": sum(c["verdict"] == "Focus is worse" for c in sc),
                 "rel_rmse_min": min(c["relative_rmse"] for c in sc),

@@ -1,16 +1,23 @@
-# Project 06: CVM leverage and interest coverage (data layer)
+# Project 06 — CVM Leverage and Interest Coverage
 
-Did interest coverage fall more at highly leveraged listed companies than at lightly leveraged
-ones across the 2020 to 2025 rate cycle? This directory holds the data layer only: collection,
-raw loading, and offline tests. The question, population, groups and tests were fixed beforehand
-in [decision 0011](../../docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md).
-No coverage comparison is computed here.
+Did interest coverage fall more between fiscal 2020 and 2025 at listed companies that were
+highly leveraged in 2020? The report compares the median company-level change in the bottom
+and top leverage terciles. Its point estimate is +0.44, in the opposite direction from the
+hypothesis, but the 95% interval (-0.63 to 1.46) includes zero and the permutation p-value is
+0.106: no evidence of a difference.
+
+The panel contains 235 companies. Of 373 non-financial companies with a filing, 126 lack a
+filing in one of the two years and 12 more have filings in both but no interest coverage
+defined in both. Attrition can bias the surviving panel if it relates to leverage. The
+question, population, groups and tests are specified in
+[decision 0011](../../docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md).
 
 ```bash
 uv run python tasks.py db-up
 uv run python tasks.py cvm          # download + load into the `raw` schema (needs network)
 uv run python tasks.py dbt-build    # stg_cvm_*, fct_company_year and their tests
-uv run pytest projects/06-cvm-leverage
+uv run python projects/06-cvm-leverage/scripts/analyse.py INPUT.csv
+uv run python tasks.py test
 ```
 
 | Source | Raw table |

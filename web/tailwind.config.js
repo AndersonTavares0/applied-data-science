@@ -19,9 +19,9 @@ export default {
         danger: 'var(--danger)',
       },
       fontFamily: {
-        display: ['Source Serif 4 Variable', 'Source Serif 4', 'Georgia', 'serif'],
-        sans: ['Geist Variable', 'Geist', 'system-ui', 'sans-serif'],
-        mono: ['Geist Mono Variable', 'Geist Mono', 'ui-monospace', 'monospace'],
+        display: ['"Source Serif 4 Variable"', '"Source Serif 4"', 'Georgia', 'serif'],
+        sans: ['"Geist Variable"', 'Geist', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono Variable"', '"Geist Mono"', 'ui-monospace', 'monospace'],
       },
       maxWidth: {
         site: '75rem',

@@ -238,12 +238,6 @@
   .lift:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 45%, var(--rule)); }
 }
 
-@media (max-width: 640px) {
-  .category-annotation {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
