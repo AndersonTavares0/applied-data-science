@@ -1233,7 +1233,7 @@ export const pt: SiteContent = {
       'Estudante de ciência de dados, com foco em engenharia de dados. Trabalho com SQL como primeira língua, modelo dados com dbt e escrevo a análise de modo que alguém que não escreve SQL consiga acompanhar o argumento e reconferir os números.',
       'A maior parte do meu trabalho é com dados de marketplace e de operações, onde a parte difícil é decidir o que um número significa. Os quatro estudos aqui são um conjunto de dados e quatro perguntas diferentes: medição, previsão, texto e um teste da primeira resposta.',
     ],
-    lookingFor: 'Em busca de estágio em engenharia de dados. Também vagas de analista de dados.',
+    lookingFor: 'Em busca de vagas júnior em infraestrutura, cloud e DevOps.',
     toolsHeading: 'Com o que eu trabalho',
     tools: [
       { area: 'Consulta e modelagem', items: 'PostgreSQL, dbt, SQL avançado (funções de janela, CTEs), modelagem dimensional' },

@@ -1237,7 +1237,7 @@ export const en: SiteContent = {
       'Data science student, aiming at data engineering. I work in SQL as a first language, model data with dbt, and write the analysis so someone who does not write SQL can follow the argument and recheck the numbers.',
       'Most of my work is on marketplace and operations data, where the hard part is deciding what a number means. The four studies here are one dataset and four different questions: measurement, prediction, text and a test of the first answer.',
     ],
-    lookingFor: 'Looking for data engineering internships. Data analyst roles too.',
+    lookingFor: 'Looking for junior infrastructure, cloud and DevOps roles.',
     toolsHeading: 'What I work with',
     tools: [
       { area: 'Querying and modelling', items: 'PostgreSQL, dbt, advanced SQL (window functions, CTEs), dimensional modelling' },
