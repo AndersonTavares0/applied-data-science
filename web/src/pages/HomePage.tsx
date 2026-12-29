@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Clock3, Database, FileWarning, GitBranch, Sigma } from 'lucide-react'
-import { formatDecimal, formatNumber, p01, p02 } from '../data'
+import { formatDecimal, formatNumber, formatPp, p04 } from '../data'
 import type { Lang } from '../content/types'
-import { useCountUp } from '../lib/useCountUp'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Button } from '../components/ui/button'
+import { EvidenceBadge, studyProvenance } from '../components/ui/EvidenceBadge'
 
 const icons = {
   pipeline: GitBranch,
@@ -15,82 +15,659 @@ const icons = {
   limits: FileWarning,
 } as const
 
-function lanePct(lane: string): number {
-  return p01.lanes.find((row) => row.lane === lane)?.late_pct ?? 0
-}
-
-function Kpi({
-  label,
-  value,
-  note,
-  tone = 'ink',
-  delay,
-  children,
-}: {
+interface QuarterPoint {
+  key: string
   label: string
-  value: string
-  note: string
-  tone?: 'ink' | 'late' | 'brand'
-  delay: string
-  children?: React.ReactNode
-}) {
-  const color = tone === 'late' ? 'text-late' : tone === 'brand' ? 'text-brand' : 'text-ink'
-  return (
-    <div
-      className="lift anim-rise rounded-xl border border-rule bg-surface p-5"
-      style={{ '--d': delay } as React.CSSProperties}
-    >
-      <p className="text-[13px] text-muted">{label}</p>
-      <p className={`mt-2 font-sans text-[2.5rem] font-semibold leading-none tracking-[-0.03em] ${color}`}>
-        {value}
-      </p>
-      {children}
-      <p className="mt-3 text-[13px] leading-snug text-muted">{note}</p>
-    </div>
-  )
+  rjPct: number
+  rjLate: number
+  rjOrders: number
+  spPct: number
+  spLate: number
+  spOrders: number
+  isEpisode: boolean
 }
 
-function Dashboard({ lang }: { lang: Lang }) {
-  const { t, project, path } = useLang()
-  const d = t.home.dashboard
-  const [kind, setKind] = useState<string>('all')
+function quarterLabel(isoDate: string, lang: Lang): string {
+  const year = isoDate.slice(0, 4)
+  const month = Number(isoDate.slice(5, 7))
+  const q = Math.floor((month - 1) / 3) + 1
+  return lang === 'pt' ? `${q}T ${year}` : `${year} Q${q}`
+}
 
-  const lateRj = lanePct('SP -> RJ')
-  const lateSp = lanePct('SP -> SP')
-  const lateRjRj = lanePct('RJ -> RJ')
-  const model = p02.models[p02.selected_model.kind as 'logistic' | 'boosting']
-  const top = model.metrics.top_decile
+function buildQuarterSeries(lang: Lang): QuarterPoint[] {
+  const episodeSet = new Set(p04.episode)
+  const keys = [
+    ...new Set(
+      p04.quarterly
+        .map((row) => row.purchase_quarter)
+        .filter((quarter) => quarter >= p04.reference_start),
+    ),
+  ].sort()
 
-  const orders = useCountUp(p01.totals.orders)
-  const late = useCountUp(lateRj)
-  const recall = useCountUp(top.recall * 100)
-  const studies = useCountUp(t.home.projects.filter((item) => !item.placeholder).length, 900)
+  return keys.map((key) => {
+    const rj = p04.quarterly.find(
+      (row) => row.purchase_quarter === key && row.customer_state === 'RJ',
+    )
+    const sp = p04.quarterly.find(
+      (row) => row.purchase_quarter === key && row.customer_state === 'SP',
+    )
+    return {
+      key,
+      label: quarterLabel(key, lang),
+      rjPct: rj?.late_pct ?? 0,
+      rjLate: rj?.late_orders ?? 0,
+      rjOrders: rj?.delivered_orders ?? 0,
+      spPct: sp?.late_pct ?? 0,
+      spLate: sp?.late_orders ?? 0,
+      spOrders: sp?.delivered_orders ?? 0,
+      isEpisode: episodeSet.has(key),
+    }
+  })
+}
 
-  const kinds = [...new Set(t.home.projects.map((item) => item.kind))]
-  const [query, setQuery] = useState('')
-  const needle = query.trim().toLowerCase()
-  const rows = t.home.projects.filter(
-    (item) =>
-      (kind === 'all' || item.kind === kind) &&
-      (!needle || JSON.stringify(item).toLowerCase().includes(needle)),
-  )
-  const lanes = [
-    { label: 'SP → SP', value: lateSp, hot: false },
-    { label: 'RJ → RJ', value: lateRjRj, hot: false },
-    { label: 'SP → RJ', value: lateRj, hot: true },
-  ]
-  const maxLane = Math.max(...lanes.map((lane) => lane.value))
+function SpotlightFigure({ lang }: { lang: Lang }) {
+  const { project } = useLang()
+  const isPt = lang === 'pt'
+  const series = buildQuarterSeries(lang)
+
+  const W = 720
+  const H = 264
+  const padL = 44
+  const padR = 16
+  const padT = 36
+  const padB = 46
+  const plotW = W - padL - padR
+  const plotH = H - padT - padB
+  const maxPct = 35
+  const yTicks = [0, 10, 20, 30]
+  const slotW = plotW / series.length
+  const barW = Math.min(26, slotW * 0.28)
+  const barGap = 4
+
+  const yOf = (value: number) => padT + plotH - (value / maxPct) * plotH
+  const epStartIdx = series.findIndex((d) => d.isEpisode)
+  const epEndIdx = series.reduce((acc, d, i) => (d.isEpisode ? i : acc), -1)
+
+  const copy = isPt
+    ? {
+        eyebrow: 'Destaque · Padrão e limite',
+        title: 'A disparidade SP → RJ concentra-se em dois trimestres; fora deles, desaparece',
+        subtitle:
+          'Parcela de pedidos entregues que chegaram atrasados (%) por trimestre de compra · origem SP · 2017 T1 a 2018 T3 (2016 T4 omitido por n = 18 em RJ).',
+        episodeTag: 'Episódio post hoc',
+        legendRjEp: 'SP → RJ (episódio)',
+        legendRjOut: 'SP → RJ (fora do episódio)',
+        legendSp: 'SP → SP (referência)',
+        ariaLabel:
+          'Gráfico de barras comparando o percentual de entregas atrasadas de SP para RJ contra SP para SP entre 2017 T1 e 2018 T3, destacando o episódio post hoc em 2017 T4 (25,05%) e 2018 T1 (31,68%).',
+        inEpisodeLabel: 'Dentro do episódio (2017 T4–2018 T1)',
+        outsideLabel: 'Fora do episódio',
+        sellersUnit: 'vendedores',
+        ciLabel: 'IC 95%',
+        limitLabel: 'Limite declarado',
+        limitBody:
+          'A janela 2017 T4–2018 T1 foi escolhida após inspecionar a série (post hoc). Os conjuntos de vendedores diferem entre os dois recortes, e o conjunto não contém identificador de transportadora — portanto o dado localiza o episódio, mas não isola rota de período nem identifica a causa.',
+        source: 'Fonte: p04.json · ADR 0009',
+        cta: 'Ler Estudo 04',
+      }
+    : {
+        eyebrow: 'Spotlight · Pattern and limit',
+        title: 'The SP → RJ lateness spike concentrates in two quarters; outside them, it disappears',
+        subtitle:
+          'Share of delivered orders arriving late (%) by purchase quarter · SP origin · 2017 Q1 to 2018 Q3 (2016 Q4 omitted for small n = 18 in RJ).',
+        episodeTag: 'Post hoc episode',
+        legendRjEp: 'SP → RJ (episode)',
+        legendRjOut: 'SP → RJ (outside)',
+        legendSp: 'SP → SP (baseline)',
+        ariaLabel:
+          'Grouped bar chart comparing late-delivery percentage on SP to RJ versus SP to SP from 2017 Q1 through 2018 Q3, highlighting the post hoc episode in 2017 Q4 (25.05%) and 2018 Q1 (31.68%).',
+        inEpisodeLabel: 'Inside episode (2017 Q4–2018 Q1)',
+        outsideLabel: 'Outside episode',
+        sellersUnit: 'sellers',
+        ciLabel: '95% CI',
+        limitLabel: 'Stated limit',
+        limitBody:
+          'The 2017 Q4–2018 Q1 window was chosen after reading the series (post hoc). Seller sets differ between the two splits, and the dataset has no carrier identifier — so the data locate the episode but do not isolate route from period or name the cause.',
+        source: 'Source: p04.json · ADR 0009',
+        cta: 'Read Study 04',
+      }
+
+  const inEp = p04.in_episode
+  const outEp = p04.outside_episode
 
   return (
-    <div className="mx-auto max-w-site px-4 pb-14 pt-8 sm:px-6 lg:px-8 lg:pt-12">
-      <div className="anim-rise">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{t.home.eyebrow}</p>
-        <h1 className="mt-3 max-w-[22ch] font-sans text-[2.2rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[2.9rem]">
-          {d.heading}
-        </h1>
-        <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-ink-soft">{d.lead}</p>
+    <figure
+      aria-labelledby="spotlight-title"
+      className="anim-rise mt-6 rounded-xl border border-rule bg-surface p-5 shadow-plate sm:p-7"
+      style={{ '--d': '0.1s' } as React.CSSProperties}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-[68ch]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+            {copy.eyebrow}
+          </p>
+          <h2
+            id="spotlight-title"
+            className="mt-2 font-display text-[1.45rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.75rem]"
+          >
+            {copy.title}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{copy.subtitle}</p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 text-xs tabular-nums">
+          <div className="rounded-lg border border-late/35 bg-late/10 px-3 py-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-late">
+              {copy.inEpisodeLabel}
+            </p>
+            <p className="mt-0.5 font-mono text-base font-semibold text-late">
+              {formatPp(inEp.gap_pp, lang, 1)}
+            </p>
+            <p className="font-mono text-[10px] text-ink-soft">
+              {copy.ciLabel} {formatDecimal(inEp.ci_low_pp, lang, 1)}–{formatDecimal(inEp.ci_high_pp, lang, 1)} · {inEp.sellers} {copy.sellersUnit}
+            </p>
+          </div>
+          <div className="rounded-lg border border-rule bg-surface-2/70 px-3 py-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+              {copy.outsideLabel}
+            </p>
+            <p className="mt-0.5 font-mono text-base font-semibold text-ink">
+              {formatPp(outEp.gap_pp, lang, 1)}
+            </p>
+            <p className="font-mono text-[10px] text-muted">
+              {copy.ciLabel} {formatDecimal(outEp.ci_low_pp, lang, 1)}–{formatDecimal(outEp.ci_high_pp, lang, 1)} · {outEp.sellers} {copy.sellersUnit}
+            </p>
+          </div>
+        </div>
       </div>
 
+      {/* Legend */}
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-soft">
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-2.5 w-2.5 rounded-[2px]"
+            style={{ background: 'var(--chart-late)' }}
+            aria-hidden="true"
+          />
+          {copy.legendRjEp}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-2.5 w-2.5 rounded-[2px]"
+            style={{ background: 'var(--chart-on-time)' }}
+            aria-hidden="true"
+          />
+          {copy.legendRjOut}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-2.5 w-2.5 rounded-[2px]"
+            style={{ background: 'var(--chart-non-delivery)', opacity: 0.6 }}
+            aria-hidden="true"
+          />
+          {copy.legendSp}
+        </span>
+      </div>
+
+      {/* Accessible inline SVG grouped bar chart */}
+      <div className="mt-3 w-full">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="h-auto w-full select-none"
+          role="img"
+          aria-label={copy.ariaLabel}
+        >
+          <title>{copy.title}</title>
+
+          {/* Post hoc episode shaded band */}
+          {epStartIdx >= 0 && epEndIdx >= epStartIdx ? (
+            <g>
+              <rect
+                x={padL + epStartIdx * slotW + 4}
+                y={padT - 18}
+                width={(epEndIdx - epStartIdx + 1) * slotW - 8}
+                height={plotH + 18}
+                rx={6}
+                fill="var(--chart-late)"
+                fillOpacity={0.08}
+                stroke="var(--chart-late)"
+                strokeOpacity={0.35}
+                strokeDasharray="4 3"
+              />
+              <text
+                x={padL + ((epStartIdx + epEndIdx + 1) / 2) * slotW}
+                y={padT - 5}
+                textAnchor="middle"
+                fill="var(--chart-late)"
+                fontSize={10}
+                fontWeight={600}
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                style={{ letterSpacing: '0.06em', textTransform: 'uppercase' }}
+              >
+                {copy.episodeTag}
+              </text>
+            </g>
+          ) : null}
+
+          {/* Horizontal grid lines + Y-axis labels */}
+          {yTicks.map((tick) => {
+            const y = yOf(tick)
+            return (
+              <g key={tick}>
+                <line
+                  x1={padL}
+                  x2={W - padR}
+                  y1={y}
+                  y2={y}
+                  stroke={tick === 0 ? 'var(--rule)' : 'var(--grid)'}
+                  strokeWidth={1}
+                />
+                <text
+                  x={padL - 8}
+                  y={y + 4}
+                  textAnchor="end"
+                  fill="var(--muted)"
+                  fontSize={11}
+                  fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                >
+                  {tick}%
+                </text>
+              </g>
+            )
+          })}
+
+          {/* Quarter groups */}
+          {series.map((d, idx) => {
+            const cx = padL + idx * slotW + slotW / 2
+            const spX = cx - barW - barGap / 2
+            const rjX = cx + barGap / 2
+            const spH = Math.max(2, (d.spPct / maxPct) * plotH)
+            const rjH = Math.max(2, (d.rjPct / maxPct) * plotH)
+            const spY = padT + plotH - spH
+            const rjY = padT + plotH - rjH
+            const rjFill = d.isEpisode ? 'var(--chart-late)' : 'var(--chart-on-time)'
+
+            return (
+              <g key={d.key}>
+                {/* SP -> SP baseline bar */}
+                <rect
+                  x={spX}
+                  y={spY}
+                  width={barW}
+                  height={spH}
+                  rx={3}
+                  fill="var(--chart-non-delivery)"
+                  fillOpacity={0.58}
+                >
+                  <title>
+                    {`${d.label} · SP → SP: ${formatDecimal(d.spPct, lang, 2)}% (${formatNumber(d.spLate, lang)}/${formatNumber(d.spOrders, lang)})`}
+                  </title>
+                </rect>
+                <text
+                  x={spX + barW / 2}
+                  y={spY - 5}
+                  textAnchor="middle"
+                  fill="var(--muted)"
+                  fontSize={9.5}
+                  fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                >
+                  {formatDecimal(d.spPct, lang, 1)}
+                </text>
+
+                {/* SP -> RJ bar */}
+                <rect
+                  x={rjX}
+                  y={rjY}
+                  width={barW}
+                  height={rjH}
+                  rx={3}
+                  fill={rjFill}
+                >
+                  <title>
+                    {`${d.label} · SP → RJ: ${formatDecimal(d.rjPct, lang, 2)}% (${formatNumber(d.rjLate, lang)}/${formatNumber(d.rjOrders, lang)})`}
+                  </title>
+                </rect>
+                <text
+                  x={rjX + barW / 2}
+                  y={rjY - 5}
+                  textAnchor="middle"
+                  fill={d.isEpisode ? 'var(--chart-late)' : 'var(--ink)'}
+                  fontSize={d.isEpisode ? 11 : 9.5}
+                  fontWeight={d.isEpisode ? 700 : 500}
+                  fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                >
+                  {formatDecimal(d.rjPct, lang, 1)}
+                </text>
+
+                {/* X-axis quarter label */}
+                <text
+                  x={cx}
+                  y={padT + plotH + 18}
+                  textAnchor="middle"
+                  fill={d.isEpisode ? 'var(--chart-late)' : 'var(--ink-soft)'}
+                  fontSize={11}
+                  fontWeight={d.isEpisode ? 600 : 400}
+                  fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                >
+                  {d.label}
+                </text>
+                <text
+                  x={cx}
+                  y={padT + plotH + 32}
+                  textAnchor="middle"
+                  fill="var(--muted)"
+                  fontSize={9}
+                  fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                >
+                  n={formatNumber(d.rjOrders, lang)}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+
+      {/* Prominent Limit Callout inside the plate */}
+      <div className="mt-4 rounded-lg border border-late/40 bg-late/10 px-4 py-3">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-late">
+          {copy.limitLabel}
+        </p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-soft">{copy.limitBody}</p>
+      </div>
+
+      {/* Footer / provenance */}
+      <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3 text-xs text-muted">
+        <span className="font-mono">{copy.source}</span>
+        <Link
+          to={project('route-or-period')}
+          className="inline-flex items-center gap-1.5 font-medium text-brand no-underline hover:underline"
+        >
+          {copy.cta}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </figcaption>
+    </figure>
+  )
+}
+
+function ReadingPaths({ lang }: { lang: Lang }) {
+  const { path } = useLang()
+  const isPt = lang === 'pt'
+
+  const paths = isPt
+    ? {
+        heading: 'Dois percursos de leitura — não agregados',
+        intro:
+          'As duas coleções usam domínios, unidades e amostras diferentes. Elas não compartilham população nem um KPI combinado.',
+        olist: {
+          eyebrow: 'Coleção 01 · Olist (Estudos 01–04)',
+          title: 'Operações de E-commerce e Experiência do Cliente',
+          lensLabel: 'Lente',
+          lens: 'Rota × Calendário',
+          scope: '99.441 pedidos (2016–2018) · 9 tabelas',
+          body: 'Uma sequência encadeada sobre o mesmo marketplace: medir a lacuna (01), testar se o risco pode ser ordenado no checkout (02), ler as reclamações escritas (03) e verificar o padrão entre vendedores e um episódio post hoc (04).',
+          cta: 'Explorar coleção Olist',
+        },
+        tested: {
+          eyebrow: 'Coleção 02 · Afirmações testadas (Estudos 05–06)',
+          title: 'Afirmações públicas sob regras pré-especificadas',
+          lensLabel: 'Lente',
+          lens: 'Afirmação · Referência · IC',
+          scope: '2 bases públicas independentes (Focus/IPCA e CVM)',
+          body: 'Regras, grupos e testes escritos antes do resultado. Ambos terminaram sem evidência de diferença, com baixo poder estatístico — e permanecem separados, nunca agregados em um único indicador.',
+          cta: 'Explorar afirmações testadas',
+        },
+      }
+    : {
+        heading: 'Two reading paths — explicitly not pooled',
+        intro:
+          'The two collections differ in domain, unit and sample. They do not share a population or a combined KPI.',
+        olist: {
+          eyebrow: 'Collection 01 · Olist (Studies 01–04)',
+          title: 'E-commerce Operations & Customer Experience',
+          lensLabel: 'Lens',
+          lens: 'Route × Calendar',
+          scope: '99,441 orders (2016–2018) · 9 tables',
+          body: 'A connected sequence on one marketplace: measure the gap (01), test whether checkout risk can be ranked (02), read the written complaints (03), and narrow the pattern across sellers and a post hoc episode (04).',
+          cta: 'Explore Olist collection',
+        },
+        tested: {
+          eyebrow: 'Collection 02 · Tested Claims (Studies 05–06)',
+          title: 'Public claims under pre-specified rules',
+          lensLabel: 'Lens',
+          lens: 'Claim · Benchmark · CI',
+          scope: '2 independent public datasets (Focus/IPCA & CVM)',
+          body: 'Rules, groups and tests written before any result. Both ended in no evidence of a difference with low statistical power — and are kept separate, never pooled into a single metric.',
+          cta: 'Explore tested claims',
+        },
+      }
+
+  return (
+    <section
+      aria-labelledby="reading-paths-heading"
+      className="anim-rise mt-10"
+      style={{ '--d': '0.18s' } as React.CSSProperties}
+    >
+      <div className="mb-4">
+        <h2
+          id="reading-paths-heading"
+          className="font-display text-[1.5rem] font-semibold tracking-[-0.02em] text-ink"
+        >
+          {paths.heading}
+        </h2>
+        <p className="mt-1 max-w-[68ch] text-sm text-muted">{paths.intro}</p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Link
+          to={path('/collections/olist')}
+          className="lift group flex flex-col rounded-xl border border-rule bg-surface p-6 text-ink no-underline"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-brand">
+            {paths.olist.eyebrow}
+          </p>
+          <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-ink">
+            {paths.olist.title}
+          </h3>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-md border border-rule bg-surface-2 px-2 py-0.5 font-mono text-ink-soft">
+              {paths.olist.lensLabel}: {paths.olist.lens}
+            </span>
+            <span className="font-mono text-muted tabular-nums">{paths.olist.scope}</span>
+          </div>
+          <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{paths.olist.body}</p>
+          <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand group-hover:underline">
+            {paths.olist.cta}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </Link>
+
+        <Link
+          to={path('/collections/tested-claims')}
+          className="lift group flex flex-col rounded-xl border border-rule bg-surface p-6 text-ink no-underline"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-soft">
+            {paths.tested.eyebrow}
+          </p>
+          <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-ink">
+            {paths.tested.title}
+          </h3>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-md border border-rule bg-surface-2 px-2 py-0.5 font-mono text-ink-soft">
+              {paths.tested.lensLabel}: {paths.tested.lens}
+            </span>
+            <span className="font-mono text-muted tabular-nums">{paths.tested.scope}</span>
+          </div>
+          <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{paths.tested.body}</p>
+          <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand group-hover:underline">
+            {paths.tested.cta}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function StudiesIndex({ lang }: { lang: Lang }) {
+  const { t, project } = useLang()
+  const d = t.home.dashboard
+  const isPt = lang === 'pt'
+  const [collection, setCollection] = useState<'all' | 'olist' | 'tested-claims'>('all')
+  const [query, setQuery] = useState('')
+
+  const needle = query.trim().toLowerCase()
+  const rows = t.home.projects.filter((item) => {
+    const prov = studyProvenance[item.slug]
+    const matchesCollection = collection === 'all' || prov.collection === collection
+    const matchesQuery =
+      !needle ||
+      item.title.toLowerCase().includes(needle) ||
+      item.question.toLowerCase().includes(needle) ||
+      item.headline.toLowerCase().includes(needle) ||
+      item.method.toLowerCase().includes(needle) ||
+      item.tags.some((tag) => tag.toLowerCase().includes(needle))
+    return matchesCollection && matchesQuery
+  })
+
+  const filters: { key: 'all' | 'olist' | 'tested-claims'; label: string }[] = [
+    { key: 'all', label: d.studies.all },
+    { key: 'olist', label: 'Olist (01–04)' },
+    { key: 'tested-claims', label: isPt ? 'Afirmações (05–06)' : 'Tested Claims (05–06)' },
+  ]
+
+  const labels = isPt
+    ? {
+        heading: 'Estudos por pergunta',
+        colQuestion: 'Pergunta e estudo',
+        colEvidence: 'Evidência',
+        colVerdict: 'Veredito / resultado',
+      }
+    : {
+        heading: 'Studies by question',
+        colQuestion: 'Question & study',
+        colEvidence: 'Evidence',
+        colVerdict: 'Verdict / result',
+      }
+
+  return (
+    <section
+      id="projects"
+      aria-labelledby="studies-heading"
+      className="anim-rise mt-10 overflow-hidden rounded-xl border border-rule bg-surface"
+      style={{ '--d': '0.24s' } as React.CSSProperties}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-4 sm:px-6">
+        <h2
+          id="studies-heading"
+          className="font-display text-xl font-semibold tracking-[-0.01em] text-ink"
+        >
+          {labels.heading}
+        </h2>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={d.studies.search}
+            aria-label={d.studies.search}
+            className="h-9 w-full rounded-lg border border-rule bg-paper px-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand sm:w-52"
+          />
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={labels.heading}>
+            {filters.map((filter) => (
+              <button
+                key={filter.key}
+                type="button"
+                aria-pressed={collection === filter.key}
+                onClick={() => setCollection(filter.key)}
+                className={`min-h-9 rounded-lg border px-3 text-xs font-medium transition-colors sm:text-sm ${
+                  collection === filter.key
+                    ? 'border-rule bg-surface-2 text-ink'
+                    : 'border-transparent text-muted hover:text-ink'
+                }`}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop column header */}
+      <div className="hidden grid-cols-[minmax(0,2.2fr)_11.5rem_minmax(0,1.6fr)_1.5rem] gap-4 px-6 py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted md:grid">
+        <span>{labels.colQuestion}</span>
+        <span>{labels.colEvidence}</span>
+        <span>{labels.colVerdict}</span>
+        <span className="sr-only">{t.common.readCase}</span>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="border-t border-rule px-6 py-10 text-center text-sm text-muted">
+          {d.studies.empty}
+        </p>
+      ) : (
+        <div className="divide-y divide-rule border-t border-rule">
+          {rows.map((item) => (
+            <Link
+              key={item.slug}
+              to={project(item.slug)}
+              className="group block px-5 py-4 text-ink no-underline transition-colors hover:bg-surface-2 md:grid md:grid-cols-[minmax(0,2.2fr)_11.5rem_minmax(0,1.6fr)_1.5rem] md:items-center md:gap-4 md:px-6"
+            >
+              {/* Primary scannable line: Question + number + title */}
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-semibold text-brand tabular-nums">
+                    {item.number}
+                  </span>
+                  <span className="text-xs text-muted">{item.title}</span>
+                </div>
+                <p className="mt-1 text-[1rem] font-medium leading-snug text-ink">
+                  {item.question}
+                </p>
+              </div>
+
+              {/* Evidence status badge */}
+              <div className="mt-2.5 md:mt-0">
+                <EvidenceBadge slug={item.slug} lang={lang} />
+              </div>
+
+              {/* Headline / verdict */}
+              <p className="mt-2 text-sm leading-snug text-ink-soft md:mt-0">{item.headline}</p>
+
+              {/* Affordance arrow */}
+              <span
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand md:mt-0 md:justify-end"
+                aria-hidden="true"
+              >
+                <span className="md:hidden">{t.common.readCase}</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function AtlasHome({ lang }: { lang: Lang }) {
+  const { t, path } = useLang()
+  const d = t.home.dashboard
+
+  return (
+    <div className="mx-auto max-w-site px-4 pb-10 pt-8 sm:px-6 lg:px-8 lg:pt-12">
+      {/* 1. Top Hero */}
+      <header className="anim-rise">
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+          {t.home.eyebrow}
+        </p>
+        <h1 className="mt-3 max-w-[24ch] font-display text-[2.2rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[3rem]">
+          {d.heading}
+        </h1>
+        <p className="mt-4 max-w-[64ch] text-lg leading-relaxed text-ink-soft">{d.lead}</p>
+      </header>
+
+      {/* Compact author bar */}
       <div className="anim-rise mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-rule bg-surface px-5 py-4">
         <span
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 font-mono text-sm font-semibold text-brand"
@@ -123,116 +700,54 @@ function Dashboard({ lang }: { lang: Lang }) {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi
-          label={d.kpis.studies.label}
-          value={formatNumber(Math.round(studies), lang)}
-          note={d.kpis.studies.note}
-          delay="0.05s"
-        />
-        <Kpi
-          label={d.kpis.orders.label}
-          value={formatNumber(Math.round(orders), lang)}
-          note={d.kpis.orders.note}
-          delay="0.1s"
-        >
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-            <div className="anim-bar h-1.5 rounded-full bg-brand" style={{ '--d': '0.4s' } as React.CSSProperties} />
-          </div>
-        </Kpi>
-        <Kpi
-          label={d.kpis.lane.label}
-          value={`${formatDecimal(late, lang, 2)}%`}
-          note={d.kpis.lane.note.replace('{value}', formatDecimal(lateSp, lang, 2))}
-          tone="late"
-          delay="0.15s"
-        >
-          <p className="mt-3 text-[13px] leading-snug text-late">{d.kpis.lane.window}</p>
-        </Kpi>
-        <Kpi
-          label={d.kpis.recall.label}
-          value={`${formatDecimal(recall, lang, 1)}%`}
-          note={d.kpis.recall.note.replace('{value}', formatDecimal(top.lift, lang, 2))}
-          tone="brand"
-          delay="0.2s"
-        />
-      </div>
+      {/* 2. Spotlight Figure (Pattern AND Limit) — no 4-KPI Olist strip */}
+      <SpotlightFigure lang={lang} />
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <section
-          className="anim-rise rounded-xl border border-rule bg-surface p-6"
-          style={{ '--d': '0.25s' } as React.CSSProperties}
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-sans text-xl font-semibold tracking-[-0.01em] text-ink">{d.chart.title}</h2>
-            <span className="font-mono text-[11px] text-muted">{d.chart.source}</span>
-          </div>
-          <p className="mb-6 mt-1.5 text-sm text-muted">{d.chart.subtitle}</p>
-          <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_3.6rem] items-center gap-x-3 gap-y-4 text-sm">
-            {lanes.map((lane, index) => (
-              <div key={lane.label} className="contents">
-                <span className={lane.hot ? 'font-semibold text-late' : 'text-ink-soft'}>{lane.label}</span>
-                <div className="h-3 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                  <div
-                    className={`anim-bar h-3 rounded-full ${lane.hot ? 'bg-late' : 'bg-brand'}`}
-                    style={{ width: `${(lane.value / maxLane) * 100}%`, '--d': `${0.4 + index * 0.1}s` } as React.CSSProperties}
-                  />
-                </div>
-                <span className={`text-right font-mono ${lane.hot ? 'text-late' : 'text-ink'}`}>
-                  {formatDecimal(lane.value, lang, 2)}%
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-5 text-sm leading-relaxed text-ink-soft">{d.kpis.lane.window}</p>
-          <p className="mt-4 border-t border-rule pt-4 text-sm leading-relaxed text-muted">{d.chart.question}</p>
-        </section>
+      {/* 3. Two Reading Paths (explicitly NOT pooled) */}
+      <ReadingPaths lang={lang} />
 
-        <section
-          className="anim-rise flex flex-col gap-4 rounded-xl border border-rule bg-surface p-6"
-          style={{ '--d': '0.3s' } as React.CSSProperties}
-        >
-          <h2 className="font-sans text-xl font-semibold tracking-[-0.01em] text-ink">{d.pipeline.title}</h2>
-          <div className="flex items-center gap-1.5 font-mono text-xs" aria-hidden="true">
-            {d.pipeline.steps.map((step, index) => (
-              <div key={step} className="contents">
-                <span
-                  className={`rounded-md border px-2 py-1 ${index === d.pipeline.steps.length - 1 ? 'border-ink bg-ink text-paper' : 'border-rule text-ink-soft'}`}
-                >
-                  {step}
-                </span>
-                {index < d.pipeline.steps.length - 1 ? (
-                  <span className="wire">
-                    <i style={{ '--d': `${index * 0.6}s` } as React.CSSProperties} />
-                  </span>
-                ) : null}
-              </div>
-            ))}
-          </div>
-          <p className="text-sm leading-relaxed text-muted">{d.pipeline.body}</p>
-          <div className="mt-auto rounded-lg border border-late/40 bg-late/10 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-late">{d.limitation.label}</p>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{d.limitation.body}</p>
-          </div>
-        </section>
-      </div>
+      {/* 4. Studies by Question */}
+      <StudiesIndex lang={lang} />
 
+      {/* 5. Execution Proof AFTER the narrative */}
       <section
-        className="anim-rise mt-4 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl border border-rule bg-surface p-6"
-        style={{ '--d': '0.32s' } as React.CSSProperties}
+        aria-labelledby="engineering-heading"
+        className="anim-rise mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl border border-rule bg-surface p-6"
+        style={{ '--d': '0.3s' } as React.CSSProperties}
       >
         <div className="min-w-0 flex-1 basis-80">
-          <h2 className="font-sans text-xl font-semibold tracking-[-0.01em] text-ink">{d.engineering.title}</h2>
-          <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-muted">{d.engineering.body}</p>
+          <h2
+            id="engineering-heading"
+            className="font-display text-xl font-semibold tracking-[-0.01em] text-ink"
+          >
+            {d.engineering.title}
+          </h2>
+          <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-muted">
+            {d.engineering.body}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-          {d.engineering.steps.map((step, index) => (
+
+        <div className="flex items-center gap-1.5 font-mono text-xs" aria-hidden="true">
+          {d.pipeline.steps.map((step, index) => (
             <div key={step} className="contents">
-              <span className="rounded-md border border-rule px-2 py-1 text-ink-soft">{step}</span>
-              {index < d.engineering.steps.length - 1 ? <span className="text-muted" aria-hidden="true">→</span> : null}
+              <span
+                className={`rounded-md border px-2.5 py-1 ${
+                  index === d.pipeline.steps.length - 1
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-rule text-ink-soft'
+                }`}
+              >
+                {step}
+              </span>
+              {index < d.pipeline.steps.length - 1 ? (
+                <span className="wire">
+                  <i style={{ '--d': `${index * 0.6}s` } as React.CSSProperties} />
+                </span>
+              ) : null}
             </div>
           ))}
         </div>
+
         <div className="flex flex-wrap gap-2">
           <a
             href="https://AndersonTavares0.github.io/applied-data-science/dbt-docs/"
@@ -248,71 +763,6 @@ function Dashboard({ lang }: { lang: Lang }) {
           </a>
         </div>
       </section>
-
-      <section
-        id="projects"
-        className="anim-rise mt-4 overflow-hidden rounded-xl border border-rule bg-surface"
-        style={{ '--d': '0.35s' } as React.CSSProperties}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-6 py-4">
-          <h2 className="font-sans text-xl font-semibold tracking-[-0.01em] text-ink">{d.studies.title}</h2>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={d.studies.search}
-            aria-label={d.studies.search}
-            className="h-9 w-full rounded-lg border border-rule bg-paper px-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand sm:w-56"
-          />
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={d.studies.title}>
-            {['all', ...kinds].map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={kind === key}
-                onClick={() => setKind(key)}
-                className={`min-h-9 rounded-lg border px-3.5 text-sm transition-colors ${
-                  kind === key
-                    ? 'border-rule bg-surface-2 text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
-                }`}
-              >
-                {key === 'all' ? d.studies.all : key}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="table-scroll">
-          <div className="min-w-[44rem]">
-            <div className="grid grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_minmax(0,2fr)_7rem] gap-4 px-6 py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
-              <span>{d.studies.columns.study}</span>
-              <span>{d.studies.columns.method}</span>
-              <span>{d.studies.columns.result}</span>
-              <span>{d.studies.columns.status}</span>
-            </div>
-            {rows.length === 0 ? <p className="border-t border-rule px-6 py-8 text-center text-sm text-muted">{d.studies.empty}</p> : null}
-            {rows.map((item) => (
-              <Link
-                key={item.slug}
-                to={project(item.slug)}
-                className="grid grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_minmax(0,2fr)_7rem] items-center gap-4 border-t border-rule px-6 py-4 text-ink no-underline transition-colors hover:bg-surface-2"
-              >
-                <span>
-                  <span className="font-mono text-xs text-brand">
-                    {item.number} · {item.kind}
-                  </span>
-                  <span className="mt-1 block text-[1.05rem] font-medium leading-snug">{item.title}</span>
-                </span>
-                <span className="text-sm text-muted">{item.method}</span>
-                <span className="text-sm leading-snug text-ink-soft">{item.headline}</span>
-                <span className="font-mono text-xs text-ink-soft">
-                  ● {item.placeholder ? d.studies.awaiting : t.common.published}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
     </div>
   )
 }
@@ -324,9 +774,9 @@ export function HomePage() {
 
   return (
     <>
-      <Dashboard lang={lang} />
+      <AtlasHome lang={lang} />
 
-      <section className="mx-auto max-w-site px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+      <section className="mx-auto max-w-site px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[0.85fr_2fr] lg:gap-14">
           <div>
             <h2 className="font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.02em]">
@@ -349,7 +799,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-site px-4 pt-16 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-site px-4 pb-6 pt-6 sm:px-6 lg:px-8">
         <div className="grid gap-6 rounded-xl border border-rule bg-surface p-7 shadow-plate sm:p-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
             <h2 className="max-w-[24ch] font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[2.2rem]">
