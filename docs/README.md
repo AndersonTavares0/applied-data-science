@@ -10,12 +10,13 @@ ways and both be confident about.
 | [Metrics](metrics.md) | What every number in the report actually means — and what it does not mean |
 | [Data dictionary](data-dictionary.md) | Every table and column, with its grain and its caveats |
 | [Decisions](decisions/README.md) | Why the code looks the way it does — one record per decision |
+| [Visual direction & prototypes](visual-direction-prototypes.md) | The site's Operational Evidence Atlas visual tokens, wireframes, and chart grammar |
 
 ## Where to start
 
 - **Reviewing the analysis?** Read the [report](../site/reports/01-retail-analytics/01-business-analytics.qmd), then [Metrics](metrics.md) when a number needs pinning down.
 - **Reviewing the engineering?** Read [Architecture](architecture.md), then [Decisions](decisions/README.md).
-- **Trying to reproduce a figure?** [Running it](../README.md#running-it) has the commands; the [data dictionary](data-dictionary.md) says which table the figure came from.
+- **Trying to reproduce a figure?** [Run it](../README.md#run-it) has the commands; the [data dictionary](data-dictionary.md) says which table the figure came from.
 - **Wondering why something is done a strange way?** It is probably in [Decisions](decisions/README.md), including the cases where the strange way is the right one.
 
 ## Conventions
