@@ -67,7 +67,7 @@ export function Layout() {
       />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} actions={actions} />
       <div className="flex min-w-0 flex-col">
-        <MobileBar />
+        <MobileBar onSearch={() => setPaletteOpen(true)} />
         <main id="main" className="flex-1">
           <Outlet />
         </main>

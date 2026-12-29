@@ -1,25 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   Activity,
   BarChart3,
   Boxes,
-  Home,
+  CalendarClock,
   FlaskConical,
+  Home,
   Menu,
   MessageSquareText,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Rows3,
+  Scale,
   Search,
   Sun,
+  TrendingUp,
   User,
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { projectOrder } from '../../content'
-import type { Lang } from '../../content/types'
+import { collectionConfig } from '../../content'
+import type { CollectionSlug, Lang, Slug } from '../../content/types'
 import { useLang } from '../../lib/useLang'
 import { useTheme } from '../../lib/theme'
 import { cn } from '../../lib/utils'
@@ -50,7 +53,21 @@ function LanguageSwitch({ lang }: { lang: Lang }) {
   )
 }
 
-const projectIcons: LucideIcon[] = [BarChart3, Activity, MessageSquareText]
+const projectIcons: Record<Slug, LucideIcon> = {
+  'retail-analytics': BarChart3,
+  'late-delivery': Activity,
+  'voice-of-customer': MessageSquareText,
+  'route-or-period': CalendarClock,
+  'focus-vs-naive': TrendingUp,
+  'cvm-leverage': Scale,
+}
+
+const groupLabels: Record<CollectionSlug, Record<Lang, string>> = {
+  olist: { en: 'Olist · 01–04', pt: 'Olist · 01–04' },
+  'tested-claims': { en: 'Tested claims · 05–06', pt: 'Afirmações testadas · 05–06' },
+}
+
+const studyGroups: CollectionSlug[] = ['olist', 'tested-claims']
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -60,7 +77,7 @@ const itemClass = ({ isActive }: { isActive: boolean }) =>
 
 /** The navigation list, shared by the desktop sidebar and the mobile sheet. */
 function NavList({ collapsed = false }: { collapsed?: boolean }) {
-  const { t, path, project } = useLang()
+  const { lang, t, path, project } = useLang()
 
   const entry = (to: string, label: string, Icon: LucideIcon, opts: { end?: boolean; extra?: string; tag?: string } = {}) => (
     <NavLink
@@ -92,19 +109,23 @@ function NavList({ collapsed = false }: { collapsed?: boolean }) {
       {entry(path('/'), t.nav.home, Home, { end: true })}
       {entry(path('/collections/olist'), t.nav.collection, Boxes)}
       {entry(path('/collections/tested-claims'), t.nav.collectionTested, FlaskConical)}
-      {collapsed ? (
-        <hr className="my-2 border-rule" />
-      ) : (
-        <p className="mt-5 px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-          {t.nav.projects}
-        </p>
-      )}
-      {projectOrder.map((slug, i) => {
-        const item = t.projects[slug]
-        return entry(project(slug), item.shortTitle, projectIcons[i] ?? BarChart3, {
-          tag: item.kicker.split('·')[0].trim().split(' ').pop(),
-        })
-      })}
+      {studyGroups.map((group) => (
+        <div key={group} className="flex flex-col gap-1">
+          {collapsed ? (
+            <hr className="my-2 border-rule" />
+          ) : (
+            <p className="mt-5 px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              {groupLabels[group][lang]}
+            </p>
+          )}
+          {collectionConfig[group].studies.map((slug) => {
+            const item = t.projects[slug]
+            return entry(project(slug), item.shortTitle, projectIcons[slug], {
+              tag: item.kicker.split('·')[0].trim().split(' ').pop(),
+            })
+          })}
+        </div>
+      ))}
       {collapsed ? <hr className="my-2 border-rule" /> : null}
       {entry(path('/about'), t.nav.about, User, { extra: collapsed ? undefined : 'mt-5' })}
     </nav>
@@ -198,15 +219,27 @@ export function Sidebar({
  * bar, not a child: a `backdrop-filter` on an ancestor makes `position: fixed`
  * resolve against that ancestor, which collapsed the old menu to a 61px strip.
  */
-export function MobileBar() {
+export function MobileBar({ onSearch }: { onSearch: () => void }) {
   const { lang, t, path } = useLang()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const wasOpenRef = useRef(false)
 
   useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false
+        toggleRef.current?.focus()
+      }
+      return
+    }
+    wasOpenRef.current = true
+    const firstFocusable = dialogRef.current?.querySelector<HTMLElement>('a[href], button:not([disabled])')
+    firstFocusable?.focus()
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (event: KeyboardEvent) => {
@@ -231,6 +264,16 @@ export function MobileBar() {
           <Button
             variant="ghost"
             size="icon"
+            onClick={onSearch}
+            aria-label={t.nav.search}
+            title={t.nav.search}
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button
+            ref={toggleRef}
+            variant="ghost"
+            size="icon"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? t.nav.close : t.nav.menu}
@@ -242,7 +285,11 @@ export function MobileBar() {
       </header>
       {open ? (
         <div
+          ref={dialogRef}
           id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.nav.menu}
           className="fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto bg-paper px-4 pb-10 pt-5"
         >
           <NavList />
