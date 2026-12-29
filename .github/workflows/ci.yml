@@ -118,6 +118,17 @@ jobs:
       - name: Load fixture, dbt build, dbt docs generate
         run: uv run python tasks.py dbt-ci
 
+      - name: Backup and restore verification drill (synthetic fixture)
+        run: uv run python tasks.py db-backup-verify --via-docker --manifest backup-drill-manifest.json
+
+      - name: Upload backup drill manifest
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backup-drill-manifest
+          path: backup-drill-manifest.json
+          if-no-files-found: ignore
+
       # An artifact only: nothing is deployed. To publish, see docs/ci-fixture.md.
       - name: Upload dbt docs
         uses: actions/upload-artifact@v7

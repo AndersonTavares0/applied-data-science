@@ -334,6 +334,12 @@ def task_cvm() -> None:
     run([sys.executable, str(CVM_PROJECT / "scripts" / "collect_and_load.py")])
 
 
+def task_db_backup_verify(extra_args: list[str] | None = None) -> None:
+    """Dump, checksum, restore into a throwaway DB, and verify mart row counts."""
+    cmd = [sys.executable, str(SCRIPTS / "verify_backup_restore.py"), *(extra_args or [])]
+    run(cmd)
+
+
 def task_pipeline() -> None:
     """The full reproducible pipeline, in order."""
     task_load()
@@ -374,6 +380,10 @@ TASKS: dict[str, tuple[str, object]] = {
     "db-up": ("Start the PostgreSQL service", task_db_up),
     "db-down": ("Stop the PostgreSQL service", task_db_down),
     "db-reset": ("Destroy the database volume and recreate it", task_db_reset),
+    "db-backup-verify": (
+        "Dump, checksum, restore into a throwaway DB, and verify row counts",
+        task_db_backup_verify,
+    ),
     "load": ("Load raw CSVs into the `raw` schema", task_load),
     "charts": ("Regenerate the report charts from the marts", task_charts),
     "train": ("Train and evaluate the late-delivery model", task_train),
@@ -404,7 +414,7 @@ TASKS: dict[str, tuple[str, object]] = {
 def main(argv: list[str]) -> int:
     load_dotenv()
 
-    if len(argv) != 1 or argv[0] in {"-h", "--help", "help", "list"}:
+    if not argv or argv[0] in {"-h", "--help", "help", "list"}:
         print(__doc__.strip().split("USAGE")[0].strip())
         print("\nTasks:\n")
         width = max(len(name) for name in TASKS)
@@ -413,13 +423,19 @@ def main(argv: list[str]) -> int:
         print("\nUsage: uv run python tasks.py <task>\n")
         return 0
 
-    name = argv[0]
+    name, extra = argv[0], argv[1:]
     if name not in TASKS:
         print(f"unknown task: {name!r}\nRun `python tasks.py` to list tasks.", file=sys.stderr)
         return 2
 
     _, func = TASKS[name]
-    func()  # type: ignore[operator]
+    if extra:
+        if name != "db-backup-verify":
+            print(f"task {name!r} does not accept extra arguments: {extra}", file=sys.stderr)
+            return 2
+        func(extra)  # type: ignore[operator]
+    else:
+        func()  # type: ignore[operator]
     return 0
 
 
