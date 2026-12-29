@@ -1,0 +1,153 @@
+"""Offline contract tests for committed web data exports and bilingual copy parity.
+
+No network or database access is required. These tests catch schema drift in
+`web/src/data/p0*.json`, divergence between the committed artifact-backed JSON
+exports and `web/scripts/export_data.py`, and mismatched headline figures
+between the English and Portuguese site copy.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[3]
+DATA_DIR = REPO / "web" / "src" / "data"
+EXPORT_SCRIPT = REPO / "web" / "scripts" / "export_data.py"
+EN_COPY = REPO / "web" / "src" / "content" / "en.ts"
+PT_COPY = REPO / "web" / "src" / "content" / "pt.ts"
+
+REQUIRED_KEYS: dict[str, tuple[str, ...]] = {
+    "p01.json": (
+        "totals",
+        "deliverySummary",
+        "repeatSummary",
+        "revenueMonthly",
+        "categories",
+        "deliveryBuckets",
+        "states",
+        "lanes",
+        "cohort",
+        "repeatDistribution",
+        "rfm",
+        "orderStatus",
+    ),
+    "p02.json": (
+        "target",
+        "split_cutoff",
+        "validation_cutoff",
+        "label_maturity_months",
+        "train",
+        "test",
+        "maturity_gap",
+        "excluded",
+        "selection",
+        "models",
+        "selected_model",
+        "rolling_origin",
+        "baselines",
+        "importance",
+    ),
+    "p03.json": (
+        "delivered_orders",
+        "by_outcome",
+        "corpus",
+        "groups",
+        "groups_k4",
+        "model",
+        "tables",
+    ),
+    "p04.json": (
+        "origin",
+        "episode",
+        "reference_start",
+        "min_orders",
+        "episode_is_post_hoc",
+        "overall",
+        "in_episode",
+        "outside_episode",
+        "quarterly",
+        "destinations",
+    ),
+    "p05.json": (
+        "origins",
+        "errors",
+        "sensitivities",
+    ),
+    "p06.json": (
+        "start_year",
+        "end_year",
+        "panel_companies",
+        "attrition",
+        "n_middle_unused",
+        "scenarios",
+    ),
+}
+
+CRITICAL_NUMBER_PAIRS: list[tuple[str, str]] = [
+    ("99,441", "99.441"),
+    ("6.77%", "6,77%"),
+    ("2.27", "2,27"),
+    ("4.29", "4,29"),
+    ("9,139", "9.139"),
+    ("0.685", "0,685"),
+    ("138 of 373", "138 de 373"),
+    ("235", "235"),
+    ("24", "24"),
+]
+
+
+def _load_export_module() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("export_data", EXPORT_SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(("filename", "keys"), sorted(REQUIRED_KEYS.items()))
+def test_committed_json_has_required_non_empty_keys(filename: str, keys: tuple[str, ...]) -> None:
+    path = DATA_DIR / filename
+    assert path.exists(), f"missing committed data export: {path}"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert isinstance(payload, dict)
+    for key in keys:
+        assert key in payload, f"{filename} missing required key {key!r}"
+        value = payload[key]
+        if isinstance(value, (list, dict)):
+            assert len(value) > 0, f"{filename}[{key!r}] must be non-empty"
+
+
+@pytest.mark.parametrize(
+    ("filename", "builder_name"),
+    [
+        ("p02.json", "p02"),
+        ("p03.json", "p03"),
+        ("p04.json", "p04"),
+        ("p06.json", "p06"),
+    ],
+)
+def test_offline_exports_match_committed_json(filename: str, builder_name: str) -> None:
+    module = _load_export_module()
+    builder = getattr(module, builder_name)
+    fresh = builder()
+    committed = json.loads((DATA_DIR / filename).read_text(encoding="utf-8"))
+    assert fresh == committed, f"{filename} drifted from {builder_name}() output"
+
+
+@pytest.mark.parametrize(("en_num", "pt_num"), CRITICAL_NUMBER_PAIRS)
+def test_bilingual_copy_number_parity(en_num: str, pt_num: str) -> None:
+    en_text = EN_COPY.read_text(encoding="utf-8")
+    pt_text = PT_COPY.read_text(encoding="utf-8")
+    en_count = en_text.count(en_num)
+    pt_count = pt_text.count(pt_num)
+    assert en_count > 0, f"{en_num!r} missing from en.ts"
+    assert pt_count > 0, f"{pt_num!r} missing from pt.ts"
+    assert en_count == pt_count, (
+        f"parity mismatch: {en_num!r} appears {en_count}x in en.ts, "
+        f"{pt_num!r} appears {pt_count}x in pt.ts"
+    )

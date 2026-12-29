@@ -11,6 +11,7 @@ it never invents a number.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -39,11 +40,31 @@ def read(conn, sql: str) -> list[dict]:
     return json.loads(frame.to_json(orient="records", date_format="iso"))
 
 
-def write(name: str, payload: dict) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def _serialize(payload: dict) -> str:
+    return json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
+
+
+def write(name: str, payload: dict, *, check: bool = False) -> bool:
+    """Write a JSON export, or compare it against the committed file when `check=True`.
+
+    Returns True when the committed file matches (or was written), False on drift.
+    """
+    serialized = _serialize(payload)
     path = OUT / name
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {path.relative_to(REPO)}")
+    rel = path.relative_to(REPO)
+    if check:
+        if not path.exists():
+            print(f"missing {rel}")
+            return False
+        if path.read_text(encoding="utf-8") != serialized:
+            print(f"drifted {rel}")
+            return False
+        print(f"ok {rel}")
+        return True
+    OUT.mkdir(parents=True, exist_ok=True)
+    path.write_text(serialized, encoding="utf-8")
+    print(f"wrote {rel}")
+    return True
 
 
 def p01(conn) -> dict:
@@ -349,17 +370,37 @@ def p06() -> dict:
     }
 
 
-def main() -> int:
-    settings = get_settings()
-    engine = build_engine(settings)
-    with engine.connect() as conn:
-        write("p01.json", p01(conn))
-        write("p05.json", p05(conn))
-    write("p02.json", p02())
-    write("p03.json", p03())
-    write("p04.json", p04())
-    write("p06.json", p06())
-    return 0
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Export published aggregates for the React site.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify committed web/src/data/*.json match fresh output without writing.",
+    )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Only export/check artifact-backed files (p02, p03, p04, p06); skip PostgreSQL.",
+    )
+    args = parser.parse_args(argv)
+
+    ok = True
+    if not args.offline:
+        settings = get_settings()
+        engine = build_engine(settings)
+        with engine.connect() as conn:
+            ok = write("p01.json", p01(conn), check=args.check) and ok
+            ok = write("p05.json", p05(conn), check=args.check) and ok
+
+    for name, builder in (
+        ("p02.json", p02),
+        ("p03.json", p03),
+        ("p04.json", p04),
+        ("p06.json", p06),
+    ):
+        ok = write(name, builder(), check=args.check) and ok
+
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
