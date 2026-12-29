@@ -14,14 +14,14 @@ const routes = [
     path: '',
     title: 'Applied Data Science — Reproducible Studies in Data Science',
     description:
-      'Applied Data Science: late delivery is where customer dissatisfaction concentrates in this marketplace — late orders average 2.27 stars against 4.29 on time. Measured across 99,441 Olist orders, predicted honestly, and read through 9,139 written complaints.',
+      'Applied Data Science: six reproducible studies across two collections — Olist e-commerce operations on 99,441 orders, and tested claims on Brazilian public data. Bilingual EN/PT case studies with limitations and decision records stated.',
     lang: 'en',
   },
   {
     path: 'pt',
     title: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados',
     description:
-      'Applied Data Science: o atraso na entrega é onde a insatisfação do cliente se concentra neste marketplace — pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Medido em 99.441 pedidos da Olist, previsto com honestidade e lido em 9.139 reclamações escritas.',
+      'Applied Data Science: seis estudos reproduzíveis em duas coleções — operações de e-commerce da Olist em 99.441 pedidos e afirmações testadas em dados públicos brasileiros. Estudos bilíngues EN/PT com limitações e registros de decisão declarados.',
     lang: 'pt-BR',
   },
   {
@@ -140,14 +140,14 @@ const routes = [
     path: 'about',
     title: 'About Anderson Tavares — Applied Data Science',
     description:
-      'How the four Olist case studies were built: reproducible SQL and dbt models, temporal validation, text analysis, and an explicit account of what the data cannot support.',
+      'Anderson Tavares works on junior infrastructure, cloud, DevOps and reproducible data pipelines. How the six reproducible studies across two collections — Olist e-commerce operations and Brazilian public data — were built, with explicit limits.',
     lang: 'en',
   },
   {
     path: 'pt/about',
     title: 'Sobre Anderson Tavares — Applied Data Science',
     description:
-      'Como os quatro estudos da Olist foram construídos: SQL e modelos dbt reproduzíveis, validação temporal, análise de texto e uma explicação explícita do que os dados não sustentam.',
+      'Anderson Tavares atua em infraestrutura júnior, nuvem, DevOps e pipelines de dados reproduzíveis. Como os seis estudos reproduzíveis em duas coleções — operações da Olist e dados públicos brasileiros — foram construídos, com limites explícitos.',
     lang: 'pt-BR',
   },
 ]
@@ -161,6 +161,9 @@ const shell = readFileSync(index, 'utf8')
 
 function withMetadata(html, route) {
   const url = `${site}/${route.path}${route.path ? '/' : ''}`
+  const isPt = route.lang === 'pt-BR'
+  const locale = isPt ? 'pt_BR' : 'en_US'
+  const alternateLocale = isPt ? 'en_US' : 'pt_BR'
   return html
     .replace(/<html lang="[^"]*"/, `<html lang="${route.lang}"`)
     .replace(/<title>[^<]*<\/title>/, `<title>${route.title}</title>`)
@@ -169,6 +172,8 @@ function withMetadata(html, route) {
     .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${route.title}$2`)
     .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${route.description}$2`)
     .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<meta\s+property="og:locale"\s+content=")[^"]*(")/, `$1${locale}$2`)
+    .replace(/(<meta\s+property="og:locale:alternate"\s+content=")[^"]*(")/, `$1${alternateLocale}$2`)
     .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/, `$1${route.title}$2`)
     .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${route.description}$2`)
 }
