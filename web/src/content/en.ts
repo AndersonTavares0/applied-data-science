@@ -37,19 +37,19 @@ export const en: SiteContent = {
     builtWith: 'Built with React, TypeScript, Tailwind and Recharts',
     contact: 'Contact',
     notFoundTitle: 'This page does not exist.',
-    notFoundBody: 'The link may be old, or the page may have moved. The four case studies are still here.',
+    notFoundBody: 'The link may be old, or the page may have moved. The six studies across two collections are still here.',
     notFoundCta: 'Go to the home page',
   },
   collections: {
     olist: {
     metaTitle: 'E-commerce Operations & Customer Experience — Applied Data Science',
     metaDescription:
-      'The first Applied Data Science collection: 99,441 Olist orders and four connected studies in measurement, prediction, complaint text and a test of the first answer, each with its limitations stated.',
+      'The first Applied Data Science collection: 99,441 Olist orders traced across four studies — measurement, prediction, complaint text and an exploratory episode check — each with its limits stated.',
     eyebrow: 'Collection 01 · Olist e-commerce operations',
     title: 'E-commerce Operations & Customer Experience',
     subtitle: 'Reproducible Studies in Data Science',
     lead:
-      'One Brazilian marketplace, 99,441 orders between September 2016 and October 2018, and four studies that ask what happened, what can be ranked at checkout, what customers wrote when the parcel went wrong, and whether the first answer holds.',
+      'One Brazilian marketplace, 99,441 orders between September 2016 and October 2018, followed as a sequence of evidence: measure the gap (01), test whether checkout risk can be ranked (02), read the written complaints (03), and narrow the route pattern across sellers and a post hoc episode (04) — without turning association into cause.',
     stats: [
       { value: '99,441', label: 'orders analysed', note: 'September 2016 – October 2018' },
       { value: 'R$ 16.0M', label: 'recorded payment value', note: 'Payment records, not realized revenue' },
@@ -60,7 +60,7 @@ export const en: SiteContent = {
       heading: 'The dataset and its scope',
       paragraphs: [
         'The collection is built on the Olist Brazilian e-commerce dataset: nine related tables covering orders, items, payments, reviews, products, sellers, customers, geolocation and category translation. Every published number comes from PostgreSQL and dbt models that are tested before anything reaches a chart.',
-        'The studies share one dataset and one time window. Study 01 measures revenue, retention and delivery outcomes. Study 02 learns only from features available at checkout and validates on orders placed after the cutoff. Study 03 reads written complaints attached to delivered orders. Study 04 describes how the route gap varies across sellers and a post hoc episode; it does not isolate route from period.',
+        'The four studies form a sequence where each step narrows the interpretation and surfaces its limit. Study 01 measures recorded payment value, repeat purchase and delivery outcomes, surfacing a pooled São Paulo → Rio gap (without identifying a cause). Study 02 asks whether checkout-time data can rank late orders ahead of delivery and returns a modest ranking signal (no-go for deployment). Study 03 reads 9,139 selected low-star comments and shifts the view to two distinct complaint mixes (parcel vs product), limited by who writes. Study 04 checks whether the lane gap persists across sellers and time, finding it concentrated in a post hoc two-quarter episode — not a clean route-versus-period test.',
         'The window closes on 17 October 2018, so the final two months are partial. There is no refund, cost, margin or carrier identifier. Review scores are near-census — 98,673 of 99,441 orders carry one — but written comments are selected: only 57.6% of late orders and 39.1% of on-time orders have a comment, and Study 03 models the 9,139 low-star comments. Those limits are repeated in each study rather than parked here.',
       ],
     },
@@ -116,14 +116,14 @@ export const en: SiteContent = {
       scope: {
         heading: 'The data and its scope',
         paragraphs: [
-          'The studies use public data from the Banco Central do Brasil (the Focus survey), IBGE (the IPCA inflation series) and the CVM (annual financial statements of listed companies). The Banco Central and CVM data are open (ODbL) and credited; none of it is committed to this repository.',
+          'The two studies come from different domains, units and samples — macroeconomic forecasts from the Banco Central do Brasil (Focus survey) and IBGE (IPCA series), and corporate filings from the CVM (DFP annual statements). They do not share a population or a combined KPI. They belong together because both follow the same protocol: test a public claim against an explicit baseline using open Brazilian data (ODbL, credited and not committed here).',
           'In each study the rules, the groups and the tests were written into the repository before any result was computed (an internal pre-specification recorded in git, not an external registry entry), and the decision rule says in advance what each outcome would license. The result is then reported against that rule, not against what would have been a better story.',
-          'Both studies ended in no evidence of a difference, and are published as such. A null result here means the data, at this size and with this design, do not separate the claim from its absence. It does not show the claim is false.',
+          'Both studies ended in no evidence of a difference with low statistical power, and are published as such. A null or inconclusive result here means the data, at this size and with this design, do not separate the claim from its absence. It does not show the claim is false.',
         ],
       },
       studiesHeading: 'Two claims, one test each',
       studiesIntro:
-        'Each study states its question, its pre-specified design, the result and what the data cannot support. The thread is the same in both: does a plausible claim survive a pre-specified test?',
+        'Each study comes from its own domain and must not be pooled into a single KPI. Both state the question, pre-specified design, result and what the data cannot support.',
       method: {
         heading: 'Written down before the result',
         intro:
@@ -142,7 +142,7 @@ export const en: SiteContent = {
         intro:
           'Two studies are not a literature. They test two specific claims on specific samples, and a failure to find a difference is not a proof of equality.',
         items: [
-          'No proof of no difference. With 24 annual targets in Study 05 and 235 companies in Study 06, the tests have limited power, and each report says so.',
+          'No combined KPI or proof of no difference. Because the studies differ in domain, unit and sample (24 annual targets in Study 05; 235 companies in Study 06), their results are not aggregated; both tests have limited power, and each report says so.',
           'No claim beyond the sample. Study 05 covers inflation from 2002 to 2025; Study 06 covers companies that filed in both 2020 and 2025, and the ones that dropped out are not observed.',
           'No causal reading. Study 06 compares groups defined by 2020 leverage; it does not say that leverage caused any change in coverage.',
           'No advice. Neither study tells anyone how to forecast inflation or what to do with a company’s capital structure.',
@@ -206,9 +206,9 @@ export const en: SiteContent = {
     lead:
       'I measured it across 99,441 Olist orders. Then I asked the two questions that follow: can a model see the risk at checkout, and what do customers actually write when the parcel goes wrong?',
     thesis:
-      'The first collection brings one dataset and four questions: which factors are associated with satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer survive a test against sellers and time?',
+      'The site holds six reproducible studies across two collections. The first (Olist) brings one dataset and four connected questions: which factors are associated with satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer hold across sellers and a post hoc episode? The second tests two pre-specified claims on Brazilian public data.',
     primaryCta: 'Read the operations analysis',
-    secondaryCta: 'See all four studies',
+    secondaryCta: 'See all six studies',
     collectionCard: {
       eyebrow: 'First collection · Olist e-commerce operations',
       title: 'E-commerce Operations & Customer Experience',
@@ -226,7 +226,7 @@ export const en: SiteContent = {
       footnote:
         'Mean review score. 6,535 of 96,476 deliveries — 6.77% — arrived after the promised date. This is an association, not a causal effect.',
     },
-    projectsHeading: 'Four studies, one thread',
+    projectsHeading: 'Six studies, two collections',
     projectsIntro:
       'Each case study states its question, its scope, the method, the result, and what the data cannot support. The limitations are part of the argument, not a footnote.',
     projects: [
@@ -384,7 +384,7 @@ export const en: SiteContent = {
         'Three findings came out of it. In this 25-month window, 96.9% of customers never placed a second order. The promised delivery date is conservative almost everywhere. And the minority of late deliveries is not spread evenly across the country: it concentrates on a single crossing, and Project 04 shows most of that excess in two quarters (a window chosen after reading the series).',
       ],
       why: [
-        'In this window, 96.9% of customers never place a second order, so repeat purchase is a small part of observed activity. The data cannot say whether a loyalty programme would change that; they show that almost all recorded orders and payment value come from one-order customers. The operating question becomes acquisition or order value per visit, not a retention base that is not there.',
+        'In this window, 96.9% of customers never place a second order, so almost all recorded payment value comes from one-order customers. Keep three things separate: recorded payment value (gross receipts before refunds or costs), the lateness–rating association (delivery experience), and any retention or acquisition decision. The data show low repeat activity inside 25 months, not the economics of acquisition or whether a loyalty programme would pay back.',
         'Among the delivery outcomes measured, late orders receive much lower scores: 2.27 stars against 4.29 on time. This is an observed association, not a benchmark against every other factor in the marketplace, and it does not establish that lateness is the strongest possible signal of dissatisfaction.',
       ],
       data: [
@@ -414,7 +414,7 @@ export const en: SiteContent = {
           'RFM is reported but weak. Frequency barely varies when 96.9% of customers order once, so the frequency score is a count capped at five, not a quintile split. “Champions” means bought recently, spent well and returned at least once — 1,066 customers, not a large loyal segment.',
           '6,535 of 96,476 deliveries arrived after the promised date, 6.77%. Late orders average 2.27 stars against 4.29 for on-time orders. Beyond a week late, about 80% of reviewers give one or two stars, against 9.27% of on-time reviewers.',
           'São Paulo is late on 4.49% of 40,495 deliveries. Rio de Janeiro is late on 12.10% of 12,353; Bahia on 12.16%; Ceará on 13.76%. The average delivered order arrives 11.88 days early, so the promise is conservative almost everywhere.',
-          'Seller dispatch timing does not account for the gap on its own. Sellers dispatch in about three days on lanes with volume. A Rio seller delivering inside Rio is late 4.76% of the time, close to São Paulo’s 4.66%, and 53 of the 65 sellers that ship to both states are worse into Rio. That makes dispatch time or seller quality an unlikely sole explanation, but it does not rule out seller variation over time or other seller effects.',
+          'Seller dispatch timing does not account for the gap on its own. Sellers dispatch in about three days on lanes with volume. A Rio seller delivering inside Rio is late 4.76% of the time, close to São Paulo’s 4.66%, and among sellers with at least 30 deliveries in each state, 53 of the 65 that ship to both states are worse into Rio. That makes dispatch time or seller quality an unlikely sole explanation, but it does not rule out seller variation over time or other seller effects.',
           'Pooled over the 25 months, the lane is where the problem concentrates, and Project 04 shows most of it falls in 2017 Q4 to 2018 Q1. São Paulo → Rio carries 8,129 of Rio’s 12,353 deliveries and is late 14.17%. Every intrastate lane with at least 250 deliveries sits at 4.8% or below. The median on the crossing is 12.8 days and the ninetieth percentile is 31.0, so the tail is the problem. This is an observed association: the route marks where to investigate the carrier and hand-off, not proof that the route itself causes the delay.',
           'São Paulo → Rio also carries the thinnest promise: 27.0 days, against 30.3 for the farther São Paulo → Rio Grande do Sul lane, whose median is 13.9 days and p90 is 27.1. Three more days on the promise would report 11.60% instead of 14.17%; seven more would report 8.37%.',
           'Category item value sums to R$ 13.59M against R$ 16.0M of recorded payments because it counts item price only. The gap is freight, not a mistake. The top ten of 74 categories account for 62.4% of item value.',
@@ -463,6 +463,7 @@ export const en: SiteContent = {
         'Lane figures cover 96,411 of 96,476 delivered orders. The 65 orders whose items came from sellers in more than one state have no single lane.',
         'Where delivery timestamps are missing, 2,965 orders are excluded from delivery statistics rather than imputed, and kept as separate buckets where the customer experience is the subject.',
         'This study is exploratory: the repo shows no hypothesis fixed before the analysis. The lane finding came from drilling into the state gap (decision 0006), and its concentration in two quarters appeared later (decision 0009). Every finding is an association, not a cause.',
+        'External context: empirical marketplace research links fulfilment performance to customer ratings — e.g., Akturk, Ketzenberg and Yıldırım (2022, https://doi.org/10.1002/joom.1204) — as background only; it does not validate or explain the Olist estimates.',
       ],
       reproduction: {
         intro:
@@ -566,7 +567,7 @@ export const en: SiteContent = {
         'The answer is yes, weakly. The ranking is better than a customer-state baseline and worse than a deployable queue. The interesting part is not the AUC; it is the selection rule that made an earlier version look better than it was.',
       ],
       why: [
-        'A model that works at checkout can act before the parcel moves. It could prioritise carrier hand-offs, warn the customer, or reserve service capacity. The value depends entirely on whether the ranking is precise enough at a capacity operations can actually staff — and on whether the score is stable across periods.',
+        'A checkout score only creates operational value if four things are named first: the triage user (e.g., an operations desk or seller-support queue), the daily review capacity it can staff, the concrete action taken on a flagged order (carrier escalation, proactive warning, or promise adjustment), and the cost of acting versus missing a late parcel. AP, calibration and top-k curves measure ranking and probability fit; on their own they do not answer whether that action pays off.',
         'The honest answer changes the decision. A top-decile lift of 1.97× does not justify a production queue without a cost model and a prospective pilot. The project is useful because it says so before anyone builds the queue.',
       ],
       data: [
@@ -642,6 +643,7 @@ export const en: SiteContent = {
         'Feature importance is associational. Shuffling promise_days breaks its correlation with lane difficulty, so the drop is not the causal effect of changing the promise.',
         'There is no cost model. The dataset has no intervention cost, refund value or margin. The capacity framing avoids inventing one; a real deployment would compare the cost of reviewing an order with the cost of a late delivery.',
         'The study is exploratory and was not pre-specified. The split and training rule were revised after a first run, whose 2.35× lift came from a training sample selected on delivery speed (decision 0007); the final design was shaped on this data.',
+        'Methodological context: time-respecting evaluation and imbalance-aware metrics follow standard guidance — Hewamalage, Bergmeir and Bandara (2023, https://doi.org/10.1007/s10618-022-00894-5) on temporal evaluation pitfalls and Davis and Goadrich (2006, https://doi.org/10.1145/1143844.1143874) on precision–recall versus ROC curves — cited as framing, not as validation of this model.',
       ],
       reproduction: {
         intro:
@@ -775,7 +777,7 @@ export const en: SiteContent = {
           {
             title: 'Code a sample by hand before operational use',
             body:
-              'The six topics are a derived summary with subjective labels. A few hundred hand-coded complaints would establish whether the boundaries between “delay”, “delivery problem” and “not received” are stable enough for triage.',
+              'The six topics are a derived summary with subjective labels. Before operational use, run a formal human audit: draw a stratified sample across topics and outcomes, write an explicit codebook separating “delay”, “delivery problem” and “not received”, have at least two coders label blindly, and report inter-annotator agreement.',
           },
           {
             title: 'Keep the product queue funded',
@@ -786,7 +788,7 @@ export const en: SiteContent = {
       },
       limitations: [
         'No causal claim. A topic being more common among late complaints is an association between a delivery outcome and the subject of a complaint. The selected corpus makes even the association descriptive of complainers.',
-        'No claim about all customers. 57.6% of late orders have a comment against 39.1% of on-time orders. The people who write are not a random sample, and nothing here estimates the complaint mix of the silent majority.',
+        'No claim about all customers. Written comments are a strongly selected subset: 57.57% of late orders and 39.07% of on-time orders carry one, and low-star comments are selected further by outcome and by who chose to write. Nothing here estimates the complaint mix of the silent majority.',
         'No claim about positive experience. Only 1–2 star reviews are modelled. The analysis says what dissatisfied people complained about, not what satisfied people valued.',
         'Topics are a simplification: six topics, hard assignment, bag-of-words features, subjective labels and overlapping categories. The seed-stability check shows the exact partition is not stable even though the broad grouping is.',
         'A complaint about a late, damaged, incomplete order is forced into one topic. 22.7% have a largest weight below 0.5, and the mean normalised entropy is 0.522.',
@@ -795,6 +797,7 @@ export const en: SiteContent = {
         'The label is the promise, not the carrier scan. is_late means the delivered timestamp is after the promised date. There is no carrier, route or warehouse, so “delivery problem” cannot be assigned to a responsible party.',
         'The manual audit is one analyst’s reading of 30 complaints. It supports the broad reading of the corpus, not the exact assignment of an individual complaint.',
         'The study is largely exploratory. Decision 0008 fixes the corpus rules and joins the delivery label after the topics are fitted, but six topics was the initial choice, not an optimum set in advance, and claims were corrected in later commits. The adjusted p-values cover the six topics only.',
+        'Methodological context: Hoyle et al. (2021, https://proceedings.neurips.cc/paper_files/paper/2021/hash/0f83556a305d789b1d71815e8ea4f4b0-Abstract.html) document why automated coherence metrics do not guarantee human-aligned topic evaluation, and Li and Hitt (2008, https://doi.org/10.1287/isre.1070.0154) examine selection effects in online reviews. Cited as background, not as validation of this corpus.',
       ],
       reproduction: {
         intro:
@@ -885,7 +888,7 @@ export const en: SiteContent = {
         ],
         steps: [
           'Within seller. For each São Paulo seller with at least 10 delivered orders to each state, take its Rio late rate minus its own São Paulo late rate. Average the gaps, one per seller.',
-          'The interval is a percentile bootstrap that resamples sellers, 2,000 draws, because orders from one seller are not independent.',
+          'The interval is a percentile bootstrap that resamples at the seller level (2,000 draws), because orders from one seller are not independent. Sellers qualify separately inside and outside the window, so any seller without at least 10 deliveries to each state in a given split is dropped from that split.',
           'Within period. Repeat the within-seller gap for orders bought inside 2017 Q4 to 2018 Q1 and for the rest, and compare each destination with itself across the two.',
           'The window was chosen after reading the quarterly series, so the split is descriptive and is labelled that way throughout.',
         ],
@@ -924,11 +927,11 @@ export const en: SiteContent = {
       },
       limitations: [
         'The episode window was chosen after reading the data, so the in-window and out-of-window split is descriptive, not a test of a hypothesis fixed beforehand.',
-        'Only orders from a single seller are counted, and a seller needs at least 10 delivered orders to each state. 69 sellers qualify inside the window and 108 outside, out of 182 overall; the sets differ, so the split is not a paired comparison of a fixed seller panel.',
+        'Only orders from a single seller are counted, and a seller needs at least 10 delivered orders to each state. 69 sellers qualify inside the window and 108 outside, out of 182 overall; sellers that do not appear in both splits are dropped from the comparison across periods, so the split is not a paired panel of a fixed seller set.',
         'The within-seller comparison removes time-invariant seller differences but not seller-by-period changes, product mix, price, shipping cost or promised delivery time. Other destinations also rise in the episode.',
         'The data carry no carrier, no parcel volume and no event log. They locate the episode and cannot explain it.',
         'The comparison is São Paulo sellers shipping to Rio and to São Paulo. It says nothing about other origins.',
-        'The result is an exploratory description of an episode and corridor, not a pure route-versus-period decomposition or evidence that seller variation is absent.',
+        'The result is an exploratory description of a post hoc episode and corridor, not a pure route-versus-period decomposition or evidence that seller variation is absent. Attributing a cause or external event to those two quarters requires an independent source and a separate research design.',
       ],
       reproduction: {
         intro:
@@ -1002,10 +1005,10 @@ export const en: SiteContent = {
         'It is also the first study here that tests a published forecast rather than customer outcomes. The answer may well be no difference, and this page is written so that answer counts.',
       ],
       data: [
-        'Target: calendar-year IPCA, compounded from the monthly series (Banco Central SGS 433), for 2002 to 2025. That is 24 targets.',
-        'Forecast: the Focus median for IPCA in each target year, at four origins a year: the first survey date on or after 15 January, April, July and October. One forecast per target and origin.',
-        'Benchmarks: the last 12-month IPCA published before the origin, and the previous calendar year’s IPCA. A value counts as published on its IBGE release date.',
-        'The headline starts in 2002. The survey panel was new before then, and the 2002 start comes from an earlier exploratory note; the report says so rather than presenting it as fixed in advance.',
+        'Target: calendar-year IPCA, compounded from the monthly series (Banco Central SGS 433), for 2002 to 2025. That is 24 annual targets — the effective unit of information. Neighbouring survey dates for the same year are near-duplicates and would inflate the sample without adding independent targets.',
+        'Forecast: the Focus survey median compiled by the Banco Central for IPCA in each target year, at four fixed quarterly origins: the first survey date on or after 15 January, April, July and October. Choosing one date per quarter captures how the information set evolves over the year (12, 9, 6 and 3 months left).',
+        'Benchmarks: two zero-survey baselines using only public IBGE releases before the origin — the last 12-month IPCA (tracks recent momentum) and the previous calendar year’s IPCA (simple persistence). Together with four origins, they form the 8-test family (4 × 2) fixed in advance.',
+        'The headline starts in 2002. The survey panel was new before then, and the 2002 start comes from an earlier exploratory note; the report says so rather than presenting it as fixed in advance. For institutional and forecasting context on the Focus survey (not as proof of our result), see Gaglianone et al. (2017, https://www.bcb.gov.br/pec/wps/ingl/wps436.pdf).',
       ],
       method: {
         intro: [
@@ -1013,7 +1016,7 @@ export const en: SiteContent = {
         ],
         steps: [
           'Metrics per origin: RMSE, MAE, relative RMSE (Focus divided by the benchmark) and mean error (forecast minus realised).',
-          'Test: Diebold-Mariano on squared-error differences, with the Harvey-Leybourne-Newbold small-sample correction. One test per origin and benchmark: eight in all.',
+          'Test: Diebold-Mariano (1995, https://users.ssc.wisc.edu/~behansen/718/DieboldMariano1995.pdf) on squared-error differentials d_t = e_Focus² − e_bench², with the Harvey-Leybourne-Newbold (1997, https://doi.org/10.1016/S0169-2070(96)00719-4) small-sample correction. The test assumes a stationary loss differential. Even though annual targets are non-overlapping (h = 1), persistent inflation shocks can induce serial correlation, so variance uses a Bartlett-weighted HAC estimator with floor(n^(1/3)) = 2 lags at n = 24. One test per origin and benchmark: eight in all.',
           'Decision rule: Focus is better only if its relative RMSE is below 1 and the Holm-corrected test (family of eight, level 0.05) rejects. Otherwise the report says no evidence of a difference. It says Focus is worse only if that direction is the significant one.',
           'Sensitivities fixed in advance: without 2015 and 2021, the two large inflation shocks; 2000 to 2025; baseCalculo = 1; and release dates approximated for every year.',
         ],
@@ -1024,7 +1027,7 @@ export const en: SiteContent = {
           'None of the eight tests rejects after the Holm correction. The strongest is October against the previous year: raw p of 0.010, Holm-corrected 0.083. By the rule fixed in advance, the headline verdict is no evidence of a difference.',
         ],
         bullets: [
-          'The sample is the limit, not the effect. With 24 targets the tests have little power, so a large relative gain can still fail to reject.',
+          'The effective sample is 24 annual targets, with possible serial dependence across inflation cycles. That gives low statistical power, so effect magnitude and uncertainty matter more than p-values alone: a large point gain (relative RMSE 0.48 to 0.96) can still fail to separate cleanly from chance.',
           'Without 2015 and 2021, the two large inflation shocks, one of the eight tests crosses the line: October against the previous year, Holm 0.049. It is reported as a sensitivity. It was chosen by the rule, not after the fact, but it is one test out of 32 across the headline and the three sensitivities.',
           'At the January origin the two benchmarks are the same number by construction: the last published 12-month IPCA is December’s, which is the previous calendar year. The two January rows are therefore identical.',
           'Focus is biased low at every origin in the headline: the mean error is between about -0.5 and -0.9 percentage points. That is a descriptive fact, not a test, and a few years drive it: 2002, 2015 and 2021 are large under-forecasts.',
@@ -1053,7 +1056,7 @@ export const en: SiteContent = {
         ],
       },
       limitations: [
-        'Low power. There are 24 annual targets and four origins, so eight tests with a Holm correction. A no-difference result is a likely and legitimate outcome, and it will be published as one.',
+        'Low power and serial dependence. There are 24 annual targets and four origins, giving eight tests with a Holm correction. Persistent inflation shocks can correlate consecutive years, so the HAC variance (2 lags) is conservative insurance rather than a cure for a short series. A no-difference result is a likely and legitimate outcome, and it is published as one.',
         'The 2002 start is inherited from an exploratory note, not from a hypothesis fixed in advance. The headline says so, and 2000 to 2025 is reported as a sensitivity.',
         'The headline uses baseCalculo = 0. The service does not document what this field means, so that choice is not verified. baseCalculo = 1 is reported next to it.',
         'Release dates before 2017 are approximated as the tenth of the following month. A mistake there can move a benchmark by at most one observation. The fourth pre-specified sensitivity approximating release dates for every year is not implemented yet, so this approximation does not have a separate scorecard.',
@@ -1132,9 +1135,9 @@ export const en: SiteContent = {
         'The answer may well be no difference, and this page is written so that answer counts. It is the second study here on Brazilian economic data and the first on company filings.',
       ],
       data: [
-        'Source: the annual financial statements (DFP) and the company registry that the CVM publishes as open data (ODbL). The files are downloaded on demand and are not committed to this repository.',
+        'Source: the annual financial statements (DFP) and the company registry that the CVM publishes as open data (ODbL, https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp). The files are downloaded on demand and are not committed to this repository.',
         'Population: non-financial companies with a consolidated filing in fiscal 2020 and fiscal 2025. Banks, insurers, brokerages and other financial intermediaries are excluded, and so is every holding company, using the sector in the registry.',
-        'Measures: EBIT is account 3.05 and financial expenses are account 3.06.02. A company-year with no net financial expense has no coverage and is left out of that year. Only the highest version of a restated filing is used.',
+        'Measures: EBIT is DFP account 3.05 (operating income before financial result and taxes) and financial expenses are the negative of account 3.06.02. Account 3.06.02 is broader than pure interest expense — it can include FX, derivatives, fees and monetary adjustments — so this ratio is an accounting proxy, not pure debt-service coverage. For context on interest coverage ratios in a different population (U.S. non-financial firms, not as evidence for Brazil), see Federal Reserve (2020, https://www.federalreserve.gov/econres/notes/feds-notes/interest-coverage-ratios-assessing-vulnerabilities-in-nonfinancial-corporate-credit-20201203.html). Only the highest version of a restated filing is used.',
         'Attrition: 373 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 138 of 373 leave the panel: 126 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. That is a survivorship limit.',
       ],
       method: {
@@ -1178,16 +1181,16 @@ export const en: SiteContent = {
           },
           {
             title: 'Either way',
-            body: 'Two years per company are not a rate cycle. The result describes this panel and these two years only.',
+            body: 'Two endpoints (2020 and 2025) are a descriptive comparison, not causal identification of a Selic-cycle effect. Identifying a rate-cycle effect would require a firm-year panel, a comparable financing-cost measure, and pre-cycle exposure, while addressing sector exclusions and annual attrition.',
           },
         ],
       },
       limitations: [
         'Survivorship. 138 of 373 non-financial companies with a filing leave the panel: 126 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. Companies that were delisted, restructured or stopped filing are not in the panel. If missingness differs with leverage, the surviving panel can be biased in either direction; the attrition counts show its size and cannot repair it.',
-        'Fiscal 2020 is itself a shock year. A change in coverage from 2020 may be a recovery from 2020 rather than an effect of rates. The 2023 end year and the stratification on baseline coverage exist for this reason, and neither removes it.',
+        'Descriptive endpoint comparison, not a rate-cycle causal design. Fiscal 2020 is itself a shock year, so a change from 2020 to 2025 mixes recovery from 2020 with everything else in between. Causal identification of a Selic-cycle effect would require a firm-year panel, a comparable financing-cost measure, and pre-cycle exposure, plus handling sector exclusions and annual attrition.',
         'Not causal. Leverage correlates with sector and asset type, and a company with low coverage in 2020 has more room to move.',
         'The sector exclusion was done by hand from the registry. It uses the current sector, not the sector at the time, and it also covers every sector that begins with Emp. Adm. Part. Companies with no sector in the registry are not in the panel.',
-        'Coverage is a crude ratio. It is heavily skewed, can be negative, and depends on how a company classifies its financial expenses.',
+        'Coverage is a crude accounting proxy. DFP account 3.06.02 captures total financial expenses rather than pure interest expense, is heavily skewed, can be negative, and varies with classification choices.',
         'Two observations per company, not a path. The years 2020 and 2025 were chosen by me before the numbers were computed, not by the data.',
         'Group sizes are 78 and 79 companies. The 78 middle-tercile companies are reported but not used in the test.',
       ],
@@ -1235,7 +1238,7 @@ export const en: SiteContent = {
     title: 'Anderson Tavares',
     intro: [
       'Data science student, aiming at data engineering. I work in SQL as a first language, model data with dbt, and write the analysis so someone who does not write SQL can follow the argument and recheck the numbers.',
-      'Most of my work is on marketplace and operations data, where the hard part is deciding what a number means. The four studies here are one dataset and four different questions: measurement, prediction, text and a test of the first answer.',
+      'This portfolio publishes six studies across two collections: four on one Olist marketplace dataset (measurement, prediction, complaint text and a post hoc episode check) and two pre-specified tests on Brazilian public data (Banco Central, IBGE and CVM).',
     ],
     lookingFor: 'Looking for junior infrastructure, cloud and DevOps roles.',
     toolsHeading: 'What I work with',

@@ -37,19 +37,19 @@ export const pt: SiteContent = {
     builtWith: 'Feito com React, TypeScript, Tailwind e Recharts',
     contact: 'Contato',
     notFoundTitle: 'Esta página não existe.',
-    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os quatro estudos de caso continuam aqui.',
+    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os seis estudos distribuídos em duas coleções continuam aqui.',
     notFoundCta: 'Ir para a página inicial',
   },
   collections: {
     olist: {
     metaTitle: 'Operações de E-commerce e Experiência do Cliente — Applied Data Science',
     metaDescription:
-      'A primeira coleção do Applied Data Science: 99.441 pedidos da Olist e quatro estudos conectados de medição, previsão, texto de reclamações e um teste da primeira resposta, cada um com suas limitações declaradas.',
+      'A primeira coleção do Applied Data Science: 99.441 pedidos da Olist em quatro estudos encadeados — medição, previsão, texto de reclamações e checagem exploratória de um episódio — cada um com seus limites declarados.',
     eyebrow: 'Coleção 01 · Operações de e-commerce Olist',
     title: 'Operações de E-commerce e Experiência do Cliente',
     subtitle: 'Estudos Reproduzíveis em Ciência de Dados',
     lead:
-      'Um marketplace brasileiro, 99.441 pedidos entre setembro de 2016 e outubro de 2018, e quatro estudos que perguntam o que aconteceu, o que pode ser ordenado no checkout, o que os clientes escreveram quando o pacote deu errado e se a primeira resposta se sustenta.',
+      'Um marketplace brasileiro, 99.441 pedidos entre setembro de 2016 e outubro de 2018, percorrido como uma sequência de evidências: medir a diferença (01), testar se o risco pode ser ordenado no checkout (02), ler as reclamações escritas (03) e restringir o padrão da rota entre vendedores e um episódio definido a posteriori (04) — sem transformar associação em causa.',
     stats: [
       { value: '99.441', label: 'pedidos analisados', note: 'setembro de 2016 – outubro de 2018' },
       { value: 'R$ 16,0 mi', label: 'valor de pagamento registrado', note: 'Registros de pagamento, não receita realizada' },
@@ -60,7 +60,7 @@ export const pt: SiteContent = {
       heading: 'O conjunto de dados e seu escopo',
       paragraphs: [
         'A coleção é construída sobre o conjunto Olist de e-commerce brasileiro: nove tabelas relacionadas com pedidos, itens, pagamentos, avaliações, produtos, vendedores, clientes, geolocalização e tradução de categorias. Todo número publicado vem de modelos em PostgreSQL e dbt que são testados antes de chegar a um gráfico.',
-        'Os estudos compartilham um conjunto de dados e uma janela temporal. O estudo 01 mede receita, retenção e desfechos de entrega. O estudo 02 aprende apenas com características disponíveis no checkout e valida em pedidos feitos depois do corte. O estudo 03 lê as reclamações escritas de pedidos entregues e compara atrasados com pontuais. O estudo 04 testa a primeira conclusão: compara cada vendedor consigo mesmo e cada trimestre com os demais para perguntar se o atraso é da rota ou do período.',
+        'Os quatro estudos formam uma sequência em que cada etapa restringe a interpretação e expõe seu limite. O estudo 01 mede valor de pagamento registrado, recompra e desfechos de entrega, revelando uma diferença agregada em São Paulo → Rio (sem identificar a causa). O estudo 02 pergunta se dados do checkout conseguem ordenar atrasos antes da entrega e encontra um sinal modesto de ranking (no-go para implantação). O estudo 03 lê 9.139 comentários de nota baixa selecionados e muda a leitura para duas misturas distintas de reclamação (pacote vs produto), limitadas por quem escreve. O estudo 04 verifica como a diferença varia entre vendedores e no tempo, encontrando concentração em um episódio de dois trimestres definido a posteriori — não um teste puro de rota contra período.',
         'A janela termina em 17 de outubro de 2018, então os dois últimos meses são parciais. Não há dado de reembolso, custo, margem ou identificador de transportadora. As notas de avaliação são quase censitárias — 98.673 de 99.441 pedidos têm uma — mas comentários escritos são selecionados: só 57,57% dos pedidos atrasados e 39,07% dos pontuais têm comentário, e o Estudo 03 modela o corpus selecionado de 9.139 comentários de nota baixa. Esses limites aparecem em cada estudo, não ficam guardados aqui.',
       ],
     },
@@ -116,14 +116,14 @@ export const pt: SiteContent = {
       scope: {
         heading: 'Os dados e seu escopo',
         paragraphs: [
-          'Os estudos usam dados públicos do Banco Central do Brasil (a pesquisa Focus), do IBGE (a série de inflação IPCA) e da CVM (demonstrações financeiras anuais de empresas listadas). Os dados do Banco Central e da CVM são abertos (ODbL) e creditados; nenhum deles é versionado neste repositório.',
+          'Os dois estudos vêm de domínios, unidades e amostras diferentes — previsões macroeconômicas do Banco Central do Brasil (pesquisa Focus) e do IBGE (série IPCA), e demonstrações contábeis da CVM (DFP anuais). Eles não compartilham população nem um KPI combinado. Estão juntos porque seguem o mesmo protocolo: testar uma afirmação pública contra uma referência explícita usando dados abertos brasileiros (ODbL, creditados e não versionados aqui).',
           'Em cada estudo, as regras, os grupos e os testes foram escritos no repositório antes de qualquer resultado ser calculado (uma pré-especificação interna registrada no git, não um registro externo), e a regra de decisão diz de antemão o que cada desfecho autorizaria. O resultado é então relatado contra essa regra, não contra o que seria uma história melhor.',
-          'Os dois estudos terminaram sem evidência de diferença e são publicados assim. Um resultado nulo aqui significa que os dados, neste tamanho e com este desenho, não separam a afirmação de sua ausência. Não mostra que a afirmação é falsa.',
+          'Os dois estudos terminaram sem evidência de diferença e com baixo poder estatístico, e são publicados assim. Um resultado nulo ou inconclusivo aqui significa que os dados, neste tamanho e com este desenho, não separam a afirmação de sua ausência. Não mostra que a afirmação é falsa.',
         ],
       },
       studiesHeading: 'Duas afirmações, um teste cada',
       studiesIntro:
-        'Cada estudo declara a pergunta, o desenho pré-especificado, o resultado e o que os dados não sustentam. O fio é o mesmo nos dois: uma afirmação plausível sobrevive a um teste pré-especificado?',
+        'Cada estudo vem de seu próprio domínio e não deve ser agregado em um único KPI. Ambos declaram a pergunta, o desenho pré-especificado, o resultado e o que os dados não sustentam.',
       method: {
         heading: 'Escrito antes do resultado',
         intro:
@@ -142,7 +142,7 @@ export const pt: SiteContent = {
         intro:
           'Dois estudos não são uma literatura. Eles testam duas afirmações específicas em amostras específicas, e não encontrar diferença não prova igualdade.',
         items: [
-          'Nenhuma prova de ausência de diferença. Com 24 metas anuais no estudo 05 e 235 empresas no estudo 06, os testes têm poder limitado, e cada relatório diz isso.',
+          'Nenhum KPI combinado nem prova de ausência de diferença. Como os estudos diferem em domínio, unidade e amostra (24 metas anuais no estudo 05; 235 empresas no estudo 06), seus resultados não são agregados; ambos os testes têm poder limitado, e cada relatório diz isso.',
           'Nenhuma afirmação além da amostra. O estudo 05 cobre a inflação de 2002 a 2025; o estudo 06 cobre empresas que apresentaram demonstração em 2020 e 2025, e as que saíram do painel não são observadas.',
           'Nenhuma leitura causal. O estudo 06 compara grupos definidos pela alavancagem de 2020; não diz que a alavancagem causou qualquer mudança na cobertura.',
           'Nenhum conselho. Nenhum dos estudos diz a ninguém como prever inflação ou o que fazer com a estrutura de capital de uma empresa.',
@@ -206,9 +206,9 @@ export const pt: SiteContent = {
     lead:
       'Eu medi isso em 99.441 pedidos da Olist. Depois fiz as duas perguntas que vêm a seguir: um modelo consegue ver o risco no checkout, e o que os clientes realmente escrevem quando o pacote dá errado?',
     thesis:
-      'A primeira coleção traz um conjunto de dados e quatro perguntas: quais fatores estão associados à satisfação e à recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes, e a primeira resposta resiste a um teste contra vendedores e tempo?',
+      'O site reúne seis estudos reproduzíveis em duas coleções. A primeira (Olist) traz um conjunto de dados e quatro perguntas encadeadas: quais fatores estão associados à satisfação e à recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes e se a primeira resposta se sustenta entre vendedores e um episódio definido a posteriori. A segunda testa duas afirmações pré-especificadas em dados públicos brasileiros.',
     primaryCta: 'Ler a análise de operações',
-    secondaryCta: 'Ver os quatro estudos',
+    secondaryCta: 'Ver os seis estudos',
     collectionCard: {
       eyebrow: 'Primeira coleção · Operações de e-commerce Olist',
       title: 'Operações de E-commerce e Experiência do Cliente',
@@ -226,7 +226,7 @@ export const pt: SiteContent = {
       footnote:
         'Nota média da avaliação. 6.535 de 96.476 entregas — 6,77% — chegaram depois da data prometida. É uma associação, não um efeito causal.',
     },
-    projectsHeading: 'Quatro estudos, um fio',
+    projectsHeading: 'Seis estudos, duas coleções',
     projectsIntro:
       'Cada estudo de caso declara a pergunta, o escopo, o método, o resultado e o que os dados não sustentam. As limitações fazem parte do argumento, não são uma nota de rodapé.',
     projects: [
@@ -238,7 +238,7 @@ export const pt: SiteContent = {
         question: 'Quais fatores estão associados à satisfação do cliente e à recompra?',
         headline: 'R$ 16,0 mi de valor de pagamento registrado. 96,9% dos clientes compram uma única vez.',
         headlineNote:
-          'O atraso se concentra no corredor São Paulo → Rio: 14,17% de atraso, contra 4,66% dentro de São Paulo. O padrão é associativo; os dados não identificam a transportadora nem a causa.',
+          'O atraso se concentra no corredor São Paulo → Rio: 14,17% de atraso, contra 4,66% dentro de São Paulo. O Projeto 04 mostra que a maior parte da diferença cai no 4º tri de 2017 e no 1º de 2018. O padrão é associativo; os dados não identificam a transportadora nem a causa.',
         method: 'PostgreSQL · dbt · SQL · Python',
         tags: ['dbt', 'PostgreSQL', 'coortes', 'entrega'],
         cta: 'Ler o estudo de caso',
@@ -384,7 +384,7 @@ export const pt: SiteContent = {
         'Três descobertas saíram disso. Nesta janela de 25 meses, 96,9% dos clientes nunca fizeram um segundo pedido. A data prometida é conservadora em quase todo lugar. E a minoria de entregas atrasadas não se distribui igualmente pelo país: concentra-se em uma única travessia, e o Projeto 04 mostra a maior parte desse excesso em dois trimestres (uma janela escolhida depois de ler a série).',
       ],
       why: [
-        'Nesta janela, 96,9% dos clientes nunca fazem um segundo pedido, então a recompra é uma parte pequena da atividade observada. Os dados não podem dizer se um programa de fidelidade mudaria isso; mostram que quase todos os pedidos e o valor de pagamento registrado vêm de clientes de um pedido. A pergunta operacional passa a ser aquisição ou valor por visita, não uma base de retenção que não está lá.',
+        'Nesta janela, 96,9% dos clientes nunca fazem um segundo pedido, então quase todo o valor de pagamento registrado vem de clientes de um pedido. É preciso separar três coisas: o valor de pagamento registrado (receita bruta antes de reembolsos e custos), a associação entre atraso e nota (experiência de entrega) e qualquer decisão de retenção ou aquisição. Os dados mostram baixa recompra em 25 meses, não a economia de aquisição nem se um programa de fidelidade se pagaria.',
         'Entre os desfechos de entrega medidos, pedidos atrasados recebem notas muito mais baixas: 2,27 estrelas contra 4,29 no prazo. É uma associação observada, não um comparativo com todos os outros fatores do marketplace, e não estabelece que o atraso seja o sinal mais forte possível de insatisfação.',
       ],
       data: [
@@ -414,7 +414,7 @@ export const pt: SiteContent = {
           'O RFM é reportado, mas é fraco. A frequência quase não varia quando 96,9% dos clientes compram uma vez, então o score de frequência é a contagem limitada a cinco, não um quintil. “Champions” significa comprou recentemente, gastou bem e voltou ao menos uma vez — 1.066 clientes, não um grande segmento fiel.',
           '6.535 de 96.476 entregas chegaram depois da data prometida, 6,77%. Pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Depois de uma semana de atraso, cerca de 80% dos avaliadores dão uma ou duas estrelas, contra 9,27% no prazo.',
           'São Paulo atrasa em 4,49% de 40.495 entregas. O Rio de Janeiro atrasa em 12,10% de 12.353; a Bahia em 12,16%; o Ceará em 13,76%. O pedido entregue médio chega 11,88 dias antes, então a promessa é conservadora em quase todo lugar.',
-          'O tempo de despacho dos vendedores não explica a diferença sozinho. Eles despacham em cerca de três dias nos corredores com volume. Um vendedor do Rio entregando dentro do Rio atrasa 4,76% das vezes, próximo dos 4,66% de São Paulo, e 53 dos 65 vendedores que enviam para os dois estados vão pior para o Rio. Isso torna o tempo de despacho ou a qualidade do vendedor uma explicação improvável como causa única, mas não descarta variação dos vendedores ao longo do tempo nem outros efeitos de vendedor.',
+          'O tempo de despacho dos vendedores não explica a diferença sozinho. Eles despacham em cerca de três dias nos corredores com volume. Um vendedor do Rio entregando dentro do Rio atrasa 4,76% das vezes, próximo dos 4,66% de São Paulo, e entre os vendedores com ao menos 30 entregas em cada estado, 53 dos 65 que enviam para os dois estados vão pior para o Rio. Isso torna o tempo de despacho ou a qualidade do vendedor uma explicação improvável como causa única, mas não descarta variação dos vendedores ao longo do tempo nem outros efeitos de vendedor.',
           'Agregado nos 25 meses, o corredor é onde o problema se concentra, e o Projeto 04 mostra que a maior parte cai no 4º tri de 2017 e no 1º de 2018. São Paulo → Rio carrega 8.129 das 12.353 entregas do Rio e atrasa 14,17%. Todo corredor interno com pelo menos 250 entregas fica em 4,8% ou menos. A mediana na travessia é 12,8 dias e o nonagésimo percentil é 31,0, então o problema está na cauda. É uma associação observada: o corredor indica onde investigar a transportadora e a transferência, não prova que a rota cause o atraso.',
           'São Paulo → Rio também tem a promessa mais curta: 27,0 dias, contra 30,3 no corredor mais distante São Paulo → Rio Grande do Sul, cuja mediana é 13,9 dias e o p90 é 27,1. Três dias a mais na promessa registrariam 11,60% em vez de 14,17%; sete a mais registrariam 8,37%.',
           'O valor dos itens por categoria soma R$ 13,59 mi contra R$ 16,0 mi de pagamentos porque conta apenas o preço do item. A diferença é frete, não erro. As dez maiores entre 74 categorias respondem por 62,4% do valor dos itens.',
@@ -463,6 +463,7 @@ export const pt: SiteContent = {
         'Os números de corredor cobrem 96.411 das 96.476 entregas. Os 65 pedidos cujos itens vieram de vendedores em mais de um estado não têm corredor único.',
         'Onde falta data de entrega, 2.965 pedidos são excluídos das estatísticas de entrega em vez de imputados, e mantidos em grupos separados quando o tema é a experiência do cliente.',
         'Este estudo é exploratório: o repositório não mostra hipótese fixada antes da análise. A descoberta do corredor veio de investigar a diferença entre estados (decisão 0006), e sua concentração em dois trimestres apareceu depois (decisão 0009). Toda descoberta é uma associação, não uma causa.',
+        'Contexto externo: a literatura empírica de marketplaces relaciona desempenho logístico a avaliações — ex.: Akturk, Ketzenberg e Yıldırım (2022, https://doi.org/10.1002/joom.1204) — apenas como pano de fundo; não valida nem explica as estimativas da Olist.',
       ],
       reproduction: {
         intro:
@@ -566,7 +567,7 @@ export const pt: SiteContent = {
         'A resposta é sim, fracamente. O ranking é melhor que uma baseline por estado do cliente e pior que uma fila pronta para produção. A parte interessante não é a AUC; é a regra de seleção que fazia uma versão anterior parecer melhor do que era.',
       ],
       why: [
-        'Um modelo que funciona no checkout pode agir antes de o pacote se mover. Ele poderia priorizar a entrega à transportadora, avisar o cliente ou reservar capacidade de atendimento. O valor depende inteiramente de o ranking ser preciso o bastante em uma capacidade que a operação consegue atender — e de o score ser estável entre períodos.',
+        'Um score de checkout só gera valor operacional quando quatro elementos são nomeados antes: quem faz a triagem (ex.: mesa de operações ou fila de suporte ao vendedor), a capacidade diária que a equipe consegue atender, a ação concreta sobre o pedido sinalizado (escalonamento de transportadora, aviso proativo ou ajuste de prazo) e o custo de agir contra o de perder um atraso. AP, calibração e curvas top-k medem ranking e ajuste de probabilidade; sozinhas não respondem se a ação compensa.',
         'A resposta honesta muda a decisão. Um lift de 1,97× no topo de 10% não justifica uma fila de produção sem modelo de custo e piloto prospectivo. O projeto é útil porque diz isso antes de alguém construir a fila.',
       ],
       data: [
@@ -642,6 +643,7 @@ export const pt: SiteContent = {
         'A importância dos atributos é associacional. Embaralhar promise_days quebra sua correlação com a dificuldade do corredor, então a queda não é o efeito causal de mudar a promessa.',
         'Não há modelo de custo. O conjunto não tem custo de intervenção, valor de reembolso ou margem. A abordagem por capacidade evita inventar um; uma implantação real compararia o custo de revisar um pedido com o custo de um atraso.',
         'O estudo é exploratório e não foi pré-especificado. A divisão e a regra de treino foram revisadas após uma primeira execução, cujo lift de 2,35× vinha de uma amostra de treino selecionada pela velocidade de entrega (decisão 0007); o desenho final foi moldado nestes dados.',
+        'Contexto metodológico: a avaliação temporal e as métricas sensíveis a desbalanceamento seguem referências consolidadas — Hewamalage, Bergmeir e Bandara (2023, https://doi.org/10.1007/s10618-022-00894-5) sobre armadilhas em avaliação temporal e Davis e Goadrich (2006, https://doi.org/10.1145/1143844.1143874) sobre curvas precisão–recall versus ROC — citadas como enquadramento, não como validação deste modelo.',
       ],
       reproduction: {
         intro:
@@ -775,7 +777,7 @@ export const pt: SiteContent = {
           {
             title: 'Codificar uma amostra à mão antes do uso operacional',
             body:
-              'Os seis tópicos são um resumo derivado com rótulos subjetivos. Algumas centenas de reclamações codificadas à mão estabeleceriam se as fronteiras entre “demora”, “problema de entrega” e “não recebido” são estáveis o bastante para triagem.',
+              'Os seis tópicos são um resumo derivado com rótulos subjetivos. Antes do uso operacional, rode uma auditoria humana formal: sorteie uma amostra estratificada entre tópicos e desfechos, escreva um livro de códigos explícito separando “demora”, “problema de entrega” e “não recebido”, use ao menos dois codificadores às cegas e reporte a concordância entre anotadores.',
           },
           {
             title: 'Manter a fila de produto financiada',
@@ -786,7 +788,7 @@ export const pt: SiteContent = {
       },
       limitations: [
         'Nenhuma afirmação causal. Um tópico ser mais comum entre reclamações de atrasados é uma associação entre um desfecho de entrega e o assunto da reclamação. O corpus selecionado torna até a associação descritiva de quem reclama.',
-        'Nenhuma afirmação sobre todos os clientes. 57,6% dos pedidos atrasados têm comentário contra 39,1% dos no prazo. Quem escreve não é uma amostra aleatória, e nada aqui estima a mistura de reclamações da maioria silenciosa.',
+        'Nenhuma afirmação sobre todos os clientes. Comentários escritos são um subconjunto fortemente selecionado: 57,57% dos pedidos atrasados e 39,07% dos pontuais têm um, e os comentários de nota baixa são ainda mais selecionados pelo desfecho e por quem escolheu escrever. Nada aqui estima a mistura de reclamações da maioria silenciosa.',
         'Nenhuma afirmação sobre experiência positiva. Só avaliações de 1–2 estrelas são modeladas. A análise diz do que reclamaram os insatisfeitos, não o que os satisfeitos valorizaram.',
         'Tópicos são uma simplificação: seis tópicos, atribuição dura, saco de palavras, rótulos subjetivos e categorias sobrepostas. A checagem de estabilidade mostra que a partição exata não é estável, embora o agrupamento amplo seja.',
         'Uma reclamação sobre um pedido atrasado, danificado e incompleto é forçada em um tópico. 22,7% têm o maior peso abaixo de 0,5, e a entropia normalizada média é 0,522.',
@@ -795,6 +797,7 @@ export const pt: SiteContent = {
         'O rótulo é a promessa, não o scan da transportadora. is_late significa que a data de entrega é posterior à data prometida. Não há transportadora, rota ou armazém, então “problema de entrega” não pode ser atribuído a um responsável.',
         'A auditoria manual é a leitura de um analista sobre 30 reclamações. Ela sustenta a leitura ampla do corpus, não a atribuição exata de uma reclamação individual.',
         'O estudo é em grande parte exploratório. A decisão 0008 fixa as regras do corpus e junta o rótulo de entrega depois do ajuste dos tópicos, mas seis tópicos foi a escolha inicial, não um ótimo definido antes, e afirmações foram corrigidas em commits posteriores. Os p-valores ajustados cobrem apenas os seis tópicos.',
+        'Contexto metodológico: Hoyle et al. (2021, https://proceedings.neurips.cc/paper_files/paper/2021/hash/0f83556a305d789b1d71815e8ea4f4b0-Abstract.html) documentam por que métricas automáticas de coerência não garantem avaliação alinhada ao julgamento humano, e Li e Hitt (2008, https://doi.org/10.1287/isre.1070.0154) analisam efeitos de seleção em avaliações online. Citados como pano de fundo, não como validação deste corpus.',
       ],
       reproduction: {
         intro:
@@ -883,7 +886,7 @@ export const pt: SiteContent = {
         intro: ['Duas comparações, cada uma removendo uma explicação.'],
         steps: [
           'Dentro do vendedor. Para cada vendedor de São Paulo com ao menos 10 pedidos entregues em cada estado, calcula-se a taxa de atraso no Rio menos a própria taxa em São Paulo. A média das diferenças conta um vendedor uma vez.',
-          'O intervalo é um bootstrap percentil que reamostra vendedores, 2.000 sorteios, porque pedidos do mesmo vendedor não são independentes.',
+          'O intervalo é um bootstrap percentil com reamostragem no nível do vendedor (2.000 sorteios), porque pedidos do mesmo vendedor não são independentes. Os vendedores são qualificados separadamente dentro e fora da janela; quem não tem ao menos 10 entregas em cada estado em um recorte sai daquele recorte.',
           'Dentro do período. Repete-se a diferença dentro do vendedor para pedidos comprados entre o 4º tri de 2017 e o 1º de 2018 e para o restante, e compara-se cada destino consigo mesmo nos dois períodos.',
           'A janela foi escolhida depois de ler a série trimestral, então a divisão é descritiva e está marcada assim em todo o texto.',
         ],
@@ -920,11 +923,11 @@ export const pt: SiteContent = {
       },
       limitations: [
         'A janela do episódio foi escolhida depois de ver os dados, então a divisão dentro e fora dela é descritiva, não um teste de hipótese definida antes.',
-        'Só pedidos de um único vendedor entram, e cada vendedor precisa de ao menos 10 pedidos entregues em cada estado. 69 vendedores qualificam dentro da janela e 108 fora, entre 182 no total; os conjuntos diferem, portanto não é um painel pareado fixo de vendedores.',
+        'Só pedidos de um único vendedor entram, e cada vendedor precisa de ao menos 10 pedidos entregues em cada estado. 69 vendedores qualificam dentro da janela e 108 fora, entre 182 no total; vendedores que não aparecem nos dois recortes ficam de fora da comparação entre períodos, portanto não é um painel pareado de um conjunto fixo de vendedores.',
         'A comparação dentro do vendedor remove diferenças estáveis entre vendedores, mas não mudanças de vendedor×período, mix de produtos, preço, frete ou prazo prometido. Outros destinos também sobem no episódio.',
         'Os dados não trazem transportadora, volume de encomendas nem registro de eventos. Localizam o episódio e não o explicam.',
         'A comparação é de vendedores de São Paulo enviando para o Rio e para São Paulo. Não diz nada sobre outras origens.',
-        'O resultado é uma descrição exploratória de um episódio e corredor, não uma decomposição pura entre rota e período nem evidência de ausência de variação entre vendedores.',
+        'O resultado é uma descrição exploratória de um episódio definido a posteriori e de um corredor, não uma decomposição pura entre rota e período nem evidência de ausência de variação entre vendedores. Atribuir uma causa ou evento externo a esses dois trimestres exige uma fonte independente e um desenho de pesquisa separado.',
       ],
       reproduction: {
         intro:
@@ -998,10 +1001,10 @@ export const pt: SiteContent = {
         'É também o primeiro estudo deste site que testa uma previsão publicada, em vez de resultados de clientes. A resposta pode muito bem ser nenhuma diferença, e esta página foi escrita para que essa resposta conte.',
       ],
       data: [
-        'Alvo: IPCA do ano-calendário, composto a partir da série mensal (Banco Central, SGS 433), de 2002 a 2025. São 24 alvos.',
-        'Previsão: a mediana do Focus para o IPCA de cada ano-alvo, em quatro origens por ano: a primeira data de pesquisa em ou após 15 de janeiro, abril, julho e outubro. Uma previsão por alvo e origem.',
-        'Referências: o IPCA dos últimos 12 meses publicado antes da origem e o IPCA do ano-calendário anterior. Um valor conta como publicado na data de divulgação do IBGE.',
-        'O resultado principal começa em 2002. O painel da pesquisa era novo antes disso, e o início em 2002 vem de uma nota exploratória anterior; o relatório declara isso em vez de apresentá-lo como fixado de antemão.',
+        'Alvo: IPCA do ano-calendário, composto a partir da série mensal (Banco Central, SGS 433), de 2002 a 2025. São 24 alvos anuais — a unidade efetiva de informação. Pesquisas vizinhas para o mesmo ano são quase duplicatas e inflariam a amostra sem acrescentar alvos independentes.',
+        'Previsão: a mediana da pesquisa Focus, compilada pelo Banco Central, para o IPCA de cada ano-alvo, em quatro origens trimestrais fixas: a primeira data de pesquisa em ou após 15 de janeiro, abril, julho e outubro. Uma data por trimestre captura a evolução do conjunto de informações ao longo do ano (12, 9, 6 e 3 meses restantes).',
+        'Referências: duas regras sem pesquisa que usam apenas divulgações públicas do IBGE anteriores à origem — o último IPCA de 12 meses (captura a inércia recente) e o IPCA do ano-calendário anterior (persistência simples). Com quatro origens, formam a família de 8 testes (4 × 2) fixada de antemão.',
+        'O resultado principal começa em 2002. O painel da pesquisa era novo antes disso, e o início em 2002 vem de uma nota exploratória anterior; o relatório declara isso em vez de apresentá-lo como fixado de antemão. Como contexto institucional e de previsão sobre a pesquisa Focus (não como prova do nosso resultado), ver Gaglianone et al. (2017, https://www.bcb.gov.br/pec/wps/ingl/wps436.pdf).',
       ],
       method: {
         intro: [
@@ -1009,7 +1012,7 @@ export const pt: SiteContent = {
         ],
         steps: [
           'Métricas por origem: RMSE, MAE, RMSE relativo (Focus dividido pela referência) e erro médio (previsto menos realizado).',
-          'Teste: Diebold-Mariano sobre as diferenças de erro quadrático, com a correção de Harvey-Leybourne-Newbold para amostra pequena. Um teste por origem e referência: oito no total.',
+          'Teste: Diebold-Mariano (1995, https://users.ssc.wisc.edu/~behansen/718/DieboldMariano1995.pdf) sobre as diferenças de erro quadrático d_t = e_Focus² − e_bench², com a correção para amostra pequena de Harvey-Leybourne-Newbold (1997, https://doi.org/10.1016/S0169-2070(96)00719-4). O teste supõe diferencial de perda estacionário. Embora os alvos anuais não se sobreponham (h = 1), choques persistentes podem gerar autocorrelação; por isso a variância usa estimador HAC de Bartlett com floor(n^(1/3)) = 2 defasagens em n = 24. Um teste por origem e referência: oito no total.',
           'Regra de decisão: o Focus é melhor somente se seu RMSE relativo for menor que 1 e o teste corrigido por Holm (família de oito, nível 0,05) rejeitar. Caso contrário, o relatório diz sem evidência de diferença. Diz que o Focus é pior somente se essa for a direção significativa.',
           'Sensibilidades fixadas de antemão: sem 2015 e 2021, os dois grandes choques inflacionários; 2000 a 2025; baseCalculo = 1; e datas de divulgação aproximadas em todos os anos.',
         ],
@@ -1020,7 +1023,7 @@ export const pt: SiteContent = {
           'Nenhum dos oito testes rejeita depois da correção de Holm. O mais forte é outubro contra o ano anterior: p bruto de 0,010 e 0,083 corrigido. Pela regra fixada de antemão, o veredito principal é sem evidência de diferença.',
         ],
         bullets: [
-          'O limite é a amostra, não o efeito. Com 24 alvos os testes têm pouco poder, então um ganho relativo grande ainda pode não rejeitar.',
+          'A amostra efetiva tem 24 alvos anuais, com possível dependência serial entre ciclos inflacionários. Isso produz baixo poder estatístico, por isso a magnitude do efeito e a incerteza importam mais que o p-valor isolado: um ganho pontual grande (RMSE relativo de 0,48 a 0,96) ainda pode não se separar do acaso.',
           'Sem 2015 e 2021, os dois grandes choques inflacionários, um dos oito testes passa da linha: outubro contra o ano anterior, Holm 0,049. Está reportado como sensibilidade. Foi definido pela regra, não depois, mas é um teste entre 32 no resultado principal e nas três sensibilidades.',
           'Na origem de janeiro as duas referências são o mesmo número por construção: o último IPCA de 12 meses publicado é o de dezembro, que é o ano-calendário anterior. As duas linhas de janeiro são, portanto, idênticas.',
           'O Focus tem viés para baixo em todas as origens no resultado principal: o erro médio fica entre cerca de -0,5 e -0,9 ponto percentual. É um fato descritivo, não um teste, e poucos anos o puxam: 2002, 2015 e 2021 são subprevisões grandes.',
@@ -1049,7 +1052,7 @@ export const pt: SiteContent = {
         ],
       },
       limitations: [
-        'Baixo poder. São 24 alvos anuais e quatro origens, portanto oito testes com correção de Holm. Um resultado de nenhuma diferença é um desfecho provável e legítimo, e será publicado como tal.',
+        'Baixo poder e dependência serial. São 24 alvos anuais e quatro origens, formando oito testes com correção de Holm. Choques inflacionários persistentes podem correlacionar anos consecutivos, então a variância HAC (2 defasagens) é cautela conservadora, não cura para uma série curta. Um resultado de nenhuma diferença é provável e legítimo, e é publicado como tal.',
         'O início em 2002 é herdado de uma nota exploratória, não de uma hipótese fixada de antemão. O resultado principal diz isso, e 2000 a 2025 é reportado como sensibilidade.',
         'O resultado principal usa baseCalculo = 0. O serviço não documenta o que este campo significa, então essa escolha não está verificada. baseCalculo = 1 é reportado ao lado.',
         'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação. A quarta sensibilidade pré-especificada, que aproxima datas de divulgação em todos os anos, ainda não foi implementada, então essa aproximação não tem placar separado.',
@@ -1128,9 +1131,9 @@ export const pt: SiteContent = {
         'A resposta pode muito bem ser nenhuma diferença, e esta página foi escrita para que essa resposta valha. É o segundo estudo aqui sobre dados econômicos brasileiros e o primeiro sobre demonstrações de empresas.',
       ],
       data: [
-        'Fonte: as demonstrações financeiras anuais (DFP) e o cadastro de companhias que a CVM publica como dados abertos (ODbL). Os arquivos são baixados sob demanda e não são versionados neste repositório.',
+        'Fonte: as demonstrações financeiras anuais (DFP) e o cadastro de companhias que a CVM publica como dados abertos (ODbL, https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp). Os arquivos são baixados sob demanda e não são versionados neste repositório.',
         'População: empresas não financeiras com demonstração consolidada nos exercícios de 2020 e 2025. Bancos, seguradoras, corretoras e outros intermediários financeiros ficam de fora, assim como toda holding, pelo setor do cadastro.',
-        'Medidas: o EBIT é a conta 3.05 e as despesas financeiras são a conta 3.06.02. Um ano-empresa sem despesa financeira líquida não tem cobertura e fica fora daquele ano. Só a versão mais alta de uma demonstração reapresentada é usada.',
+        'Medidas: o EBIT é a conta DFP 3.05 (resultado antes do resultado financeiro e dos tributos) e as despesas financeiras são o negativo da conta 3.06.02. A conta 3.06.02 é mais ampla que juros puros — pode incluir câmbio, derivativos, tarifas e atualizações monetárias —, então esta razão é uma aproximação contábil, não cobertura pura do serviço da dívida. Como contexto da métrica em outra população (empresas não financeiras dos EUA, não como evidência para o Brasil), ver Federal Reserve (2020, https://www.federalreserve.gov/econres/notes/feds-notes/interest-coverage-ratios-assessing-vulnerabilities-in-nonfinancial-corporate-credit-20201203.html). Só a versão mais alta de uma demonstração reapresentada é usada.',
         'Atrito: 373 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 138 de 373 saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. É um limite de sobrevivência.',
       ],
       method: {
@@ -1174,16 +1177,16 @@ export const pt: SiteContent = {
           },
           {
             title: 'De qualquer forma',
-            body: 'Dois anos por empresa não são um ciclo de juros. O resultado descreve este painel e estes dois anos, e só.',
+            body: 'Dois pontos extremos (2020 e 2025) formam uma comparação descritiva, não identificação causal de um efeito do ciclo da Selic. Identificar esse efeito exigiria um painel empresa-ano, uma medida comparável de custo financeiro e exposição pré-ciclo, além de tratar exclusões setoriais e atrito anual.',
           },
         ],
       },
       limitations: [
         'Sobrevivência. 138 de 373 empresas não financeiras com demonstração saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel. Se a ausência variar com a alavancagem, o painel sobrevivente pode ser enviesado em qualquer direção; as contagens de atrito mostram o tamanho e não conseguem repará-lo.',
-        'O exercício de 2020 é, ele próprio, um ano de choque. A variação da cobertura desde 2020 pode ser recuperação de 2020, e não efeito dos juros. O ano final 2023 e a estratificação pela cobertura inicial existem por isso, e nenhum dos dois remove o problema.',
+        'Comparação descritiva entre dois extremos, não desenho causal de ciclo de juros. O exercício de 2020 é um ano de choque, então a variação até 2025 mistura recuperação de 2020 com outros fatores. A identificação causal de um efeito do ciclo da Selic exigiria painel empresa-ano, medida comparável de custo de financiamento e exposição pré-ciclo, além de tratar exclusões setoriais e atrito anual.',
         'Não é causal. A alavancagem se correlaciona com o setor e o tipo de ativo, e uma empresa com cobertura baixa em 2020 tem mais espaço para se mover.',
         'A exclusão de setores foi feita à mão a partir do cadastro. Usa o setor atual, não o da época, e cobre também todo setor que começa com Emp. Adm. Part. Empresas sem setor no cadastro não estão no painel.',
-        'A cobertura é uma razão grosseira. É muito assimétrica, pode ser negativa e depende de como a empresa classifica suas despesas financeiras.',
+        'A cobertura é uma aproximação contábil grosseira. A conta DFP 3.06.02 capta despesas financeiras totais em vez de apenas juros, é muito assimétrica, pode ser negativa e depende das escolhas de classificação.',
         'Duas observações por empresa, não uma trajetória. Os anos 2020 e 2025 foram escolhidos por mim antes de os números serem calculados, não pelos dados.',
         'Os grupos têm 78 e 79 empresas. As 78 empresas do tercil do meio são apresentadas, mas não entram no teste.',
       ],
@@ -1231,7 +1234,7 @@ export const pt: SiteContent = {
     title: 'Anderson Tavares',
     intro: [
       'Estudante de ciência de dados, com foco em engenharia de dados. Trabalho com SQL como primeira língua, modelo dados com dbt e escrevo a análise de modo que alguém que não escreve SQL consiga acompanhar o argumento e reconferir os números.',
-      'A maior parte do meu trabalho é com dados de marketplace e de operações, onde a parte difícil é decidir o que um número significa. Os quatro estudos aqui são um conjunto de dados e quatro perguntas diferentes: medição, previsão, texto e um teste da primeira resposta.',
+      'Este portfólio publica seis estudos em duas coleções: quatro sobre um conjunto de dados do marketplace Olist (medição, previsão, texto de reclamações e checagem de um episódio definido a posteriori) e dois testes pré-especificados em dados públicos brasileiros (Banco Central, IBGE e CVM).',
     ],
     lookingFor: 'Em busca de vagas júnior em infraestrutura, cloud e DevOps.',
     toolsHeading: 'Com o que eu trabalho',
