@@ -342,6 +342,7 @@ def task_pipeline() -> None:
     task_train()
     task_topics()
     task_route()
+    task_web_export()
     task_test()
 
 

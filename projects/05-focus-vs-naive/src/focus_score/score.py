@@ -2,13 +2,17 @@
 
 Input contract (one row per target year, origin and `base_calculo`):
 
-    target_year     int    calendar year being forecast
-    origin          str    "jan" | "apr" | "jul" | "oct"
-    focus_forecast  float  Focus median for the year, percent
-    bench_last12m   float  last published 12-month IPCA before the origin
-    bench_prev_year float  previous calendar year's IPCA
-    realised        float  calendar-year IPCA compounded from SGS 433
-    base_calculo    int    0 (headline) or 1 (sensitivity)
+    target_year            int    calendar year being forecast
+    origin                 str    "jan" | "apr" | "jul" | "oct"
+    focus_forecast         float  Focus median for the year, percent
+    bench_last12m          float  last published 12-month IPCA before the origin
+    bench_prev_year        float  previous calendar year's IPCA
+    bench_last12m_approx   float  optional; last12m using 10th-of-next-month release dates
+    bench_prev_year_approx float  optional; prev_year using 10th-of-next-month release dates
+    realised               float  calendar-year IPCA compounded from SGS 433
+    base_calculo           int    0 (headline) or 1 (sensitivity); not documented in
+                                  the BCB OData metadata (inferred as 30-day vs
+                                  5-business-day windows, unverified)
 
 Errors are `forecast - realised`, in percentage points (docs/metrics.md).
 """
@@ -21,6 +25,7 @@ from scipy import stats
 
 ORIGINS = ("jan", "apr", "jul", "oct")
 BENCHMARKS = ("bench_last12m", "bench_prev_year")
+APPROX_BENCHMARKS = ("bench_last12m_approx", "bench_prev_year_approx")
 ALPHA = 0.05
 HEADLINE_YEARS = range(2002, 2026)
 
@@ -88,8 +93,14 @@ def verdict(rel_rmse: float, adj_p: float, alpha: float = ALPHA) -> str:
     return "no evidence of a difference"
 
 
-def scorecard(df: pd.DataFrame, base_calculo: int = 0, years=HEADLINE_YEARS, drop_years=()) -> dict:
-    """Score one configuration: 4 origins x 2 benchmarks, Holm across the 8 tests."""
+def scorecard(
+    df: pd.DataFrame,
+    base_calculo: int = 0,
+    years=HEADLINE_YEARS,
+    drop_years=(),
+    benchmarks: tuple[str, ...] = BENCHMARKS,
+) -> dict:
+    """Score one configuration: 4 origins x len(benchmarks), Holm across the tests."""
     keep = set(years) - set(drop_years)
     sub = df[(df["base_calculo"] == base_calculo) & df["target_year"].isin(keep)]
     cells = []
@@ -98,7 +109,7 @@ def scorecard(df: pd.DataFrame, base_calculo: int = 0, years=HEADLINE_YEARS, dro
         if o.empty:
             continue
         ef = errors(o, "focus_forecast").to_numpy()
-        for bench in BENCHMARKS:
+        for bench in benchmarks:
             eb = errors(o, bench).to_numpy()
             mf, mb = metrics(ef), metrics(eb)
             cells.append(
@@ -121,8 +132,11 @@ def scorecard(df: pd.DataFrame, base_calculo: int = 0, years=HEADLINE_YEARS, dro
 
 def sensitivities(df: pd.DataFrame) -> dict[str, dict]:
     """The sensitivities fixed in decision 0010 that need only this input."""
-    return {
+    result = {
         "without_2015_2021": scorecard(df, drop_years=(2015, 2021)),
         "years_2000_2025": scorecard(df, years=range(2000, 2026)),
         "base_calculo_1": scorecard(df, base_calculo=1),
     }
+    if all(col in df.columns for col in APPROX_BENCHMARKS):
+        result["approx_release_dates"] = scorecard(df, benchmarks=APPROX_BENCHMARKS)
+    return result
