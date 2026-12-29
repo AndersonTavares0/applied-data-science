@@ -75,7 +75,7 @@ export const pt: SiteContent = {
         'Os CSVs brutos são baixados de uma revisão fixada e carregados como texto. Conversões, renomeações e tratamento de células vazias acontecem só no staging do dbt.',
         'Cada mart tem descrição e chaves testadas. O dbt build roda 91 testes de dados, incluindo retenção no mês zero e concordância entre o flag de atraso e os dias de atraso.',
         'O Python lê os marts testados para o modelo e para a análise de reclamações. O site consome exportações JSON versionadas, então o frontend nunca consulta um banco.',
-        'Um único task runner reconstrói o pipeline. 154 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas e a análise de texto sem rede nem banco.',
+        'Um único task runner reconstrói o pipeline. 167 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas, a análise de texto e a verificação de backup/restore sem rede nem banco.',
       ],
       note:
         'O conjunto tem cerca de 126 MB e não é versionado. O código é MIT; os dados são CC BY-NC-SA 4.0 e permanecem com a Olist.',
@@ -343,13 +343,13 @@ export const pt: SiteContent = {
       { value: '99.441', label: 'pedidos analisados' },
       { value: 'PostgreSQL + dbt', label: 'pipeline testado' },
       { value: '91', label: 'testes de dados no dbt' },
-      { value: '154', label: 'testes em Python' },
+      { value: '167', label: 'testes em Python' },
       { value: 'EN / PT', label: 'todas as páginas traduzidas' },
     ],
     closing: {
       heading: 'Medir é a parte fácil. Decidir o que o número significa é o trabalho.',
       body:
-        'Se você está contratando para engenharia de dados ou análise de dados, o pipeline, os testes e as ressalvas são a parte que eu mais gostaria de discutir.',
+        'Se você está contratando para vagas júnior em infraestrutura, cloud, DevOps ou engenharia de dados, os pipelines, as checagens de CI, o drill de backup e as ressalvas são a parte que eu mais gostaria de discutir.',
       cta: 'Sobre e contato',
     },
   },
@@ -1230,10 +1230,10 @@ export const pt: SiteContent = {
   about: {
     metaTitle: 'Sobre — Anderson Tavares',
     metaDescription:
-      'Estudante de ciência de dados, com foco em engenharia de dados. SQL, dbt e Python, pipelines reproduzíveis com modelos testados e análises escritas que declaram suas limitações.',
+      'Estudante de ciência de dados com foco em vagas júnior de infraestrutura, cloud e DevOps. PostgreSQL, Docker, dbt, Python e CI no GitHub Actions, com pipelines reproduzíveis e limitações explícitas.',
     title: 'Anderson Tavares',
     intro: [
-      'Estudante de ciência de dados, com foco em engenharia de dados. Trabalho com SQL como primeira língua, modelo dados com dbt e escrevo a análise de modo que alguém que não escreve SQL consiga acompanhar o argumento e reconferir os números.',
+      'Estudante de ciência de dados com foco em infraestrutura, cloud, DevOps e pipelines de dados reproduzíveis. Trabalho com PostgreSQL, Docker, dbt, Python e GitHub Actions para que cada tabela, modelo e gráfico possa ser reconstruído, testado e verificado do zero.',
       'Este portfólio publica seis estudos em duas coleções: quatro sobre um conjunto de dados do marketplace Olist (medição, previsão, texto de reclamações e checagem de um episódio definido a posteriori) e dois testes pré-especificados em dados públicos brasileiros (Banco Central, IBGE e CVM).',
     ],
     lookingFor: 'Em busca de vagas júnior em infraestrutura, cloud e DevOps.',
