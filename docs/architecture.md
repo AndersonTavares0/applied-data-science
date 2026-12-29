@@ -8,9 +8,9 @@ applied-data-science/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/           what a useful report looks like
 │   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/                CI and publishing
+│   └── workflows/                ci.yml, publish.yml, refresh-focus.yml, refresh-cvm.yml
 ├── data/                         raw CSVs — git-ignored, with a README explaining the source
-├── docs/                         governance, metrics, dictionary, decisions, contributing
+├── docs/                         governance, metrics, dictionary, decisions, contributing, runbooks/, ci-fixture.md
 ├── projects/
 │   ├── 01-retail-analytics/      Olist warehouse, dbt models and data layer
 │   ├── 02-late-delivery/         checkout-time risk model and temporal evaluation
@@ -89,6 +89,12 @@ anyone who wants to inspect the old build.
       React site (web/src) → web/dist → GitHub Pages
 ```
 
+Three CI and operational verification loops run alongside the main data flow:
+
+1. **Synthetic CI fixture (`tasks.py dbt-ci`).** Every pull request loads a small, hand-written synthetic dataset into a throwaway PostgreSQL 18 container and runs `dbt build` plus `dbt docs generate` without the real CC BY-NC-SA CSVs (see [ci-fixture.md](ci-fixture.md)).
+2. **Backup/restore drill and offline export check.** `tasks.py db-backup-verify` runs `pg_dump`, records its SHA-256 checksum, restores into a throwaway PostgreSQL 18 database, and checks mart row counts against the source. In CI, `web/scripts/export_data.py --check --offline` validates the committed JSON contracts under `web/src/data/` without a database.
+3. **Scheduled public-data refreshes.** `.github/workflows/refresh-focus.yml` and `.github/workflows/refresh-cvm.yml` run weekly on throwaway PostgreSQL 18 containers, reload the ODbL sources, run `dbt build`, and emit JSON telemetry artifacts plus a Focus 14-day freshness SLO check (see [runbooks/refresh-failure.md](runbooks/refresh-failure.md)).
+
 ## Why it is separated this way
 
 **Raw is kept raw.** Every column in `raw` is TEXT. Casting, renaming and
@@ -128,7 +134,9 @@ seen a CSV from Olist.
 | Keys are keys | `unique` + `not_null` on every primary key, `relationships` on foreign keys |
 | Values are valid | `accepted_values` on statuses, payment types and scores |
 | Business rules hold | Singular tests in `dbt_project/tests/` |
-| No silent breakage | CI runs lint, tests, dbt parsing and a synthetic-fixture dbt build on every pull request |
+| No silent breakage | CI (`ci.yml`) runs lint, tests, offline export contract check (`export_data.py --check --offline`), dbt parsing, and a synthetic-fixture dbt build (`tasks.py dbt-ci`, [ci-fixture.md](ci-fixture.md)) on every pull request |
+| Backups actually restore | `tasks.py db-backup-verify` executes a live PostgreSQL 18 `pg_dump`/`pg_restore` drill with SHA-256 checksum and mart row-count verification |
+| Open-data freshness | Weekly `refresh-focus.yml` and `refresh-cvm.yml` runs emit JSON telemetry and enforce a 14-day Focus freshness SLO ([runbooks/refresh-failure.md](runbooks/refresh-failure.md)) |
 
 The organising principle throughout: **make the wrong thing loud.** A test that
 can only fail when something is genuinely broken is worth more than ten that

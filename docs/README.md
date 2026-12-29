@@ -11,12 +11,14 @@ ways and both be confident about.
 | [Data dictionary](data-dictionary.md) | Every table and column, with its grain and its caveats |
 | [Decisions](decisions/README.md) | Why the code looks the way it does — one record per decision |
 | [Visual direction & prototypes](visual-direction-prototypes.md) | The site's Operational Evidence Atlas visual tokens, wireframes, and chart grammar |
+| [CI fixture](ci-fixture.md) | What the synthetic dbt CI fixture covers, what it leaves out, and how to run it locally |
+| [Acknowledgements](acknowledgements.md) | Dataset provenance, licences (CC BY-NC-SA 4.0 and ODbL 1.0), and attribution |
 | [Research audit (2026-12)](research/2026-12-critical-review.md) | Critical review of `docs/research/`, shipped vs open items, and next in-repo priorities |
 | [Refresh failure runbook](runbooks/refresh-failure.md) | How to triage weekly Focus and CVM GitHub Actions refresh failures and freshness SLO breaches |
 
 ## Where to start
 
-- **Reviewing the analysis?** Read the [report](../site/reports/01-retail-analytics/01-business-analytics.qmd), then [Metrics](metrics.md) when a number needs pinning down.
+- **Reviewing the analysis?** Start with the [published React site](https://AndersonTavares0.github.io/applied-data-science/) (source in [`web/`](../web/)), then [Metrics](metrics.md) when a number needs pinning down.
 - **Reviewing the engineering?** Read [Architecture](architecture.md), then [Decisions](decisions/README.md).
 - **Trying to reproduce a figure?** [Run it](../README.md#run-it) has the commands; the [data dictionary](data-dictionary.md) says which table the figure came from.
 - **Wondering why something is done a strange way?** It is probably in [Decisions](decisions/README.md), including the cases where the strange way is the right one.

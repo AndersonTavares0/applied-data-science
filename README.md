@@ -86,6 +86,21 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 - **The corpus is selected, and the report says so first.** Late orders are 6.8% of deliveries but 29.7% of complaints: 57.6% of late orders comment against 39.1% of on-time ones. The comparison is compositional, not a customer survey, and carries no causal claim.
 - **Six topics was the initial choice, not a proven optimum.** Seed 0 ranks k=6 highest on UMass coherence, but the seed-averaged score is highest at k=4. k=4 merges product and return complaints, so six is retained for granularity; seed refits show the exact boundaries are unstable (ARI 0.258), while the parcel/product contrast survives.
 
+### 04 — Is Late Delivery the Route or the Period?
+
+- **Within the same sellers, the gap concentrates in a post hoc episode.** Comparing São Paulo → Rio against within-São Paulo orders from the same sellers, the lateness gap is **+21.4 pp** inside 2017 Q4–2018 Q1 versus **+0.7 pp** outside it.
+- **Not a clean route-versus-period test.** The two-quarter window was chosen after reading the time series (a post hoc episode split). Other destinations also worsened during that period, so the data localise the spike to that crossing and window without isolating the carrier, hand-off, or underlying cause.
+
+### 05 — Does the Focus Survey Beat a Naive Rule?
+
+- **Lower RMSE, no Holm-adjusted rejection.** Across 24 annual IPCA targets (2002–2025), the Focus survey median compiled by the Banco Central posts lower RMSE at every horizon than the naive rules (relative RMSE **0.48 to 0.96**).
+- **No evidence of a difference after correction.** With 0/8 tests rejecting under the Holm adjustment across 24 targets, the study does not reject the null of equal accuracy. Rules and tests were written as an internal pre-specification recorded in git before any result was computed.
+
+### 06 — Did Leverage Predict a Fall in Interest Coverage?
+
+- **No evidence of a difference in the paired panel.** Among **235** paired non-financial listed companies (2020 to 2025), the point estimate is **Δ +0.44** (the opposite direction of a fall), with a 95% confidence interval of **−0.63 to 1.46** (p = **0.106**) that includes zero.
+- **Attrition is reported explicitly.** **138 of 373** companies leave the panel between the two years (126 lack a filing in one of the two years and 12 have filings in both). As in Project 05, the rules and tests were committed as an internal pre-specification recorded in git prior to running the comparison.
+
 ## Why the result is credible
 
 - **Leakage is treated as a design constraint.** Project 02 uses an explicit checkout-time feature allow-list; post-purchase fields are forbidden by contract and test.
@@ -115,6 +130,7 @@ cp .env.example .env
 uv run python tasks.py doctor      # toolchain and environment
 uv run python tasks.py setup       # dependencies, database, dataset
 uv run python tasks.py pipeline    # load -> dbt build -> charts -> train/topics -> tests
+uv run python tasks.py db-backup-verify  # dump, SHA-256, restore into throwaway DB, verify mart row counts
 ```
 
 Build the site:
@@ -164,7 +180,7 @@ web/                            published React site
   scripts/export_data.py        the only database step the site needs
 
 site/                           Quarto archive, retained but not deployed
-docs/                           metrics, decisions, data dictionary, architecture
+docs/                           metrics, decisions, data dictionary, architecture, runbooks/, ci-fixture.md
 data/                           downloaded input, never committed
 tasks.py                        the analysis entry point
 ```
