@@ -11,6 +11,7 @@ ways and both be confident about.
 | [Data dictionary](data-dictionary.md) | Every table and column, with its grain and its caveats |
 | [Decisions](decisions/README.md) | Why the code looks the way it does — one record per decision |
 | [Visual direction & prototypes](visual-direction-prototypes.md) | The site's Operational Evidence Atlas visual tokens, wireframes, and chart grammar |
+| [Research audit (2026-12)](research/2026-12-critical-review.md) | Critical review of `docs/research/`, shipped vs open items, and next in-repo priorities |
 
 ## Where to start
 
