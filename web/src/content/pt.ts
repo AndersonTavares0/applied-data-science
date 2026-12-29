@@ -676,9 +676,9 @@ export const pt: SiteContent = {
         stability: {
           title: 'Estabilidade ao longo do tempo',
           subtitle: 'Precisão média por origem móvel, e AUC mensal na amostra',
-          note: 'model_metrics.json. As origens móveis treinam com rótulos maduros três meses antes e avaliam os três meses seguintes. A AUC mensal é dentro da amostra de abril–agosto. A linha tracejada é a taxa base de 4,42% (0,044 nesta escala).',
+          note: 'model_metrics.json. As origens móveis treinam com rótulos maduros três meses antes e avaliam os três meses seguintes. Cada corte mostra a própria taxa de atraso da janela (3,37%, 8,69% e 12,89%) como terceira barra, em vez de uma única referência do holdout. A AUC mensal é dentro da amostra de abril–agosto.',
           description:
-            'Duas abas. Origem móvel: precisão média por corte para logística e boosting, de cerca de 0,056 a 0,184 conforme a taxa de atraso sobe. Mês de teste: AUC mensal da amostra, de 0,60 em agosto a 0,79 em junho.',
+            'Duas abas. Origem móvel: precisão média por corte para logística e boosting, de cerca de 0,056 a 0,184, lado a lado com a taxa base da própria janela (0,034, 0,087 e 0,129) como terceira barra. Mês de teste: AUC mensal da amostra, de 0,60 em agosto a 0,79 em junho.',
         },
         importance: {
           title: 'O que o modelo está usando',
