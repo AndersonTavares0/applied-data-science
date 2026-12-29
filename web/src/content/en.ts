@@ -676,9 +676,9 @@ export const en: SiteContent = {
         stability: {
           title: 'Stability across time',
           subtitle: 'Rolling-origin average precision by cutoff, and monthly AUC on the holdout',
-          note: 'model_metrics.json. Rolling origins train on labels matured three months earlier and score the next three months. Monthly AUC is within the April–August holdout. The dashed line is the 4.42% base rate (0.044 on this axis).',
+          note: 'model_metrics.json. Rolling origins train on labels matured three months earlier and score the next three months. Each cutoff shows its own window late rate (3.37%, 8.69%, and 12.89%) as the third bar rather than a single holdout reference. Monthly AUC is within the April–August holdout.',
           description:
-            'Two tabs. Rolling origin: average precision by cutoff for logistic and boosting models, from about 0.056 to 0.184 as the late rate rises. Test month: monthly ROC AUC for the holdout, from 0.60 in August to 0.79 in June.',
+            'Two tabs. Rolling origin: average precision by cutoff for logistic and boosting models, from about 0.056 to 0.184, paired with each window’s own base rate (0.034, 0.087, and 0.129) as a third bar. Test month: monthly ROC AUC for the holdout, from 0.60 in August to 0.79 in June.',
         },
         importance: {
           title: 'What the model is using',

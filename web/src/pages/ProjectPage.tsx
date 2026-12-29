@@ -1,12 +1,17 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ListTree } from 'lucide-react'
-import { projectOrder } from '../content'
-import type { ChartCopy, Lang, SectionId, Slug } from '../content/types'
+import { ArrowLeft, ArrowRight, ExternalLink, ListTree } from 'lucide-react'
+import { collectionConfig, projectOrder } from '../content'
+import type { ChartCopy, CollectionSlug, Lang, SectionId, Slug } from '../content/types'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
+import {
+  EvidenceBadge,
+  dataArtifactUrl,
+  studyProvenance,
+} from '../components/ui/EvidenceBadge'
 import { NotFoundPage } from './NotFoundPage'
 
 const order: SectionId[] = [
@@ -19,6 +24,58 @@ const order: SectionId[] = [
   'limitations',
   'reproduction',
 ]
+
+const collectionOrder: CollectionSlug[] = ['olist', 'tested-claims']
+
+const projectLabels: Record<
+  Lang,
+  {
+    backToCollection: Record<CollectionSlug, string>
+    collectionHeading: Record<CollectionSlug, string>
+    questionLabel: string
+    verdictLabel: string
+    caveatLabel: string
+    leadFigure: string
+    provenanceTitle: string
+    decisionsLabel: string
+    dataArtifactLabel: string
+  }
+> = {
+  en: {
+    backToCollection: {
+      olist: 'Back to Olist collection',
+      'tested-claims': 'Back to Tested claims',
+    },
+    collectionHeading: {
+      olist: 'Collection 01 · Olist (01–04)',
+      'tested-claims': 'Collection 02 · Tested Claims (05–06)',
+    },
+    questionLabel: 'Question',
+    verdictLabel: 'Verdict',
+    caveatLabel: 'Main caveat',
+    leadFigure: 'Lead figure',
+    provenanceTitle: 'Provenance',
+    decisionsLabel: 'Decision records',
+    dataArtifactLabel: 'Committed data artifact',
+  },
+  pt: {
+    backToCollection: {
+      olist: 'Voltar para a coleção Olist',
+      'tested-claims': 'Voltar para Afirmações testadas',
+    },
+    collectionHeading: {
+      olist: 'Coleção 01 · Olist (01–04)',
+      'tested-claims': 'Coleção 02 · Afirmações testadas (05–06)',
+    },
+    questionLabel: 'Pergunta',
+    verdictLabel: 'Veredito',
+    caveatLabel: 'Ressalva principal',
+    leadFigure: 'Figura principal',
+    provenanceTitle: 'Proveniência',
+    decisionsLabel: 'Registros de decisão',
+    dataArtifactLabel: 'Artefato de dados versionado',
+  },
+}
 
 function Section({
   id,
@@ -96,29 +153,95 @@ export function ProjectPage() {
 function ProjectView({ slug: key }: { slug: Slug }) {
   const { lang, t, path, project } = useLang()
   const data = t.projects[key]
+  const labels = projectLabels[lang]
+  const provenance = studyProvenance[key]
+  const summary = t.home.projects.find((p) => p.slug === key)
   useSeo(data.metaTitle, data.metaDescription, lang)
+
+  const [activeId, setActiveId] = useState<SectionId>(order[0])
+
+  useEffect(() => {
+    const sections = order
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        if (visible.length > 0) {
+          setActiveId(visible[0].target.id as SectionId)
+        }
+      },
+      { rootMargin: '-96px 0px -65% 0px', threshold: 0 },
+    )
+
+    for (const section of sections) {
+      observer.observe(section)
+    }
+
+    return () => observer.disconnect()
+  }, [key])
 
   const index = projectOrder.indexOf(key)
   const previous = index > 0 ? projectOrder[index - 1] : null
   const next = index < projectOrder.length - 1 ? projectOrder[index + 1] : null
+  const collectionHref =
+    provenance.collection === 'olist'
+      ? path('/collections/olist')
+      : path('/collections/tested-claims')
 
   return (
     <div className="mx-auto max-w-site px-4 pb-10 pt-8 sm:px-6 sm:pt-10 lg:px-8">
       <Link
-        to={path('/#projects')}
+        to={collectionHref}
         className="inline-flex items-center gap-2 text-xs font-semibold text-muted no-underline hover:text-brand"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        {t.nav.backToProjects}
+        {labels.backToCollection[provenance.collection]}
       </Link>
 
       <header className="mt-6 border-b border-rule pb-9">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{data.kicker}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+            {data.kicker}
+          </p>
+          <EvidenceBadge slug={key} lang={lang} />
+        </div>
         <h1 className="mt-4 max-w-[22ch] font-display text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[3rem] lg:text-[3.35rem]">
           {data.title}
         </h1>
         <p className="mt-5 max-w-prose text-lg leading-relaxed text-ink-soft">{data.deck}</p>
         <p className="mt-4 text-xs text-muted">{t.nav.sourceNote}</p>
+
+        {summary ? (
+          <div className="mt-7 rounded-xl border border-rule bg-surface p-5 sm:p-6">
+            <div className="grid gap-5 md:grid-cols-2 md:gap-8">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                  {labels.questionLabel}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{summary.question}</p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                  {labels.verdictLabel}
+                </p>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-ink">
+                  {summary.headline}
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 border-l-2 border-accent pl-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                {labels.caveatLabel}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-soft">{summary.headlineNote}</p>
+            </div>
+          </div>
+        ) : null}
 
         <dl className="mt-8 grid gap-5 border-t border-rule pt-6 sm:grid-cols-3 sm:gap-6">
           {data.heroStats.map((stat) => (
@@ -126,7 +249,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
               <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
                 {stat.label}
               </dt>
-              <dd className="mt-1.5 font-display text-[2rem] font-semibold leading-none tracking-[-0.02em] text-ink">
+              <dd className="mt-1.5 font-display text-[2rem] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
                 {stat.value}
               </dd>
               <p className="mt-2 text-xs leading-relaxed text-muted">{stat.note}</p>
@@ -134,6 +257,16 @@ function ProjectView({ slug: key }: { slug: Slug }) {
           ))}
         </dl>
       </header>
+
+      <section aria-labelledby="lead-figure-heading" className="mt-8 border-b border-rule pb-8">
+        <p
+          id="lead-figure-heading"
+          className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+        >
+          {labels.leadFigure}
+        </p>
+        <ChartGrid slug={key} lang={lang} sourceLabel={t.common.sourceLabel} part={1} />
+      </section>
 
       <details className="mt-7 rounded-lg border border-rule bg-surface px-4 py-3 lg:hidden">
         <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
@@ -144,7 +277,12 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             <a
               key={id}
               href={`#${id}`}
-              className="text-[13px] text-ink-soft no-underline hover:text-brand hover:underline"
+              aria-current={activeId === id ? 'location' : undefined}
+              className={
+                activeId === id
+                  ? 'text-[13px] font-medium text-ink no-underline hover:text-brand hover:underline'
+                  : 'text-[13px] text-ink-soft no-underline hover:text-brand hover:underline'
+              }
             >
               {data.sectionLabels[id]}
             </a>
@@ -161,39 +299,55 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             </p>
             <nav className="mt-3 border-l border-rule">
               <ul className="space-y-1">
-                {order.map((id) => (
-                  <li key={id}>
-                    <a
-                      href={`#${id}`}
-                      className="block border-l-2 border-transparent py-1 pl-3 text-[13px] leading-snug text-muted no-underline transition-colors hover:border-brand hover:text-ink"
-                    >
-                      {data.sectionLabels[id]}
-                    </a>
-                  </li>
-                ))}
+                {order.map((id) => {
+                  const isActive = activeId === id
+                  return (
+                    <li key={id}>
+                      <a
+                        href={`#${id}`}
+                        aria-current={isActive ? 'location' : undefined}
+                        className={
+                          isActive
+                            ? 'block border-l-2 border-brand py-1 pl-3 text-[13px] font-medium leading-snug text-ink no-underline transition-colors'
+                            : 'block border-l-2 border-transparent py-1 pl-3 text-[13px] leading-snug text-muted no-underline transition-colors hover:border-brand hover:text-ink'
+                        }
+                      >
+                        {data.sectionLabels[id]}
+                      </a>
+                    </li>
+                  )
+                })}
               </ul>
             </nav>
 
-            <div className="mt-8 border-t border-rule pt-4">
+            <div className="mt-8 space-y-5 border-t border-rule pt-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
                 {t.nav.projectNav}
               </p>
-              <ul className="mt-2 space-y-1.5">
-                {projectOrder.map((item) => (
-                  <li key={item}>
-                    <Link
-                      to={project(item)}
-                      className={
-                        item === key
-                          ? 'block text-[13px] font-semibold text-ink no-underline'
-                          : 'block text-[13px] text-muted no-underline hover:text-brand hover:underline'
-                      }
-                    >
-                      {t.projects[item].title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {collectionOrder.map((collectionSlug) => (
+                <div key={collectionSlug}>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                    {labels.collectionHeading[collectionSlug]}
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {collectionConfig[collectionSlug].studies.map((item) => (
+                      <li key={item}>
+                        <Link
+                          to={project(item)}
+                          aria-current={item === key ? 'page' : undefined}
+                          className={
+                            item === key
+                              ? 'block text-[13px] font-semibold text-ink no-underline'
+                              : 'block text-[13px] text-muted no-underline hover:text-brand hover:underline'
+                          }
+                        >
+                          {t.projects[item].title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
         </aside>
@@ -226,7 +380,6 @@ function ProjectView({ slug: key }: { slug: Slug }) {
 
           <Section id="findings" title={data.sectionLabels.findings}>
             <Paragraphs items={data.findings.intro} />
-            <ChartGrid slug={key} lang={lang} sourceLabel={t.common.sourceLabel} part={1} />
             <div className="prose-editorial">
               <ul>
                 {data.findings.bullets.map((bullet) => (
@@ -277,13 +430,60 @@ function ProjectView({ slug: key }: { slug: Slug }) {
               <code>{data.reproduction.commands.join('\n')}</code>
             </pre>
             <p className="mt-3 text-xs leading-relaxed text-muted">{data.reproduction.note}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button asChild variant="secondary" size="sm">
-                <a href="https://github.com/AndersonTavares0/applied-data-science">
-                  {t.common.openSource}
-                </a>
-              </Button>
-              <Badge variant="muted">{t.footer.licence}</Badge>
+
+            <div className="mt-6 rounded-xl border border-rule bg-surface p-5 sm:p-6">
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                {labels.provenanceTitle}
+              </p>
+              <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                    {labels.decisionsLabel}
+                  </dt>
+                  <dd className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1.5">
+                    {provenance.decisions.map((decision) => (
+                      <a
+                        key={decision.id}
+                        href={decision.path}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-xs text-ink no-underline hover:text-brand hover:underline"
+                      >
+                        {decision.label}
+                        <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />
+                      </a>
+                    ))}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                    {labels.dataArtifactLabel}
+                  </dt>
+                  <dd className="mt-1.5">
+                    <a
+                      href={dataArtifactUrl(key)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-xs text-ink no-underline hover:text-brand hover:underline"
+                    >
+                      {provenance.dataFile}
+                      <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-rule pt-4">
+                <Button asChild variant="secondary" size="sm">
+                  <a
+                    href="https://github.com/AndersonTavares0/applied-data-science"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t.common.openSource}
+                  </a>
+                </Button>
+                <Badge variant="muted">{t.footer.licence}</Badge>
+              </div>
             </div>
           </Section>
 

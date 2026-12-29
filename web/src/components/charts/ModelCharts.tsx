@@ -239,6 +239,7 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
     boosting:
       p02.rolling_origin.boosting.find((item) => item.cutoff === row.cutoff)?.average_precision ??
       0,
+    baseRate: row.late_rate,
     logisticLabel: formatNumber(row.average_precision, lang, 3),
     boostingLabel: formatNumber(
       p02.rolling_origin.boosting.find((item) => item.cutoff === row.cutoff)?.average_precision ??
@@ -246,8 +247,10 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
       lang,
       3,
     ),
+    baseRateLabel: formatNumber(row.late_rate, lang, 3),
     late: row.late_rate * 100,
   }))
+  const baseRateLabel = lang === 'pt' ? 'Taxa base da janela' : 'Window base rate'
   const monthly = p02.selected_model.monthly.map((row) => ({
     month: formatMonthLong(row.month, lang),
     auc: row.roc_auc,
@@ -276,6 +279,10 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
                   <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.accentMark }} />
                   {ui.boosting}
                 </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.nonDelivery }} />
+                  {baseRateLabel}
+                </span>
               </div>
               <div className="h-[300px] w-full sm:h-[330px]">
                 <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
@@ -303,19 +310,21 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
                       labelStyle={tooltipLabelStyle}
                       formatter={(value, name) => [
                         formatNumber(Number(value), lang, 3),
-                        name === 'logistic' ? ui.logistic : ui.boosting,
+                        name === 'logistic'
+                          ? ui.logistic
+                          : name === 'boosting'
+                            ? ui.boosting
+                            : baseRateLabel,
                       ]}
-                    />
-                    <ReferenceLine
-                      y={p02.test.late_rate}
-                      stroke={chartColors.muted}
-                      strokeDasharray="4 3"
                     />
                     <Bar isAnimationActive={false} dataKey="logistic" fill={chartColors.onTime} radius={[2, 2, 0, 0]} maxBarSize={42}>
                       <LabelList dataKey="logisticLabel" position="top" fill="var(--muted)" fontSize={9} />
                     </Bar>
                     <Bar isAnimationActive={false} dataKey="boosting" fill={chartColors.accentMark} radius={[2, 2, 0, 0]} maxBarSize={42}>
                       <LabelList dataKey="boostingLabel" position="top" fill="var(--muted)" fontSize={9} />
+                    </Bar>
+                    <Bar isAnimationActive={false} dataKey="baseRate" fill={chartColors.nonDelivery} radius={[2, 2, 0, 0]} maxBarSize={42}>
+                      <LabelList dataKey="baseRateLabel" position="top" fill="var(--muted)" fontSize={9} />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
