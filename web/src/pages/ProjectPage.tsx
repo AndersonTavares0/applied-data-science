@@ -272,7 +272,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
         <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
           {data.tocTitle}
         </summary>
-        <nav className="mt-3 grid gap-1.5 sm:grid-cols-2">
+        <nav aria-label={data.tocTitle} className="mt-3 grid gap-1.5 sm:grid-cols-2">
           {order.map((id) => (
             <a
               key={id}
@@ -446,7 +446,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                         key={decision.id}
                         href={decision.path}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-mono text-xs text-ink no-underline hover:text-brand hover:underline"
                       >
                         {decision.label}
@@ -463,7 +463,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                     <a
                       href={dataArtifactUrl(key)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-mono text-xs text-ink no-underline hover:text-brand hover:underline"
                     >
                       {provenance.dataFile}
@@ -477,7 +477,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                   <a
                     href="https://github.com/AndersonTavares0/applied-data-science"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                   >
                     {t.common.openSource}
                   </a>

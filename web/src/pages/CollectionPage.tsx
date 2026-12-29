@@ -719,7 +719,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
                       <a
                         href={primaryAdr.path}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-0.5 text-muted no-underline hover:text-brand hover:underline"
                       >
                         {primaryAdr.label}
@@ -729,7 +729,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
                     <a
                       href={dataArtifactUrl(studySlug)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-0.5 text-muted no-underline hover:text-brand hover:underline"
                     >
                       {jsonName}
