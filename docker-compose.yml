@@ -13,6 +13,18 @@ services:
     image: postgres:18
     container_name: ds-portfolio-db
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cpus: 2.0
+    mem_limit: 2g
+    shm_size: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - portfolio
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-portfolio}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-portfolio}
@@ -42,3 +54,8 @@ services:
 volumes:
   pgdata:
     name: ds-portfolio-pgdata
+
+networks:
+  portfolio:
+    name: ds-portfolio-net
+    driver: bridge
