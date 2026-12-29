@@ -12,6 +12,7 @@ ways and both be confident about.
 | [Decisions](decisions/README.md) | Why the code looks the way it does — one record per decision |
 | [Visual direction & prototypes](visual-direction-prototypes.md) | The site's Operational Evidence Atlas visual tokens, wireframes, and chart grammar |
 | [Research audit (2026-12)](research/2026-12-critical-review.md) | Critical review of `docs/research/`, shipped vs open items, and next in-repo priorities |
+| [Refresh failure runbook](runbooks/refresh-failure.md) | How to triage weekly Focus and CVM GitHub Actions refresh failures and freshness SLO breaches |
 
 ## Where to start
 

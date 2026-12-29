@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 20
     services:
       db:
-        image: postgres:16
+        image: postgres:18 # same major as docker-compose.yml and ci.yml
         env:
           POSTGRES_USER: portfolio
           POSTGRES_PASSWORD: portfolio
@@ -53,3 +53,59 @@ jobs:
           --project-dir projects/01-retail-analytics/dbt_project
           --profiles-dir projects/01-retail-analytics/dbt_project
           --select +fct_ipca_forecast_vs_actual stg_focus_monthly
+
+      - name: Emit freshness telemetry and SLO check
+        run: |
+          uv run python - <<'EOF'
+          import datetime as dt
+          import json
+          import os
+          import pathlib
+          import sqlalchemy as sa
+
+          url = (
+              f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:"
+              f"{os.environ['POSTGRES_PASSWORD']}@{os.environ['POSTGRES_HOST']}:"
+              f"{os.environ['POSTGRES_PORT']}/{os.environ['POSTGRES_DB']}"
+          )
+          engine = sa.create_engine(url)
+          with engine.connect() as conn:
+              latest_date, n_rows = conn.execute(
+                  sa.text("select max(survey_date), count(*) from analytics_staging.stg_focus_annual")
+              ).one()
+              n_mart = conn.execute(
+                  sa.text("select count(*) from analytics_marts.fct_ipca_forecast_vs_actual")
+              ).scalar_one()
+
+          today = dt.date.today()
+          age_days = (today - latest_date).days if latest_date else None
+          summary = {
+              "workflow": "refresh-focus",
+              "checked_at_utc": dt.datetime.now(dt.UTC).isoformat(),
+              "latest_survey_date": str(latest_date) if latest_date else None,
+              "age_days": age_days,
+              "slo_max_age_days": 14,
+              "stg_focus_annual_rows": int(n_rows),
+              "fct_ipca_forecast_vs_actual_rows": int(n_mart),
+          }
+          pathlib.Path("refresh-focus-summary.json").write_text(
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+          )
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as fh:
+                  fh.write("### Focus refresh telemetry\n\n")
+                  fh.write(f"- Latest survey date: `{summary['latest_survey_date']}` (age: `{age_days}` days, SLO `<= 14`)\n")
+                  fh.write(f"- `stg_focus_annual` rows: `{n_rows}`\n")
+                  fh.write(f"- `fct_ipca_forecast_vs_actual` rows: `{n_mart}`\n")
+          if age_days is None or age_days > 14:
+              raise SystemExit(f"Focus freshness SLO breached: latest_survey_date={latest_date} (age={age_days}d > 14d)")
+          EOF
+
+      - name: Upload refresh telemetry
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-focus-telemetry
+          path: refresh-focus-summary.json
+          if-no-files-found: ignore
