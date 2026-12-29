@@ -41,6 +41,9 @@ jobs:
       - name: Tests
         run: uv run pytest
 
+      - name: Verify offline web data contracts
+        run: uv run python web/scripts/export_data.py --check --offline
+
       - name: Parse dbt project
         working-directory: projects/01-retail-analytics/dbt_project
         run: uv run dbt parse --profiles-dir . --no-partial-parse

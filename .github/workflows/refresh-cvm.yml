@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 30
     services:
       db:
-        image: postgres:16
+        image: postgres:18 # same major as docker-compose.yml and ci.yml
         env:
           POSTGRES_USER: portfolio
           POSTGRES_PASSWORD: portfolio
@@ -53,3 +53,51 @@ jobs:
           --project-dir projects/01-retail-analytics/dbt_project
           --profiles-dir projects/01-retail-analytics/dbt_project
           --select +fct_company_year
+
+      - name: Emit CVM telemetry summary
+        run: |
+          uv run python - <<'EOF'
+          import datetime as dt
+          import json
+          import os
+          import pathlib
+          import sqlalchemy as sa
+
+          url = (
+              f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:"
+              f"{os.environ['POSTGRES_PASSWORD']}@{os.environ['POSTGRES_HOST']}:"
+              f"{os.environ['POSTGRES_PORT']}/{os.environ['POSTGRES_DB']}"
+          )
+          engine = sa.create_engine(url)
+          with engine.connect() as conn:
+              min_year, max_year, n_rows = conn.execute(
+                  sa.text("select min(fiscal_year), max(fiscal_year), count(*) from analytics_marts.fct_company_year")
+              ).one()
+
+          summary = {
+              "workflow": "refresh-cvm",
+              "checked_at_utc": dt.datetime.now(dt.UTC).isoformat(),
+              "min_fiscal_year": int(min_year) if min_year is not None else None,
+              "max_fiscal_year": int(max_year) if max_year is not None else None,
+              "fct_company_year_rows": int(n_rows),
+          }
+          pathlib.Path("refresh-cvm-summary.json").write_text(
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+          )
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as fh:
+                  fh.write("### CVM refresh telemetry\n\n")
+                  fh.write(f"- Fiscal years covered: `{min_year}` to `{max_year}`\n")
+                  fh.write(f"- `fct_company_year` rows: `{n_rows}`\n")
+          if n_rows == 0:
+              raise SystemExit("CVM telemetry check failed: fct_company_year is empty")
+          EOF
+
+      - name: Upload refresh telemetry
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-cvm-telemetry
+          path: refresh-cvm-summary.json
+          if-no-files-found: ignore
