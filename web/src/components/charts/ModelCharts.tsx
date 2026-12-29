@@ -47,11 +47,12 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
     <ChartFrame copy={copy} sourceLabel={sourceLabel}>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
+          <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
           {ui.logistic}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
+            aria-hidden="true"
             className="h-2.5 w-2.5"
             style={{ background: chartColors.accentMark, clipPath: 'polygon(50% 0, 100% 100%, 0 100%)' }}
           />
@@ -216,7 +217,7 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 border-t border-rule pt-3">
+      <div className="mt-3 grid grid-cols-3 gap-2 border-t border-rule pt-3 tabular-nums">
         {data.map((row) => (
           <div key={row.capacity} className="text-xs leading-relaxed text-muted">
             <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-soft">
@@ -272,15 +273,15 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
               <>
               <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.onTime }} />
+                  <span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: chartColors.onTime }} />
                   {ui.logistic}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.accentMark }} />
+                  <span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: chartColors.accentMark }} />
                   {ui.boosting}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.nonDelivery }} />
+                  <span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: chartColors.nonDelivery }} />
                   {baseRateLabel}
                 </span>
               </div>

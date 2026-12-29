@@ -567,11 +567,12 @@ function StudiesIndex({ lang }: { lang: Lang }) {
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <input
             type="search"
+            name="study-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={d.studies.search}
             aria-label={d.studies.search}
-            className="h-9 w-full rounded-lg border border-rule bg-paper px-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand sm:w-52"
+            className="h-9 w-full rounded-lg border border-rule bg-paper px-3 text-sm text-ink placeholder:text-muted focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 sm:w-52"
           />
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={labels.heading}>
             {filters.map((filter) => (
