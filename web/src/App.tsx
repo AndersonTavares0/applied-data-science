@@ -31,6 +31,8 @@ export function App() {
             <Route path="pt/collections/olist" element={<CollectionPage slug="olist" />} />
             <Route path="collections/tested-claims" element={<CollectionPage slug="tested-claims" />} />
             <Route path="pt/collections/tested-claims" element={<CollectionPage slug="tested-claims" />} />
+            <Route path="collections/reliability" element={<CollectionPage slug="reliability" />} />
+            <Route path="pt/collections/reliability" element={<CollectionPage slug="reliability" />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="pt/about" element={<AboutPage />} />
             <Route path="projects" element={<Navigate to="/#projects" replace />} />

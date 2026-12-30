@@ -16,15 +16,16 @@
 
 **Applied Data Science** is a portfolio of reproducible studies on real data. Each one has a written case study, committed figures, reproducible SQL, and an explicit account of what the data cannot support.
 
-**Two collections, six studies**
+**Three collections, seven studies**
 
 - **Olist e-commerce operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is where the observed review-score gap concentrates.* The studies measure the association, predict lateness, read the complaint text and test whether the gap survives sellers and time (a post hoc episode split).
 - **Tested claims** (studies 05 and 06): Brazilian public data (Banco Central, IBGE, CVM) where the rules, groups and tests were written into the repository **before** any result (an internal pre-specification recorded in git, not an external registry entry). Both ended in "no evidence of a difference", and both are published as such.
+- **Reliability & reproducibility** (study 07): a pre-specified descriptive case study measuring how reproducibly and recoverably this repository's own verification pipeline runs on fresh GitHub-hosted `ubuntu-24.04` runners, paired with mocked Terraform IaC checks and an ephemeral Prometheus/Grafana stack.
 
 **What it shows**
 
 - A raw layer that keeps every column as text, staging that casts safely, and a dbt project of tested models, run in CI on a small synthetic fixture on every pull request.
-- Scheduled GitHub Actions refreshes of the public-data sources (the two refresh badges above show the last run), with offline tests that need no network or database. A refresh reloads and tests the data; the published study results are computed once and are not recalculated by it.
+- Scheduled GitHub Actions refreshes of the public-data sources (the two refresh badges above show the last run), a `terraform` CI job validating the AWS IaC module with `mock_provider` and observability configs, and a dedicated `study-reliability.yml` workflow for 25-trial reproducibility and fault-injection drills. A refresh reloads and tests the data; the published study results are computed once and are not recalculated by it.
 - Decision records written before results (`docs/decisions/`), metric definitions in one place (`docs/metrics.md`), and a limitations section on every study.
 - Licences handled on purpose: the Olist data is CC BY-NC-SA and is never committed; the Banco Central and CVM data are ODbL and credited (decision 0012).
 
@@ -58,6 +59,12 @@ A second collection, on Brazilian economic data, is not about Olist:
 |---|---|---|---|
 | 05 | [Does the Focus Survey Beat a Naive Rule?](https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive) | Does the Focus survey median compiled by the Banco Central beat two rules that need no survey? | Lower RMSE at every origin (relative 0.48 to 0.96), but no test survives the Holm correction with 24 targets. Data: Banco Central do Brasil and IBGE, open (ODbL) |
 | 06 | [Did Leverage Predict a Fall in Interest Coverage?](https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage) | Among non-financial listed companies, did interest coverage fall more between 2020 and 2025 at those that were highly leveraged in 2020? | No evidence of a difference (n = 235): the point estimate is +0.44, the opposite direction, with a 95% interval of -0.63 to 1.46 (p 0.106) that includes zero. Data: CVM open data (ODbL) |
+
+A third collection examines the repository's own verification pipeline:
+
+| # | Study | Question | Headline |
+|---|---|---|---|
+| 07 | [Pipeline Reliability & Reproducibility](https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability) | How reproducible and recoverable is this repository's verification pipeline on fresh runners? | 10/10 clean-checkout rebuilds (median 31.07 s, 1 unique SHA-256); 5/5 detection and recovery across 3 fault scenarios (wide CIs; synthetic-fixture case study) |
 
 Every page is also available in Portuguese: [pt/](https://AndersonTavares0.github.io/applied-data-science/pt/).
 
@@ -101,6 +108,12 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 - **No evidence of a difference in the paired panel.** Among **235** paired non-financial listed companies (2020 to 2025), the point estimate is **Δ +0.44** (the opposite direction of a fall), with a 95% confidence interval of **−0.63 to 1.46** (p = **0.106**) that includes zero.
 - **Attrition is reported explicitly.** **139 of 374** companies leave the panel between the two years (127 lack a filing in one of the two years and 12 have filings in both). As in Project 05, the rules and tests were committed as an internal pre-specification recorded in git prior to running the comparison.
 
+### 07 — Pipeline Reliability & Reproducibility
+
+- **Clean-checkout reproducibility (RQ1, n = 10).** On fresh `ubuntu-24.04` runners with caches disabled (run `52748210516`, commit `c75d0bb`), **10/10** rebuilds succeeded (exact Clopper–Pearson 95% CI **69.2%–100%**) in a median **31.07 s** (IQR **12.90 s**, range **27.48–43.83 s**) and emitted **1 unique SHA-256** artifact fingerprint (`9ee0c035…50a3e3`).
+- **Controlled fault drills (RQ2, n = 5 × 3 scenarios).** All 3 fault scenarios — truncated backup dump (`S1`), fixture schema/value break (`S2`), and stale Focus survey date (`S3`) — were detected **5/5** and recovered **5/5** (95% CI **47.8%–100%** each; median detection **0.36 s**, **11.63 s**, **0.33 s**; median recovery **0.74 s**, **10.16 s**, **0.33 s**).
+- **Protocol deviation and scope.** Initial run `#52747211762` (`806252c`) hit `Permission denied` on `root`-owned `dump.pg` in all 5 `S1` trials during prep; fixed in PR `#91` (`--user uid:gid`) and re-run cleanly. These are descriptive synthetic-fixture case-study measurements, not DORA metrics; Terraform checks use `mock_provider` (no live AWS), and Prometheus/Grafana is ephemeral.
+
 ## Why the result is credible
 
 - **Leakage is treated as a design constraint.** Project 02 uses an explicit checkout-time feature allow-list; post-purchase fields are forbidden by contract and test.
@@ -117,7 +130,7 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 | Analysis and evaluation | Python 3.12, pandas, scikit-learn, statsmodels, scipy |
 | Text | scikit-learn LDA, custom Portuguese normalisation, compositional tests |
 | Site | React 19, TypeScript, Vite, Tailwind, Recharts, Lucide |
-| Delivery | GitHub Actions, GitHub Pages, static JSON data contract |
+| Delivery | GitHub Actions, GitHub Pages, static JSON data contract, Terraform (`mock_provider`), ephemeral Prometheus/Grafana |
 
 ## Run it
 
@@ -145,7 +158,7 @@ npm run preview
 
 Regenerate the site data after rebuilding all required marts and report artefacts with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
 
-The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 167 Python tests, a dbt parse, and the frontend typecheck/build from committed JSON.
+The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 208 Python tests, a dbt parse, a synthetic-fixture `dbt build` + backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
 
 ## Repository map
 
@@ -171,6 +184,12 @@ projects/03-voice-of-customer/  Customer Complaint Topic Modeling & Comparative 
 projects/04-route-or-period/    Within-seller route and post hoc episode analysis
 projects/05-focus-vs-naive/     Focus survey median against naive IPCA benchmarks
 projects/06-cvm-leverage/       Leverage and interest-coverage panel study
+projects/07-pipeline-reliability/  Pipeline reliability & reproducibility study
+  src/reliability/                 7-stage harness, fault injectors, fingerprint, stats
+  infra/terraform/                 AWS IaC module + mock_provider tests
+  observability/                   ephemeral Prometheus + Grafana stack
+  reports/                         committed 25-trial summary JSON and raw CSV
+  tests/                           offline unit tests, no network or database
 
 web/                            published React site
   src/data/                     committed JSON exports of tested marts

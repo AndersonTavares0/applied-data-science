@@ -1,0 +1,863 @@
+{
+  "protocol_version": "0016",
+  "rq1": {
+    "total_trials": 10,
+    "valid_trials": 10,
+    "invalid_trials": 0,
+    "rebuild_success_count": 10,
+    "rebuild_success_rate": 1.0,
+    "rebuild_success_ci95": [
+      0.6915,
+      1.0
+    ],
+    "rebuild_seconds": {
+      "n": 10,
+      "median": 31.073,
+      "q25": 28.271,
+      "q75": 41.172,
+      "iqr": 12.901,
+      "min": 27.484,
+      "max": 43.833
+    },
+    "stage_seconds": {
+      "backup_verify": {
+        "n": 10,
+        "median": 2.058,
+        "q25": 1.377,
+        "q75": 2.676,
+        "iqr": 1.299,
+        "min": 1.104,
+        "max": 2.978
+      },
+      "dbt_ci": {
+        "n": 10,
+        "median": 12.852,
+        "q25": 11.553,
+        "q75": 16.778,
+        "iqr": 5.225,
+        "min": 10.959,
+        "max": 17.749
+      },
+      "deps_install": {
+        "n": 10,
+        "median": 6.475,
+        "q25": 5.867,
+        "q75": 8.338,
+        "iqr": 2.471,
+        "min": 5.219,
+        "max": 9.906
+      },
+      "fingerprint": {
+        "n": 10,
+        "median": 0.289,
+        "q25": 0.245,
+        "q75": 0.349,
+        "iqr": 0.104,
+        "min": 0.226,
+        "max": 0.421
+      },
+      "lint": {
+        "n": 10,
+        "median": 0.097,
+        "q25": 0.088,
+        "q75": 0.123,
+        "iqr": 0.035,
+        "min": 0.084,
+        "max": 0.133
+      },
+      "offline_contract": {
+        "n": 10,
+        "median": 0.502,
+        "q25": 0.445,
+        "q75": 0.623,
+        "iqr": 0.179,
+        "min": 0.433,
+        "max": 0.664
+      },
+      "pytest": {
+        "n": 10,
+        "median": 9.588,
+        "q25": 8.158,
+        "q75": 12.764,
+        "iqr": 4.606,
+        "min": 7.476,
+        "max": 14.011
+      }
+    },
+    "unique_fingerprints": [
+      "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3"
+    ],
+    "fingerprint_unique_count": 1,
+    "all_fingerprints_match": true,
+    "trials": [
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-01",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:17:40.366994+00:00",
+        "finished_at_utc": "2026-12-30T12:18:21.733744+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 41.128,
+        "stage_seconds": {
+          "deps_install": 9.388,
+          "lint": 0.124,
+          "pytest": 11.999,
+          "offline_contract": 0.594,
+          "dbt_ci": 15.709,
+          "backup_verify": 2.978,
+          "fingerprint": 0.337
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-02",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:17:38.930031+00:00",
+        "finished_at_utc": "2026-12-30T12:18:20.353703+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 41.187,
+        "stage_seconds": {
+          "deps_install": 8.03,
+          "lint": 0.133,
+          "pytest": 13.097,
+          "offline_contract": 0.643,
+          "dbt_ci": 17.134,
+          "backup_verify": 1.728,
+          "fingerprint": 0.421
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-03",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:17:42.954008+00:00",
+        "finished_at_utc": "2026-12-30T12:18:26.356864+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 43.234,
+        "stage_seconds": {
+          "deps_install": 8.441,
+          "lint": 0.121,
+          "pytest": 13.019,
+          "offline_contract": 0.664,
+          "dbt_ci": 17.749,
+          "backup_verify": 2.875,
+          "fingerprint": 0.367
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-04",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:17:47.166993+00:00",
+        "finished_at_utc": "2026-12-30T12:18:19.406917+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 31.688,
+        "stage_seconds": {
+          "deps_install": 6.578,
+          "lint": 0.09,
+          "pytest": 9.611,
+          "offline_contract": 0.509,
+          "dbt_ci": 13.265,
+          "backup_verify": 1.348,
+          "fingerprint": 0.288
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-05",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:17:46.125655+00:00",
+        "finished_at_utc": "2026-12-30T12:18:17.143675+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 30.459,
+        "stage_seconds": {
+          "deps_install": 6.203,
+          "lint": 0.103,
+          "pytest": 9.566,
+          "offline_contract": 0.495,
+          "dbt_ci": 12.44,
+          "backup_verify": 1.362,
+          "fingerprint": 0.29
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-06",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:18:50.027550+00:00",
+        "finished_at_utc": "2026-12-30T12:19:19.703018+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 29.188,
+        "stage_seconds": {
+          "deps_install": 6.371,
+          "lint": 0.084,
+          "pytest": 9.072,
+          "offline_contract": 0.449,
+          "dbt_ci": 11.528,
+          "backup_verify": 1.421,
+          "fingerprint": 0.262
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-07",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:18:47.393211+00:00",
+        "finished_at_utc": "2026-12-30T12:19:15.479499+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 27.965,
+        "stage_seconds": {
+          "deps_install": 5.219,
+          "lint": 0.088,
+          "pytest": 7.853,
+          "offline_contract": 0.443,
+          "dbt_ci": 11.627,
+          "backup_verify": 2.504,
+          "fingerprint": 0.231
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-08",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:18:50.840454+00:00",
+        "finished_at_utc": "2026-12-30T12:19:34.855482+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 43.833,
+        "stage_seconds": {
+          "deps_install": 9.906,
+          "lint": 0.13,
+          "pytest": 14.011,
+          "offline_contract": 0.633,
+          "dbt_ci": 17.698,
+          "backup_verify": 1.104,
+          "fingerprint": 0.353
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-09",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:18:46.386336+00:00",
+        "finished_at_utc": "2026-12-30T12:19:14.446151+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 27.824,
+        "stage_seconds": {
+          "deps_install": 5.522,
+          "lint": 0.09,
+          "pytest": 7.848,
+          "offline_contract": 0.433,
+          "dbt_ci": 10.959,
+          "backup_verify": 2.733,
+          "fingerprint": 0.239
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      },
+      {
+        "mode": "rq1",
+        "trial_id": "rq1-10",
+        "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+        "run_id": "52748210516",
+        "started_at_utc": "2026-12-30T12:18:52.857519+00:00",
+        "finished_at_utc": "2026-12-30T12:19:20.553448+00:00",
+        "valid": true,
+        "invalid_reason": null,
+        "rebuild_success": true,
+        "failed_stage": null,
+        "rebuild_seconds": 27.484,
+        "stage_seconds": {
+          "deps_install": 5.755,
+          "lint": 0.088,
+          "pytest": 7.476,
+          "offline_contract": 0.433,
+          "dbt_ci": 11.116,
+          "backup_verify": 2.388,
+          "fingerprint": 0.226
+        },
+        "artifact_fingerprint": "9ee0c0353787bbf96ce73f6a336802d73c8925dde401c3edebe1d32c2d50a3e3",
+        "environment": {
+          "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+          "node": "v22.23.5",
+          "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+          "terraform": "Terraform v1.10.5"
+        }
+      }
+    ]
+  },
+  "rq2": {
+    "S1_backup_integrity": {
+      "total_trials": 5,
+      "valid_trials": 5,
+      "invalid_trials": 0,
+      "detected_count": 5,
+      "detection_rate": 1.0,
+      "detection_ci95": [
+        0.4782,
+        1.0
+      ],
+      "detection_seconds": {
+        "n": 5,
+        "median": 0.362,
+        "q25": 0.226,
+        "q75": 0.367,
+        "iqr": 0.141,
+        "min": 0.212,
+        "max": 0.395
+      },
+      "recovered_count": 5,
+      "recovery_rate": 1.0,
+      "recovery_ci95": [
+        0.4782,
+        1.0
+      ],
+      "recovery_seconds": {
+        "n": 5,
+        "median": 0.742,
+        "q25": 0.654,
+        "q75": 0.812,
+        "iqr": 0.158,
+        "min": 0.636,
+        "max": 0.965
+      },
+      "trials": [
+        {
+          "mode": "rq2",
+          "scenario": "S1_backup_integrity",
+          "trial_id": "rq2-S1_backup_integrity-01",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:17:40.348854+00:00",
+          "finished_at_utc": "2026-12-30T12:18:01.856200+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.362,
+          "recovered": true,
+          "recovery_seconds": 0.965,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S1_backup_integrity",
+          "trial_id": "rq2-S1_backup_integrity-02",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:17:38.184944+00:00",
+          "finished_at_utc": "2026-12-30T12:17:55.188330+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.367,
+          "recovered": true,
+          "recovery_seconds": 0.742,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S1_backup_integrity",
+          "trial_id": "rq2-S1_backup_integrity-03",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:17:39.890585+00:00",
+          "finished_at_utc": "2026-12-30T12:17:58.855651+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.395,
+          "recovered": true,
+          "recovery_seconds": 0.812,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S1_backup_integrity",
+          "trial_id": "rq2-S1_backup_integrity-04",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:17:42.484199+00:00",
+          "finished_at_utc": "2026-12-30T12:18:00.161396+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.226,
+          "recovered": true,
+          "recovery_seconds": 0.654,
+          "environment": {
+            "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S1_backup_integrity",
+          "trial_id": "rq2-S1_backup_integrity-05",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:17:41.645587+00:00",
+          "finished_at_utc": "2026-12-30T12:17:58.252612+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.212,
+          "recovered": true,
+          "recovery_seconds": 0.636,
+          "environment": {
+            "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        }
+      ]
+    },
+    "S2_fixture_schema": {
+      "total_trials": 5,
+      "valid_trials": 5,
+      "invalid_trials": 0,
+      "detected_count": 5,
+      "detection_rate": 1.0,
+      "detection_ci95": [
+        0.4782,
+        1.0
+      ],
+      "detection_seconds": {
+        "n": 5,
+        "median": 11.629,
+        "q25": 8.499,
+        "q75": 11.734,
+        "iqr": 3.235,
+        "min": 8.42,
+        "max": 12.552
+      },
+      "recovered_count": 5,
+      "recovery_rate": 1.0,
+      "recovery_ci95": [
+        0.4782,
+        1.0
+      ],
+      "recovery_seconds": {
+        "n": 5,
+        "median": 10.164,
+        "q25": 9.103,
+        "q75": 12.433,
+        "iqr": 3.33,
+        "min": 9.046,
+        "max": 13.479
+      },
+      "trials": [
+        {
+          "mode": "rq2",
+          "scenario": "S2_fixture_schema",
+          "trial_id": "rq2-S2_fixture_schema-01",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:18:22.596375+00:00",
+          "finished_at_utc": "2026-12-30T12:18:44.630825+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 11.734,
+          "recovered": true,
+          "recovery_seconds": 10.164,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S2_fixture_schema",
+          "trial_id": "rq2-S2_fixture_schema-02",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:18:23.165171+00:00",
+          "finished_at_utc": "2026-12-30T12:18:40.803346+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 8.42,
+          "recovered": true,
+          "recovery_seconds": 9.103,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S2_fixture_schema",
+          "trial_id": "rq2-S2_fixture_schema-03",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:18:29.561919+00:00",
+          "finished_at_utc": "2026-12-30T12:18:53.778523+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 11.629,
+          "recovered": true,
+          "recovery_seconds": 12.433,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S2_fixture_schema",
+          "trial_id": "rq2-S2_fixture_schema-04",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:18:28.050659+00:00",
+          "finished_at_utc": "2026-12-30T12:18:47.087113+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 8.499,
+          "recovered": true,
+          "recovery_seconds": 9.046,
+          "environment": {
+            "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S2_fixture_schema",
+          "trial_id": "rq2-S2_fixture_schema-05",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:18:28.556408+00:00",
+          "finished_at_utc": "2026-12-30T12:18:54.713124+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 12.552,
+          "recovered": true,
+          "recovery_seconds": 13.479,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        }
+      ]
+    },
+    "S3_freshness_slo": {
+      "total_trials": 5,
+      "valid_trials": 5,
+      "invalid_trials": 0,
+      "detected_count": 5,
+      "detection_rate": 1.0,
+      "detection_ci95": [
+        0.4782,
+        1.0
+      ],
+      "detection_seconds": {
+        "n": 5,
+        "median": 0.326,
+        "q25": 0.281,
+        "q75": 0.328,
+        "iqr": 0.047,
+        "min": 0.255,
+        "max": 0.334
+      },
+      "recovered_count": 5,
+      "recovery_rate": 1.0,
+      "recovery_ci95": [
+        0.4782,
+        1.0
+      ],
+      "recovery_seconds": {
+        "n": 5,
+        "median": 0.327,
+        "q25": 0.271,
+        "q75": 0.33,
+        "iqr": 0.059,
+        "min": 0.254,
+        "max": 0.332
+      },
+      "trials": [
+        {
+          "mode": "rq2",
+          "scenario": "S3_freshness_slo",
+          "trial_id": "rq2-S3_freshness_slo-01",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:19:11.691505+00:00",
+          "finished_at_utc": "2026-12-30T12:19:14.938973+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.255,
+          "recovered": true,
+          "recovery_seconds": 0.254,
+          "environment": {
+            "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S3_freshness_slo",
+          "trial_id": "rq2-S3_freshness_slo-02",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:19:13.672096+00:00",
+          "finished_at_utc": "2026-12-30T12:19:15.240977+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.328,
+          "recovered": true,
+          "recovery_seconds": 0.327,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S3_freshness_slo",
+          "trial_id": "rq2-S3_freshness_slo-03",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:19:15.765407+00:00",
+          "finished_at_utc": "2026-12-30T12:19:17.363871+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.281,
+          "recovered": true,
+          "recovery_seconds": 0.271,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S3_freshness_slo",
+          "trial_id": "rq2-S3_freshness_slo-04",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:19:21.860400+00:00",
+          "finished_at_utc": "2026-12-30T12:19:24.295092+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.326,
+          "recovered": true,
+          "recovery_seconds": 0.33,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        },
+        {
+          "mode": "rq2",
+          "scenario": "S3_freshness_slo",
+          "trial_id": "rq2-S3_freshness_slo-05",
+          "commit_sha": "c75d0bbc66499161469476c7ee39c5a6a16c2f32",
+          "run_id": "52748210516",
+          "started_at_utc": "2026-12-30T12:19:23.976354+00:00",
+          "finished_at_utc": "2026-12-30T12:19:25.563428+00:00",
+          "valid": true,
+          "invalid_reason": null,
+          "detected": true,
+          "detection_seconds": 0.334,
+          "recovered": true,
+          "recovery_seconds": 0.332,
+          "environment": {
+            "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+            "python": "3.12.3",
+            "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+            "node": "v22.23.5",
+            "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            "terraform": null
+          }
+        }
+      ]
+    }
+  }
+}

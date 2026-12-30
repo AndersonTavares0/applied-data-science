@@ -1,10 +1,15 @@
-import type { Lang, Slug } from '../../content/types'
+import type { CollectionSlug, Lang, Slug } from '../../content/types'
 
-export type EvidenceStatus = 'descriptive' | 'predictive' | 'post-hoc' | 'pre-specified-null'
+export type EvidenceStatus =
+  | 'descriptive'
+  | 'predictive'
+  | 'post-hoc'
+  | 'pre-specified-null'
+  | 'pre-specified-descriptive'
 
 export interface StudyProvenance {
   status: EvidenceStatus
-  collection: 'olist' | 'tested-claims'
+  collection: CollectionSlug
   dataFile: string
   decisions: { id: string; label: string; path: string }[]
 }
@@ -62,6 +67,14 @@ export const studyProvenance: Record<Slug, StudyProvenance> = {
       { id: '0014', label: 'ADR 0014', path: `${REPO_BLOB}/docs/decisions/0014-cvm-attrition-groups.md` },
     ],
   },
+  'pipeline-reliability': {
+    status: 'pre-specified-descriptive',
+    collection: 'reliability',
+    dataFile: 'web/src/data/p07.json',
+    decisions: [
+      { id: '0016', label: 'ADR 0016', path: `${REPO_BLOB}/docs/decisions/0016-pipeline-reliability-study.md` },
+    ],
+  },
 }
 
 const statusMeta: Record<
@@ -87,6 +100,11 @@ const statusMeta: Record<
     shape: '○',
     colorVar: 'var(--chart-null)',
     label: { en: 'Pre-specified · Null', pt: 'Pré-especificado · Nulo' },
+  },
+  'pre-specified-descriptive': {
+    shape: '■',
+    colorVar: 'var(--brand)',
+    label: { en: 'Pre-specified · Descriptive', pt: 'Pré-especificado · Descritivo' },
   },
 }
 

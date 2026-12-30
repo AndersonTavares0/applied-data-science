@@ -9,6 +9,7 @@ export const pt: SiteContent = {
     projects: 'Estudos',
     collection: 'Coleção Olist',
     collectionTested: 'Afirmações testadas',
+    collectionReliability: 'Confiabilidade e reprodutibilidade',
     about: 'Sobre',
     allProjects: 'Todos os estudos',
     menu: 'Menu',
@@ -37,7 +38,7 @@ export const pt: SiteContent = {
     builtWith: 'Feito com React, TypeScript, Tailwind e Recharts',
     contact: 'Contato',
     notFoundTitle: 'Esta página não existe.',
-    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os seis estudos distribuídos em duas coleções continuam aqui.',
+    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os sete estudos distribuídos em três coleções continuam aqui.',
     notFoundCta: 'Ir para a página inicial',
   },
   collections: {
@@ -154,14 +155,70 @@ export const pt: SiteContent = {
         secondary: 'Ler sobre o método',
       },
     },
+    reliability: {
+      metaTitle: 'Confiabilidade e Reprodutibilidade — Applied Data Science',
+      metaDescription:
+        'Um estudo de caso pré-especificado em CI medindo reprodutibilidade de reconstrução em checkout limpo (10/10, mediana 31,1 s, 1 SHA-256) e detecção/recuperação de falhas controladas (15/15) no pipeline de verificação deste repositório.',
+      eyebrow: 'Coleção 03 · Confiabilidade e reprodutibilidade',
+      title: 'Confiabilidade e reprodutibilidade',
+      subtitle: 'Estudos Reproduzíveis em Ciência de Dados',
+      lead:
+        'O pipeline de verificação deste repositório se reconstrói de forma determinística a partir de um checkout limpo, e com que confiabilidade suas proteções detectam e se recuperam de falhas controladas? Um estudo de caso descritivo pré-especificado em runners ubuntu-24.04 do GitHub Actions sem cache.',
+      stats: [
+        { value: '10/10', label: 'reconstruções em checkout limpo', note: 'IC 95% exato de Clopper–Pearson: 69,2%–100% (n = 10)' },
+        { value: '31,1 s', label: 'tempo mediano de reconstrução', note: 'IIQ 12,9 s (28,3–41,2 s), faixa 27,5–43,8 s' },
+        { value: '1 SHA-256', label: 'impressão digital única', note: '10/10 idênticas (9ee0c0353787...) entre runners limpos' },
+        { value: '15/15', label: 'falhas detectadas e recuperadas', note: '5/5 por cenário (IC 95%: 47,8%–100%); efeito teto' },
+      ],
+      scope: {
+        heading: 'O pipeline e seu escopo',
+        paragraphs: [
+          'Esta coleção volta as afirmações de reprodutibilidade do repositório para dentro. Em vez de medir um marketplace ou uma série de dados públicos, o Estudo 07 mede o pipeline de verificação de referência deste próprio repositório: instalação de dependências, lint com ruff, pytest, contrato de dados offline, dbt build com amostra sintética em postgres:18, drill de backup/restore e impressão digital SHA-256 canônica.',
+          'Cada fronteira, tamanho de amostra (n = 10 execuções em checkout limpo; n = 5 execuções por cenário de falha em 3 cenários) e regra de análise foi registrada na ADR 0016 antes de qualquer medição — uma pré-especificação interna registrada no git. Trata-se de um estudo de caso de CI de um único repositório em amostras sintéticas, não um benchmark de produção nem uma avaliação causal.',
+          'Um desvio de protocolo é registrado abertamente: a execução inicial (#52747211762) teve 5 testes S1 inválidos porque o Docker gravou dump.pg como root durante o preparo da falha. O erro foi corrigido no PR #91 (--user uid:gid), e o estudo completo de 25 execuções foi reexecutado de forma limpa no commit c75d0bb (execução #52748210516).',
+        ],
+      },
+      studiesHeading: 'Um estudo de CI pré-especificado',
+      studiesIntro:
+        'O estudo declara suas fronteiras de medição, intervalos exatos de Clopper–Pearson, observações brutas por execução, desvio de protocolo e limitações de instrumentação.',
+      method: {
+        heading: 'Fronteiras pré-especificadas, runners limpos',
+        intro:
+          'Cada execução roda em um runner isolado ubuntu-24.04 do GitHub Actions em um único commit SHA fixado, com caches de dependências desativados.',
+        steps: [
+          'RQ1 executa 10 testes em checkout limpo seguindo o pipeline fixo de 7 etapas e calcula um SHA-256 canônico sobre as tabelas ordenadas de analytics_marts sintéticas e os JSONs versionados em web/src/data/*.json.',
+          'RQ2 executa 5 testes em runners limpos para cada uma de 3 falhas controladas: S1 (dump pg_dump truncado em 50%), S2 (review_score=9 injetado na amostra de CI) e S3 (survey_date do Focus recuada em 21 dias, acima do SLO de 14 dias).',
+          'Intervalos de confiança exatos de Clopper–Pearson de 95% acompanham cada taxa, junto de medianas, IIQs, faixas e todas as 25 observações brutas.',
+          'Infraestrutura de apoio — um módulo AWS em Terraform validado com mock_provider e uma pilha efêmera local de Prometheus/Grafana — é documentada como instrumentação de engenharia, não como evidência do estudo.',
+        ],
+        note:
+          'Todos os registros das execuções e o resumo agregado estão versionados em projects/07-pipeline-reliability/reports/. O código é MIT.',
+      },
+      limitations: {
+        heading: 'O que esta coleção não estabelece',
+        intro:
+          'Um estudo de caso limpo em CI sobre amostras sintéticas é evidência sobre as proteções deste repositório, não sobre operações em produção.',
+        items: [
+          'Estudo de caso em CI de um único repositório com amostras sintéticas. Tempos e taxas de sucesso não se transferem para um notebook, outro provedor de CI ou um serviço em produção.',
+          'Amostras pequenas geram intervalos largos. n = 10 produz IC 95% de 69,2%–100% e n = 5 produz 47,8%–100%. Resultados perfeitos de 10/10 e 5/5 são efeitos teto em simulações determinísticas, não prova de risco zero.',
+          'Falhas simuladas e recuperação scriptada. Truncar um dump, alterar um valor da amostra e atrasar uma data são drills determinísticos; incidentes reais são mais difíceis de detectar e mais lentos para remediar.',
+          'Ferramental de engenharia não é prova em nuvem real. O módulo AWS em Terraform é validado via mock_provider sem credenciais AWS e sem apply real; Prometheus e Grafana rodam apenas de forma efêmera em CI/local.',
+        ],
+      },
+      studiesRange: '07',
+      cta: {
+        primary: 'Ler o estudo de confiabilidade',
+        secondary: 'Ler sobre o método',
+      },
+    },
   },
   home: {
     dashboard: {
       heading: 'Estudos de dados que você pode conferir, rodar de novo e questionar.',
       lead:
-        'Cada estudo traz a pergunta, os números, o pipeline por trás deles e o que os dados não dizem. Duas coleções até agora: um marketplace (Olist) e afirmações testadas sobre dados públicos brasileiros.',
+        'Cada estudo traz a pergunta, os números, o pipeline por trás deles e o que os dados não dizem. Três coleções até agora: um marketplace (Olist), afirmações testadas sobre dados públicos brasileiros e confiabilidade de pipeline em checkouts limpos de CI.',
       kpis: {
-        studies: { label: 'Estudos publicados', note: 'Duas coleções: Olist e afirmações testadas' },
+        studies: { label: 'Estudos publicados', note: 'Três coleções: Olist, afirmações testadas e confiabilidade' },
         orders: { label: 'Pedidos analisados', note: 'Set 2016 a out 2018, nove tabelas' },
         lane: { label: 'Atraso de São Paulo → Rio', note: 'contra {value}% de São Paulo → São Paulo', window: 'Concentrado no 4º tri de 2017 e 1º de 2018: +21,4 pp dentro dessa janela, +0,7 pp fora dela (estudo 04).' },
         recall: { label: 'Atrasos nos 10% de maior risco', note: '{value}× a taxa de base. Veredito: não está pronto para produção' },
@@ -206,9 +263,9 @@ export const pt: SiteContent = {
     lead:
       'Eu medi isso em 99.441 pedidos da Olist. Depois fiz as duas perguntas que vêm a seguir: um modelo consegue ver o risco no checkout, e o que os clientes realmente escrevem quando o pacote dá errado?',
     thesis:
-      'O site reúne seis estudos reproduzíveis em duas coleções. A primeira (Olist) traz um conjunto de dados e quatro perguntas encadeadas: quais fatores estão associados à satisfação e à recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes e se a primeira resposta se sustenta entre vendedores e um episódio definido a posteriori. A segunda testa duas afirmações pré-especificadas em dados públicos brasileiros.',
+      'O site reúne sete estudos reproduzíveis em três coleções. A primeira (Olist) traz um conjunto de dados e quatro perguntas encadeadas: quais fatores estão associados à satisfação e à recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes e se a primeira resposta se sustenta entre vendedores e um episódio definido a posteriori. A segunda testa duas afirmações pré-especificadas em dados públicos brasileiros. A terceira mede a reprodutibilidade em checkout limpo e a recuperação de falhas controladas no pipeline de CI deste próprio repositório.',
     primaryCta: 'Ler a análise de operações',
-    secondaryCta: 'Ver os seis estudos',
+    secondaryCta: 'Ver os sete estudos',
     collectionCard: {
       eyebrow: 'Primeira coleção · Operações de e-commerce Olist',
       title: 'Operações de E-commerce e Experiência do Cliente',
@@ -226,7 +283,7 @@ export const pt: SiteContent = {
       footnote:
         'Nota média da avaliação. 6.535 de 96.476 entregas — 6,77% — chegaram depois da data prometida. É uma associação, não um efeito causal.',
     },
-    projectsHeading: 'Seis estudos, duas coleções',
+    projectsHeading: 'Sete estudos, três coleções',
     projectsIntro:
       'Cada estudo de caso declara a pergunta, o escopo, o método, o resultado e o que os dados não sustentam. As limitações fazem parte do argumento, não são uma nota de rodapé.',
     projects: [
@@ -306,6 +363,19 @@ export const pt: SiteContent = {
           'A variação mediana do grupo de alta alavancagem aponta para o outro lado (-0,09 contra -0,53, diferença de +0,44), mas o intervalo de 95% de -0,63 a 1,46 inclui zero e o p é 0,106. 235 empresas, e 139 de 374 saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos.',
         method: 'Demonstrações da CVM · bootstrap · permutação',
         tags: ['pré-especificado', 'bootstrap', 'sobrevivência'],
+        cta: 'Ler o estudo',
+      },
+      {
+        slug: 'pipeline-reliability',
+        number: '07',
+        kind: 'Verificado',
+        title: 'Confiabilidade e Reprodutibilidade do Pipeline',
+        question: 'O pipeline de verificação deste repositório se reconstrói de forma determinística em runners limpos, e quão rápido suas proteções detectam e se recuperam de falhas controladas?',
+        headline: '10/10 reconstruções limpas (mediana 31,1 s, 1 SHA-256); 15/15 falhas controladas detectadas e recuperadas.',
+        headlineNote:
+          'Estudo de caso em CI de um único repositório com amostras sintéticas (execução #52748210516, commit c75d0bb). Intervalos largos de Clopper–Pearson (69,2%–100% para n = 10; 47,8%–100% para n = 5), efeito teto em simulações determinísticas e um desvio de protocolo documentado e corrigido no PR #91.',
+        method: 'GitHub Actions · PostgreSQL · dbt · Clopper–Pearson',
+        tags: ['pré-especificado', 'CI/CD', 'reprodutibilidade', 'falhas controladas'],
         cta: 'Ler o estudo',
       },
     ],
@@ -1226,6 +1296,148 @@ export const pt: SiteContent = {
         },
       },
     },
+    'pipeline-reliability': {
+      metaTitle: 'Confiabilidade e Reprodutibilidade do Pipeline — Anderson Tavares',
+      metaDescription:
+        'Estudo de caso pré-especificado em CI no ubuntu-24.04 sem cache: 10/10 reconstruções em checkout limpo (mediana 31,1 s, 1 SHA-256) e 15/15 detecções e recuperações em três cenários controlados de falha.',
+      kicker: 'Projeto 07 · Confiabilidade e Reprodutibilidade do Pipeline',
+      shortTitle: 'Confiabilidade do pipeline',
+      title: 'Confiabilidade e Reprodutibilidade do Pipeline',
+      deck:
+        'Um estudo de caso descritivo pré-especificado sobre o pipeline de verificação deste repositório em runners limpos ubuntu-24.04 do GitHub Actions. Dez reconstruções em checkout limpo e quinze simulações controladas de falha em amostras sintéticas — com intervalos exatos largos e todas as limitações declaradas de início.',
+      heroStats: [
+        {
+          value: '10/10',
+          label: 'reconstruções em checkout limpo',
+          note: 'IC 95% exato de Clopper–Pearson: 69,2%–100%. Todas as 10 execuções produziram 1 impressão digital SHA-256 única (9ee0c0353787...).',
+        },
+        {
+          value: '31,1 s',
+          label: 'tempo mediano de reconstrução',
+          note: 'Mediana de 31,07 s, IIQ 12,9 s (28,3–41,2 s), faixa 27,5–43,8 s com caches desativados.',
+        },
+        {
+          value: '15/15',
+          label: 'falhas detectadas e recuperadas',
+          note: '5/5 em cada cenário S1, S2 e S3 (IC 95% exato: 47,8%–100% por cenário). Efeito teto em simulações determinísticas.',
+        },
+      ],
+      sectionLabels: {
+        question: 'A pergunta',
+        why: 'Por que importa',
+        data: 'Dados e escopo',
+        method: 'Método',
+        findings: 'O que as execuções mostram',
+        implications: 'O que isto sustenta',
+        limitations: 'Limitações',
+        reproduction: 'Reproduzir',
+      },
+      tocTitle: 'Nesta página',
+      question: [
+        'RQ1 — Reprodutibilidade: A partir de um checkout limpo em um runner novo ubuntu-24.04 em um commit fixado e com caches desativados, o pipeline de verificação de referência termina com sucesso, qual é a distribuição do tempo de reconstrução e execuções repetidas produzem exatamente a mesma impressão digital determinística dos artefatos?',
+        'RQ2 — Confiabilidade: Sob três falhas controladas e pré-especificadas injetadas nos ciclos de verificação já existentes no repositório, com que frequência e rapidez o sistema detecta cada falha e se recupera para um estado verificado?',
+      ],
+      why: [
+        'Todo estudo deste repositório afirma ser reproduzível a partir do SQL e dos scripts versionados. Medir essa afirmação diretamente — em vez de presumir que um CI verde uma vez garante determinismo — testa o contrato operacional por trás do portfólio.',
+        'O estudo é descritivo, pré-especificado e não causal. Ele testa as proteções já documentadas em docs/architecture.md sobre amostras sintéticas e relata intervalos exatos, observações brutas e desvios de protocolo em vez de afirmações de produção.',
+      ],
+      data: [
+        'Objeto de estudo: o pipeline de verificação deste repositório rodando em runners ubuntu-24.04 hospedados pelo GitHub Actions contra um contêiner de serviço postgres:18, usando apenas amostras sintéticas (sem dados reais da Olist ou CVM e sem chamadas a APIs externas).',
+        'Amostra: 25 jobs independentes em runners limpos na execução #52748210516 do GitHub Actions no commit fixado c75d0bb (30/12/2026 UTC) — 10 execuções em checkout limpo para RQ1 e 5 execuções em runners limpos para cada um dos 3 cenários de falha (15 execuções) para RQ2.',
+        'Unidade de análise: um job em runner limpo (uma execução). Etapas dentro de uma mesma execução não são observações independentes. Fila do runner, provisionamento, checkout e limpeza pós-job ficam fora de rebuild_seconds.',
+        'Exposição prévia: antes de escrever a ADR 0016, durações históricas do GitHub Actions foram inspecionadas em 30/12/2026 para checar viabilidade. Essas durações históricas são contexto, não dados do estudo; o protocolo não foi cego a elas.',
+      ],
+      method: {
+        intro: [
+          'O protocolo, os tamanhos de amostra, as fronteiras de etapas e as definições de falhas foram registrados na ADR 0016 antes de qualquer medição — uma pré-especificação interna registrada no git. Nenhum teste de significância ou p-valor é reportado.',
+        ],
+        steps: [
+          'Pipeline fixo de 7 etapas em RQ1 (caches desativados): deps_install (uv sync --locked e npm ci), lint (ruff check e format --check), pytest, offline_contract (export_data.py --check --offline), dbt_ci (dbt build com amostra sintética em postgres:18), backup_verify (db-backup-verify --via-docker) e fingerprint (SHA-256 canônico sobre tabelas ordenadas de analytics_marts e web/src/data/*.json).',
+          'Simulações controladas de falha em RQ2: S1 trunca o arquivo pg_dump em 50% após o registro do checksum e antes da verificação de restore; S2 injeta review_score=9 em uma cópia temporária da amostra de CI; S3 recua survey_date da amostra de staging do Focus para 21 dias atrás (além do SLO de frescor de 14 dias).',
+          'Fronteiras de tempo: detection_seconds mede da conclusão da ativação da falha até o comando de verificação sair com código diferente de zero; recovery_seconds mede da detecção até o comando de recuperação retornar código 0. Preparo de amostra e injeção de falha ficam de fora.',
+          'Estatísticas: intervalos de confiança exatos de Clopper–Pearson de 95% para proporções binomiais (sobre 10 em RQ1 e sobre 5 por cenário em RQ2), além de mediana, IIQ, mínimo, máximo e todas as 25 observações brutas versionadas em reliability_summary.json.',
+        ],
+      },
+      findings: {
+        intro: [
+          'Na execução #52748210516 (commit c75d0bb, 30/12/2026 UTC), todas as 10 reconstruções em checkout limpo tiveram sucesso (10/10, IC 95% exato de Clopper–Pearson: 69,2%–100%) e produziram 1 impressão digital SHA-256 única (9ee0c0353787...) em todas as 10 execuções.',
+        ],
+        bullets: [
+          'Tempo de parede de reconstrução em RQ1 nas 10 execuções: mediana de 31,1 s (31,07 s), IIQ de 12,9 s (28,3–41,2 s), faixa de 27,5–43,8 s. Quatro execuções ficaram pouco acima de 41 s e seis entre 27,5 s e 31,7 s, refletindo variação de host dos runners entre kernels azure e aws.',
+          'Medianas por etapa em RQ1: dbt_ci 12,85 s, pytest 9,59 s, deps_install 6,48 s, backup_verify 2,06 s, offline_contract 0,50 s, fingerprint 0,29 s e lint 0,10 s. Juntos, dbt_ci e pytest respondem por mais de 70% da mediana de reconstrução.',
+          'S1 — Integridade de backup/restore (dump truncado em 50%): detectado 5/5 (IC 95%: 47,8%–100%), mediana 0,36 s (faixa 0,21–0,40 s); recuperado 5/5 (IC 95%: 47,8%–100%), mediana 0,74 s (faixa 0,64–0,97 s).',
+          'S2 — Quebra de esquema/contrato na amostra sintética (review_score=9): detectado 5/5 (IC 95%: 47,8%–100%), mediana 11,63 s (faixa 8,42–12,55 s); recuperado 5/5 (IC 95%: 47,8%–100%), mediana 10,16 s (faixa 9,05–13,48 s). Tanto detecção quanto recuperação exigem rodar dbt_ci.',
+          'S3 — Quebra de SLO de frescor (survey_date do Focus com 21 dias > 14d): detectado 5/5 (IC 95%: 47,8%–100%), mediana 0,33 s (faixa 0,26–0,33 s); recuperado 5/5 (IC 95%: 47,8%–100%), mediana 0,33 s (faixa 0,25–0,33 s).',
+          'Desvio de protocolo registrado: a execução inicial (#52747211762) teve 5 testes S1 inválidos porque o Docker gravou dump.pg como root durante o preparo, impedindo o truncamento pelo usuário do runner. O PR #91 corrigiu a propriedade do arquivo (--user uid:gid), e o estudo completo de 25 execuções foi reexecutado de forma limpa no commit c75d0bb (#52748210516).',
+        ],
+        outro: [
+          'As taxas de 100% em reconstrução e detecção são efeitos teto em simulações determinísticas com amostras pequenas, não evidência de risco operacional zero. Mesmo em 10/10 e 5/5, os limites inferiores exatos de 95% são 69,2% e 47,8%.',
+        ],
+      },
+      implications: {
+        intro: [
+          'Os resultados documentam o que os ciclos de verificação do repositório efetivamente capturam hoje e onde o tempo de reconstrução se concentra, sem reivindicar confiabilidade de produção.',
+        ],
+        items: [
+          {
+            title: 'Saídas determinísticas são verificadas, não presumidas',
+            body: 'Todos os 10 checkouts limpos produziram a impressão digital SHA-256 idêntica sobre as tabelas ordenadas de marts e os JSONs exportados. Qualquer ordenação não determinística ou deriva de ambiente quebraria essa checagem.',
+          },
+          {
+            title: 'Proteções rápidas capturam falhas de integridade e frescor em menos de um segundo',
+            body: 'A verificação de checksum/restore de S1 (mediana de 0,36 s) e o SLO de frescor de S3 (mediana de 0,33 s) falham rápido, enquanto quebras de esquema em S2 dependem de uma execução completa de dbt_ci (mediana de 11,63 s).',
+          },
+          {
+            title: 'Desvios de protocolo pertencem ao relatório',
+            body: 'A falha de propriedade root do Docker na execução #52747211762 expôs um bug real no preparo de S1. Corrigi-lo no PR #91 e reportar a execução inválida preserva a auditabilidade.',
+          },
+        ],
+      },
+      limitations: [
+        'Estudo de caso em CI de um único repositório com amostras sintéticas. Mede um único repositório em runners ubuntu-24.04 do GitHub Actions, não confiabilidade em produção, nem benchmark entre equipes, nem tempos transferíveis a um notebook ou outro CI.',
+        'Amostras pequenas geram intervalos exatos largos. Com n = 10 em RQ1 o IC 95% de Clopper–Pearson para 10/10 é 69,2%–100%; com n = 5 por cenário em RQ2 o IC 95% para 5/5 é 47,8%–100%.',
+        'Efeitos teto em simulações determinísticas. Truncar um dump, injetar review_score=9 e recuar survey_date são falhas scriptadas e controladas. Atingir 100% de detecção e recuperação reflete proteções determinísticas, não imunidade a incidentes reais.',
+        'Desvio de protocolo: a execução inicial #52747211762 teve 5 testes S1 inválidos por propriedade root do Docker em dump.pg durante o preparo; corrigido no PR #91 (--user uid:gid) e reexecutado de forma limpa no commit c75d0bb (#52748210516).',
+        'Exposição prévia: durações históricas do GitHub Actions foram vistas antes de escrever a ADR 0016 para confirmar viabilidade; o protocolo não foi cego a elas.',
+        'O módulo AWS em Terraform (infra/terraform/) é validado via terraform fmt -check, terraform validate e terraform test com mock_provider (sem credenciais AWS e sem apply real). Mocks não verificam aceitação real da API da AWS, limites de IAM ou custo.',
+        'A pilha de observabilidade Prometheus e Grafana é uma demonstração efêmera local/CI, não um serviço hospedado ou contínuo de monitoramento em produção. Os tempos principais vêm de carimbos monotônicos do harness.',
+        'Nenhuma afirmação causal. O estudo descreve reprodutibilidade e recuperação sob condições controladas; não estabelece que adicionar IaC ou observabilidade causou qualquer resultado.',
+      ],
+      reproduction: {
+        intro:
+          'Dispare o workflow dedicado do estudo de confiabilidade no GitHub Actions ou rode o agregador local e os testes sobre os relatórios por execução versionados.',
+        commands: [
+          'uv run python tasks.py reliability-report',
+          'uv run python tasks.py web-export',
+          'uv run pytest projects/07-pipeline-reliability/tests',
+        ],
+        note:
+          'Os resultados brutos por execução e o resumo da execução #52748210516 (commit c75d0bb) estão versionados em projects/07-pipeline-reliability/reports/reliability_summary.json e exportados para web/src/data/p07.json.',
+      },
+      charts: {
+        stages: {
+          title: 'Tempo de reconstrução em checkout limpo por etapa',
+          subtitle: 'Duração mediana em segundos nas 10 execuções em runners limpos ubuntu-24.04 sem cache (da mais lenta para a mais rápida)',
+          note: 'p07.json · execução #52748210516 (commit c75d0bb). A mediana total de reconstrução é 31,07 s (IIQ 12,90 s, faixa 27,48–43,83 s). As medianas das etapas não somam exatamente a mediana total.',
+          description:
+            'Gráfico de barras horizontais das durações medianas por etapa nas 10 execuções limpas: dbt_ci 12,85 s, pytest 9,59 s, deps_install 6,48 s, backup_verify 2,06 s, offline_contract 0,50 s, fingerprint 0,29 s e lint 0,10 s.',
+        },
+        faults: {
+          title: 'Simulações controladas de falha (RQ2)',
+          subtitle: 'Cinco execuções independentes em runners limpos por cenário (15 no total) com intervalos de confiança exatos de Clopper–Pearson de 95%',
+          note: 'p07.json · execução #52748210516 (commit c75d0bb). Amostra pequena (n = 5) gera intervalos largos de 95% (47,8%–100%). 5/5 de detecção e recuperação refletem drills determinísticos.',
+          description:
+            'Tabela dos três cenários de falha: S1 integridade de backup/restore detectado 5/5 (mediana 0,36 s, faixa 0,21–0,40 s) e recuperado 5/5 (mediana 0,74 s, faixa 0,64–0,97 s); S2 quebra de esquema na amostra detectado 5/5 (mediana 11,63 s, faixa 8,42–12,55 s) e recuperado 5/5 (mediana 10,16 s, faixa 9,05–13,48 s); S3 quebra de SLO de frescor detectado 5/5 (mediana 0,33 s, faixa 0,26–0,33 s) e recuperado 5/5 (mediana 0,33 s, faixa 0,25–0,33 s).',
+        },
+        trials: {
+          title: 'Tempo de parede bruto nas 10 execuções em checkout limpo',
+          subtitle: 'Tempos individuais por execução em segundos contra a linha de referência da mediana de 31,1 s (todas as 10 passaram com o mesmo SHA-256)',
+          note: 'p07.json · execução #52748210516 (commit c75d0bb). Passe o cursor sobre uma barra para ver o kernel do runner (azure vs aws). Fila do runner e checkout ficam de fora conforme ADR 0016.',
+          description:
+            'Gráfico de barras das 10 execuções limpas variando de 27,48 s (rq1-10) a 43,83 s (rq1-08), com linha tracejada na mediana de 31,07 s.',
+        },
+      },
+    },
   },
   about: {
     metaTitle: 'Sobre — Anderson Tavares',
@@ -1234,7 +1446,7 @@ export const pt: SiteContent = {
     title: 'Anderson Tavares',
     intro: [
       'Estudante de ciência de dados com foco em infraestrutura, cloud, DevOps e pipelines de dados reproduzíveis. Trabalho com PostgreSQL, Docker, dbt, Python e GitHub Actions para que cada tabela, modelo e gráfico possa ser reconstruído, testado e verificado do zero.',
-      'Este portfólio publica seis estudos em duas coleções: quatro sobre um conjunto de dados do marketplace Olist (medição, previsão, texto de reclamações e checagem de um episódio definido a posteriori) e dois testes pré-especificados em dados públicos brasileiros (Banco Central, IBGE e CVM).',
+      'Este portfólio publica sete estudos em três coleções: quatro sobre um conjunto de dados do marketplace Olist (medição, previsão, texto de reclamações e checagem de um episódio definido a posteriori), dois testes pré-especificados em dados públicos brasileiros (Banco Central, IBGE e CVM) e um estudo pré-especificado de confiabilidade sobre o pipeline de CI deste próprio repositório.',
     ],
     lookingFor: 'Em busca de vagas júnior em infraestrutura, cloud e DevOps.',
     toolsHeading: 'Com o que eu trabalho',
@@ -1275,7 +1487,7 @@ export const pt: SiteContent = {
       'O código é MIT. O conjunto Olist é CC BY-NC-SA 4.0, não comercial, e não é redistribuído aqui. Todos os números publicados são agregados dos marts testados; nenhum texto bruto de avaliação é reproduzido.',
   },
   footer: {
-    line: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados. Duas coleções: operações de e-commerce Olist e afirmações testadas sobre dados públicos brasileiros.',
+    line: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados. Três coleções: operações de e-commerce Olist, afirmações testadas sobre dados públicos brasileiros e confiabilidade de pipeline.',
     source: 'Fonte e reprodução',
     licence: 'Código MIT · Dados CC BY-NC-SA 4.0',
     note: 'Site estático. Sem rastreamento, sem cookies, sem analytics.',

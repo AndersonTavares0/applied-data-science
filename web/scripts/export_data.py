@@ -32,6 +32,7 @@ P03 = REPO / "projects" / "03-voice-of-customer" / "reports"
 P06 = REPO / "projects" / "06-cvm-leverage" / "reports"
 P04 = REPO / "projects" / "04-route-or-period" / "reports"
 P05 = REPO / "projects" / "05-focus-vs-naive" / "reports"
+P07 = REPO / "projects" / "07-pipeline-reliability" / "reports"
 
 
 def read(conn, sql: str) -> list[dict]:
@@ -370,6 +371,102 @@ def p06() -> dict:
     }
 
 
+_P07_STAGES = (
+    "deps_install",
+    "lint",
+    "pytest",
+    "offline_contract",
+    "dbt_ci",
+    "backup_verify",
+    "fingerprint",
+)
+_P07_SCENARIOS = (
+    "S1_backup_integrity",
+    "S2_fixture_schema",
+    "S3_freshness_slo",
+)
+
+
+def p07() -> dict:
+    """Pipeline reliability study summary, reshaped for the page. File only: no DB needed."""
+    report = json.loads((P07 / "reliability_summary.json").read_text(encoding="utf-8"))
+    rq1 = report["rq1"]
+    rebuild = rq1["rebuild_seconds"]
+    first_trial = rq1["trials"][0]
+
+    stages = []
+    for stage in _P07_STAGES:
+        s = rq1["stage_seconds"][stage]
+        stages.append(
+            {
+                "stage": stage,
+                "median_s": s["median"],
+                "min_s": s["min"],
+                "max_s": s["max"],
+                "iqr_s": s["iqr"],
+            }
+        )
+
+    trials = [
+        {
+            "trial_id": t["trial_id"],
+            "rebuild_seconds": t["rebuild_seconds"],
+            "rebuild_success": t["rebuild_success"],
+            "os": t["environment"]["os"],
+        }
+        for t in rq1["trials"]
+    ]
+
+    rq2 = []
+    for scenario in _P07_SCENARIOS:
+        sc = report["rq2"][scenario]
+        det = sc["detection_seconds"]
+        rec = sc["recovery_seconds"]
+        rq2.append(
+            {
+                "scenario": scenario,
+                "n_valid": sc["valid_trials"],
+                "n_detected": sc["detected_count"],
+                "detection_ci_low": sc["detection_ci95"][0],
+                "detection_ci_high": sc["detection_ci95"][1],
+                "detection_median_s": det["median"],
+                "detection_min_s": det["min"],
+                "detection_max_s": det["max"],
+                "n_recovered": sc["recovered_count"],
+                "recovery_ci_low": sc["recovery_ci95"][0],
+                "recovery_ci_high": sc["recovery_ci95"][1],
+                "recovery_median_s": rec["median"],
+                "recovery_min_s": rec["min"],
+                "recovery_max_s": rec["max"],
+            }
+        )
+
+    return {
+        "protocol_version": report["protocol_version"],
+        "run_id": first_trial["run_id"],
+        "commit_sha": first_trial["commit_sha"],
+        "rq1": {
+            "n_valid": rq1["valid_trials"],
+            "n_invalid": rq1["invalid_trials"],
+            "n_success": rq1["rebuild_success_count"],
+            "success_rate": rq1["rebuild_success_rate"],
+            "ci_low": rq1["rebuild_success_ci95"][0],
+            "ci_high": rq1["rebuild_success_ci95"][1],
+            "rebuild_median_s": rebuild["median"],
+            "rebuild_q25_s": rebuild["q25"],
+            "rebuild_q75_s": rebuild["q75"],
+            "rebuild_iqr_s": rebuild["iqr"],
+            "rebuild_min_s": rebuild["min"],
+            "rebuild_max_s": rebuild["max"],
+            "fingerprint_unique_count": rq1["fingerprint_unique_count"],
+            "artifact_fingerprint": rq1["unique_fingerprints"][0],
+            "stages": stages,
+            "trials": trials,
+        },
+        "rq2": rq2,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Export published aggregates for the React site.")
     parser.add_argument(
@@ -380,12 +477,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--offline",
         action="store_true",
-        help="Only export/check artifact-backed files (p02, p03, p04, p06); skip PostgreSQL.",
+        help="Only export/check artifact-backed files (p02, p03, p04, p06, p07); skip PostgreSQL.",
     )
     parser.add_argument(
         "--project",
         action="append",
-        choices=("p05", "p06"),
+        choices=("p05", "p06", "p07"),
         dest="projects",
         help="Export/check only the named project export (repeatable).",
     )
@@ -399,8 +496,10 @@ def main(argv: list[str] | None = None) -> int:
                 engine = build_engine(settings)
                 with engine.connect() as conn:
                     ok = write("p05.json", p05(conn), check=args.check) and ok
-            else:
+            elif project == "p06":
                 ok = write("p06.json", p06(), check=args.check) and ok
+            else:
+                ok = write("p07.json", p07(), check=args.check) and ok
         return 0 if ok else 1
 
     if not args.offline:
@@ -415,6 +514,7 @@ def main(argv: list[str] | None = None) -> int:
         ("p03.json", p03),
         ("p04.json", p04),
         ("p06.json", p06),
+        ("p07.json", p07),
     ):
         ok = write(name, builder(), check=args.check) and ok
 

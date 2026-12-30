@@ -8,7 +8,7 @@ applied-data-science/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/           what a useful report looks like
 │   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/                ci.yml, publish.yml, refresh-focus.yml, refresh-cvm.yml
+│   └── workflows/                ci.yml, publish.yml, refresh-focus.yml, refresh-cvm.yml, study-reliability.yml
 ├── data/                         raw CSVs — git-ignored, with a README explaining the source
 ├── docs/                         governance, metrics, dictionary, decisions, contributing, runbooks/, ci-fixture.md
 ├── projects/
@@ -17,7 +17,8 @@ applied-data-science/
 │   ├── 03-voice-of-customer/     selected review corpus and topic analysis
 │   ├── 04-route-or-period/       within-seller route/period analysis
 │   ├── 05-focus-vs-naive/        Focus survey forecast scorecard
-│   └── 06-cvm-leverage/          leverage and interest-coverage study
+│   ├── 06-cvm-leverage/          leverage and interest-coverage study
+│   └── 07-pipeline-reliability/  reliability harness, mocked Terraform IaC, ephemeral observability, study reports
 ├── web/                          the published React site (TypeScript + Tailwind)
 │   ├── src/data/                 committed JSON exports of the tested marts
 │   ├── src/content/              typed EN/PT copy
@@ -89,11 +90,15 @@ anyone who wants to inspect the old build.
       React site (web/src) → web/dist → GitHub Pages
 ```
 
-Three CI and operational verification loops run alongside the main data flow:
+Four CI and operational verification loops run alongside the main data flow:
 
 1. **Synthetic CI fixture (`tasks.py dbt-ci`).** Every pull request loads a small, hand-written synthetic dataset into a throwaway PostgreSQL 18 container and runs `dbt build` plus `dbt docs generate` without the real CC BY-NC-SA CSVs (see [ci-fixture.md](ci-fixture.md)).
 2. **Backup/restore drill and offline export check.** `tasks.py db-backup-verify` runs `pg_dump`, records its SHA-256 checksum, restores into a throwaway PostgreSQL 18 database, and checks mart row counts against the source. In CI, `web/scripts/export_data.py --check --offline` validates the committed JSON contracts under `web/src/data/` without a database.
 3. **Scheduled public-data refreshes.** `.github/workflows/refresh-focus.yml` and `.github/workflows/refresh-cvm.yml` run weekly on throwaway PostgreSQL 18 containers, reload the ODbL sources, run `dbt build`, and emit JSON telemetry artifacts plus a Focus 14-day freshness SLO check (see [runbooks/refresh-failure.md](runbooks/refresh-failure.md)).
+4. **Pipeline reliability study, mocked IaC, and ephemeral observability (Project 07).**
+   - **Study workflow (`.github/workflows/study-reliability.yml`).** On-demand `workflow_dispatch` runner executing 10 clean-checkout RQ1 rebuild trials and 15 RQ2 fault-injection trials (5 each for `S1_backup_integrity`, `S2_fixture_schema`, and `S3_freshness_slo`) on fresh `ubuntu-24.04` runners with `postgres:18` and caches disabled, then aggregating raw trial JSONs into `reliability_summary.json` and `reliability_trials.csv` (see [decision 0016](decisions/0016-pipeline-reliability-study.md)).
+   - **Terraform CI job (`terraform` in `.github/workflows/ci.yml`).** Runs `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate`, and `terraform test` against `projects/07-pipeline-reliability/infra/terraform/` using `mock_provider` (no AWS credentials and no `apply`), alongside static YAML/JSON validation of the observability configs.
+   - **Ephemeral observability stack (`projects/07-pipeline-reliability/observability/`).** Local Docker Compose definition for Prometheus and Grafana paired with `.prom` textfile metrics emitted by `run_trial.py`. Validated in CI (`docker compose ... config` and non-empty `.prom` smoke check in `study-reliability.yml`); not a hosted monitoring service.
 
 ## Why it is separated this way
 
@@ -137,6 +142,8 @@ seen a CSV from Olist.
 | No silent breakage | CI (`ci.yml`) runs lint, tests, offline export contract check (`export_data.py --check --offline`), dbt parsing, and a synthetic-fixture dbt build (`tasks.py dbt-ci`, [ci-fixture.md](ci-fixture.md)) on every pull request |
 | Backups actually restore | `tasks.py db-backup-verify` executes a live PostgreSQL 18 `pg_dump`/`pg_restore` drill with SHA-256 checksum and mart row-count verification |
 | Open-data freshness | Weekly `refresh-focus.yml` and `refresh-cvm.yml` runs emit JSON telemetry and enforce a 14-day Focus freshness SLO ([runbooks/refresh-failure.md](runbooks/refresh-failure.md)) |
+| IaC and observability configs stay valid | `terraform` job in `ci.yml` runs `terraform fmt`/`validate`/`test` (`mock_provider`, no AWS credentials) and parses all YAML/JSON files under `projects/07-pipeline-reliability/observability/` |
+| Reproducibility and fault recovery are measurable | `.github/workflows/study-reliability.yml` runs the 25-trial Project 07 protocol (RQ1 deterministic SHA-256 fingerprint + RQ2 S1/S2/S3 fault drills) and smoke-checks the ephemeral observability compose config |
 
 The organising principle throughout: **make the wrong thing loud.** A test that
 can only fail when something is genuinely broken is worth more than ten that

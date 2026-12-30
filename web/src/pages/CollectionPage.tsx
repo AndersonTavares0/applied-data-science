@@ -576,7 +576,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
           </div>
 
           <div className="lg:col-span-5">
-            {slug === 'olist' ? (
+            {slug === 'olist' || slug === 'reliability' ? (
               <div className="plate grid grid-cols-2 gap-x-5 gap-y-6 rounded-xl border border-rule border-t-2 border-t-brand bg-surface p-6 shadow-plate sm:p-7">
                 {collection.stats.map((stat) => (
                   <div key={stat.label}>
@@ -671,7 +671,13 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
           </div>
         )}
 
-        <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-7">
+        <div
+          className={
+            config.studies.length === 1
+              ? 'mt-8 grid max-w-2xl gap-8'
+              : 'mt-8 grid gap-8 md:grid-cols-2 md:gap-7'
+          }
+        >
           {config.studies.map((studySlug) => {
             const study = t.home.projects.find((item) => item.slug === studySlug)
             if (!study) return null

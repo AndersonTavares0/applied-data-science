@@ -15,6 +15,8 @@ import {
   Rows3,
   Scale,
   Search,
+  Server,
+  ShieldCheck,
   Sun,
   TrendingUp,
   User,
@@ -60,14 +62,16 @@ const projectIcons: Record<Slug, LucideIcon> = {
   'route-or-period': CalendarClock,
   'focus-vs-naive': TrendingUp,
   'cvm-leverage': Scale,
+  'pipeline-reliability': ShieldCheck,
 }
 
 const groupLabels: Record<CollectionSlug, Record<Lang, string>> = {
   olist: { en: 'Olist · 01–04', pt: 'Olist · 01–04' },
   'tested-claims': { en: 'Tested claims · 05–06', pt: 'Afirmações testadas · 05–06' },
+  reliability: { en: 'Reliability · 07', pt: 'Confiabilidade · 07' },
 }
 
-const studyGroups: CollectionSlug[] = ['olist', 'tested-claims']
+const studyGroups: CollectionSlug[] = ['olist', 'tested-claims', 'reliability']
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -109,6 +113,7 @@ function NavList({ collapsed = false }: { collapsed?: boolean }) {
       {entry(path('/'), t.nav.home, Home, { end: true })}
       {entry(path('/collections/olist'), t.nav.collection, Boxes)}
       {entry(path('/collections/tested-claims'), t.nav.collectionTested, FlaskConical)}
+      {entry(path('/collections/reliability'), t.nav.collectionReliability, Server)}
       {studyGroups.map((group) => (
         <div key={group} className="flex flex-col gap-1">
           {collapsed ? (

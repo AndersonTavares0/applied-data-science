@@ -9,6 +9,7 @@ export const en: SiteContent = {
     projects: 'Studies',
     collection: 'Olist collection',
     collectionTested: 'Tested claims',
+    collectionReliability: 'Reliability & reproducibility',
     about: 'About',
     allProjects: 'All studies',
     menu: 'Menu',
@@ -37,7 +38,7 @@ export const en: SiteContent = {
     builtWith: 'Built with React, TypeScript, Tailwind and Recharts',
     contact: 'Contact',
     notFoundTitle: 'This page does not exist.',
-    notFoundBody: 'The link may be old, or the page may have moved. The six studies across two collections are still here.',
+    notFoundBody: 'The link may be old, or the page may have moved. The seven studies across three collections are still here.',
     notFoundCta: 'Go to the home page',
   },
   collections: {
@@ -154,14 +155,70 @@ export const en: SiteContent = {
         secondary: 'Read about the method',
       },
     },
+    reliability: {
+      metaTitle: 'Reliability & Reproducibility — Applied Data Science',
+      metaDescription:
+        'A pre-specified CI case study measuring clean-checkout rebuild reproducibility (10/10, median 31.1 s, 1 SHA-256) and controlled fault detection/recovery (15/15) on this repository’s verification pipeline.',
+      eyebrow: 'Collection 03 · Reliability & reproducibility',
+      title: 'Reliability & reproducibility',
+      subtitle: 'Reproducible Studies in Data Science',
+      lead:
+        'Does this repository’s own verification pipeline rebuild deterministically from a clean checkout, and how reliably do its existing guards catch and recover from controlled faults? One pre-specified descriptive case study on GitHub-hosted ubuntu-24.04 runners with caches disabled.',
+      stats: [
+        { value: '10/10', label: 'clean-checkout rebuilds', note: 'Exact Clopper–Pearson 95% CI: 69.2%–100% (n = 10)' },
+        { value: '31.1 s', label: 'median rebuild time', note: 'IQR 12.9 s (28.3–41.2 s), range 27.5–43.8 s' },
+        { value: '1 SHA-256', label: 'unique artifact fingerprint', note: '10/10 identical (9ee0c0353787...) across fresh runners' },
+        { value: '15/15', label: 'fault drills detected & recovered', note: '5/5 per scenario (95% CI: 47.8%–100%); ceiling effect' },
+      ],
+      scope: {
+        heading: 'The pipeline and its scope',
+        paragraphs: [
+          'This collection turns the repository’s verification claims inward. Instead of measuring a marketplace or a public-data series, Study 07 measures this repository’s own reference verification pipeline: dependency installation, ruff linting, pytest, the offline data contract, synthetic-fixture dbt build against postgres:18, the backup/restore drill, and a canonical SHA-256 artifact fingerprint.',
+          'Every boundary, sample size (n = 10 clean-checkout trials; n = 5 trials per fault scenario across 3 scenarios) and analysis rule was committed in ADR 0016 before measurement began — an internal pre-specification recorded in git. It is a single-repository CI case study on synthetic fixtures, not a production reliability benchmark and not a causal evaluation.',
+          'One protocol deviation is recorded openly: the initial workflow run (#52747211762) produced 5 invalid S1 trials because Docker wrote dump.pg as root during fault preparation. That bug was fixed in PR #91 (--user uid:gid), and the complete 25-trial study was re-run cleanly on commit c75d0bb (run #52748210516).',
+        ],
+      },
+      studiesHeading: 'One pre-specified CI study',
+      studiesIntro:
+        'The study states its measurement boundaries, exact Clopper–Pearson intervals, raw per-trial observations, protocol deviation and engineering-only limitations.',
+      method: {
+        heading: 'Pre-specified boundaries, fresh runners',
+        intro:
+          'Each trial runs on an isolated GitHub-hosted ubuntu-24.04 runner at one pinned commit SHA with dependency caches disabled.',
+        steps: [
+          'RQ1 runs 10 clean-checkout trials executing the fixed 7-stage verification pipeline and computes a canonical SHA-256 fingerprint over sorted synthetic analytics_marts tables and committed web/src/data/*.json exports.',
+          'RQ2 runs 5 fresh-runner trials for each of 3 controlled faults: S1 (50% truncated pg_dump), S2 (review_score=9 injected into the CI fixture), and S3 (Focus survey_date backdated 21 days past the 14-day freshness SLO).',
+          'Exact Clopper–Pearson 95% confidence intervals are reported for every rate alongside medians, IQRs, ranges and all 25 raw trial observations.',
+          'Supporting infrastructure — a Terraform AWS artifact-store module validated with mock_provider and an ephemeral local Prometheus/Grafana stack — is documented as engineering instrumentation, not as study evidence.',
+        ],
+        note:
+          'All trial logs and the aggregated summary are committed under projects/07-pipeline-reliability/reports/. Code is MIT.',
+      },
+      limitations: {
+        heading: 'What this collection does not establish',
+        intro:
+          'A clean CI case study on synthetic fixtures is evidence about this repository’s verification guards, not about production operations.',
+        items: [
+          'Single-repository CI case study on synthetic fixtures. Timings and pass rates do not transfer to a laptop, another CI provider or a production service.',
+          'Small samples produce wide intervals. n = 10 gives a 95% CI of 69.2%–100% and n = 5 gives 47.8%–100%. Perfect 10/10 and 5/5 scores are ceiling effects on deterministic drills, not proof of zero failure risk.',
+          'Simulated faults and scripted recovery. Truncating a dump, breaking a fixture value and backdating a date are deterministic drills; real incidents are harder to detect and slower to remediate.',
+          'Engineering tooling is not live cloud proof. The Terraform AWS module is validated via mock_provider with no AWS credentials and no live apply; Prometheus and Grafana run ephemerally in CI/local checks only.',
+        ],
+      },
+      studiesRange: '07',
+      cta: {
+        primary: 'Read the reliability study',
+        secondary: 'Read about the method',
+      },
+    },
   },
   home: {
     dashboard: {
       heading: 'Data studies you can check, rerun and question.',
       lead:
-        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. Two collections so far: one marketplace (Olist) and tested claims on Brazilian public data.',
+        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. Three collections so far: one marketplace (Olist), tested claims on Brazilian public data, and pipeline reliability on clean CI checkouts.',
       kpis: {
-        studies: { label: 'Studies published', note: 'Two collections: Olist, and tested claims' },
+        studies: { label: 'Studies published', note: 'Three collections: Olist, tested claims, and reliability' },
         orders: { label: 'Orders analysed', note: 'Sep 2016 to Oct 2018, nine tables' },
         lane: { label: 'Late on São Paulo → Rio', note: 'against {value}% on São Paulo → São Paulo', window: 'Concentrated in 2017 Q4 to 2018 Q1: +21.4 pp inside that window, +0.7 pp outside it (Study 04).' },
         recall: { label: 'Late orders in the riskiest 10%', note: '{value}× the base rate. Verdict: not deployment-ready' },
@@ -206,9 +263,9 @@ export const en: SiteContent = {
     lead:
       'I measured it across 99,441 Olist orders. Then I asked the two questions that follow: can a model see the risk at checkout, and what do customers actually write when the parcel goes wrong?',
     thesis:
-      'The site holds six reproducible studies across two collections. The first (Olist) brings one dataset and four connected questions: which factors are associated with satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer hold across sellers and a post hoc episode? The second tests two pre-specified claims on Brazilian public data.',
+      'The site holds seven reproducible studies across three collections. The first (Olist) brings one dataset and four connected questions: which factors are associated with satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer hold across sellers and a post hoc episode? The second tests two pre-specified claims on Brazilian public data. The third measures clean-checkout reproducibility and controlled fault recovery on this repository’s own CI pipeline.',
     primaryCta: 'Read the operations analysis',
-    secondaryCta: 'See all six studies',
+    secondaryCta: 'See all seven studies',
     collectionCard: {
       eyebrow: 'First collection · Olist e-commerce operations',
       title: 'E-commerce Operations & Customer Experience',
@@ -226,7 +283,7 @@ export const en: SiteContent = {
       footnote:
         'Mean review score. 6,535 of 96,476 deliveries — 6.77% — arrived after the promised date. This is an association, not a causal effect.',
     },
-    projectsHeading: 'Six studies, two collections',
+    projectsHeading: 'Seven studies, three collections',
     projectsIntro:
       'Each case study states its question, its scope, the method, the result, and what the data cannot support. The limitations are part of the argument, not a footnote.',
     projects: [
@@ -306,6 +363,19 @@ export const en: SiteContent = {
           'The high-leverage group’s median change points the other way (-0.09 against -0.53, difference +0.44), but the 95% interval -0.63 to 1.46 includes zero and p is 0.106. 235 companies, and 139 of 374 leave the panel: 127 lack a filing in one of the two years and 12 have filings in both without coverage defined in both.',
         method: 'CVM filings · bootstrap · permutation',
         tags: ['pre-specified', 'bootstrap', 'survivorship'],
+        cta: 'Read the study',
+      },
+      {
+        slug: 'pipeline-reliability',
+        number: '07',
+        kind: 'Verified',
+        title: 'Pipeline Reliability & Reproducibility',
+        question: 'Does this repository’s verification pipeline rebuild deterministically on fresh runners, and how fast do its guards catch and recover from controlled faults?',
+        headline: '10/10 clean rebuilds (median 31.1 s, 1 SHA-256); 15/15 controlled faults detected and recovered.',
+        headlineNote:
+          'Single-repository CI case study on synthetic fixtures (run #52748210516, commit c75d0bb). Wide Clopper–Pearson intervals (69.2%–100% for n = 10; 47.8%–100% for n = 5), ceiling effects on deterministic drills, and one documented protocol deviation fixed in PR #91.',
+        method: 'GitHub Actions · PostgreSQL · dbt · Clopper–Pearson',
+        tags: ['pre-specified', 'CI/CD', 'reproducibility', 'fault drills'],
         cta: 'Read the study',
       },
     ],
@@ -1230,6 +1300,148 @@ export const en: SiteContent = {
         },
       },
     },
+    'pipeline-reliability': {
+      metaTitle: 'Pipeline Reliability & Reproducibility — Anderson Tavares',
+      metaDescription:
+        'A pre-specified CI case study on ubuntu-24.04 with caches disabled: 10/10 clean-checkout rebuilds (median 31.1 s, 1 SHA-256) and 15/15 controlled fault detections and recoveries across three synthetic-fixture scenarios.',
+      kicker: 'Project 07 · Pipeline Reliability & Reproducibility',
+      shortTitle: 'Pipeline reliability',
+      title: 'Pipeline Reliability & Reproducibility',
+      deck:
+        'A pre-specified descriptive case study of this repository’s own verification pipeline on fresh GitHub-hosted ubuntu-24.04 runners. Ten clean-checkout rebuilds and fifteen controlled fault drills on synthetic fixtures — with wide exact intervals and every limitation stated up front.',
+      heroStats: [
+        {
+          value: '10/10',
+          label: 'clean-checkout rebuilds',
+          note: 'Exact Clopper–Pearson 95% CI: 69.2%–100%. All 10 trials matched 1 unique SHA-256 fingerprint (9ee0c0353787...).',
+        },
+        {
+          value: '31.1 s',
+          label: 'median rebuild wall time',
+          note: '31.07 s median, IQR 12.9 s (28.3–41.2 s), range 27.5–43.8 s with caches disabled.',
+        },
+        {
+          value: '15/15',
+          label: 'fault drills detected & recovered',
+          note: '5/5 in each of S1, S2 and S3 (exact 95% CI: 47.8%–100% per scenario). Ceiling effect on deterministic drills.',
+        },
+      ],
+      sectionLabels: {
+        question: 'The question',
+        why: 'Why it matters',
+        data: 'Data and scope',
+        method: 'Method',
+        findings: 'What the trials show',
+        implications: 'What this supports',
+        limitations: 'Limitations',
+        reproduction: 'Reproduce it',
+      },
+      tocTitle: 'On this page',
+      question: [
+        'RQ1 — Reproducibility: From a clean checkout on a fresh ubuntu-24.04 runner at one pinned commit with caches disabled, does the reference verification pipeline complete successfully, what is the distribution of its rebuild time, and do repeated trials produce the exact same deterministic artifact fingerprint?',
+        'RQ2 — Reliability: Under three controlled, pre-specified faults injected into the repository’s existing verification loops, how often and how quickly does the system detect each fault and recover to a verified good state?',
+      ],
+      why: [
+        'Every study in this repository claims to be reproducible from committed SQL and scripts. Measuring that claim directly — instead of assuming CI passing once means the pipeline is deterministic — tests the operational contract behind the portfolio.',
+        'The study is descriptive, pre-specified and non-causal. It tests the guards already documented in docs/architecture.md on synthetic fixtures and reports exact intervals, raw observations and protocol deviations rather than production-style claims.',
+      ],
+      data: [
+        'Object of study: this repository’s own verification pipeline running on GitHub-hosted ubuntu-24.04 runners against a postgres:18 service container, using synthetic fixtures only (no real Olist or CVM data and no external API calls).',
+        'Sample: 25 independent fresh-runner jobs in GitHub Actions run #52748210516 at pinned commit c75d0bb (2026-12-30 UTC) — 10 clean-checkout trials for RQ1 and 5 fresh-runner trials for each of 3 fault scenarios (15 trials) for RQ2.',
+        'Unit of analysis: one fresh runner job (one trial). Stages inside a trial are not independent observations. Runner queue, provisioning, checkout and post-job cleanup are excluded from rebuild_seconds.',
+        'Prior exposure: before ADR 0016 was written, historical GitHub Actions run durations were inspected on 2026-12-30 to check feasibility. Those historical durations are context, not study data; the protocol was not blinded to them.',
+      ],
+      method: {
+        intro: [
+          'The protocol, sample sizes, stage boundaries and fault definitions were committed in ADR 0016 before measurement — an internal pre-specification recorded in git. No null-hypothesis significance tests or p-values are reported.',
+        ],
+        steps: [
+          'RQ1 fixed 7-stage pipeline (caches disabled): deps_install (uv sync --locked and npm ci), lint (ruff check and format --check), pytest, offline_contract (export_data.py --check --offline), dbt_ci (synthetic-fixture dbt build against postgres:18), backup_verify (db-backup-verify --via-docker), and fingerprint (canonical SHA-256 over sorted analytics_marts tables and web/src/data/*.json).',
+          'RQ2 controlled fault drills: S1 truncates the custom-format pg_dump file by 50% after checksum recording and before restore verification; S2 injects review_score=9 into a temporary copy of the CI fixture; S3 backdates the Focus staging fixture survey_date to 21 days old (past the 14-day freshness SLO).',
+          'Timing boundaries: detection_seconds runs from fault activation completion to the failing verification command exiting non-zero; recovery_seconds runs from detection to the recovery command returning exit 0. Fixture setup and fault preparation are excluded.',
+          'Statistics: exact Clopper–Pearson 95% confidence intervals for binomial proportions (out of 10 in RQ1, out of 5 per scenario in RQ2), plus median, IQR, minimum, maximum and all 25 raw trial observations committed in reliability_summary.json.',
+        ],
+      },
+      findings: {
+        intro: [
+          'In run #52748210516 (commit c75d0bb, 2026-12-30 UTC), all 10 clean-checkout trials succeeded (10/10, exact Clopper–Pearson 95% CI: 69.2%–100%) and produced 1 unique SHA-256 artifact fingerprint (9ee0c0353787...) across all 10 runs.',
+        ],
+        bullets: [
+          'RQ1 rebuild wall time across 10 trials: median 31.1 s (31.07 s), IQR 12.9 s (28.3–41.2 s), range 27.5–43.8 s. Four trials ran slightly above 41 s and six ran between 27.5 s and 31.7 s, reflecting GitHub-hosted runner host variation across azure and aws kernels.',
+          'RQ1 stage medians: dbt_ci 12.85 s, pytest 9.59 s, deps_install 6.48 s, backup_verify 2.06 s, offline_contract 0.50 s, fingerprint 0.29 s, and lint 0.10 s. Together, dbt_ci and pytest account for over 70% of the median rebuild time.',
+          'S1 — Backup/restore integrity (50% truncated dump): detected 5/5 (95% CI: 47.8%–100%), median 0.36 s (range 0.21–0.40 s); recovered 5/5 (95% CI: 47.8%–100%), median 0.74 s (range 0.64–0.97 s).',
+          'S2 — Synthetic-fixture schema/contract break (review_score=9): detected 5/5 (95% CI: 47.8%–100%), median 11.63 s (range 8.42–12.55 s); recovered 5/5 (95% CI: 47.8%–100%), median 10.16 s (range 9.05–13.48 s). Detection and recovery both require running dbt_ci.',
+          'S3 — Freshness SLO breach (21-day stale Focus survey_date > 14d): detected 5/5 (95% CI: 47.8%–100%), median 0.33 s (range 0.26–0.33 s); recovered 5/5 (95% CI: 47.8%–100%), median 0.33 s (range 0.25–0.33 s).',
+          'Protocol deviation recorded: the initial run (#52747211762) had 5 invalid S1 trials because Docker wrote dump.pg as root during fault preparation, preventing truncation by the runner user. PR #91 fixed container ownership (--user uid:gid), and the entire 25-trial study was re-run cleanly on commit c75d0bb (#52748210516).',
+        ],
+        outro: [
+          'The 100% rebuild and 100% fault-detection rates are ceiling effects on deterministic verification drills with small samples, not evidence of zero operational risk. Even at 10/10 and 5/5, the exact 95% lower bounds are 69.2% and 47.8%.',
+        ],
+      },
+      implications: {
+        intro: [
+          'The results document what the repository’s verification loops currently catch and where the rebuild time goes, without claiming production-grade reliability.',
+        ],
+        items: [
+          {
+            title: 'Deterministic outputs are verified, not assumed',
+            body: 'All 10 clean checkouts produced the identical SHA-256 fingerprint over sorted mart tables and JSON exports. Any non-deterministic ordering or environment drift would break that check.',
+          },
+          {
+            title: 'Fast guards catch integrity and freshness faults in under a second',
+            body: 'S1 checksum/restore verification (0.36 s median) and S3 freshness SLO checks (0.33 s median) fail fast, while S2 schema breaks wait on a full dbt_ci run (11.63 s median).',
+          },
+          {
+            title: 'Protocol deviations belong in the report',
+            body: 'The Docker root-ownership failure in run #52747211762 caught a real harness bug in S1 preparation. Fixing it in PR #91 and reporting the invalid run preserves auditability.',
+          },
+        ],
+      },
+      limitations: [
+        'Single-repository CI case study on synthetic fixtures. This measures one repository on GitHub-hosted ubuntu-24.04 runners, not production reliability, not a multi-team benchmark, and not timings that transfer to a laptop or another CI provider.',
+        'Small samples yield wide exact intervals. With n = 10 in RQ1 the Clopper–Pearson 95% CI for 10/10 is 69.2%–100%; with n = 5 per scenario in RQ2 the 95% CI for 5/5 is 47.8%–100%.',
+        'Ceiling effects on deterministic drills. Truncating a dump, injecting review_score=9 and backdating survey_date are scripted, controlled faults. Reaching 100% detection and recovery reflects deterministic guards, not immunity to real incidents.',
+        'Protocol deviation: initial run #52747211762 had 5 invalid S1 trials due to Docker root file ownership on dump.pg during prep; fixed in PR #91 (--user uid:gid) and re-run cleanly on commit c75d0bb (#52748210516).',
+        'Prior exposure: historical GitHub Actions durations were viewed before ADR 0016 was written to confirm feasibility; the protocol was not blinded to them.',
+        'Terraform AWS module (infra/terraform/) is validated via terraform fmt -check, terraform validate and terraform test with mock_provider (no AWS credentials, no live apply). Mocks do not verify real AWS API acceptance, IAM limits or cost.',
+        'Prometheus and Grafana observability tooling is an ephemeral local/CI demonstration stack, not a hosted or long-running production monitoring service. Primary timings come from monotonic timestamps in the harness.',
+        'No causal claim. This study describes reproducibility and recovery under controlled conditions; it does not establish that adding IaC or observability caused any outcome.',
+      ],
+      reproduction: {
+        intro:
+          'Trigger the dedicated reliability study workflow in GitHub Actions or run the local study harness and aggregator against the committed per-trial reports.',
+        commands: [
+          'uv run python tasks.py reliability-report',
+          'uv run python tasks.py web-export',
+          'uv run pytest projects/07-pipeline-reliability/tests',
+        ],
+        note:
+          'Raw per-trial results and the summary from run #52748210516 (commit c75d0bb) are committed at projects/07-pipeline-reliability/reports/reliability_summary.json and exported to web/src/data/p07.json.',
+      },
+      charts: {
+        stages: {
+          title: 'Clean-checkout rebuild time by pipeline stage',
+          subtitle: 'Median duration in seconds across 10 fresh ubuntu-24.04 trials with caches disabled (sorted slowest first)',
+          note: 'p07.json · run #52748210516 (commit c75d0bb). Total rebuild median is 31.07 s (IQR 12.90 s, range 27.48–43.83 s). Stage medians do not sum exactly to the overall median.',
+          description:
+            'Horizontal bar chart of median stage durations across 10 clean-checkout trials: dbt_ci 12.85 s, pytest 9.59 s, deps_install 6.48 s, backup_verify 2.06 s, offline_contract 0.50 s, fingerprint 0.29 s, and lint 0.10 s.',
+        },
+        faults: {
+          title: 'Controlled fault-injection drills (RQ2)',
+          subtitle: 'Five independent fresh-runner trials per scenario (15 trials total) with exact Clopper–Pearson 95% confidence intervals',
+          note: 'p07.json · run #52748210516 (commit c75d0bb). Small sample (n = 5) yields wide 95% intervals (47.8%–100%). 5/5 detection and recovery reflect deterministic drills.',
+          description:
+            'Table of three fault scenarios: S1 backup/restore integrity detected 5/5 (median 0.36 s, range 0.21–0.40 s) and recovered 5/5 (median 0.74 s, range 0.64–0.97 s); S2 fixture schema break detected 5/5 (median 11.63 s, range 8.42–12.55 s) and recovered 5/5 (median 10.16 s, range 9.05–13.48 s); S3 freshness SLO breach detected 5/5 (median 0.33 s, range 0.26–0.33 s) and recovered 5/5 (median 0.33 s, range 0.25–0.33 s).',
+        },
+        trials: {
+          title: 'Raw rebuild wall time across all 10 clean-checkout trials',
+          subtitle: 'Individual trial wall times in seconds against the 31.1 s median reference line (all 10 succeeded with identical SHA-256)',
+          note: 'p07.json · run #52748210516 (commit c75d0bb). Hover a bar to inspect runner kernel (azure vs aws). Runner queue and checkout time are excluded per ADR 0016.',
+          description:
+            'Bar chart of all 10 clean-checkout trials ranging from 27.48 s (rq1-10) to 43.83 s (rq1-08), with a dashed reference line at the 31.07 s median.',
+        },
+      },
+    },
   },
   about: {
     metaTitle: 'About — Anderson Tavares',
@@ -1238,7 +1450,7 @@ export const en: SiteContent = {
     title: 'Anderson Tavares',
     intro: [
       'Data science student focused on infrastructure, cloud, DevOps and reproducible data pipelines. I work with PostgreSQL, Docker, dbt, Python and GitHub Actions so every table, model and chart can be rebuilt, tested and verified from scratch.',
-      'This portfolio publishes six studies across two collections: four on one Olist marketplace dataset (measurement, prediction, complaint text and a post hoc episode check) and two pre-specified tests on Brazilian public data (Banco Central, IBGE and CVM).',
+      'This portfolio publishes seven studies across three collections: four on one Olist marketplace dataset (measurement, prediction, complaint text and a post hoc episode check), two pre-specified tests on Brazilian public data (Banco Central, IBGE and CVM), and one pre-specified reliability study on this repository’s own CI pipeline.',
     ],
     lookingFor: 'Looking for junior infrastructure, cloud and DevOps roles.',
     toolsHeading: 'What I work with',
@@ -1279,7 +1491,7 @@ export const en: SiteContent = {
       'Code is MIT. The Olist dataset is CC BY-NC-SA 4.0, non-commercial, and is not redistributed here. All published numbers are aggregates from the tested marts; no raw review text is reproduced.',
   },
   footer: {
-    line: 'Applied Data Science — Reproducible Studies in Data Science. Two collections: Olist e-commerce operations and tested claims on Brazilian public data.',
+    line: 'Applied Data Science — Reproducible Studies in Data Science. Three collections: Olist e-commerce operations, tested claims on Brazilian public data, and pipeline reliability.',
     source: 'Source and reproduction',
     licence: 'Code MIT · Data CC BY-NC-SA 4.0',
     note: 'Built as a static site. No tracking, no cookies, no analytics.',
