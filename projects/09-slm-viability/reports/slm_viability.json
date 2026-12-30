@@ -690,6 +690,9 @@
     "assumptions": {
       "electricity_tariff_key": "brazil_commercial_taxed_est",
       "electricity_usd_per_kwh": 0.19,
+      "daemon_ceiling_m_tokens": 330.4,
+      "physical_capacity_100pct_m_tokens": 472.0,
+      "multi_node_ops_amortization_factor": 0.5,
       "input_share": 0.8276,
       "output_share": 0.1724,
       "capex_monthly_usd": 7.5,
@@ -703,10 +706,12 @@
     },
     "varejosul_ops_21_75m": {
       "volume_m_tokens": 21.75,
-      "local_edge_0h_usd": 14.39,
-      "local_edge_4h_usd": 84.39,
-      "cascade_2tier_0h_usd": 14.76,
-      "cascade_2tier_4h_usd": 84.76,
+      "edge_nodes": 1,
+      "cascade_nodes": 1,
+      "local_edge_0h_usd": 13.57,
+      "local_edge_4h_usd": 83.57,
+      "cascade_2tier_0h_usd": 14.11,
+      "cascade_2tier_4h_usd": 84.11,
       "cloud_apis_usd": {
         "gemini-2.5-flash-lite": 3.3,
         "claude-haiku-5-5": 3.68,
@@ -717,10 +722,12 @@
     "deterministic_curve": [
       {
         "volume_m_tokens": 5.0,
-        "local_edge_0h_usd": 13.3,
-        "local_edge_4h_usd": 83.3,
-        "cascade_2tier_0h_usd": 13.38,
-        "cascade_2tier_4h_usd": 83.38,
+        "edge_nodes": 1,
+        "cascade_nodes": 1,
+        "local_edge_0h_usd": 13.11,
+        "local_edge_4h_usd": 83.11,
+        "cascade_2tier_0h_usd": 13.23,
+        "cascade_2tier_4h_usd": 83.23,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 0.76,
           "claude-haiku-5-5": 0.84,
@@ -730,10 +737,12 @@
       },
       {
         "volume_m_tokens": 10.0,
-        "local_edge_0h_usd": 13.62,
-        "local_edge_4h_usd": 83.62,
-        "cascade_2tier_0h_usd": 13.79,
-        "cascade_2tier_4h_usd": 83.79,
+        "edge_nodes": 1,
+        "cascade_nodes": 1,
+        "local_edge_0h_usd": 13.25,
+        "local_edge_4h_usd": 83.25,
+        "cascade_2tier_0h_usd": 13.49,
+        "cascade_2tier_4h_usd": 83.49,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 1.52,
           "claude-haiku-5-5": 1.69,
@@ -743,10 +752,12 @@
       },
       {
         "volume_m_tokens": 21.75,
-        "local_edge_0h_usd": 14.39,
-        "local_edge_4h_usd": 84.39,
-        "cascade_2tier_0h_usd": 14.76,
-        "cascade_2tier_4h_usd": 84.76,
+        "edge_nodes": 1,
+        "cascade_nodes": 1,
+        "local_edge_0h_usd": 13.57,
+        "local_edge_4h_usd": 83.57,
+        "cascade_2tier_0h_usd": 14.11,
+        "cascade_2tier_4h_usd": 84.11,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 3.3,
           "claude-haiku-5-5": 3.68,
@@ -756,10 +767,12 @@
       },
       {
         "volume_m_tokens": 50.0,
-        "local_edge_0h_usd": 16.22,
-        "local_edge_4h_usd": 86.22,
-        "cascade_2tier_0h_usd": 17.09,
-        "cascade_2tier_4h_usd": 87.09,
+        "edge_nodes": 1,
+        "cascade_nodes": 1,
+        "local_edge_0h_usd": 14.35,
+        "local_edge_4h_usd": 84.35,
+        "cascade_2tier_0h_usd": 15.59,
+        "cascade_2tier_4h_usd": 85.59,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 7.59,
           "claude-haiku-5-5": 8.45,
@@ -769,10 +782,12 @@
       },
       {
         "volume_m_tokens": 100.0,
-        "local_edge_0h_usd": 19.47,
-        "local_edge_4h_usd": 89.47,
-        "cascade_2tier_0h_usd": 21.2,
-        "cascade_2tier_4h_usd": 91.2,
+        "edge_nodes": 1,
+        "cascade_nodes": 1,
+        "local_edge_0h_usd": 15.73,
+        "local_edge_4h_usd": 85.73,
+        "cascade_2tier_0h_usd": 18.2,
+        "cascade_2tier_4h_usd": 88.2,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 15.17,
           "claude-haiku-5-5": 16.9,
@@ -782,10 +797,12 @@
       },
       {
         "volume_m_tokens": 150.0,
-        "local_edge_0h_usd": 22.72,
-        "local_edge_4h_usd": 92.72,
-        "cascade_2tier_0h_usd": 25.32,
-        "cascade_2tier_4h_usd": 95.32,
+        "edge_nodes": 1,
+        "cascade_nodes": 1,
+        "local_edge_0h_usd": 17.1,
+        "local_edge_4h_usd": 87.1,
+        "cascade_2tier_0h_usd": 20.83,
+        "cascade_2tier_4h_usd": 90.83,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 22.76,
           "claude-haiku-5-5": 25.34,
@@ -795,10 +812,12 @@
       },
       {
         "volume_m_tokens": 250.0,
-        "local_edge_0h_usd": 25.97,
-        "local_edge_4h_usd": 95.97,
-        "cascade_2tier_0h_usd": 33.56,
-        "cascade_2tier_4h_usd": 103.56,
+        "edge_nodes": 1,
+        "cascade_nodes": 1,
+        "local_edge_0h_usd": 19.86,
+        "local_edge_4h_usd": 89.86,
+        "cascade_2tier_0h_usd": 26.07,
+        "cascade_2tier_4h_usd": 96.07,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 37.93,
           "claude-haiku-5-5": 42.24,
@@ -808,10 +827,12 @@
       },
       {
         "volume_m_tokens": 500.0,
-        "local_edge_0h_usd": 25.97,
-        "local_edge_4h_usd": 95.97,
-        "cascade_2tier_0h_usd": 41.14,
-        "cascade_2tier_4h_usd": 111.14,
+        "edge_nodes": 2,
+        "cascade_nodes": 2,
+        "local_edge_0h_usd": 39.71,
+        "local_edge_4h_usd": 144.71,
+        "cascade_2tier_0h_usd": 52.13,
+        "cascade_2tier_4h_usd": 157.13,
         "cloud_apis_usd": {
           "gemini-2.5-flash-lite": 75.86,
           "claude-haiku-5-5": 84.48,
@@ -823,23 +844,27 @@
     "breakeven_m_tokens": {
       "gemini-2.5-flash-lite": {
         "blended_usd_per_1m": 0.1517,
-        "breakeven_m_0h_ops": 149.54,
-        "breakeven_m_4h_ops": 956.51
+        "breakeven_m_0h_ops": 104.45,
+        "breakeven_m_4h_ops": 668.1,
+        "exceeds_single_node_ceiling": true
       },
       "claude-haiku-5-5": {
         "blended_usd_per_1m": 0.169,
-        "breakeven_m_0h_ops": 124.75,
-        "breakeven_m_4h_ops": 797.92
+        "breakeven_m_0h_ops": 91.72,
+        "breakeven_m_4h_ops": 586.66,
+        "exceeds_single_node_ceiling": true
       },
       "gpt-4o-mini": {
         "blended_usd_per_1m": 0.2276,
-        "breakeven_m_0h_ops": 79.78,
-        "breakeven_m_4h_ops": 510.26
+        "breakeven_m_0h_ops": 64.84,
+        "breakeven_m_4h_ops": 414.75,
+        "exceeds_single_node_ceiling": true
       },
       "gpt-5.4-mini": {
         "blended_usd_per_1m": 1.3966,
-        "breakeven_m_0h_ops": 9.74,
-        "breakeven_m_4h_ops": 62.31
+        "breakeven_m_0h_ops": 9.48,
+        "breakeven_m_4h_ops": 60.61,
+        "exceeds_single_node_ceiling": false
       }
     },
     "monte_carlo": {
@@ -853,6 +878,7 @@
       "by_volume": [
         {
           "volume_m_tokens": 5.0,
+          "edge_nodes": 1,
           "local_edge_p10_usd": 32.88,
           "local_edge_p50_usd": 88.05,
           "local_edge_p90_usd": 145.96,
@@ -865,6 +891,7 @@
         },
         {
           "volume_m_tokens": 10.0,
+          "edge_nodes": 1,
           "local_edge_p10_usd": 32.88,
           "local_edge_p50_usd": 88.05,
           "local_edge_p90_usd": 145.96,
@@ -877,6 +904,7 @@
         },
         {
           "volume_m_tokens": 21.75,
+          "edge_nodes": 1,
           "local_edge_p10_usd": 32.88,
           "local_edge_p50_usd": 88.05,
           "local_edge_p90_usd": 145.96,
@@ -889,61 +917,66 @@
         },
         {
           "volume_m_tokens": 50.0,
-          "local_edge_p10_usd": 33.11,
-          "local_edge_p50_usd": 88.3,
-          "local_edge_p90_usd": 146.1,
+          "edge_nodes": 1,
+          "local_edge_p10_usd": 32.88,
+          "local_edge_p50_usd": 88.05,
+          "local_edge_p90_usd": 145.96,
           "p_edge_wins": {
             "gemini-2.5-flash-lite": 0.0,
             "claude-haiku-5-5": 0.0,
             "gpt-4o-mini": 0.0006,
-            "gpt-5.4-mini": 0.3612
+            "gpt-5.4-mini": 0.3626
           }
         },
         {
           "volume_m_tokens": 100.0,
-          "local_edge_p10_usd": 34.22,
-          "local_edge_p50_usd": 89.7,
-          "local_edge_p90_usd": 147.13,
+          "edge_nodes": 1,
+          "local_edge_p10_usd": 33.01,
+          "local_edge_p50_usd": 88.2,
+          "local_edge_p90_usd": 146.06,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.0034,
-            "claude-haiku-5-5": 0.0079,
-            "gpt-4o-mini": 0.0305,
-            "gpt-5.4-mini": 0.792
+            "gemini-2.5-flash-lite": 0.0065,
+            "claude-haiku-5-5": 0.0119,
+            "gpt-4o-mini": 0.0362,
+            "gpt-5.4-mini": 0.7987
           }
         },
         {
           "volume_m_tokens": 150.0,
-          "local_edge_p10_usd": 36.71,
-          "local_edge_p50_usd": 92.24,
-          "local_edge_p90_usd": 149.72,
+          "edge_nodes": 1,
+          "local_edge_p10_usd": 33.29,
+          "local_edge_p50_usd": 88.55,
+          "local_edge_p90_usd": 146.19,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.0205,
-            "claude-haiku-5-5": 0.0328,
-            "gpt-4o-mini": 0.0842,
-            "gpt-5.4-mini": 0.9436
+            "gemini-2.5-flash-lite": 0.0345,
+            "claude-haiku-5-5": 0.0494,
+            "gpt-4o-mini": 0.106,
+            "gpt-5.4-mini": 0.9496
           }
         },
         {
           "volume_m_tokens": 250.0,
-          "local_edge_p10_usd": 39.84,
-          "local_edge_p50_usd": 95.52,
-          "local_edge_p90_usd": 153.07,
+          "edge_nodes": 1,
+          "local_edge_p10_usd": 34.43,
+          "local_edge_p50_usd": 89.94,
+          "local_edge_p90_usd": 147.33,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.0892,
-            "claude-haiku-5-5": 0.1174,
-            "gpt-4o-mini": 0.2177,
-            "gpt-5.4-mini": 0.9995
+            "gemini-2.5-flash-lite": 0.1235,
+            "claude-haiku-5-5": 0.155,
+            "gpt-4o-mini": 0.2577,
+            "gpt-5.4-mini": 0.9999
           }
         },
         {
           "volume_m_tokens": 500.0,
-          "local_edge_p10_usd": 39.84,
-          "local_edge_p50_usd": 95.52,
-          "local_edge_p90_usd": 153.07,
+          "edge_nodes": 2,
+          "local_edge_p10_usd": 61.92,
+          "local_edge_p50_usd": 144.97,
+          "local_edge_p90_usd": 231.31,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.3547,
-            "claude-haiku-5-5": 0.4159,
-            "gpt-4o-mini": 0.6244,
+            "gemini-2.5-flash-lite": 0.1654,
+            "claude-haiku-5-5": 0.2037,
+            "gpt-4o-mini": 0.3447,
             "gpt-5.4-mini": 1.0
           }
         }
@@ -956,16 +989,16 @@
           "gpt-5.4-mini": 0.0848
         },
         "100.0": {
-          "gemini-2.5-flash-lite": 0.0034,
-          "claude-haiku-5-5": 0.0079,
-          "gpt-4o-mini": 0.0305,
-          "gpt-5.4-mini": 0.792
+          "gemini-2.5-flash-lite": 0.0065,
+          "claude-haiku-5-5": 0.0119,
+          "gpt-4o-mini": 0.0362,
+          "gpt-5.4-mini": 0.7987
         },
         "250.0": {
-          "gemini-2.5-flash-lite": 0.0892,
-          "claude-haiku-5-5": 0.1174,
-          "gpt-4o-mini": 0.2177,
-          "gpt-5.4-mini": 0.9995
+          "gemini-2.5-flash-lite": 0.1235,
+          "claude-haiku-5-5": 0.155,
+          "gpt-4o-mini": 0.2577,
+          "gpt-5.4-mini": 0.9999
         }
       }
     }
@@ -974,18 +1007,18 @@
     "evidence_status": "measured",
     "allowed_static_features": [
       "context_length",
+      "ctx_kv_mbit",
       "is_mtp",
       "kv_bits",
       "parameters_b",
       "quant_bits"
     ],
-    "small_sample_caveat": "Small-sample engineering estimator (n = 7 models, n = 6 ctxkv2 sweep points on one GTX 1050 Ti). Wide out-of-fold error margins apply; do not extrapolate as a universal hardware law across unseen GPU architectures.",
+    "small_sample_caveat": "Small-sample engineering estimator (n = 7 models across 4 families, n = 6 ctxkv2 sweep points on one GTX 1050 Ti). Wide out-of-fold error margins apply (conservative max positive residual used for OOM margin when n < 19); do not extrapolate as a universal hardware law across unseen GPU architectures.",
     "vram_peak_mib_loo": {
       "features": [
         "parameters_b",
         "quant_bits",
-        "context_length",
-        "kv_bits",
+        "ctx_kv_mbit",
         "is_mtp"
       ],
       "target": "vram_peak_mib",
@@ -1002,6 +1035,7 @@
         "r2": -0.3611
       },
       "upper_residual_q95": 394.24,
+      "max_positive_residual": 453.46,
       "predictions": [
         {
           "actual": 1510.0,
@@ -1045,14 +1079,91 @@
           "residual": -306.72,
           "model_id": "smollm2-17b"
         }
-      ]
+      ],
+      "max_positive_residual_mib": 453.46
+    },
+    "vram_peak_mib_logo": {
+      "cv_scheme": "LeaveOneGroupOut(group=model_family)",
+      "n_groups": 4,
+      "features": [
+        "parameters_b",
+        "quant_bits",
+        "ctx_kv_mbit",
+        "is_mtp"
+      ],
+      "target": "vram_peak_mib",
+      "delta_oom_mib_q95": 445.75,
+      "n_samples": 7,
+      "ridge_oof": {
+        "mae": 228.218,
+        "rmse": 274.588,
+        "r2": 0.8508
+      },
+      "naive_mean_oof": {
+        "mae": 555.213,
+        "rmse": 729.556,
+        "r2": -0.053
+      },
+      "upper_residual_q95": 445.75,
+      "max_positive_residual": 495.22,
+      "predictions": [
+        {
+          "actual": 1510.0,
+          "predicted": 1555.26,
+          "residual": -45.26,
+          "model_id": "gemma4-e2b",
+          "model_family": "Gemma"
+        },
+        {
+          "actual": 1800.7,
+          "predicted": 1555.26,
+          "residual": 245.44,
+          "model_id": "gemma4-base",
+          "model_family": "Gemma"
+        },
+        {
+          "actual": 1598.0,
+          "predicted": 1267.67,
+          "residual": 330.33,
+          "model_id": "qwen35-2b",
+          "model_family": "Qwen"
+        },
+        {
+          "actual": 2120.0,
+          "predicted": 2237.52,
+          "residual": -117.52,
+          "model_id": "llama32-3b",
+          "model_family": "Llama"
+        },
+        {
+          "actual": 3069.0,
+          "predicted": 2573.78,
+          "residual": 495.22,
+          "model_id": "qwen35-4b",
+          "model_family": "Qwen"
+        },
+        {
+          "actual": 620.7,
+          "predicted": 677.74,
+          "residual": -57.04,
+          "model_id": "qwen25-05b",
+          "model_family": "Qwen"
+        },
+        {
+          "actual": 1184.2,
+          "predicted": 1490.92,
+          "residual": -306.72,
+          "model_id": "smollm2-17b",
+          "model_family": "SmolLM"
+        }
+      ],
+      "max_positive_residual_mib": 495.22
     },
     "generation_tok_s_log_loo": {
       "features": [
         "parameters_b",
         "quant_bits",
-        "context_length",
-        "kv_bits",
+        "ctx_kv_mbit",
         "is_mtp"
       ],
       "target": "log(generation_tok_s) + Duan smearing",
@@ -1068,6 +1179,7 @@
         "r2": -0.3611
       },
       "upper_residual_q95": 25.09,
+      "max_positive_residual": 33.47,
       "predictions": [
         {
           "actual": 46.3,
@@ -1113,65 +1225,141 @@
         }
       ]
     },
+    "generation_tok_s_log_logo": {
+      "cv_scheme": "LeaveOneGroupOut(group=model_family)",
+      "n_groups": 4,
+      "features": [
+        "parameters_b",
+        "quant_bits",
+        "ctx_kv_mbit",
+        "is_mtp"
+      ],
+      "target": "log(generation_tok_s) + Duan smearing",
+      "n_samples": 7,
+      "ridge_oof": {
+        "mae": 9.526,
+        "rmse": 12.29,
+        "r2": 0.7352
+      },
+      "naive_mean_oof": {
+        "mae": 17.55,
+        "rmse": 25.086,
+        "r2": -0.1035
+      },
+      "upper_residual_q95": 17.86,
+      "max_positive_residual": 23.2,
+      "predictions": [
+        {
+          "actual": 46.3,
+          "predicted": 52.51,
+          "residual": -6.21,
+          "model_id": "gemma4-e2b",
+          "model_family": "Gemma"
+        },
+        {
+          "actual": 34.5,
+          "predicted": 52.51,
+          "residual": -18.01,
+          "model_id": "gemma4-base",
+          "model_family": "Gemma"
+        },
+        {
+          "actual": 37.5,
+          "predicted": 48.59,
+          "residual": -11.09,
+          "model_id": "qwen35-2b",
+          "model_family": "Qwen"
+        },
+        {
+          "actual": 27.4,
+          "predicted": 28.45,
+          "residual": -1.05,
+          "model_id": "llama32-3b",
+          "model_family": "Llama"
+        },
+        {
+          "actual": 18.4,
+          "predicted": 20.11,
+          "residual": -1.71,
+          "model_id": "qwen35-4b",
+          "model_family": "Qwen"
+        },
+        {
+          "actual": 97.5,
+          "predicted": 74.3,
+          "residual": 23.2,
+          "model_id": "qwen25-05b",
+          "model_family": "Qwen"
+        },
+        {
+          "actual": 52.1,
+          "predicted": 46.68,
+          "residual": 5.42,
+          "model_id": "smollm2-17b",
+          "model_family": "SmolLM"
+        }
+      ]
+    },
     "ctxkv2_sweep_vram_loo": {
       "features": [
-        "context_length",
-        "kv_bits"
+        "ctx_kv_mbit"
       ],
       "target": "peak_vram_mib",
-      "delta_oom_mib_q95": 220.15,
+      "delta_oom_mib_q95": 24.99,
       "n_samples": 6,
       "ridge_oof": {
-        "mae": 134.698,
-        "rmse": 161.03,
-        "r2": 0.6044
+        "mae": 15.723,
+        "rmse": 18.074,
+        "r2": 0.995
       },
       "naive_mean_oof": {
         "mae": 249.2,
         "rmse": 307.209,
         "r2": -0.44
       },
-      "upper_residual_q95": 220.15,
+      "upper_residual_q95": 24.99,
+      "max_positive_residual": 31.85,
       "predictions": [
         {
           "actual": 1432.1,
-          "predicted": 1581.17,
-          "residual": -149.07,
+          "predicted": 1453.88,
+          "residual": -21.78,
           "campaign": "gpu-lab-ctxkv-probe-ctx2048-kvf16"
         },
         {
           "actual": 1332.1,
-          "predicted": 1197.02,
-          "residual": 135.08,
+          "predicted": 1341.85,
+          "residual": -9.75,
           "campaign": "gpu-lab-ctxkv-probe-ctx2048-kvq8_0"
         },
         {
           "actual": 1658.1,
-          "predicted": 1683.6,
-          "residual": -25.5,
+          "predicted": 1669.86,
+          "residual": -11.76,
           "campaign": "gpu-lab-ctxkv-probe-ctx4096-kvf16"
         },
         {
           "actual": 1452.1,
-          "predicted": 1430.65,
-          "residual": 21.45,
+          "predicted": 1447.68,
+          "residual": 4.42,
           "campaign": "gpu-lab-ctxkv-probe-ctx4096-kvq8_0"
         },
         {
           "actual": 2110.1,
-          "predicted": 1861.6,
-          "residual": 248.5,
+          "predicted": 2124.88,
+          "residual": -14.78,
           "campaign": "gpu-lab-ctxkv-probe-ctx8192-kvf16"
         },
         {
           "actual": 1694.1,
-          "predicted": 1922.69,
-          "residual": -228.59,
+          "predicted": 1662.25,
+          "residual": 31.85,
           "campaign": "gpu-lab-ctxkv-probe-ctx8192-kvq8_0"
         }
-      ]
+      ],
+      "max_positive_residual_mib": 31.85
     },
-    "recommended_delta_oom_mib": 394.24
+    "recommended_delta_oom_mib": 495.22
   },
   "cascade_oracle_exploratory": {
     "evidence_status": "partial",
@@ -1286,11 +1474,11 @@
       "key_metrics": {
         "monthly_tokens_m": 21.75,
         "gemini_flash_lite_usd_mo": 3.3,
-        "local_edge_0h_usd_mo": 14.39,
-        "local_edge_4h_usd_mo": 84.39,
+        "local_edge_0h_usd_mo": 13.57,
+        "local_edge_4h_usd_mo": 83.57,
         "p_edge_wins_mc_gemini": 0.0
       },
-      "rationale": "At 21.75 M tok/mo, Gemini 2.5 Flash-Lite costs $3.30/mo vs $84.39/mo burdened local edge (and $14.39/mo even at 0 h/mo ops). Monte Carlo P(Edge wins) = 0.0%. Cloud wins decisively without an air-gap constraint."
+      "rationale": "At 21.75 M tok/mo, Gemini 2.5 Flash-Lite costs $3.30/mo vs $83.57/mo burdened local edge (and $13.57/mo even at 0 h/mo ops). Monte Carlo P(Edge wins) = 0.0%. Cloud wins decisively without an air-gap constraint."
     },
     {
       "scenario_id": "air_gapped_lgpd_json",
@@ -1300,27 +1488,32 @@
       "recommended_alternative": null,
       "key_metrics": {
         "vram_peak_mib": 1510.0,
-        "delta_oom_mib_q95": 394.24,
-        "vram_with_margin_mib": 1904.24,
+        "delta_oom_mib": 495.22,
+        "vram_with_margin_mib": 2005.22,
         "safe_ceiling_mib": 3840.0,
         "measured_schema_pass_rate": 1.0
       },
-      "rationale": "Gemma-4:E2B peaks at 1510.0 MiB (+394.2 MiB q95 OOM margin = 1904.2 MiB <= 3840 MiB). Strict JSON Schema grammar hit 30/30 and completion cap >= 512 cured 100% of length truncations (24/30 -> 30/30)."
+      "rationale": "Gemma-4:E2B peaks at 1510.0 MiB (+495.2 MiB conservative OOM margin = 2005.2 MiB <= 3840 MiB). Strict JSON Schema grammar hit 30/30 and completion cap >= 512 cured 100% of length truncations (24/30 -> 30/30)."
     },
     {
       "scenario_id": "high_volume_batch_triage",
-      "title": "3. High-Volume Internal Batch Triage (100 M-500 M tok/mo, single-slot)",
+      "title": "3. High-Volume Internal Batch Triage (100 M-500 M tok/mo)",
       "verdict": "CONDITIONAL",
-      "target_stack": "Single-slot Gemma-4:E2B daemon (720 h/mo)",
+      "target_stack": "Gemma-4:E2B daemon(s) (720 h/mo; 1 node <= 330.4 M, 2 nodes at 500 M)",
       "recommended_alternative": "Multi-node edge or 2-Tier Cascade above capacity ceiling",
       "key_metrics": {
         "gemma_daemon_70pct_ceiling_m": 330.4,
-        "breakeven_m_vs_gemini_4h": 956.51,
-        "breakeven_m_vs_gpt4o_4h": 510.26,
-        "breakeven_m_vs_gpt54_4h": 62.31,
-        "p_edge_wins_250m_gemini": 0.0892
+        "breakeven_m_vs_gemini_4h": 668.1,
+        "breakeven_m_vs_gpt4o_4h": 414.75,
+        "breakeven_m_vs_gpt54_4h": 60.61,
+        "breakeven_gpt4o_exceeds_single_node": true,
+        "edge_nodes_at_500m": 2,
+        "local_edge_4h_at_500m_usd": 144.71,
+        "cloud_gemini_at_500m_usd": 75.86,
+        "cloud_gpt4o_at_500m_usd": 113.79,
+        "p_edge_wins_250m_gemini": 0.1235
       },
-      "rationale": "Burdened 4 h/mo break-even is 62.31 M tok/mo vs gpt-5.4-mini, 510.26 M vs gpt-4o-mini, and 956.51 M vs gemini-2.5-flash-lite. A single GTX 1050 Ti running Gemma-4:E2B caps at 330.4 M tok/mo (70% daemon utilization), so 100-250 M works vs mid-tier APIs, while 500 M exceeds single-GPU capacity."
+      "rationale": "Burdened 4 h/mo break-even is 60.61 M tok/mo vs gpt-5.4-mini, 414.75 M vs gpt-4o-mini, and 668.1 M vs gemini-2.5-flash-lite. A single GTX 1050 Ti running Gemma-4:E2B caps at 330.4 M tok/mo (70% daemon utilization); the gpt-4o-mini break-even exceeds that ceiling. At 500 M tok/mo the model requires 2 nodes ($144.71/mo at 4 h/mo ops vs $75.86/mo Gemini and $113.79/mo gpt-4o-mini), so 500 M is not a single-node deployment."
     },
     {
       "scenario_id": "multi_agent_3_step",
@@ -1364,7 +1557,7 @@
       "key_metrics": {
         "three_2b_vram_mib": 4530.0,
         "cascade_05b_plus_2b_vram_mib": 2130.7,
-        "cascade_2tier_4h_at_21_75m_usd": 84.76,
+        "cascade_2tier_4h_at_21_75m_usd": 84.11,
         "rq_b3_cross_model_replay_status": "unknown"
       },
       "rationale": "Co-residing 3 x 2B specialists requires ~4530 MiB (> 4096 MiB OOM -> NO-GO). A 2-tier cascade (0.5B router 620.7 MiB + 2B specialist 1510 MiB = 2130.7 MiB, or 80% local + 20% cloud) fits safely, but stays CONDITIONAL until cross-model routing recall (RQ-B3) is empirically audited on target tickets."
@@ -1377,10 +1570,10 @@
       "recommended_alternative": "Start with n8n + deterministic rules + ZDR cloud API",
       "key_metrics": {
         "varejosul_gemini_usd_mo": 3.3,
-        "varejosul_edge_4h_usd_mo": 84.39,
-        "breakeven_m_vs_gemini_4h": 956.51
+        "varejosul_edge_4h_usd_mo": 83.57,
+        "breakeven_m_vs_gemini_4h": 668.1
       },
-      "rationale": "Below 956.51 M tok/mo without an air-gap ban, n8n + deterministic rules + a budget ZDR cloud API is GO (zero GPU ops, faster time-to-value). Custom code + local SLM is justified only when air-gap/LGPD zero-egress, CI-audited deterministic routing, or post-break-even batch volume holds."
+      "rationale": "Below 668.1 M tok/mo without an air-gap ban, n8n + deterministic rules + a budget ZDR cloud API is GO (zero GPU ops, faster time-to-value). Custom code + local SLM is justified only when air-gap/LGPD zero-egress, CI-audited deterministic routing, or post-break-even batch volume holds."
     }
   ]
 }

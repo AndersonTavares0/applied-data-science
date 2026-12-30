@@ -35,19 +35,27 @@ All outputs preserve strict evidence labels:
 
 | Module | Responsibility |
 |---|---|
-| `src/slm_viability/ingest.py` | SHA-256 verification, flattening, and TEXT-only `to_raw_tables()` for `raw.slm_*` |
+| `src/slm_viability/ingest.py` | SHA-256 verification, flattening, and TEXT-only `to_raw_tables()` matching the exact `raw.slm_*` dbt column contracts |
+| `src/slm_viability/load.py` | Builds all-string DataFrames and replaces `raw.slm_*` tables in PostgreSQL (`scripts/load_slm.py` CLI) |
 | `src/slm_viability/pareto.py` | Composite quality, `pt-BR` tokenizer fertility tax, exact Pareto rank peeling, utopia knee |
-| `src/slm_viability/capacity.py` | Service time, 70% daemon/business ceilings, KV concurrency (`113.0` vs `60.3 KiB/tok`), M/G/1 wait |
-| `src/slm_viability/tco.py` | Deterministic TCO (`5–500 M` tok/mo), closed-form $M^*$, and `N = 10,000` Monte Carlo (`seed = 42`) |
-| `src/slm_viability/predict.py` | Leakage-free static allow-list LOO-CV (`Ridge` vs naive mean, Duan smearing, `delta_oom_mib` q95) |
-| `src/slm_viability/decision.py` | 5-architecture matrix and pre-registered 7-scenario `Go / Conditional / No-Go` rubric |
-| `scripts/analyze.py` | Runs the full pipeline and writes `reports/slm_viability.json` |
+| `src/slm_viability/capacity.py` | Service time, 70% daemon/business ceilings (`330.4 M` tok/mo for Gemma-4:E2B), KV concurrency (`113.0` vs `60.3 KiB/tok`), M/G/1 wait |
+| `src/slm_viability/tco.py` | Deterministic TCO (`5–500 M` tok/mo) with multi-node scaling above `330.4 M` (500 M = 2 nodes), closed-form $M^*$, and `N = 10,000` Monte Carlo (`seed = 42`) |
+| `src/slm_viability/predict.py` | Leakage-free static allow-list LOO-CV and family-grouped LOGO-CV (`Ridge` vs naive mean, Duan smearing, bilinear `ctx_kv_mbit`, conservative max-positive-residual OOM margin) |
+| `src/slm_viability/decision.py` | 5-architecture matrix and pre-specified 7-scenario `Go / Conditional / No-Go` rubric |
+| `scripts/analyze.py` | Runs the full pipeline, writes `reports/slm_viability.json`, and supports `--check` |
 
 ## Running Locally
 
 ```bash
-PYTHONPATH=projects/09-slm-viability/src .venv/bin/python projects/09-slm-viability/scripts/analyze.py
-PYTHONPATH=projects/09-slm-viability/src .venv/bin/pytest projects/09-slm-viability/tests
+# Regenerate and verify the committed report artifact
+.venv/bin/python tasks.py slm-analyze
+.venv/bin/python tasks.py slm-analyze --check
+
+# Load raw.slm_* tables as TEXT, then build/test the dbt SLM layer
+.venv/bin/python projects/09-slm-viability/scripts/load_slm.py
+.venv/bin/python tasks.py dbt-build --select stg_slm_models+
+
+.venv/bin/pytest projects/09-slm-viability/tests
 .venv/bin/ruff check projects/09-slm-viability
 .venv/bin/ruff format --check projects/09-slm-viability
 ```
@@ -58,7 +66,11 @@ PYTHONPATH=projects/09-slm-viability/src .venv/bin/pytest projects/09-slm-viabil
   (4096 MiB GDDR5, 112 GB/s, Pascal, no Tensor Cores).
 - **Hypothetical business case**: *VarejoSul Ops* is a transparent decision
   scenario, not a real company log.
-- **Small ML sample**: `n = 7` models and `n = 6` `ctxkv2` sweep rows yield an
-  engineering estimator with wide error margins, not a universal hardware law.
+- **Small ML sample**: `n = 7` models across 4 families and `n = 6` `ctxkv2`
+  sweep rows yield an engineering estimator with wide error margins (family
+  LOGO-CV and conservative max-residual OOM margin), not a universal hardware law.
+- **Multi-node TCO is a scenario extrapolation**: above the single-node `330.4 M`
+  tok/mo daemon ceiling, TCO scales CapEx/idle power linearly and ops hours by
+  `1 + 0.5 x (nodes - 1)`; it has not been benchmarked on a real two-node cluster.
 - **Unmeasured security tracks**: defensive CWE/CVE/AppSec suites are `ready`,
   keeping open-ended customer chatbots `NO-GO` on 4 GB edge.

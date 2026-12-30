@@ -76,7 +76,7 @@ export const en: SiteContent = {
         'Raw CSVs are downloaded from a pinned revision and loaded as text. Casting, renaming and empty-cell handling happen only in dbt staging.',
         'Every mart carries a description and tested keys. dbt build runs 91 data tests, including retention at month zero and agreement between the late flag and days late.',
         'Python reads the tested marts for the model and the complaint analysis. The site consumes committed JSON exports, so the frontend never queries a database.',
-        'One task runner rebuilds the pipeline. 275 Python tests cover the data contracts, temporal split, metrics, text analysis and backup/restore verification without a network or a database.',
+        'One task runner rebuilds the pipeline. 310 Python tests cover the data contracts, temporal split, metrics, text analysis and backup/restore verification without a network or a database.',
       ],
       note:
         'The dataset is about 126 MB and is not committed. Code is MIT; the data is CC BY-NC-SA 4.0 and stays with Olist.',
@@ -167,8 +167,8 @@ export const en: SiteContent = {
       stats: [
         { value: '10/10', label: 'clean-checkout rebuilds', note: 'Study 07 · Exact 95% CI 69.2%–100%, 1 SHA-256 (n = 10)' },
         { value: '15/15', label: 'fault drills detected', note: 'Study 07 · 5/5 per scenario (95% CI 47.8%–100%)' },
-        { value: '$3.30 vs $84.39', label: 'cloud vs 4 GB edge / mo', note: 'Study 09 · VarejoSul 21.75M tok/mo; MC P(Edge wins) = 0.0%' },
-        { value: '34.3 w/s', label: 'Pareto knee PT-BR speed', note: 'Study 09 · Gemma-4:E2B (1,510 MiB) + 394.2 MiB q95 margin' },
+        { value: '$3.30 vs $83.57', label: 'cloud vs 4 GB edge / mo', note: 'Study 09 · VarejoSul 21.75M tok/mo; MC P(Edge wins) = 0.0%' },
+        { value: '34.3 w/s', label: 'Pareto knee PT-BR speed', note: 'Study 09 · Gemma-4:E2B (1,510 MiB) + 495.2 MiB conservative OOM margin' },
       ],
       scope: {
         heading: 'Operational systems and their scope',
@@ -187,7 +187,7 @@ export const en: SiteContent = {
           'Both studies commit their decision rules, sample boundaries and raw telemetry before computing headline verdicts.',
         steps: [
           'Study 07 runs 10 clean-checkout rebuilds and 15 controlled fault drills on fresh ubuntu-24.04 runners (commit c75d0bb, run #52748210516), reporting exact Clopper–Pearson 95% intervals and canonical SHA-256 fingerprints.',
-          'Study 09 ingests pinned upstream hardware JSON (SHA-256 verified) into dbt marts, computes a 3-objective Pareto frontier, runs 10,000-draw Monte Carlo TCO simulations (seed 42) and fits leakage-free LOO Ridge VRAM/speed estimators.',
+          'Study 09 ingests pinned upstream hardware JSON (SHA-256 verified) into dbt marts, computes a 3-objective Pareto frontier, runs 10,000-draw Monte Carlo TCO simulations (seed 42, scaling nodes above the 330.4M tok/mo single-node ceiling) and fits leakage-free LOO and family-grouped LOGO Ridge VRAM/speed estimators.',
           'Every security or operational boundary that has not been measured — such as live AWS applies in Study 07 or the three ready-status defensive cyber suites in Study 09 — is explicitly treated as an unverified No-Go boundary.',
           'All aggregated artifacts are committed to web/src/data/p07.json and web/src/data/p09.json and verified offline in CI.',
         ],
@@ -200,7 +200,7 @@ export const en: SiteContent = {
           'Engineering benchmarks on one CI harness or one GPU testbed bound specific operational decisions; they do not establish universal laws.',
         items: [
           'Single-environment testbeds. Study 07 measures one repository on ubuntu-24.04 synthetic fixtures; Study 09 hardware numbers come from one GTX 1050 Ti (Pascal, no Tensor Cores) and do not transfer directly to newer GPUs.',
-          'Small samples and wide margins. Study 07 has n = 10 / n = 5 exact intervals (69.2%–100% / 47.8%–100%); Study 09’s predictive ML estimator has n = 7 models with a 394.2 MiB q95 OOM safety margin.',
+          'Small samples and wide margins. Study 07 has n = 10 / n = 5 exact intervals (69.2%–100% / 47.8%–100%); Study 09’s predictive ML estimator has n = 7 models with a 495.2 MiB conservative OOM safety margin (LOO/LOGO max residual).',
           'Scenario economics are not production logs. VarejoSul Ops (21.75M tok/mo) is a hypothetical worked business case with dated 2026-12-30 tariffs subject to ±50% API and ±30% power sensitivity.',
           'Unmeasured tracks stay No-Go. Terraform AWS modules are mock-validated only (07), and defensive CWE/CVE/chatbot suites remain unmeasured (09).',
         ],
@@ -384,10 +384,10 @@ export const en: SiteContent = {
         kind: 'Decided',
         title: 'Edge SLM Viability & Risk Decision Study',
         question: 'When does a local 4 GB edge SLM actually beat budget cloud APIs, when does multi-agent fail, and do we even need a chatbot?',
-        headline: 'Cloud wins unless air-gapped or high-volume: $3.30/mo vs $84.39/mo at 21.75M tok/mo (P(Edge wins) = 0.0%).',
+        headline: 'Cloud wins unless air-gapped or high-volume: $3.30/mo vs $83.57/mo at 21.75M tok/mo (P(Edge wins) = 0.0%).',
         headlineNote:
           'Single GTX 1050 Ti (4096 MiB) telemetry from llm-research-bench + hypothetical VarejoSul Ops scenario. Gemma-4:E2B leads at 34.3 PT-BR words/s; multi-agent and 5-user chatbots are No-Go; defensive cyber tracks remain unmeasured.',
-        method: 'dbt · Pareto · Monte Carlo · LOO Ridge · Interactive simulator',
+        method: 'dbt · Pareto · Monte Carlo · LOO/LOGO Ridge · Interactive simulator',
         tags: ['pre-specified', 'SLM', 'TCO', 'LGPD', 'multi-agent'],
         cta: 'Read the decision study',
       },
@@ -426,7 +426,7 @@ export const en: SiteContent = {
       { value: '99,441', label: 'orders analysed' },
       { value: 'PostgreSQL + dbt', label: 'tested pipeline' },
       { value: '91', label: 'dbt data tests' },
-      { value: '275', label: 'Python tests' },
+      { value: '310', label: 'Python tests' },
       { value: 'EN / PT', label: 'every page translated' },
     ],
     closing: {
@@ -1458,7 +1458,7 @@ export const en: SiteContent = {
     'slm-viability': {
       metaTitle: 'Edge SLM Viability & Risk Decision Study — Anderson Tavares',
       metaDescription:
-        'A pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $84.39 at 21.75M tok/mo, P(Edge wins) = 0.0%), multi-agent failure compounding, LGPD/ANPD compliance and an interactive architecture simulator.',
+        'A pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $83.57 at 21.75M tok/mo, P(Edge wins) = 0.0%), multi-agent failure compounding, LGPD/ANPD compliance and an interactive architecture simulator.',
       kicker: 'Project 09 · Edge SLM Viability & Risk Decision Study',
       shortTitle: 'Edge SLM viability',
       title: 'Edge SLM Viability & Risk Decision Study',
@@ -1466,9 +1466,9 @@ export const en: SiteContent = {
         'Running Small Language Models (0.5B–4B) locally on 4 GB edge hardware is frequently pitched as cheaper and safer than cloud APIs. Bridging pinned GTX 1050 Ti telemetry from llm-research-bench with a pre-specified TCO, queueing and risk model shows the opposite for typical SME workloads: cloud wins decisively unless strict air-gap/LGPD rules or sustained post-break-even batch volume apply.',
       heroStats: [
         {
-          value: '$3.30 vs $84.39',
+          value: '$3.30 vs $83.57',
           label: 'cloud vs 4 GB edge / mo',
-          note: 'VarejoSul Ops (21.75M tok/mo): Gemini 2.5 Flash-Lite ($3.30) and GPT-4o-mini ($4.95) vs burdened 4h-ops edge ($84.39; $14.39 at 0h ops). Monte Carlo P(Edge wins) = 0.0%.',
+          note: 'VarejoSul Ops (21.75M tok/mo): Gemini 2.5 Flash-Lite ($3.30) and GPT-4o-mini ($4.95) vs burdened 4h-ops edge ($83.57; $13.57 at 0h ops). Monte Carlo P(Edge wins) = 0.0%.',
         },
         {
           value: '34.3 w/s',
@@ -1478,7 +1478,7 @@ export const en: SiteContent = {
         {
           value: '30/30 vs 18/30',
           label: 'strict JSON Schema vs object',
-          note: 'Exact McNemar p = 0.000488 at ~7k ctx. LOO Ridge OOM safety margin Δ_OOM = 394.2 MiB (R² = 0.87, n = 7 models).',
+          note: 'Exact McNemar p = 0.000488 at ~7k ctx. LOO/LOGO Ridge OOM safety margin Δ_OOM = 495.2 MiB (LOO R² = 0.87, LOGO R² = 0.85, n = 7 models).',
         },
       ],
       sectionLabels: {
@@ -1507,25 +1507,25 @@ export const en: SiteContent = {
       ],
       method: {
         intro: [
-          'The provenance contract, worked scenario, economic bounds, leakage-free ML protocol and 7-scenario Go / Conditional / No-Go rubric were fixed in ADR 0017 before running the decision engine.',
+          'The provenance contract, worked scenario, economic bounds, leakage-free ML protocol and 7-scenario Go / Conditional / No-Go rubric were fixed in ADR 0017 before running the decision engine; post-review implementation corrections and the multi-node scenario assumption are recorded in ADR 0018.',
         ],
         steps: [
           'dbt mart pipeline: raw SLM tables stay TEXT, safe-cast in staging (adding safe_boolean), and build mart_slm_pareto_frontier, mart_slm_sweep_envelope and mart_slm_tco_baseline with tested primary keys and singular physical-ceiling assertions.',
           '3-objective Pareto frontier: maximise composite quality (ARC, HellaSwag, GSM8K, IFEval), effective Portuguese output speed (generation_tok_s / pt_br_fertility), and VRAM headroom inside the 3,840 MiB safe ceiling (256 MiB OS/driver reserve).',
-          'Deterministic & Monte Carlo TCO (N = 10,000, seed 42): prices $270 refurbished hardware over 36 months ($7.50/mo), 40 W idle / 135 W load power ($5.47/mo idle floor), and 0–8 h/mo ops labor ($17.50/h base), varying API rates ±50% and electricity ±30%.',
-          'Leakage-free predictive ML: Leave-One-Out Ridge regression predicting peak VRAM and log(decode speed) strictly from pre-run static features (parameters, quant bits, context, KV bits, MTP), extracting the empirical 95th-percentile upper residual (Δ_OOM = 394.2 MiB) for safe VRAM budgeting.',
+          'Deterministic & Monte Carlo TCO (N = 10,000, seed 42): prices $270 refurbished hardware over 36 months ($7.50/mo), 40 W idle / 135 W load power at 720 h/mo and the 21.75/472 utilization, plus 0–8 h/mo ops labor ($17.50/h base), varying API rates ±50% and electricity ±30%. Above the 330.4M tok/mo single-node 70% daemon ceiling, the scenario scales nodes (CapEx/idle linearly; ops 1 + 0.5 × (nodes − 1)); 500M uses 2 nodes.',
+          'Leakage-free predictive ML: Leave-One-Out and family-grouped Leave-One-Group-Out Ridge regression predicting peak VRAM and log(decode speed) strictly from pre-run static features (parameters, quant bits, context, KV bits, MTP), including the bilinear ctx×KV footprint (ctx_kv_mbit). The q95 residuals remain diagnostics; the recommended Δ_OOM is the maximum positive out-of-fold residual (495.2 MiB) for conservative VRAM budgeting.',
         ],
       },
       findings: {
         intro: [
-          'Across 10,000 Monte Carlo simulations at VarejoSul Ops volume (21.75M tok/mo), budget cloud APIs win with 100% certainty against a burdened 4 GB edge node: Gemini 2.5 Flash-Lite costs $3.30/mo and GPT-4o-mini costs $4.95/mo, versus $84.39/mo for local edge with 4 h/mo ops (and $14.39/mo even at 0 h/mo hobby ops — P(Edge wins) = 0.0%).',
+          'Across 10,000 Monte Carlo simulations at VarejoSul Ops volume (21.75M tok/mo), budget cloud APIs win with 100% certainty against a burdened 4 GB edge node: Gemini 2.5 Flash-Lite costs $3.30/mo and GPT-4o-mini costs $4.95/mo, versus $83.57/mo for local edge with 4 h/mo ops (and $13.57/mo even at 0 h/mo hobby ops — P(Edge wins) = 0.0%).',
         ],
         bullets: [
           'Pareto frontier & Portuguese token tax: 4 of 7 models are Pareto-optimal (Gemma-4:E2B MTP, Qwen2.5:0.5B, SmolLM2:1.7B, Qwen3.5:4B). Gemma-4:E2B (MTP) is the knee model at 34.3 effective PT-BR words/s (46.3 tok/s, 1.35 fertility, +22.7% token tax) and 1,510 MiB peak VRAM. SmolLM2:1.7B decodes faster in raw tokens (52.1 tok/s) but suffers a +111.8% PT-BR token tax (2.33 fertility), dropping to 22.4 PT-BR words/s.',
-          'Economic break-even vs single-GPU capacity: at 4 h/mo ops, local edge breaks even at 62.3M tok/mo vs GPT-5.4-mini, 510.3M vs GPT-4o-mini and 956.5M vs Gemini 2.5 Flash-Lite. Yet one GTX 1050 Ti running Gemma-4:E2B caps at 330.4M tok/mo (70% 24/7 daemon utilization) and 90.9M tok/mo in business hours — meaning a single 4 GB card hits its capacity ceiling before ever beating budget Flash-Lite.',
+          'Economic break-even vs single-GPU capacity: at 4 h/mo ops, the single-node closed-form break-even is 60.6M tok/mo vs GPT-5.4-mini, 414.8M vs GPT-4o-mini, 586.7M vs Claude Haiku 5.5 and 668.1M vs Gemini 2.5 Flash-Lite (0 h/mo: 9.5M, 64.8M, 91.7M and 104.5M). One GTX 1050 Ti running Gemma-4:E2B caps at 330.4M tok/mo (70% 24/7 daemon utilization) and 90.9M tok/mo in business hours, so a single 4 GB card saturates before beating budget Flash-Lite. Above that ceiling the scenario scales nodes: 500M uses 2 nodes ($144.71/mo edge 4h vs $75.86/mo Gemini and $113.79/mo GPT-4o-mini).',
           'Grammar & tool reliability kill naive multi-agent chains: strict JSON Schema hit 30/30 valid outputs versus 18/30 for unconstrained json_object (exact McNemar p = 0.000488), and completion cap 512 cured all 6 length truncations (24/30 → 30/30). Native tool calling hit 18/18 vs 2–8/18 for JSON-mediated tools. Chaining 3 unconstrained steps multiplies tokens ~3.5× and collapses reliability to 21.6% (p³) or 0.14%–8.8% for JSON tools, while 3 co-resident 2B specialists require ~4,530 MiB (OOM).',
           'Interactive multi-user chatbots are No-Go on 4 GB edge: at 5 concurrent users, 112 GB/s GDDR5 bandwidth saturation pushes Gemma-4:E2B latency to ~39.8 s (nearly 10× a 4 s SLA), and all three defensive cybersecurity suites (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) remain unmeasured (status = ready).',
-          'Small-sample OOM budgeting: LOO Ridge achieves R² = 0.872 (MAE 224.9 MiB) for peak VRAM and R² = 0.569 (MAE 11.4 tok/s) for decode speed across n = 7 models, yielding a conservative Δ_OOM = 394.2 MiB margin. Gemma-4:E2B (1,510 + 394.2 = 1,904.2 MiB) fits well below 3,840 MiB.',
+          'Small-sample OOM budgeting: LOO Ridge achieves R² = 0.872 (MAE 224.9 MiB) and family-grouped LOGO R² = 0.851 (MAE 228.2 MiB) for peak VRAM; decode speed is R² = 0.569 (MAE 11.4 tok/s) LOO and R² = 0.735 (MAE 9.5 tok/s) LOGO across n = 7 models. The recommended conservative Δ_OOM = 495.2 MiB (max positive out-of-fold residual; q95 LOO 394.2 MiB) puts Gemma-4:E2B at 1,510 + 495.2 = 2,005.2 MiB, still well below 3,840 MiB.',
         ],
         outro: [
           'Use the interactive simulator below to test how volume, concurrent users, ops hours and air-gap/LGPD constraints flip the verdict between n8n + Cloud API, 2-Tier Cascade, Local Edge SLM and No-Go Chatbot.',
@@ -1542,7 +1542,7 @@ export const en: SiteContent = {
           },
           {
             title: 'Deploy Gemma-4:E2B locally only under air-gap/LGPD zero-egress or sustained batch scale',
-            body: 'When zero-egress is mandatory, a single-slot Gemma-4:E2B (IQ4_XS + MTP) daemon with strict JSON Schema grammar and completion cap ≥ 512 is GO inside 3,840 MiB VRAM (including the 394.2 MiB q95 OOM margin).',
+            body: 'When zero-egress is mandatory, a single-slot Gemma-4:E2B (IQ4_XS + MTP) daemon with strict JSON Schema grammar and completion cap ≥ 512 is GO inside 3,840 MiB VRAM (including the 495.2 MiB conservative OOM margin).',
           },
           {
             title: 'Replace 3-step multi-agent chains with 1 structured call or a 2-tier cascade',
@@ -1557,7 +1557,8 @@ export const en: SiteContent = {
       limitations: [
         'Single physical GPU testbed. All [MEASURED] telemetry comes from one NVIDIA GTX 1050 Ti (Pascal, 4096 MiB GDDR5, 112 GB/s, no Tensor Cores). Numbers do not transfer directly to RTX 30/40-series, Apple Silicon or datacenter GPUs.',
         'Hypothetical worked business case. VarejoSul Ops (15,000 tickets/mo, 21.75M tok/mo) is a transparent decision scenario, not a real company’s production log. Full-system power (40 W idle / 135 W load) is an engineering estimate, not wall-meter measured.',
-        'Small-sample ML estimator (n = 7 models, n = 6 ctx/KV sweep points). LOO Ridge illustrates leakage-free validation and empirical OOM margin calibration (394.2 MiB); it is not a universal hardware law for unseen architectures.',
+        'Small-sample ML estimator (n = 7 models across 4 families, n = 6 ctx/KV sweep points). LOO/LOGO Ridge illustrates leakage-free validation and empirical conservative OOM margin calibration (495.2 MiB max residual; q95 diagnostics 394.2/445.8 MiB); it is not a universal hardware law for unseen architectures.',
+        'Multi-node TCO above 330.4M tok/mo is a scenario extrapolation. CapEx and idle power scale linearly with nodes and ops hours by 1 + 0.5 × (nodes − 1); it has not been benchmarked on a real two-node cluster.',
         'Unmeasured defensive cybersecurity tracks. bm-defensive-cwe, bm-defensive-cve and bm-defensive-chatbot are specification-ready (measured = false) in llm-research-bench; security-critical and open chatbot deployments remain NO-GO until measured on GPU.',
         'Partial evidence boundaries. Concurrency slots (n = 3 leases, non-equal context) and HotpotQA (n = 15 items) are directional pilots only; cross-model cascade routing replay (RQ-B3) remains unmeasured.',
         'Moving tariffs. Cloud API prices and Brazilian electricity taxes change rapidly; dated 2026-12-30 tariffs and ±50% / ±30% Monte Carlo bands bound drift but do not eliminate it.',
@@ -1588,12 +1589,12 @@ export const en: SiteContent = {
           subtitle: 'Local 4 GB edge (4h burdened ops, 0h hobby ops, and 10,000-run Monte Carlo P10–P90 band) vs budget cloud APIs',
           note: 'p09.json · ADR 0017 tariffs as of 2026-12-30 (82.8% input / 17.2% output). Dashed red vertical line marks VarejoSul Ops (21.75M tok/mo).',
           description:
-            'Line and shaded-band chart comparing monthly USD cost from 5M to 500M tokens. Local Edge 4h ops stays between $83.30 and $95.97 with a Monte Carlo P10–P90 band of $33–$153. At 21.75M tokens, Gemini 2.5 Flash-Lite is $3.30 and GPT-4o-mini is $4.95. GPT-5.4-mini crosses Local Edge 4h at 62.3M tokens.',
+            'Line and shaded-band chart comparing monthly USD cost from 5M to 500M tokens. Local Edge 4h ops ranges from $83.11 to $144.71 across 5–500M tokens (1 node through 250M; 2 nodes at 500M) with a Monte Carlo P10–P90 band of $33–$146. At 21.75M tokens, Gemini 2.5 Flash-Lite is $3.30 and GPT-4o-mini is $4.95. GPT-5.4-mini crosses Local Edge 4h at 60.6M tokens.',
         },
         simulator: {
           title: 'Interactive simulator: Cloud Wins Unless…',
           subtitle: 'Adjust monthly token volume, concurrent users, engineering ops hours and air-gap/LGPD rules to see the binding constraint flip the architecture verdict.',
-          note: 'Deterministic TypeScript model mirroring ADR 0017 / p09.json constants ($7.50 CapEx, $5.47 idle power, $17.50/h ops, 330.4M tok/mo single-GPU 70% daemon cap).',
+          note: 'Deterministic TypeScript model mirroring ADR 0017 / p09.json and tco.py formulas ($7.50/mo CapEx per node, 40 W idle + 95 W active at $0.19/kWh over 720 h/mo, $17.50/h ops; one node covers 330.4M tok/mo at the 70% daemon ceiling of 472M physical capacity, scaling nodes above 330.4M with 0.5× ops amortization per extra node).',
           description:
             'Interactive decision simulator with presets for VarejoSul Ops (21.75M), Air-Gap LGPD (30M), and Scale Batch (200M), four controls, and a live verdict panel.',
         },
@@ -1605,8 +1606,8 @@ export const en: SiteContent = {
             'Table comparing Single-Pass Structured, Multi-Agent 3-Step (NO-GO, 4,530 MiB OOM), 2-Tier Cascade (CONDITIONAL, 2,131 MiB), n8n + Cloud API (GO default below break-even), and Open Chatbot (NO-GO, unmeasured security + SLA collapse).',
         },
         scenarios: {
-          title: 'Pre-registered 7-scenario Go / Conditional / No-Go matrix',
-          subtitle: 'Verdicts evaluated strictly against the ADR 0017 decision rubric before publishing results',
+          title: 'Pre-specified 7-scenario Go / Conditional / No-Go matrix',
+          subtitle: 'Verdicts evaluated strictly against the ADR 0017 decision rubric, with post-review corrections in ADR 0018',
           note: 'p09.json · Geometric shapes (● Go, ▲ Conditional, ◆ No-Go) encode verdicts without relying on color alone.',
           description:
             'Table of 7 scenarios: VarejoSul Standard SaaS (No-Go), Air-Gapped LGPD JSON Extraction (Go), High-Volume Batch Triage (Conditional), Multi-Agent 3-Step (No-Go), Interactive Multi-User Chatbot (No-Go), Multi-Specialist vs 2-Tier Cascade (Conditional), and Custom SLM vs n8n + Cloud API (Conditional).',

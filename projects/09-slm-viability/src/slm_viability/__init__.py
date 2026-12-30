@@ -3,7 +3,7 @@
 Provides SHA-256-verified ingestion of pinned GTX 1050 Ti benchmark telemetry,
 Pareto frontier analysis, queueing/KV-cache capacity bounds, TCO and Monte Carlo
 sensitivity modelling, leakage-free small-sample predictive ML, and a
-pre-registered Go / Conditional / No-Go enterprise decision engine.
+pre-specified Go / Conditional / No-Go enterprise decision engine.
 """
 
 from slm_viability.capacity import evaluate_capacity

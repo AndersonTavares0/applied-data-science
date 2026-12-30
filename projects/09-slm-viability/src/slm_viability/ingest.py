@@ -32,6 +32,69 @@ DEFAULT_SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "data_snapshot"
 _PAR_RE = re.compile(r"par(\d+)")
 _LAYERS_RE = re.compile(r"layers(\d+)")
 
+# Exact column contracts expected by dbt staging models `stg_slm_*.sql`.
+RAW_SLM_MODELS_COLUMNS: tuple[str, ...] = (
+    "model_id",
+    "model_name",
+    "model_family",
+    "parameters_b",
+    "quantization",
+    "decoding_mode",
+    "vram_static_mib",
+    "vram_peak_mib",
+    "prompt_eval_tok_s",
+    "generation_tok_s",
+    "ttft_ms",
+    "pt_br_fertility",
+    "en_us_fertility",
+    "arc_challenge",
+    "hellaswag",
+    "gsm8k_flex",
+    "ifeval_strict",
+    "evidence_status",
+    "provenance_sha256",
+)
+
+RAW_SLM_BENCHMARKS_COLUMNS: tuple[str, ...] = (
+    "benchmark_id",
+    "title",
+    "track",
+    "evidence_status",
+    "sample_size",
+    "hardware",
+    "metric_name",
+    "results_summary",
+    "provenance_sha256",
+)
+
+RAW_SLM_SWEEPS_COLUMNS: tuple[str, ...] = (
+    "sweep_row_key",
+    "sweep_group",
+    "campaign",
+    "ctx_tokens",
+    "kv_precision",
+    "status",
+    "duration_s",
+    "peak_vram_mib",
+    "has_error",
+    "provenance_sha256",
+)
+
+RAW_SLM_COST_TARIFFS_COLUMNS: tuple[str, ...] = (
+    "tariff_id",
+    "provider_or_region",
+    "deployment_mode",
+    "tier_name",
+    "input_usd_per_1m",
+    "output_usd_per_1m",
+    "supports_zdr_caching",
+    "supports_zdr_batch",
+    "kwh_usd",
+    "hardware_capex_usd",
+    "amortization_months",
+    "effective_date",
+)
+
 
 def compute_sha256(path: Path) -> str:
     """Return the lowercase hex SHA-256 digest of a file."""
@@ -201,114 +264,63 @@ def flatten_sweeps(research_data: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def flatten_tariffs(tariffs_data: dict[str, Any]) -> list[dict[str, Any]]:
-    """Flatten versioned tariff inputs into a normalized key-value table."""
+    """Flatten dated tariffs into the exact `raw.slm_cost_tariffs` contract."""
     as_of = str(tariffs_data["as_of_date"])
-    status = str(tariffs_data["evidence_status"])
     rows: list[dict[str, Any]] = []
 
     for model_key, cfg in tariffs_data["cloud_apis"].items():
         rows.append(
             {
-                "tariff_id": f"cloud_api__{model_key}__input",
-                "category": "cloud_api",
-                "item_name": f"{model_key}_input_usd_per_1m",
-                "value": float(cfg["input_usd_per_1m"]),
-                "unit": "usd_per_1m_tokens",
-                "as_of_date": as_of,
-                "evidence_status": status,
-                "source": str(cfg["source"]),
-            }
-        )
-        rows.append(
-            {
-                "tariff_id": f"cloud_api__{model_key}__output",
-                "category": "cloud_api",
-                "item_name": f"{model_key}_output_usd_per_1m",
-                "value": float(cfg["output_usd_per_1m"]),
-                "unit": "usd_per_1m_tokens",
-                "as_of_date": as_of,
-                "evidence_status": status,
-                "source": str(cfg["source"]),
+                "tariff_id": f"cloud_api__{model_key}",
+                "provider_or_region": str(cfg["provider"]),
+                "deployment_mode": "cloud_api",
+                "tier_name": str(cfg["model"]),
+                "input_usd_per_1m": float(cfg["input_usd_per_1m"]),
+                "output_usd_per_1m": float(cfg["output_usd_per_1m"]),
+                "supports_zdr_caching": float(cfg["zdr_prompt_caching_discount"]) > 0.0,
+                "supports_zdr_batch": bool(cfg["batch_zdr"]),
+                "kwh_usd": None,
+                "hardware_capex_usd": None,
+                "amortization_months": None,
+                "effective_date": as_of,
             }
         )
 
-    for elec_key, cfg in tariffs_data["electricity"].items():
+    electricity = tariffs_data["electricity"]
+    edge_kwh = float(electricity["brazil_commercial_taxed_est"]["usd_per_kwh"])
+    hardware = tariffs_data["edge_hardware"]
+    rows.append(
+        {
+            "tariff_id": "edge_hardware__gtx1050ti_4gib",
+            "provider_or_region": "Brazil",
+            "deployment_mode": "edge_local",
+            "tier_name": str(hardware["name"]),
+            "input_usd_per_1m": None,
+            "output_usd_per_1m": None,
+            "supports_zdr_caching": True,
+            "supports_zdr_batch": True,
+            "kwh_usd": edge_kwh,
+            "hardware_capex_usd": float(hardware["capex_usd"]),
+            "amortization_months": int(hardware["amortization_months"]),
+            "effective_date": as_of,
+        }
+    )
+
+    for elec_key, cfg in electricity.items():
         rows.append(
             {
                 "tariff_id": f"electricity__{elec_key}",
-                "category": "electricity",
-                "item_name": elec_key,
-                "value": float(cfg["usd_per_kwh"]),
-                "unit": "usd_per_kwh",
-                "as_of_date": as_of,
-                "evidence_status": status,
-                "source": str(cfg["source"]),
-            }
-        )
-
-    hw = tariffs_data["edge_hardware"]
-    for field, unit in (
-        ("capex_usd", "usd"),
-        ("amortization_months", "months"),
-        ("monthly_amortization_usd", "usd_per_month"),
-        ("idle_watts", "watts"),
-        ("load_watts", "watts"),
-        ("gpu_tdp_watts", "watts"),
-        ("vram_total_mib", "mib"),
-        ("vram_safe_ceiling_mib", "mib"),
-    ):
-        rows.append(
-            {
-                "tariff_id": f"edge_hardware__{field}",
-                "category": "edge_hardware",
-                "item_name": field,
-                "value": float(hw[field]),
-                "unit": unit,
-                "as_of_date": as_of,
-                "evidence_status": status,
-                "source": str(hw["source"]),
-            }
-        )
-
-    labor = tariffs_data["labor"]
-    for field, unit in (
-        ("r_eng_base_usd_per_hr", "usd_per_hour"),
-        ("r_eng_base_brl_per_hr", "brl_per_hour"),
-        ("ops_hours_per_month_base", "hours_per_month"),
-        ("ops_hours_per_month_hobby", "hours_per_month"),
-    ):
-        rows.append(
-            {
-                "tariff_id": f"labor__{field}",
-                "category": "labor",
-                "item_name": field,
-                "value": float(labor[field]),
-                "unit": unit,
-                "as_of_date": as_of,
-                "evidence_status": status,
-                "source": str(labor["source"]),
-            }
-        )
-
-    biz = tariffs_data["business_case"]
-    for field, unit in (
-        ("tickets_per_month", "tickets_per_month"),
-        ("input_tokens_per_ticket", "tokens"),
-        ("output_tokens_per_ticket", "tokens"),
-        ("monthly_total_tokens_m", "million_tokens_per_month"),
-        ("peak_burst_multiplier", "multiplier"),
-        ("human_sac_cost_brl_per_ticket", "brl_per_ticket"),
-    ):
-        rows.append(
-            {
-                "tariff_id": f"business_case__{field}",
-                "category": "business_case",
-                "item_name": field,
-                "value": float(biz[field]),
-                "unit": unit,
-                "as_of_date": as_of,
-                "evidence_status": status,
-                "source": str(biz["source"]),
+                "provider_or_region": str(cfg["label"]),
+                "deployment_mode": "electricity",
+                "tier_name": elec_key,
+                "input_usd_per_1m": None,
+                "output_usd_per_1m": None,
+                "supports_zdr_caching": None,
+                "supports_zdr_batch": None,
+                "kwh_usd": float(cfg["usd_per_kwh"]),
+                "hardware_capex_usd": None,
+                "amortization_months": None,
+                "effective_date": as_of,
             }
         )
 
@@ -328,15 +340,109 @@ def _stringify_row(row: dict[str, Any]) -> dict[str, str]:
     return out
 
 
+def _raw_model_rows(models: list[dict[str, Any]], provenance_sha256: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for item in models:
+        rows.append(
+            {
+                "model_id": item["model_id"],
+                "model_name": item["name"],
+                "model_family": item["family"],
+                "parameters_b": item["parameters_b"],
+                "quantization": item["quantization"],
+                "decoding_mode": item["decoding_mode"],
+                "vram_static_mib": item["vram_static_mib"],
+                "vram_peak_mib": item["vram_peak_mib"],
+                "prompt_eval_tok_s": item["prompt_eval_tok_s"],
+                "generation_tok_s": item["generation_tok_s"],
+                "ttft_ms": item["ttft_ms"],
+                "pt_br_fertility": item["pt_br_fertility"],
+                "en_us_fertility": item["en_us_fertility"],
+                "arc_challenge": item["arc_challenge"],
+                "hellaswag": item["hellaswag"],
+                "gsm8k_flex": item["gsm8k_flex"],
+                "ifeval_strict": item["ifeval_strict"],
+                "evidence_status": item["evidence_status"],
+                "provenance_sha256": provenance_sha256,
+            }
+        )
+    return rows
+
+
+def _raw_benchmark_rows(
+    benchmarks: list[dict[str, Any]], provenance_sha256: str
+) -> list[dict[str, Any]]:
+    return [
+        {
+            "benchmark_id": item["benchmark_id"],
+            "title": item["title"],
+            "track": item["track"],
+            "evidence_status": item["evidence_status"],
+            "sample_size": item["sample_size"],
+            "hardware": item["hardware"],
+            "metric_name": item["metric_name"],
+            "results_summary": item["results_summary"],
+            "provenance_sha256": provenance_sha256,
+        }
+        for item in benchmarks
+    ]
+
+
+def _raw_sweep_rows(sweeps: list[dict[str, Any]], provenance_sha256: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for item in sweeps:
+        status = str(item["status"])
+        has_error = item.get("error") is not None or status.lower() != "measured"
+        rows.append(
+            {
+                "sweep_row_key": item["sweep_id"],
+                "sweep_group": item["sweep_group"],
+                "campaign": item["campaign"],
+                "ctx_tokens": item["ctx"],
+                "kv_precision": item["kv"],
+                "status": status,
+                "duration_s": item["duration_s"],
+                "peak_vram_mib": item["peak_vram_mib"],
+                "has_error": has_error,
+                "provenance_sha256": provenance_sha256,
+            }
+        )
+    return rows
+
+
+def _assert_raw_contract(table: str, rows: list[dict[str, Any]], columns: tuple[str, ...]) -> None:
+    expected = set(columns)
+    for row in rows:
+        keys = set(row)
+        if keys != expected:
+            missing = sorted(expected - keys)
+            extra = sorted(keys - expected)
+            raise ValueError(
+                f"{table}: raw row does not match dbt contract; missing={missing}, extra={extra}"
+            )
+
+
 def to_raw_tables(snapshot_dir: Path | None = None) -> dict[str, list[dict[str, str]]]:
-    """Return TEXT-only dicts for PostgreSQL `raw.slm_*` loading."""
+    """Return TEXT-only dicts matching the `raw.slm_*` dbt staging contracts."""
     bundle = load_all_snapshots(snapshot_dir)
-    return {
-        "slm_models": [_stringify_row(r) for r in bundle["models"]],
-        "slm_benchmarks": [_stringify_row(r) for r in bundle["benchmarks"]],
-        "slm_sweeps": [_stringify_row(r) for r in bundle["sweeps"]],
-        "slm_cost_tariffs": [_stringify_row(r) for r in bundle["tariff_rows"]],
+    provenance_sha256 = bundle["provenance"]["research_data_sha256"]
+
+    tables: dict[str, list[dict[str, Any]]] = {
+        "slm_models": _raw_model_rows(bundle["models"], provenance_sha256),
+        "slm_benchmarks": _raw_benchmark_rows(bundle["benchmarks"], provenance_sha256),
+        "slm_sweeps": _raw_sweep_rows(bundle["sweeps"], provenance_sha256),
+        "slm_cost_tariffs": bundle["tariff_rows"],
     }
+    contracts = {
+        "slm_models": RAW_SLM_MODELS_COLUMNS,
+        "slm_benchmarks": RAW_SLM_BENCHMARKS_COLUMNS,
+        "slm_sweeps": RAW_SLM_SWEEPS_COLUMNS,
+        "slm_cost_tariffs": RAW_SLM_COST_TARIFFS_COLUMNS,
+    }
+    for table, rows in tables.items():
+        _assert_raw_contract(table, rows, contracts[table])
+
+    return {table: [_stringify_row(r) for r in rows] for table, rows in tables.items()}
 
 
 def load_all_snapshots(snapshot_dir: Path | None = None) -> dict[str, Any]:

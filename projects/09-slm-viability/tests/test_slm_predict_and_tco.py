@@ -90,3 +90,83 @@ def test_predictive_loo_cv_beats_naive_baseline_and_reports_caveat() -> None:
     )
     assert res["recommended_delta_oom_mib"] >= 0.0
     assert "small-sample" in res["small_sample_caveat"].lower()
+
+
+def test_multi_node_scaling_boundary_at_330_4m() -> None:
+    from slm_viability.tco import local_edge_monthly_usd
+
+    bundle = load_all_snapshots()
+    tariffs = bundle["tariffs"]
+    one_node = local_edge_monthly_usd(330.4, tariffs, ops_hours_per_month=4.0)
+    two_nodes = local_edge_monthly_usd(330.41, tariffs, ops_hours_per_month=4.0)
+    five_hundred = local_edge_monthly_usd(500.0, tariffs, ops_hours_per_month=4.0)
+
+    assert one_node["nodes"] == 1
+    assert two_nodes["nodes"] == 2
+    assert five_hundred["nodes"] == 2
+    assert five_hundred["capex_monthly_usd"] == pytest.approx(2 * 7.5, abs=0.01)
+    # Ops hours scale sublinearly (1 + 0.5 * (nodes - 1)) rather than doubling.
+    assert five_hundred["ops_monthly_usd"] == pytest.approx(4.0 * 1.5 * 17.5, abs=0.01)
+
+
+def test_tco_reports_node_counts_and_single_node_ceiling_flag() -> None:
+    bundle = load_all_snapshots()
+    res = run_tco_analysis(bundle["tariffs"], daemon_ceiling_m=330.4, n_simulations=1000, seed=42)
+    by_vol_det = {r["volume_m_tokens"]: r for r in res["deterministic_curve"]}
+    by_vol_mc = {r["volume_m_tokens"]: r for r in res["monte_carlo"]["by_volume"]}
+    assert by_vol_det[250.0]["edge_nodes"] == 1
+    assert by_vol_det[500.0]["edge_nodes"] == 2
+    assert by_vol_mc[500.0]["edge_nodes"] == 2
+    assert res["breakeven_m_tokens"]["gpt-4o-mini"]["exceeds_single_node_ceiling"] is True
+
+
+def test_predictive_cv_uses_bilinear_ctx_kv_and_grouped_validation() -> None:
+    bundle = load_all_snapshots()
+    res = run_predictive_cv(bundle["models"], bundle["sweeps"])
+
+    assert res["ctxkv2_sweep_vram_loo"]["features"] == ["ctx_kv_mbit"]
+    assert res["ctxkv2_sweep_vram_loo"]["ridge_oof"]["r2"] > 0.99
+    assert "ctx_kv_mbit" in res["vram_peak_mib_loo"]["features"]
+    assert res["vram_peak_mib_logo"]["cv_scheme"] == "LeaveOneGroupOut(group=model_family)"
+    assert res["vram_peak_mib_logo"]["n_groups"] == 4
+    assert res["generation_tok_s_log_logo"]["n_groups"] == 4
+    assert res["vram_peak_mib_logo"]["predictions"][0]["model_family"] == "Gemma"
+
+    # Conservative finite-sample margin is the worst positive OOF residual across
+    # LOO, LOGO, and sweep CV (not merely a narrow q95 on n = 7).
+    expected = max(
+        res["vram_peak_mib_loo"]["max_positive_residual_mib"],
+        res["vram_peak_mib_logo"]["max_positive_residual_mib"],
+        res["ctxkv2_sweep_vram_loo"]["max_positive_residual_mib"],
+    )
+    assert res["recommended_delta_oom_mib"] == pytest.approx(expected)
+    assert res["recommended_delta_oom_mib"] >= res["vram_peak_mib_loo"]["delta_oom_mib_q95"]
+
+
+def test_varejosul_baseline_components_match_sql_mart_formula() -> None:
+    from slm_viability.tco import local_edge_monthly_usd
+
+    bundle = load_all_snapshots()
+    edge_0h = local_edge_monthly_usd(
+        bundle["tariffs"]["business_case"]["monthly_total_tokens_m"],
+        bundle["tariffs"],
+        ops_hours_per_month=0.0,
+        r_eng_usd_per_hr=17.5,
+        electricity_usd_per_kwh=0.19,
+        daemon_ceiling_m=330.4,
+    )
+    # These are the values the dbt mart_slm_tco_baseline recomputes from raw
+    # stg_slm_models + stg_slm_cost_tariffs at 21.75 M tok/mo (720 h, 40/135 W).
+    assert edge_0h["nodes"] == 1
+    assert edge_0h["capex_monthly_usd"] == pytest.approx(7.50, abs=0.01)
+    assert edge_0h["power_monthly_usd"] == pytest.approx(6.07, abs=0.01)
+    assert edge_0h["total_monthly_usd"] == pytest.approx(13.57, abs=0.01)
+    edge_4h = local_edge_monthly_usd(
+        21.75,
+        bundle["tariffs"],
+        ops_hours_per_month=4.0,
+        r_eng_usd_per_hr=17.5,
+        electricity_usd_per_kwh=0.19,
+        daemon_ceiling_m=330.4,
+    )
+    assert edge_4h["total_monthly_usd"] == pytest.approx(83.57, abs=0.01)

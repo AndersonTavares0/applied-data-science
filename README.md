@@ -65,7 +65,7 @@ A third collection examines operational reliability and ML systems engineering (
 | # | Study | Question | Headline |
 |---|---|---|---|
 | 07 | [Pipeline Reliability & Reproducibility](https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability) | How reproducible and recoverable is this repository's verification pipeline on fresh runners? | 10/10 clean-checkout rebuilds (median 31.07 s, 1 unique SHA-256); 5/5 detection and recovery across 3 fault scenarios (wide CIs; synthetic-fixture case study) |
-| 09 | [Edge SLM Viability & Risk Decision Study](https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability) | Does a 4 GB local SLM beat budget cloud APIs, and when do multi-agent chains or chatbots fail? | At *VarejoSul Ops* (`21.75 M` tok/mo), `gemini-2.5-flash-lite` (`$3.30/mo`) beats Local Edge 4h ops (`$84.39/mo`) with `P(Edge wins) = 0.0%` (10,000 draws); `pt-BR` fertility tax reaches `+111.8%` (`SmolLM2`) vs `+22.7%` (`Gemma-4:E2B`) |
+| 09 | [Edge SLM Viability & Risk Decision Study](https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability) | Does a 4 GB local SLM beat budget cloud APIs, and when do multi-agent chains or chatbots fail? | At *VarejoSul Ops* (`21.75 M` tok/mo), `gemini-2.5-flash-lite` (`$3.30/mo`) beats Local Edge 4h ops (`$83.57/mo`) with `P(Edge wins) = 0.0%` (10,000 draws); `pt-BR` fertility tax reaches `+111.8%` (`SmolLM2`) vs `+22.7%` (`Gemma-4:E2B`) |
 
 Every page is also available in Portuguese: [pt/](https://AndersonTavares0.github.io/applied-data-science/pt/).
 
@@ -117,11 +117,11 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 
 ### 09 — Edge SLM Viability & Risk Decision Study
 
-- **VarejoSul Ops TCO (`21.75 M` tok/mo, 15,000 tickets/mo).** Budget cloud (`gemini-2.5-flash-lite`) costs **$3.30/mo** versus **$84.39/mo** for Local Edge at 4h/mo ops (**$14.39/mo** even at 0h/mo sunk ops), yielding **`P(Edge wins) = 0.0%`** across 10,000 Monte Carlo draws (`seed = 42`). Burdened 4h break-even against `gemini-2.5-flash-lite` is **956.51 M tok/mo** — above a single `GTX 1050 Ti`'s 70% daemon capacity ceiling (**330.4 M tok/mo**).
+- **VarejoSul Ops TCO (`21.75 M` tok/mo, 15,000 tickets/mo).** Budget cloud (`gemini-2.5-flash-lite`) costs **$3.30/mo** versus **$83.57/mo** for Local Edge at 4h/mo ops (**$13.57/mo** even at 0h/mo sunk ops), yielding **`P(Edge wins) = 0.0%`** across 10,000 Monte Carlo draws (`seed = 42`). The burdened 4h single-node break-even against `gemini-2.5-flash-lite` is **668.10 M tok/mo** — above a single `GTX 1050 Ti`'s 70% daemon capacity ceiling (**330.4 M tok/mo**). Above that ceiling the scenario scales nodes: at `500 M` tok/mo it uses **2 nodes** (`$144.71/mo` edge 4h vs `$75.86/mo` Gemini and `$113.79/mo` GPT-4o-mini); the extrapolation is recorded in [decision 0018](docs/decisions/0018-p09-critical-review-corrections.md).
 - **`pt-BR` tokenizer fertility tax.** Portuguese token inflation is **+111.8%** on `SmolLM2:1.7B` (`2.33` vs `1.10` tok/word) versus **+22.7%** on `Gemma-4:E2B` (`1.35` tok/word). Under the `3840 MiB` safe VRAM ceiling, `Gemma-4:E2B (MTP)` (`1510 MiB` peak, `34.3` effective PT words/s) sits at the Pareto knee.
 - **Single-pass strict JSON vs multi-agent compounding.** Strict JSON Schema grammar hits **30/30** (`json_object` **18/30**, exact McNemar `p = 0.000488`) and completion cap ≥ 512 cures truncation (**24/30 → 30/30**). Chaining 3 agents multiplies tokens ~3.5×, compounds unconstrained failure ($0.6^3 = 21.6\%$; JSON-mediated tools $0.14\%–8.8\%$), and OOMs if three 2B models co-reside (`4530 MiB > 4096 MiB`).
 - **`n8n` + Cloud API vs custom ML, and chatbot `NO-GO`.** Below break-even without an air-gap ban, **`n8n` + deterministic rules + ZDR cloud API** is `GO` (zero GPU ops); custom local SLM is justified only under air-gap/LGPD zero-egress or post-break-even batch volume. Interactive multi-user chatbots ($C \ge 5$) are `NO-GO` on 4 GB edge (~39.8 s latency) and all three defensive CWE/CVE/AppSec suites remain `ready` (unmeasured).
-- **Provenance and scope.** Physical telemetry is snapshotted and SHA-256 verified from the MIT-licensed [`AndersonTavares0/llm-research-bench`](https://github.com/AndersonTavares0/llm-research-bench) (commit `d4fbafa025654a6822870e6da178a2d5ce38b504`, single `GTX 1050 Ti` 4096 MiB GPU). *VarejoSul Ops* is a hypothetical decision scenario, and defensive security tracks are unmeasured (`ready`).
+- **Provenance and scope.** Physical telemetry is snapshotted and SHA-256 verified from the MIT-licensed [`AndersonTavares0/llm-research-bench`](https://github.com/AndersonTavares0/llm-research-bench) (commit `d4fbafa025654a6822870e6da178a2d5ce38b504`, single `GTX 1050 Ti` 4096 MiB GPU). *VarejoSul Ops* is a hypothetical decision scenario; LOO and family-grouped LOGO CV report a conservative `495.22 MiB` OOM margin, and defensive security tracks are unmeasured (`ready`).
 
 ## Why the result is credible
 
@@ -168,7 +168,7 @@ npm run preview
 
 Regenerate the site data after rebuilding all required marts and report artefacts with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
 
-The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 275 Python tests, a dbt parse, a synthetic-fixture `dbt build` + backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
+The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 310 Python tests, a dbt parse, a synthetic-fixture `dbt build` + backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
 
 ## Repository map
 

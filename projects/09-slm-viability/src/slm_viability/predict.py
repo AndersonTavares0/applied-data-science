@@ -3,11 +3,13 @@
 Why this module exists:
     Predicting peak VRAM and decode throughput before deploying a new quantized
     SLM requires strictly pre-run static features (parameter count, quant bits,
-    context length, KV precision, speculative MTP flag). Including post-run
-    telemetry (e.g., `vram_static_mib`, `ttft_ms`, `memory_efficiency_tok_s_gib`)
-    would leak the target. Because n = 7 models and n = 6 sweep points, all
-    metrics are reported via Leave-One-Out CV against a naive out-of-fold mean
-    baseline with an explicit small-sample engineering caveat.
+    context length, KV precision, bilinear KV footprint `ctx_kv_mbit`, and
+    speculative MTP flag). Including post-run telemetry (e.g., `vram_static_mib`,
+    `ttft_ms`, `memory_efficiency_tok_s_gib`) would leak the target. Because
+    n = 7 models (4 model families) and n = 6 sweep points, all metrics are
+    reported via Leave-One-Out CV and Leave-One-Group-Out CV (grouped by model
+    family) against a naive out-of-fold mean baseline with conservative
+    finite-sample OOM margins (`max_positive_residual_mib`).
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from typing import Any
 import numpy as np
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
-from sklearn.model_selection import LeaveOneOut
+from sklearn.model_selection import LeaveOneGroupOut, LeaveOneOut
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -28,6 +30,7 @@ ALLOWED_STATIC_FEATURES: frozenset[str] = frozenset(
         "quant_bits",
         "context_length",
         "kv_bits",
+        "ctx_kv_mbit",
         "is_mtp",
     }
 )
@@ -50,9 +53,10 @@ FORBIDDEN_TELEMETRY_COLUMNS: frozenset[str] = frozenset(
 )
 
 SMALL_SAMPLE_CAVEAT = (
-    "Small-sample engineering estimator (n = 7 models, n = 6 ctxkv2 sweep points "
-    "on one GTX 1050 Ti). Wide out-of-fold error margins apply; do not extrapolate "
-    "as a universal hardware law across unseen GPU architectures."
+    "Small-sample engineering estimator (n = 7 models across 4 families, n = 6 "
+    "ctxkv2 sweep points on one GTX 1050 Ti). Wide out-of-fold error margins apply "
+    "(conservative max positive residual used for OOM margin when n < 19); do not "
+    "extrapolate as a universal hardware law across unseen GPU architectures."
 )
 
 
@@ -104,32 +108,52 @@ def extract_model_static_features(models: list[dict[str, Any]]) -> list[dict[str
     """Extract strictly pre-run static features for each evaluated model."""
     rows: list[dict[str, float]] = []
     for m in models:
+        ctx = float(m["context_window_tested"])
+        kv_bits = 16.0
         rows.append(
             {
                 "parameters_b": float(m["parameters_b"]),
                 "quant_bits": parse_quant_bits(str(m["quantization"])),
-                "context_length": float(m["context_window_tested"]),
-                "kv_bits": 16.0,
+                "context_length": ctx,
+                "kv_bits": kv_bits,
+                "ctx_kv_mbit": (ctx * kv_bits) / 1_000_000.0,
                 "is_mtp": 1.0 if bool(m["speculative_decoding"]) else 0.0,
             }
         )
     return rows
 
 
-def _loo_ridge_vs_naive(
+def _extract_sweep_feature(row: dict[str, Any], col: str) -> float:
+    """Extract a static sweep feature, supporting physical bilinear ctx * kv_bits."""
+    ctx = float(row.get("ctx_tokens", row.get("ctx", 0)))
+    kv_raw = row.get("kv_precision", row.get("kv", ""))
+    kv_bits = parse_kv_bits(str(kv_raw))
+    if col == "context_length":
+        return ctx
+    if col == "kv_bits":
+        return kv_bits
+    if col == "ctx_kv_mbit":
+        return (ctx * kv_bits) / 1_000_000.0
+    raise ValueError(f"Unsupported sweep static feature: {col!r}")
+
+
+def _cv_ridge_vs_naive(
     x_mat: np.ndarray,
     y_vec: np.ndarray,
     *,
+    splitter: LeaveOneOut | LeaveOneGroupOut | None = None,
+    groups: np.ndarray | None = None,
     alpha: float = 1.0,
     log_target: bool = False,
 ) -> dict[str, Any]:
-    """Run Leave-One-Out CV comparing Ridge (scaled inside fold) vs naive mean."""
-    loo = LeaveOneOut()
+    """Run LOO or LOGO CV comparing Ridge (scaled inside fold) vs naive mean."""
+    cv = splitter if splitter is not None else LeaveOneOut()
     n = len(y_vec)
     oof_pred = np.zeros(n, dtype=float)
     oof_naive = np.zeros(n, dtype=float)
 
-    for train_idx, test_idx in loo.split(x_mat):
+    splits = cv.split(x_mat, y_vec, groups) if groups is not None else cv.split(x_mat)
+    for train_idx, test_idx in splits:
         x_tr, x_te = x_mat[train_idx], x_mat[test_idx]
         y_tr = y_vec[train_idx]
 
@@ -151,6 +175,7 @@ def _loo_ridge_vs_naive(
 
     residuals = y_vec - oof_pred  # positive => model under-predicted actual
     q95_upper = float(max(0.0, np.quantile(residuals, 0.95)))
+    max_pos_resid = float(max(0.0, float(np.max(residuals))))
 
     return {
         "n_samples": n,
@@ -165,6 +190,7 @@ def _loo_ridge_vs_naive(
             "r2": round(float(r2_score(y_vec, oof_naive)), 4),
         },
         "upper_residual_q95": round(q95_upper, 2),
+        "max_positive_residual": round(max_pos_resid, 2),
         "predictions": [
             {
                 "actual": round(float(a), 2),
@@ -183,13 +209,12 @@ def run_predictive_cv(
     model_features: Sequence[str] = (
         "parameters_b",
         "quant_bits",
-        "context_length",
-        "kv_bits",
+        "ctx_kv_mbit",
         "is_mtp",
     ),
-    sweep_features: Sequence[str] = ("context_length", "kv_bits"),
+    sweep_features: Sequence[str] = ("ctx_kv_mbit",),
 ) -> dict[str, Any]:
-    """Run leakage-free LOO CV for VRAM, log-throughput (Duan), and ctxkv2 sweeps."""
+    """Run leakage-free LOO and LOGO CV for VRAM, log-throughput, and ctxkv2 sweeps."""
     validate_static_features(model_features)
     validate_static_features(sweep_features)
 
@@ -200,33 +225,63 @@ def run_predictive_cv(
     )
     y_vram = np.array([float(m["vram_peak_mib"]) for m in models], dtype=float)
     y_tok_s = np.array([float(m["generation_tok_s"]) for m in models], dtype=float)
+    families = np.array([str(m.get("model_family", m.get("family", ""))) for m in models])
 
-    vram_cv = _loo_ridge_vs_naive(x_models, y_vram, alpha=1.0, log_target=False)
+    vram_cv = _cv_ridge_vs_naive(x_models, y_vram, alpha=1.0, log_target=False)
     for pred_row, m in zip(vram_cv["predictions"], models, strict=True):
         pred_row["model_id"] = m["model_id"]
 
-    tok_cv = _loo_ridge_vs_naive(x_models, y_tok_s, alpha=1.0, log_target=True)
+    # Leave-One-Group-Out CV grouped by model family so siblings (e.g. gemma4-e2b
+    # and gemma4-base) are never split across train and test.
+    vram_logo = _cv_ridge_vs_naive(
+        x_models,
+        y_vram,
+        splitter=LeaveOneGroupOut(),
+        groups=families,
+        alpha=1.0,
+        log_target=False,
+    )
+    for pred_row, m in zip(vram_logo["predictions"], models, strict=True):
+        pred_row["model_id"] = m["model_id"]
+        pred_row["model_family"] = str(m.get("model_family", m.get("family", "")))
+
+    tok_cv = _cv_ridge_vs_naive(x_models, y_tok_s, alpha=1.0, log_target=True)
     for pred_row, m in zip(tok_cv["predictions"], models, strict=True):
         pred_row["model_id"] = m["model_id"]
 
-    # Sweep-level VRAM CV on ctxkv2 (n = 6: ctx in {2048, 4096, 8192} x kv in {f16, q8_0}).
+    tok_logo = _cv_ridge_vs_naive(
+        x_models,
+        y_tok_s,
+        splitter=LeaveOneGroupOut(),
+        groups=families,
+        alpha=1.0,
+        log_target=True,
+    )
+    for pred_row, m in zip(tok_logo["predictions"], models, strict=True):
+        pred_row["model_id"] = m["model_id"]
+        pred_row["model_family"] = str(m.get("model_family", m.get("family", "")))
+
+    # Sweep-level VRAM CV on ctxkv2 (n = 6: ctx in {2048, 4096, 8192} x kv in {f16, q8_0})
+    # using the physical bilinear interaction ctx_kv_mbit = (ctx * kv_bits) / 1e6.
     ctxkv2_rows = [s for s in sweeps if s["sweep_group"] == "ctxkv2"]
     x_sweep = np.array(
-        [
-            [
-                float(s["ctx"]) if col == "context_length" else parse_kv_bits(str(s["kv"]))
-                for col in sweep_features
-            ]
-            for s in ctxkv2_rows
-        ],
+        [[_extract_sweep_feature(s, col) for col in sweep_features] for s in ctxkv2_rows],
         dtype=float,
     )
     y_sweep_vram = np.array([float(s["peak_vram_mib"]) for s in ctxkv2_rows], dtype=float)
-    sweep_cv = _loo_ridge_vs_naive(x_sweep, y_sweep_vram, alpha=0.1, log_target=False)
+    sweep_cv = _cv_ridge_vs_naive(x_sweep, y_sweep_vram, alpha=0.1, log_target=False)
     for pred_row, s in zip(sweep_cv["predictions"], ctxkv2_rows, strict=True):
         pred_row["campaign"] = s["campaign"]
 
-    delta_oom_mib = max(vram_cv["upper_residual_q95"], sweep_cv["upper_residual_q95"])
+    # Conservative finite-sample OOM margin: max positive OOF residual across LOO,
+    # LOGO, and sweep CV (covers 100% of observed folds when n < 19).
+    for vram_result in (vram_cv, vram_logo, sweep_cv):
+        vram_result["max_positive_residual_mib"] = vram_result["max_positive_residual"]
+    delta_oom_mib = max(
+        vram_cv["max_positive_residual"],
+        vram_logo["max_positive_residual"],
+        sweep_cv["max_positive_residual"],
+    )
 
     return {
         "evidence_status": "measured",
@@ -238,10 +293,25 @@ def run_predictive_cv(
             "delta_oom_mib_q95": vram_cv["upper_residual_q95"],
             **vram_cv,
         },
+        "vram_peak_mib_logo": {
+            "cv_scheme": "LeaveOneGroupOut(group=model_family)",
+            "n_groups": int(len(set(families))),
+            "features": list(model_features),
+            "target": "vram_peak_mib",
+            "delta_oom_mib_q95": vram_logo["upper_residual_q95"],
+            **vram_logo,
+        },
         "generation_tok_s_log_loo": {
             "features": list(model_features),
             "target": "log(generation_tok_s) + Duan smearing",
             **tok_cv,
+        },
+        "generation_tok_s_log_logo": {
+            "cv_scheme": "LeaveOneGroupOut(group=model_family)",
+            "n_groups": int(len(set(families))),
+            "features": list(model_features),
+            "target": "log(generation_tok_s) + Duan smearing",
+            **tok_logo,
         },
         "ctxkv2_sweep_vram_loo": {
             "features": list(sweep_features),

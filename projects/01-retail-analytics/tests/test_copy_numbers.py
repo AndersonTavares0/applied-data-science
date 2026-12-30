@@ -16,6 +16,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[3]
 P01 = REPO / "web" / "src" / "data" / "p01.json"
 P07 = REPO / "web" / "src" / "data" / "p07.json"
+P09 = REPO / "web" / "src" / "data" / "p09.json"
 METRICS = REPO / "docs" / "metrics.md"
 P07_README = REPO / "projects" / "07-pipeline-reliability" / "README.md"
 P09_README = REPO / "projects" / "09-slm-viability" / "README.md"
@@ -71,6 +72,7 @@ BANNED_CLAIMS = [
 ]
 BANNED_IN_COPY = [
     "pre-registered",
+    "pre-registrad",
     "pré-registrad",
 ]
 
@@ -103,11 +105,17 @@ def test_public_copy_does_not_reintroduce_banned_claims(path: Path) -> None:
         assert phrase not in text, f"{phrase!r} is not supported by the analysis"
 
 
-@pytest.mark.parametrize("path", [*COPY_FILES, PUBLIC_COPY[-1]], ids=lambda p: p.name)
+@pytest.mark.parametrize(
+    "path",
+    [*COPY_FILES, PUBLIC_COPY[-1], P09_README, METRICS],
+    ids=lambda p: p.name,
+)
 def test_internal_pre_specification_is_not_called_preregistered(path: Path) -> None:
-    text = _text(path)
+    text_lower = _text(path).lower()
     for phrase in BANNED_IN_COPY:
-        assert phrase not in text, f"{phrase!r} overstates the git-only pre-specification"
+        assert phrase.lower() not in text_lower, (
+            f"{phrase!r} overstates the git-only pre-specification in {path.name}"
+        )
 
 
 @pytest.mark.parametrize(
@@ -308,3 +316,36 @@ def test_p09_docs_have_no_banned_overclaims(path: Path) -> None:
         assert phrase not in text_lower, (
             f"{path.relative_to(REPO)} contains banned p09 overclaim {phrase!r}"
         )
+
+
+# ---------------------------------------------------------------------------
+# Project 09 — numeric guards tied to the committed report export
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", COPY_FILES, ids=lambda p: p.name)
+def test_p09_headline_values_match_json_in_copy(path: Path) -> None:
+    payload = json.loads(P09.read_text(encoding="utf-8"))
+    vs = payload["varejosul_ops"]
+    ml = payload["predictive_ml"]
+    be = payload["breakeven_m_tokens"]
+    mc = payload["monte_carlo"]
+    knee = next(m for m in payload["models"] if m["model_id"] == payload["knee_model_id"])
+    is_pt = path.name == "pt.ts"
+
+    def fmt(value: float, digits: int) -> str:
+        return _fmt_locale(f"{value:.{digits}f}", is_pt=is_pt)
+
+    required = [
+        fmt(vs["local_edge_4h_usd"], 2),
+        fmt(vs["local_edge_0h_usd"], 2),
+        fmt(vs["gemini_flash_lite_usd"], 2),
+        fmt(ml["vram_delta_oom_mib"], 1),
+        fmt(be["gpt54_mini_4h"], 1),
+        fmt(be["gemini_4h"], 1),
+        fmt(mc["p_edge_wins_21_75m_gemini"] * 100, 1) + "%",
+        fmt(knee["effective_pt_words_s"], 1),
+    ]
+    text = _text(path)
+    for token in required:
+        assert token in text, f"{path.relative_to(REPO)} missing p09 headline value {token!r}"

@@ -557,9 +557,14 @@ export interface P09MonteCarlo {
 export interface P09PredictiveMl {
   vram_r2: number
   vram_mae_mib: number
+  vram_logo_r2: number
+  vram_logo_mae_mib: number
+  vram_delta_oom_mib: number
   vram_delta_oom_q95_mib: number
   decode_r2: number
   decode_mae_tok_s: number
+  decode_logo_r2: number
+  decode_logo_mae_tok_s: number
   n_models: number
 }
 

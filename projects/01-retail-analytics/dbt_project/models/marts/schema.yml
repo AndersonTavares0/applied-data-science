@@ -764,7 +764,7 @@ models:
         description: "Monthly straight-line edge hardware CapEx amortization in USD."
         data_tests: [not_null]
       - name: monthly_energy_cost_usd
-        description: "Monthly edge electricity cost in USD (43.07 kWh/mo at 59 W average draw)."
+        description: "Monthly edge electricity cost in USD at the Python capacity model's 21.75 M tok/mo utilization (720 h/mo, 40 W idle, 135 W load); zero for non-edge tariff rows."
         data_tests: [not_null]
       - name: monthly_total_cost_usd
         description: "Total deterministic monthly cost in USD (API + CapEx + energy, excluding ops labor)."

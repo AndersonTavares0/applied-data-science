@@ -2,14 +2,17 @@
 
 Why this module exists:
     Hardware-only comparisons ("$7.50/mo GPU vs cloud API") ignore Brazilian
-    MLOps maintenance labor (h_eng * r_eng) and electricity taxes, which reverse
-    the recommendation at realistic SME token volumes. Separating the 0 h/mo
-    (sunk-ops) and 4 h/mo (burdened enterprise) regimes and running a 10,000-draw
-    Monte Carlo simulation makes the economic boundary transparent.
+    MLOps maintenance labor (h_eng * r_eng), electricity taxes, and multi-node
+    scaling above a single GPU's sustainable throughput ceiling. Separating the
+    0 h/mo (sunk-ops) and 4 h/mo (burdened enterprise) regimes, scaling nodes
+    when volume exceeds the 70% daemon ceiling (with 0.5x partial ops
+    amortization per additional node), and running a 10,000-draw Monte Carlo
+    simulation makes the economic boundary transparent.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -17,7 +20,9 @@ import numpy as np
 VOLUME_GRID_M: tuple[float, ...] = (5.0, 10.0, 21.75, 50.0, 100.0, 150.0, 250.0, 500.0)
 MONTE_CARLO_CHECKPOINTS_M: tuple[float, ...] = (21.75, 100.0, 250.0)
 DAEMON_HOURS_PER_MONTH = 720.0
-DEFAULT_EDGE_CAPACITY_M = 200.0  # Approximate 70% daemon ceiling for Gemma-4:E2B
+DEFAULT_DAEMON_CEILING_M = 330.4  # Gemma-4:E2B 70% daemon ceiling from capacity.py
+DEFAULT_UTILIZATION_CAP = 0.70
+MULTI_NODE_OPS_AMORTIZATION = 0.5  # Each extra node adds 0.5x base ops hours
 
 
 def blended_api_usd_per_1m(
@@ -39,9 +44,18 @@ def local_edge_monthly_usd(
     r_eng_usd_per_hr: float | None = None,
     electricity_usd_per_kwh: float | None = None,
     utilization: float | None = None,
-    max_monthly_tokens_m: float = DEFAULT_EDGE_CAPACITY_M,
-) -> dict[str, float]:
-    """Compute deterministic monthly Local 4 GB Edge TCO breakdown in USD."""
+    daemon_ceiling_m: float = DEFAULT_DAEMON_CEILING_M,
+    utilization_cap: float = DEFAULT_UTILIZATION_CAP,
+) -> dict[str, float | int]:
+    """Compute deterministic monthly Local 4 GB Edge TCO breakdown in USD.
+
+    When `volume_m` exceeds `daemon_ceiling_m` (70% sustainable daemon capacity
+    of a single node), hardware CapEx and idle power scale linearly by
+    `nodes = max(1, ceil(volume_m / daemon_ceiling_m))`, while ops hours scale
+    with partial multi-node amortization: `ops_hours * (1 + 0.5 * (nodes - 1))`.
+    Per-node utilization is evaluated against 100% physical capacity
+    (`full_cap = daemon_ceiling_m / utilization_cap`).
+    """
     hw = tariffs["edge_hardware"]
     labor = tariffs["labor"]
     elec_rate = (
@@ -53,21 +67,28 @@ def local_edge_monthly_usd(
         r_eng_usd_per_hr if r_eng_usd_per_hr is not None else float(labor["r_eng_base_usd_per_hr"])
     )
 
-    capex_monthly = float(hw["capex_usd"]) / float(hw["amortization_months"])
+    nodes = max(1, math.ceil(volume_m / daemon_ceiling_m))
+    full_cap = daemon_ceiling_m / utilization_cap
+
+    capex_monthly = (float(hw["capex_usd"]) / float(hw["amortization_months"])) * nodes
     idle_w = float(hw["idle_watts"])
     load_w = float(hw["load_watts"])
     util = (
         min(1.0, max(0.0, utilization))
         if utilization is not None
-        else min(1.0, max(0.0, volume_m / max_monthly_tokens_m))
+        else min(1.0, max(0.0, (volume_m / nodes) / full_cap))
     )
-    avg_watts = idle_w + util * (load_w - idle_w)
-    kwh_month = (avg_watts * DAEMON_HOURS_PER_MONTH) / 1000.0
-    power_monthly = kwh_month * elec_rate
-    ops_monthly = ops_hours_per_month * hourly_rate
+    idle_power_monthly = nodes * (idle_w * DAEMON_HOURS_PER_MONTH / 1000.0) * elec_rate
+    active_power_monthly = (
+        nodes * (load_w - idle_w) * util * (DAEMON_HOURS_PER_MONTH / 1000.0) * elec_rate
+    )
+    power_monthly = idle_power_monthly + active_power_monthly
+    ops_scale = 1.0 + MULTI_NODE_OPS_AMORTIZATION * (nodes - 1)
+    ops_monthly = ops_hours_per_month * ops_scale * hourly_rate
     total_monthly = capex_monthly + power_monthly + ops_monthly
 
     return {
+        "nodes": nodes,
         "capex_monthly_usd": round(capex_monthly, 2),
         "power_monthly_usd": round(power_monthly, 2),
         "ops_monthly_usd": round(ops_monthly, 2),
@@ -92,6 +113,8 @@ def compute_breakeven_m(
 def run_tco_analysis(
     tariffs: dict[str, Any],
     *,
+    daemon_ceiling_m: float = DEFAULT_DAEMON_CEILING_M,
+    utilization_cap: float = DEFAULT_UTILIZATION_CAP,
     n_simulations: int = 10_000,
     seed: int = 42,
     electricity_key: str = "brazil_commercial_taxed_est",
@@ -106,6 +129,7 @@ def run_tco_analysis(
     elec_rate = float(tariffs["electricity"][electricity_key]["usd_per_kwh"])
     r_eng_base = float(labor["r_eng_base_usd_per_hr"])
     ops_h_base = float(labor["ops_hours_per_month_base"])
+    full_cap = daemon_ceiling_m / utilization_cap
 
     # Blended USD per 1M tokens for each reference cloud API.
     blended_rates: dict[str, float] = {}
@@ -116,7 +140,7 @@ def run_tco_analysis(
             input_share=input_share,
         )
 
-    # Deterministic curve across VOLUME_GRID_M.
+    # Deterministic curve across VOLUME_GRID_M (with multi-node scaling above daemon_ceiling_m).
     curve: list[dict[str, Any]] = []
     for vol_m in VOLUME_GRID_M:
         edge_0h = local_edge_monthly_usd(
@@ -125,6 +149,8 @@ def run_tco_analysis(
             ops_hours_per_month=0.0,
             r_eng_usd_per_hr=r_eng_base,
             electricity_usd_per_kwh=elec_rate,
+            daemon_ceiling_m=daemon_ceiling_m,
+            utilization_cap=utilization_cap,
         )
         edge_4h = local_edge_monthly_usd(
             vol_m,
@@ -132,11 +158,14 @@ def run_tco_analysis(
             ops_hours_per_month=ops_h_base,
             r_eng_usd_per_hr=r_eng_base,
             electricity_usd_per_kwh=elec_rate,
+            daemon_ceiling_m=daemon_ceiling_m,
+            utilization_cap=utilization_cap,
         )
         cloud_costs = {
             model_key: round(vol_m * rate, 2) for model_key, rate in blended_rates.items()
         }
         # 2-Tier Cascade: 80% handled locally on gemma4-e2b, 20% escalated to cloud.
+        # Local nodes scale identically when 0.8 * vol_m > daemon_ceiling_m.
         cascade_cloud_vol = (1.0 - cascade_local_share) * vol_m
         cascade_local_vol = cascade_local_share * vol_m
         cascade_edge_0h = local_edge_monthly_usd(
@@ -145,6 +174,8 @@ def run_tco_analysis(
             ops_hours_per_month=0.0,
             r_eng_usd_per_hr=r_eng_base,
             electricity_usd_per_kwh=elec_rate,
+            daemon_ceiling_m=daemon_ceiling_m,
+            utilization_cap=utilization_cap,
         )
         cascade_edge_4h = local_edge_monthly_usd(
             cascade_local_vol,
@@ -152,46 +183,49 @@ def run_tco_analysis(
             ops_hours_per_month=ops_h_base,
             r_eng_usd_per_hr=r_eng_base,
             electricity_usd_per_kwh=elec_rate,
+            daemon_ceiling_m=daemon_ceiling_m,
+            utilization_cap=utilization_cap,
         )
         escalation_usd = cascade_cloud_vol * blended_rates[cascade_cloud_model]
 
         curve.append(
             {
                 "volume_m_tokens": vol_m,
+                "edge_nodes": int(edge_4h["nodes"]),
+                "cascade_nodes": int(cascade_edge_4h["nodes"]),
                 "local_edge_0h_usd": edge_0h["total_monthly_usd"],
                 "local_edge_4h_usd": edge_4h["total_monthly_usd"],
                 "cascade_2tier_0h_usd": round(
-                    cascade_edge_0h["total_monthly_usd"] + escalation_usd, 2
+                    float(cascade_edge_0h["total_monthly_usd"]) + escalation_usd, 2
                 ),
                 "cascade_2tier_4h_usd": round(
-                    cascade_edge_4h["total_monthly_usd"] + escalation_usd, 2
+                    float(cascade_edge_4h["total_monthly_usd"]) + escalation_usd, 2
                 ),
                 "cloud_apis_usd": cloud_costs,
             }
         )
 
-    # Closed-form break-even M* (M tokens/month) for 0 h/mo and 4 h/mo ops regimes.
-    # Fixed local floor = CapEx amortization + idle power (+ ops for 4 h/mo).
+    # Single-node closed-form break-even M* for 0 h/mo and 4 h/mo ops regimes.
+    # Marginal power uses 100% physical capacity (full_cap = daemon_ceiling_m / 0.70).
     capex_monthly = float(hw["capex_usd"]) / float(hw["amortization_months"])
     idle_power_monthly = (float(hw["idle_watts"]) * DAEMON_HOURS_PER_MONTH / 1000.0) * elec_rate
     delta_power_full_load = (
         (float(hw["load_watts"]) - float(hw["idle_watts"])) * DAEMON_HOURS_PER_MONTH / 1000.0
     ) * elec_rate
-    marginal_power_per_1m = delta_power_full_load / DEFAULT_EDGE_CAPACITY_M
+    marginal_power_per_1m = delta_power_full_load / full_cap
 
     fixed_0h = capex_monthly + idle_power_monthly
     fixed_4h = fixed_0h + (ops_h_base * r_eng_base)
 
-    breakeven: dict[str, dict[str, float | None]] = {}
+    breakeven: dict[str, dict[str, float | bool | None]] = {}
     for model_key, rate in blended_rates.items():
+        m_0h = compute_breakeven_m(fixed_0h, rate, marginal_edge_usd_per_1m=marginal_power_per_1m)
+        m_4h = compute_breakeven_m(fixed_4h, rate, marginal_edge_usd_per_1m=marginal_power_per_1m)
         breakeven[model_key] = {
             "blended_usd_per_1m": round(rate, 4),
-            "breakeven_m_0h_ops": compute_breakeven_m(
-                fixed_0h, rate, marginal_edge_usd_per_1m=marginal_power_per_1m
-            ),
-            "breakeven_m_4h_ops": compute_breakeven_m(
-                fixed_4h, rate, marginal_edge_usd_per_1m=marginal_power_per_1m
-            ),
+            "breakeven_m_0h_ops": m_0h,
+            "breakeven_m_4h_ops": m_4h,
+            "exceeds_single_node_ceiling": bool(m_4h is not None and m_4h > daemon_ceiling_m),
         }
 
     # Monte Carlo simulation (N = 10,000, fixed seed = 42).
@@ -222,15 +256,28 @@ def run_tco_analysis(
 
     edge_p10, edge_p50, edge_p90 = np.quantile(edge_total_draws, [0.10, 0.50, 0.90])
 
-    # Volume-indexed Monte Carlo bands + win probabilities.
+    # Volume-indexed Monte Carlo bands + win probabilities (with multi-node scaling).
     mc_by_volume: list[dict[str, Any]] = []
     for vol_m in VOLUME_GRID_M:
-        # At higher volumes, actual utilization is at least vol_m / capacity (capped at 1.0)
-        # while still respecting the sampled 10%-80% operating band.
-        eff_util = np.clip(np.maximum(util_draws, vol_m / DEFAULT_EDGE_CAPACITY_M), 0.10, 1.0)
-        vol_watts = idle_w + eff_util * (load_w - idle_w)
-        vol_power = (vol_watts * DAEMON_HOURS_PER_MONTH / 1000.0) * (elec_rate * elec_mult)
-        vol_edge_total = capex_mo_draws + vol_power + ops_mo_draws
+        nodes = max(1, math.ceil(vol_m / daemon_ceiling_m))
+        ops_scale = 1.0 + MULTI_NODE_OPS_AMORTIZATION * (nodes - 1)
+        eff_util = np.clip(np.maximum(util_draws, (vol_m / nodes) / full_cap), 0.10, 1.0)
+        vol_idle_power = (
+            nodes * (idle_w * DAEMON_HOURS_PER_MONTH / 1000.0) * (elec_rate * elec_mult)
+        )
+        vol_active_power = (
+            nodes
+            * (load_w - idle_w)
+            * eff_util
+            * (DAEMON_HOURS_PER_MONTH / 1000.0)
+            * (elec_rate * elec_mult)
+        )
+        vol_edge_total = (
+            (nodes * capex_mo_draws)
+            + vol_idle_power
+            + vol_active_power
+            + (ops_scale * ops_mo_draws)
+        )
         p10, p50, p90 = np.quantile(vol_edge_total, [0.10, 0.50, 0.90])
 
         win_probs = {
@@ -240,6 +287,7 @@ def run_tco_analysis(
         mc_by_volume.append(
             {
                 "volume_m_tokens": vol_m,
+                "edge_nodes": nodes,
                 "local_edge_p10_usd": round(float(p10), 2),
                 "local_edge_p50_usd": round(float(p50), 2),
                 "local_edge_p90_usd": round(float(p90), 2),
@@ -261,6 +309,9 @@ def run_tco_analysis(
         "assumptions": {
             "electricity_tariff_key": electricity_key,
             "electricity_usd_per_kwh": elec_rate,
+            "daemon_ceiling_m_tokens": round(daemon_ceiling_m, 2),
+            "physical_capacity_100pct_m_tokens": round(full_cap, 2),
+            "multi_node_ops_amortization_factor": MULTI_NODE_OPS_AMORTIZATION,
             "input_share": round(input_share, 4),
             "output_share": round(1.0 - input_share, 4),
             "capex_monthly_usd": round(capex_monthly, 2),
