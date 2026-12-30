@@ -113,7 +113,7 @@ export function EvidenceBadge({ slug, lang }: { slug: Slug; lang: Lang }) {
   const meta = statusMeta[status]
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.02em] text-ink"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.02em] text-ink"
     >
       <span aria-hidden="true" style={{ color: meta.colorVar }}>
         {meta.shape}

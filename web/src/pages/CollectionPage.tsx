@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Info } from 'lucide-react'
 import { collectionConfig } from '../content'
 import type { CollectionSlug, Lang, Slug } from '../content/types'
-import { formatNumber, formatPct, p01, p04, p05, p06 } from '../data'
+import { formatNumber, formatPct, p01, p04, p05, p06, p07 } from '../data'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Badge } from '../components/ui/badge'
@@ -531,6 +531,106 @@ function CvmMiniVisual({ lang }: { lang: Lang }) {
   )
 }
 
+function ReliabilityMiniVisual({ lang }: { lang: Lang }) {
+  const { rq1, rq2 } = p07
+  const totalValid = rq2.reduce((sum, row) => sum + row.n_valid, 0)
+  const totalDetected = rq2.reduce((sum, row) => sum + row.n_detected, 0)
+  const totalRecovered = rq2.reduce((sum, row) => sum + row.n_recovered, 0)
+  const shortHash = rq1.artifact_fingerprint.slice(0, 8)
+  const rq1Ci = `${formatPct(rq1.ci_low * 100, lang, 1)}–100%`
+  const rq2Sample = rq2[0]
+  const rq2Ci = rq2Sample
+    ? `${formatPct(rq2Sample.detection_ci_low * 100, lang, 1)}–100%`
+    : '47.8%–100%'
+
+  const signals = [
+    {
+      label: lang === 'en' ? 'Clean-checkout rebuilds' : 'Reconstruções limpas',
+      value: `${rq1.n_success}/${rq1.n_valid}`,
+      note:
+        lang === 'en'
+          ? `95% Clopper–Pearson CI: ${rq1Ci}`
+          : `IC 95% Clopper–Pearson: ${rq1Ci}`,
+    },
+    {
+      label: lang === 'en' ? 'Median rebuild wall time' : 'Tempo mediano de reconstrução',
+      value: `${formatNumber(rq1.rebuild_median_s, lang, 1)} s`,
+      note:
+        lang === 'en'
+          ? `IQR ${formatNumber(rq1.rebuild_iqr_s, lang, 1)} s · range ${formatNumber(rq1.rebuild_min_s, lang, 1)}–${formatNumber(rq1.rebuild_max_s, lang, 1)} s`
+          : `IIQ ${formatNumber(rq1.rebuild_iqr_s, lang, 1)} s · faixa ${formatNumber(rq1.rebuild_min_s, lang, 1)}–${formatNumber(rq1.rebuild_max_s, lang, 1)} s`,
+    },
+    {
+      label: lang === 'en' ? 'Unique SHA-256 artifacts' : 'Artefatos SHA-256 únicos',
+      value: String(rq1.fingerprint_unique_count),
+      note:
+        lang === 'en'
+          ? `Hash ${shortHash}… identical across all ${rq1.n_valid} runs`
+          : `Hash ${shortHash}… idêntico nas ${rq1.n_valid} execuções`,
+    },
+    {
+      label: lang === 'en' ? 'Fault drills (RQ2)' : 'Drills de falha (RQ2)',
+      value: `${totalDetected}/${totalValid}`,
+      note:
+        lang === 'en'
+          ? `Detected & ${totalRecovered}/${totalValid} recovered (5/5 per drill · 95% CI ${rq2Ci})`
+          : `Detectados e ${totalRecovered}/${totalValid} recuperados (5/5 por drill · IC 95% ${rq2Ci})`,
+    },
+  ]
+
+  return (
+    <aside
+      aria-label={
+        lang === 'en'
+          ? 'Observed reliability signals from run 52748210516'
+          : 'Sinais observados de confiabilidade da execução 52748210516'
+      }
+      className="flex flex-col justify-between rounded-xl border border-rule bg-paper p-5 sm:p-6"
+    >
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            {lang === 'en'
+              ? `Observed CI signals · Run #${p07.run_id}`
+              : `Sinais observados em CI · Execução #${p07.run_id}`}
+          </p>
+          <span className="font-mono text-[11px] text-muted tabular-nums">
+            {p07.commit_sha.slice(0, 7)}
+          </span>
+        </div>
+        <h3 className="mt-2 font-display text-[1.25rem] font-semibold leading-snug text-ink">
+          {lang === 'en'
+            ? 'Four measured signals across 25 fresh ubuntu-24.04 runners'
+            : 'Quatro sinais medidos em 25 runners limpos ubuntu-24.04'}
+        </h3>
+
+        <dl className="mt-5 grid grid-cols-2 gap-3.5">
+          {signals.map((item) => (
+            <div
+              key={item.label}
+              className="rounded-lg border border-rule bg-surface p-3.5"
+            >
+              <dt className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                {item.label}
+              </dt>
+              <dd className="mt-1.5 font-display text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
+                {item.value}
+              </dd>
+              <p className="mt-2 text-[11px] leading-relaxed text-muted">{item.note}</p>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <p className="mt-5 border-t border-rule pt-3.5 text-[11px] leading-relaxed text-muted">
+        {lang === 'en'
+          ? 'Small samples (n = 10 in RQ1; n = 5 per fault drill in RQ2) produce wide exact Clopper–Pearson 95% confidence intervals. All drills run on synthetic CI fixtures with caches disabled.'
+          : 'Amostras pequenas (n = 10 em RQ1; n = 5 por drill de falha em RQ2) geram intervalos de confiança exatos de Clopper–Pearson de 95% largos. Todos os drills rodam sobre fixtures sintéticos de CI sem cache.'}
+      </p>
+    </aside>
+  )
+}
+
 export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const { lang, t, path, project } = useLang()
   const collection = t.collections[slug]
@@ -673,7 +773,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
 
         <div
           className={
-            config.studies.length === 1
+            config.studies.length === 1 && slug !== 'reliability'
               ? 'mt-8 grid max-w-2xl gap-8'
               : 'mt-8 grid gap-8 md:grid-cols-2 md:gap-7'
           }
@@ -757,6 +857,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
               </article>
             )
           })}
+          {slug === 'reliability' && <ReliabilityMiniVisual lang={lang} />}
         </div>
       </section>
 

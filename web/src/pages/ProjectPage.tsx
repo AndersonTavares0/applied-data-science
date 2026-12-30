@@ -485,7 +485,17 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                     {t.common.openSource}
                   </a>
                 </Button>
-                <Badge variant="muted">{t.footer.licence}</Badge>
+                <Badge variant="muted">
+                  {provenance.collection === 'olist'
+                    ? t.footer.licence
+                    : provenance.collection === 'tested-claims'
+                      ? lang === 'en'
+                        ? 'Code MIT · Public data (BCB ODbL / CVM)'
+                        : 'Código MIT · Dados públicos (BCB ODbL / CVM)'
+                      : lang === 'en'
+                        ? 'Code MIT · Synthetic CI fixtures'
+                        : 'Código MIT · Fixtures sintéticos de CI'}
+                </Badge>
               </div>
             </div>
           </Section>

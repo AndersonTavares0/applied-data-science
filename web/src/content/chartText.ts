@@ -241,7 +241,7 @@ export const chartText = {
     cvmAxis: 'Diferença na variação mediana da cobertura, alto menos baixo (x). À direita da linha: o grupo alto caiu menos.',
     stage_dbt_ci: 'dbt build (amostra CI)',
     stage_pytest: 'Suíte pytest',
-    stage_deps_install: 'Instalação de dependências (uv + npm)',
+    stage_deps_install: 'Dependências (uv + npm)',
     stage_backup_verify: 'Drill de backup e restore',
     stage_offline_contract: 'Contrato de dados offline',
     stage_fingerprint: 'Impressão digital SHA-256',
