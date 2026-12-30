@@ -109,3 +109,12 @@ verifique garantias reais em vez de apenas ficar verde.
 | Excesso de claim ou perda de caveat no redesign | Testes de copy/claims + revisão de `docs/metrics.md`/ADRs + `critique`/`audit` com snapshot. |
 | Sites estáticos com rotas novas quebrando em deep link | Atualizar `spa-fallback.mjs`, gerar shells EN/PT, testar rota direta/404/canonical no CI. |
 | `impeccable doctor` pendente (compactação do DESIGN.md e hook) | Decidir explicitamente: `design-compact --write` e `impeccable update` ou `hooks off`; não silenciar sem escolha. |
+
+## Status de execução — 2026-12-30
+
+- **Onda 1 concluída:** PR #101 (verdade/protocolo de Olist 01–04, 05–06, 07, 08 e P09), 4/4 checks verdes.
+- **Onda 0 concluída:** PR #102 (PRODUCT.md, DESIGN.md, design.json, roadmap e baseline critique 29/40).
+- **Ondas 3–4 concluídas:** PR #103 (home/casos/arquivo/método, narrativa e copy EN/PT, acessibilidade, tokens RGB, gráficos com fallback, SEO/shells/sitemap).
+- **Onda 5 concluída:** PR #104 (publish após CI no mesmo SHA, actions pinadas, `verify_dist.mjs`, npm audit, Dependabot, `slm-dbt-ci`, validação de trials/backup/fixture, guardas de copy).
+- **Pendências declaradas (sem fingir regeneração):** P01 `p01.json` (categoria vazia → uncategorized), P02 retreino com contrato cíclico/NaN, P03 regeneração de tópicos com normalização de acentos — dependem de PostgreSQL/dados reais; P07 histórico não foi rerodado; P09 não tem nova medição física nem p95 de chatbot; P08 segue pausado no upstream.
+- **Pendências opcionais de manutenção Impeccable:** decidir `design-compact --write` e instalar/desligar o hook (`impeccable update` ou `hooks off`).

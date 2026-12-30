@@ -132,7 +132,7 @@
       "refersTo": "button-primary",
       "description": "Primary action such as opening a case or applying a choice.",
       "html": "<button class=\"ds-btn-primary\" type=\"button\">Read the Olist case</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--brand, #4a55d6); color: var(--paper, #f6f7f9); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease; } .ds-btn-primary:hover { background: var(--brand-strong, #3a44b8); } .ds-btn-primary:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-primary:active { background: var(--brand-strong, #3a44b8); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--brand, #4a55d6); color: var(--paper, #f6f7f9); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease; } .ds-btn-primary:hover { background: var(--brand-strong, #3a44b8); } .ds-btn-primary:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-primary:active { background: var(--brand-strong, #3a44b8); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
     },
     {
       "name": "Secondary Button",
@@ -140,7 +140,7 @@
       "refersTo": "button-secondary",
       "description": "Quiet action with hairline border for secondary navigation and tools.",
       "html": "<button class=\"ds-btn-secondary\" type=\"button\">Open method</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--rule, #dde1e6); border-radius: 6px; background: var(--surface, #ffffff); color: var(--ink, #14181d); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; } .ds-btn-secondary:hover { background: var(--surface-2, #eceff3); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-secondary:active { background: var(--surface-2, #eceff3); } .ds-btn-secondary:disabled { opacity: 0.5; pointer-events: none; }"
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule, #dde1e6); border-radius: 6px; background: var(--surface, #ffffff); color: var(--ink, #14181d); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; } .ds-btn-secondary:hover { background: var(--surface-2, #eceff3); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-secondary:active { background: var(--surface-2, #eceff3); } .ds-btn-secondary:disabled { opacity: 0.5; pointer-events: none; }"
     },
     {
       "name": "Outline Button",
@@ -148,7 +148,7 @@
       "refersTo": "button-outline",
       "description": "Brand-bordered action that fills on hover for high-emphasis secondary links.",
       "html": "<a class=\"ds-btn-outline\" href=\"/method\">Reproduce it</a>",
-      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--brand, #4a55d6); border-radius: 6px; background: var(--surface, #ffffff); color: var(--brand, #4a55d6); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; } .ds-btn-outline:hover { background: var(--brand, #4a55d6); color: var(--paper, #f6f7f9); } .ds-btn-outline:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-outline:active { background: var(--brand-strong, #3a44b8); }"
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--brand, #4a55d6); border-radius: 6px; background: var(--surface, #ffffff); color: var(--brand, #4a55d6); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; } .ds-btn-outline:hover { background: var(--brand, #4a55d6); color: var(--paper, #f6f7f9); } .ds-btn-outline:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-outline:active { background: var(--brand-strong, #3a44b8); }"
     },
     {
       "name": "Status Badge",

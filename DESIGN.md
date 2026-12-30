@@ -73,20 +73,20 @@ components:
     textColor: "{colors.paper}"
     rounded: "{rounded.sm}"
     padding: "0 16px"
-    height: "40px"
+    height: "44px"
     typography: "{typography.body}"
   button-secondary:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "0 16px"
-    height: "40px"
+    height: "44px"
   button-outline:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.brand}"
     rounded: "{rounded.sm}"
     padding: "0 16px"
-    height: "40px"
+    height: "44px"
   badge-outline:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-soft}"
@@ -211,7 +211,7 @@ Shapes are soft but restrained and consistent: 12px (`rounded-xl`) for primary p
 
 ## Components
 
-**Buttons** are Geist semibold, rounded-md (6px), 40px default height (32px small, 44px large, 36px icon). Primary is indigo with paper text and deep-indigo hover; secondary is white with hairline border and surface-2 hover; outline is indigo border/text with indigo fill on hover; ghost is text-only with surface-2 hover; link is underlined indigo. All states include hover, visible focus-visible ring, disabled 50% opacity and pointer-events disabled. Touch targets should reach 44px where practical.
+**Buttons** are Geist semibold, rounded-md (6px), 44px minimum height for small/default, 48px large, and 44×44px icon controls. Primary is indigo with paper text and deep-indigo hover; secondary is white with hairline border and surface-2 hover; outline is indigo border/text with indigo fill on hover; ghost is text-only with surface-2 hover; link is underlined indigo. All states include hover, visible focus-visible ring, disabled 50% opacity and pointer-events disabled. Touch targets reach 44px on interactive controls.
 
 **Badges and evidence status** are mono 10–11px uppercase pills with 1px border, 2px×10px padding and redundant shape/text. Evidence status badges are metadata: they never replace the headline claim. Avoid decorative variants beyond the semantic set (default/outline/muted/accent/late).
 

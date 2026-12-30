@@ -168,7 +168,7 @@ npm run preview
 
 Regenerate the site data after rebuilding all required marts and report artefacts with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
 
-The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 344 Python tests, a dbt parse, a synthetic-fixture `dbt build` + backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
+The dataset is about 126 MB and is not committed. CI needs no local dataset: it runs ruff, 411 Python tests, a dbt parse, a synthetic-fixture `dbt build` plus SLM snapshot `dbt build` in a Postgres service container and a backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build with dist SEO/link verification from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
 
 ## Repository map
 
