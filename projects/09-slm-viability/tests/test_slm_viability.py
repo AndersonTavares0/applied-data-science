@@ -134,7 +134,7 @@ def test_architectures_and_seven_scenario_rubric() -> None:
     assert verdicts["interactive_chatbot"] == "NO-GO"
     assert verdicts["high_volume_batch_triage"] == "CONDITIONAL"
     assert verdicts["multi_specialist_vs_cascade"] == "CONDITIONAL"
-    assert verdicts["custom_ml_vs_n8n"] == "CONDITIONAL"
+    assert verdicts["custom_ml_vs_n8n"] == "GO"
 
 
 def test_raw_tables_match_dbt_contracts_exactly() -> None:

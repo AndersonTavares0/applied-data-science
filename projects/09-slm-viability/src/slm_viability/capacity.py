@@ -158,9 +158,9 @@ def evaluate_capacity(
 
         queue_70 = compute_mg1_queue_wait_s(service_s, rho=utilization_cap, cv_squared=0.25)
 
-        # Interactive multi-user chatbot SLA check: C >= 5 at 4K ctx and total <= 4.0 s
-        # Under 5 concurrent users on a single 112 GB/s bus, per-user decode scales ~1/5
-        # plus queueing; even optimistically, check both KV slot count and latency.
+        # Interactive multi-user chatbot SLA check: C >= 5 at 4K ctx and total <= 4.0 s.
+        # service_s * users is a deterministic approximation only: no p95, no queue
+        # distribution, and the measured concurrency sweep is partial (n=3 leases).
         chatbot_5u_est_latency_s = service_s * 5.0
         meets_chatbot_sla = (
             kv_q8_4k["max_concurrent_slots"] >= 5 and chatbot_5u_est_latency_s <= 4.0
@@ -193,12 +193,39 @@ def evaluate_capacity(
                 "mg1_total_latency_s_at_rho70": queue_70["mg1_total_latency_s"],
                 "mm1_total_latency_s_at_rho70": queue_70["mm1_total_latency_s"],
                 "chatbot_5u_est_latency_s": round(chatbot_5u_est_latency_s, 2),
+                "chatbot_5u_est_latency_s_p95": None,
+                "chatbot_5u_latency_method": (
+                    "deterministic approximation: service_time_s * 5 concurrent users; "
+                    "no p95 / wait-distribution model"
+                ),
+                "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
                 "meets_chatbot_sla_5u_4k_4s": meets_chatbot_sla,
             }
         )
 
     return {
         "evidence_status": "scenario",
+        "kv_slope_provenance": {
+            "label": "transferred_single_model_kv_slope_scenario",
+            "slopes_kib_per_tok": KV_SLOPES_KIB_PER_TOK,
+            "source": (
+                "bm-kv-needle / ctxkv2 sweep on one model family and one GTX 1050 Ti; "
+                "the slopes are not separately measured for every evaluated model."
+            ),
+            "limitation": (
+                "KV-slot estimates for models other than the sweep model are scenario "
+                "transfers; do not report them as per-model measured concurrency."
+            ),
+        },
+        "chatbot_sla_provenance": {
+            "method": "service_time_s * concurrent_users (deterministic approximation)",
+            "p95_available": False,
+            "concurrency_evidence": "partial: bm-concurrency-slots n=3 leases, non-equal context",
+            "limitation": (
+                "No p95 or queueing distribution is available for the 5-user chatbot SLA; "
+                "the deterministic estimate is a directional screening bound."
+            ),
+        },
         "workload": {
             "name": biz["name"],
             "input_tokens": input_tokens,

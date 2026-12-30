@@ -34,9 +34,10 @@ is a research prototype, not a deployment-ready queue.**
   12.2% at the same capacity, 1.22× the base rate. At 5% capacity, precision is
   **7.7%** and recall 8.7%; at 20%, precision is 9.2% and recall 41.8%.
 - **The earlier 2.35× lift was too high.** The previous training rule kept only
-  orders already delivered by the test cutoff. That removed 3,852 orders with a
-  **39.1% late rate** — the slow orders the model is meant to find. Training now
-  stops three months before the cutoff, and the honest lift is smaller.
+  orders already delivered by the test cutoff. That removed in-flight orders with a
+  much higher late rate — the slow orders the model is meant to find. The exact
+  count is not in the committed metrics artefact. Training now stops three months
+  before the cutoff, and the honest lift is smaller.
 - **The model class is not settled.** Logistic regression won the rolling-origin
   comparison (mean AP 0.119 vs 0.108), while gradient boosting did slightly
   better on the final holdout (AP 0.087 vs 0.082; recall 21.8% vs 19.7%). A

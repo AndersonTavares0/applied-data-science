@@ -352,8 +352,22 @@ def p06() -> dict:
             "panel_companies": None,
             **{k: placebo[k] for k in _COVERAGE_KEYS},
             "verdict": "not significant" if not placebo["significant"] else "significant",
+            "group_high_label": placebo.get("placebo_group_high", "A-M"),
+            "group_low_label": placebo.get("placebo_group_low", "N-Z"),
+            "n_excluded_non_letter": placebo.get("n_excluded_non_letter", 0),
+            "excluded_non_letter_names": placebo.get("excluded_non_letter_names", []),
         }
     )
+    stages = (
+        "non_financial_with_filing",
+        "both_years_present",
+        "coverage_defined_both_years",
+        "leverage_defined_panel",
+    )
+    by_group = {
+        group: {stage: report["attrition"]["by_group"][group][stage] for stage in stages}
+        for group in ("low", "middle", "high", "no_baseline_leverage")
+    }
     return {
         "start_year": report["start_year"],
         "end_year": report["end_year"],
@@ -366,6 +380,7 @@ def p06() -> dict:
             "missing_filing": steps["non_financial_with_filing"] - steps["both_years_present"],
             "undefined_coverage": steps["both_years_present"]
             - steps["coverage_defined_both_years"],
+            "by_group": by_group,
         },
         "n_middle_unused": head["n_middle_unused"],
         "scenarios": scenarios,
@@ -476,6 +491,7 @@ def p09() -> dict:
     capacity = report["capacity"]
     tco = report["tco"]
     ml = report["predictive_ml"]
+    inventory = report["evidence_inventory"]
 
     knee_id = pareto["knee_model_id"]
     knee_cap = next(m for m in capacity["models"] if m["model_id"] == knee_id)
@@ -515,6 +531,7 @@ def p09() -> dict:
         "gpt_54_mini_usd": vs_cloud["gpt-5.4-mini"],
         "daemon_ceiling_m_tokens": knee_cap["monthly_tokens_m_daemon_70pct"],
         "business_ceiling_m_tokens": knee_cap["monthly_tokens_m_business_70pct"],
+        "edge_utilization": vs.get("edge_utilization"),
     }
 
     mc = tco["monte_carlo"]
@@ -536,7 +553,11 @@ def p09() -> dict:
                 "claude_haiku_55_usd": cloud["claude-haiku-5-5"],
                 "gpt_4o_mini_usd": cloud["gpt-4o-mini"],
                 "gpt_54_mini_usd": cloud["gpt-5.4-mini"],
+                "cascade_2tier_0h_usd": row["cascade_2tier_0h_usd"],
                 "cascade_2tier_4h_usd": row["cascade_2tier_4h_usd"],
+                "edge_nodes": row["edge_nodes"],
+                "cascade_nodes": row["cascade_nodes"],
+                "edge_utilization": row.get("edge_utilization"),
             }
         )
 
@@ -550,6 +571,14 @@ def p09() -> dict:
         "gpt4o_mini_4h": be["gpt-4o-mini"]["breakeven_m_4h_ops"],
         "gpt54_mini_0h": be["gpt-5.4-mini"]["breakeven_m_0h_ops"],
         "gpt54_mini_4h": be["gpt-5.4-mini"]["breakeven_m_4h_ops"],
+    }
+    breakeven_multi_node_estimates = {
+        model_key: {
+            "scope": row["multi_node_estimate_scope"],
+            "estimate_0h_ops_m": row["multi_node_estimate_0h_ops_m"],
+            "estimate_4h_ops_m": row["multi_node_estimate_4h_ops_m"],
+        }
+        for model_key, row in be.items()
     }
 
     mc_q = mc["local_edge_overall_quantiles_usd"]
@@ -566,6 +595,7 @@ def p09() -> dict:
         "p_edge_wins_250m_gpt4o_mini": mc_cp["250.0"]["gpt-4o-mini"],
         "p_edge_wins_100m_gpt54_mini": mc_cp["100.0"]["gpt-5.4-mini"],
         "p_edge_wins_250m_gpt54_mini": mc_cp["250.0"]["gpt-5.4-mini"],
+        "utilization_basis": mc.get("utilization_basis"),
     }
 
     vram_loo = ml["vram_peak_mib_loo"]
@@ -584,6 +614,109 @@ def p09() -> dict:
         "decode_logo_r2": decode_logo["ridge_oof"]["r2"],
         "decode_logo_mae_tok_s": round(decode_logo["ridge_oof"]["mae"], 2),
         "n_models": vram_loo["n_samples"],
+        "n_sweeps": ml["n_sweeps"],
+        "constant_model_features": ml["constant_model_features"],
+        "varying_model_features": ml["varying_model_features"],
+        "estimator_qualification": ml["estimator_qualification"],
+        "small_sample_caveat": ml["small_sample_caveat"],
+        "vram_bootstrap_ci95": vram_loo["ridge_oof"].get("bootstrap_ci95"),
+        "decode_bootstrap_ci95": decode_loo["ridge_oof"].get("bootstrap_ci95"),
+    }
+
+    empirical = inventory["empirical_benchmark_trials"]
+    empirical_compact = {
+        "label": empirical["label"],
+        "source_file": empirical["source_file"],
+        "source_sha256": empirical["source_sha256"],
+        "n_trials_per_model": empirical["n_trials_per_model"],
+        "description": empirical["description"],
+        "caveats": empirical["caveats"],
+        "primary_vs_empirical_vram": empirical["primary_vs_empirical_vram"],
+        "models": {
+            model_id: {
+                "empirical_model_id": row["empirical_model_id"],
+                "n_trials": row["n_trials"],
+                "vram_mib": {
+                    "mean": row["vram_mib"]["mean"],
+                    "median": row["vram_mib"]["median"],
+                    "ci95": row["vram_mib"]["median_ci95"],
+                },
+                "decode_tok_per_s": {
+                    "mean": row["decode_tok_per_s"]["mean"],
+                    "median": row["decode_tok_per_s"]["median"],
+                    "mean_ci95": row["decode_tok_per_s"]["mean_ci95"],
+                    "median_ci95": row["decode_tok_per_s"]["median_ci95"],
+                },
+                "prompt_tok_per_s": {
+                    "mean": row["prompt_tok_per_s"]["mean"],
+                    "median": row["prompt_tok_per_s"]["median"],
+                    "median_ci95": row["prompt_tok_per_s"]["median_ci95"],
+                },
+                "ttft_ms": {
+                    "mean": row["ttft_ms"]["mean"],
+                    "median": row["ttft_ms"]["median"],
+                    "median_ci95": row["ttft_ms"]["median_ci95"],
+                },
+            }
+            for model_id, row in empirical["models"].items()
+        },
+    }
+
+    benchmarks_compact = [
+        {
+            "benchmark_id": bm["benchmark_id"],
+            "title": bm["title"],
+            "track": bm["track"],
+            "evidence_status": bm["evidence_status"],
+            "sample_size": bm["sample_size"],
+            "metric_name": bm["metric_name"],
+            "results_summary": bm["results_summary"],
+            "limitations": bm["limitations"],
+            "source_doc": bm.get("source_doc"),
+        }
+        for bm in inventory["benchmarks"]
+    ]
+
+    assumptions = tco["assumptions"]
+    tariff_inputs = assumptions["tariff_inputs"]
+    hw_inputs = tariff_inputs["edge_hardware"]
+    simulator_assumptions = {
+        "capex_usd": hw_inputs["capex_usd"],
+        "capex_range_usd": hw_inputs["capex_range_usd"],
+        "amortization_months": hw_inputs["amortization_months"],
+        "idle_watts": hw_inputs["idle_watts"],
+        "load_watts": hw_inputs["load_watts"],
+        "electricity_usd_per_kwh": assumptions["electricity_usd_per_kwh"],
+        "electricity_tariff_key": assumptions["electricity_tariff_key"],
+        "hours_per_month": 720.0,
+        "ops_rate_usd_per_hr": assumptions["r_eng_base_usd_per_hr"],
+        "ops_hours_per_month_base": assumptions["ops_hours_base"],
+        "multi_node_ops_amortization": assumptions["multi_node_ops_amortization_factor"],
+        "daemon_ceiling_m_tokens": assumptions["daemon_ceiling_m_tokens"],
+        "physical_capacity_100pct_m_tokens": assumptions["physical_capacity_100pct_m_tokens"],
+        "utilization_cap": 0.70,
+        "input_share": assumptions["input_share"],
+        "output_share": assumptions["output_share"],
+        "cascade_local_share": assumptions["cascade_local_share"],
+        "cascade_cloud_model": assumptions["cascade_cloud_model"],
+        "service_time_s_knee": knee_cap["service_time_s"],
+        "interactive_sla_s": 4.0,
+        "tariffs_as_of_date": prov.get("tariffs_as_of_date"),
+        "cloud_blended_usd_per_1m": {
+            model_key: row["blended_usd_per_1m"] for model_key, row in be.items()
+        },
+        "cloud_raw_usd_per_1m": {
+            model_key: {
+                "input_usd_per_1m": cfg["input_usd_per_1m"],
+                "output_usd_per_1m": cfg["output_usd_per_1m"],
+                "batch_discount": cfg["batch_discount"],
+                "zdr_prompt_caching_discount": cfg["zdr_prompt_caching_discount"],
+                "batch_zdr": cfg["batch_zdr"],
+            }
+            for model_key, cfg in tariff_inputs["cloud_apis"].items()
+        },
+        "business_case": tariff_inputs["business_case"],
+        "labor": tariff_inputs["labor"],
     }
 
     return {
@@ -592,8 +725,18 @@ def p09() -> dict:
             "upstream_license": prov["upstream_license"],
             "upstream_commit": prov["upstream_commit"],
             "research_data_sha256": prov["research_data_sha256"],
+            "cascade_oracle_sha256": prov.get("cascade_oracle_sha256"),
+            "system_metrics_sha256": prov.get("system_metrics_sha256"),
+            "empirical_benchmark_sha256": prov.get("empirical_benchmark_sha256"),
+            "quant_comparison_sha256": prov.get("quant_comparison_sha256"),
+            "mtp_ablation_sha256": prov.get("mtp_ablation_sha256"),
             "tariffs_as_of_date": prov["tariffs_as_of_date"],
             "primary_hardware": prov["primary_hardware"],
+            "telemetry_conditions": {
+                "primary_system_performance": prov["primary_system_performance"],
+                "empirical_benchmark_trials": prov["empirical_benchmark_trials"],
+                "controlled_experiments": prov["controlled_experiments"],
+            },
         },
         "safe_ceiling_mib": int(pareto["safe_ceiling_mib"]),
         "knee_model_id": knee_id,
@@ -601,10 +744,33 @@ def p09() -> dict:
         "varejosul_ops": varejosul_ops,
         "tco_curve": tco_curve,
         "breakeven_m_tokens": breakeven_m_tokens,
+        "breakeven_multi_node_estimates": breakeven_multi_node_estimates,
         "monte_carlo": monte_carlo,
         "predictive_ml": predictive_ml,
         "architectures": report["architectures"],
         "scenarios": report["scenarios"],
+        "evidence_inventory": {
+            "models_measured": inventory["models_measured"],
+            "sweeps_measured": inventory["sweeps_measured"],
+            "benchmarks_by_status": inventory["benchmarks_by_status"],
+            "benchmarks": benchmarks_compact,
+            "benchmark_limitations": inventory["benchmark_limitations"],
+            "empirical_benchmark_trials": empirical_compact,
+            "controlled_experiments": inventory["controlled_experiments"],
+            "sweep_sensitivity": inventory["sweep_sensitivity"],
+            "tool_calling_context_caveat": inventory["tool_calling_context_caveat"],
+        },
+        "reliability": report["reliability"],
+        "cascade_oracle_exploratory": report["cascade_oracle_exploratory"],
+        "tco_model_scenarios": {
+            "quality_rework_scenario": tco["quality_rework_scenario"],
+            "cloud_discount_scenarios": tco["cloud_discount_scenarios"],
+            "cascade_sensitivity": tco["cascade_sensitivity"],
+            "volume_utilization_consequence": tco["volume_utilization_consequence"],
+        },
+        "simulator_assumptions": simulator_assumptions,
+        "limitations": report["limitations"],
+        "study": report["study"],
     }
 
 

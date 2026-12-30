@@ -349,3 +349,194 @@ def test_p09_headline_values_match_json_in_copy(path: Path) -> None:
     text = _text(path)
     for token in required:
         assert token in text, f"{path.relative_to(REPO)} missing p09 headline value {token!r}"
+
+
+# ---------------------------------------------------------------------------
+# Olist truth/protocol regressions
+# ---------------------------------------------------------------------------
+
+
+def test_route_copy_uses_the_committed_mg_reference_rate() -> None:
+    p04 = json.loads((REPO / "web" / "src" / "data" / "p04.json").read_text(encoding="utf-8"))
+    mg = next(d for d in p04["destinations"] if d["customer_state"] == "MG")
+    assert abs(mg["reference_late_pct"] - 2.69) < 0.01
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    assert "Minas Gerais 9.1% against 2.7%" in en_text
+    assert "Minas Gerais 9,1% contra 2,7%" in pt_text
+    assert "Minas Gerais 9.1% against 4.0%" not in en_text
+    assert "Minas Gerais 9,1% contra 4,0%" not in pt_text
+
+
+def test_champions_count_matches_committed_rfm_artifact() -> None:
+    p01 = json.loads(P01.read_text(encoding="utf-8"))
+    champions = next(r for r in p01["rfm"] if r["rfm_segment"] == "Champions")
+    assert champions["customers"] == 1065
+    assert abs(champions["share_pct"] - 1.11) < 0.01
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    assert "1,065 customers" in en_text
+    assert "1.065 clientes" in pt_text
+    assert "1,066" not in en_text
+    assert "1.066" not in pt_text
+
+
+def test_copy_distinguishes_multi_seller_orders_from_multi_state_orders() -> None:
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    assert "1,285 orders contain items from more than one seller" in en_text
+    assert "only 65 of the 96,476 delivered orders have sellers in more than one state" in en_text
+    assert "1.285 pedidos contêm itens de mais de um vendedor" in pt_text
+    assert "apenas 65 dos 96.476 pedidos entregues têm vendedores em mais de um estado" in pt_text
+    assert "1,285 orders have no single seller state" not in en_text
+    assert "1.285 pedidos não têm um único estado de vendedor" not in pt_text
+    metrics = _text(METRICS)
+    assert "1,285 orders contain items from more than one seller" in metrics
+    assert "65 of\nthe 96,476 delivered orders" in metrics
+
+
+def test_promise_copy_matches_lane_values_and_drops_false_superlatives() -> None:
+    p01 = json.loads(P01.read_text(encoding="utf-8"))
+    promises = {row["lane"]: row["promised_days"] for row in p01["lanes"]}
+    assert promises["SP -> SP"] == 17.9
+    assert promises["RJ -> RJ"] == 19.7
+    assert promises["SP -> DF"] == 24.6
+    assert promises["SP -> MG"] == 25.0
+    assert promises["SP -> RJ"] == 27.0
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    for token in ("17.9 days", "19.7", "24.6", "25.0", "27.0"):
+        assert token in en_text
+    for token in ("17,9 dias", "19,7", "24,6", "25,0", "27,0"):
+        assert token in pt_text
+    assert "thinnest promise" not in en_text
+    assert "promise is uniform" not in en_text
+    assert "promessa mais curta" not in pt_text
+    assert "promessa é uniforme" not in pt_text
+
+
+def test_freight_gap_is_reconciled_with_payment_only_orders() -> None:
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    metrics = _text(METRICS)
+    for token in (
+        "13,591,643.70",
+        "2,417,228.42",
+        "2,251,909.54",
+        "165,318.88",
+        "162,591.95",
+        "775",
+    ):
+        assert token in en_text, token
+        assert token in metrics, token
+    for token in (
+        "13.591.643,70",
+        "2.417.228,42",
+        "2.251.909,54",
+        "165.318,88",
+        "162.591,95",
+        "775",
+    ):
+        assert token in pt_text, token
+
+
+def test_empty_category_is_labelled_and_documented() -> None:
+    p01 = json.loads(P01.read_text(encoding="utf-8"))
+    missing = [c for c in p01["categories"] if c["category"] in ("", "uncategorized", "unknown")]
+    assert missing, "the missing-category bucket must stay visible in the export"
+    assert missing[0]["orders"] == 1451
+    assert missing[0]["items"] == 1603
+    assert abs(missing[0]["revenue_brl"] - 179535.28) < 0.01
+    staging = _text(
+        REPO
+        / "projects"
+        / "01-retail-analytics"
+        / "dbt_project"
+        / "models"
+        / "staging"
+        / "stg_products.sql"
+    )
+    items = _text(
+        REPO
+        / "projects"
+        / "01-retail-analytics"
+        / "dbt_project"
+        / "models"
+        / "marts"
+        / "fct_order_items.sql"
+    )
+    assert "nullif(trim(product_category_name), '')" in staging
+    assert "'uncategorized'" in items
+    metrics = _text(METRICS)
+    assert "1,451 orders" in metrics
+    assert "uncategorized" in metrics
+    for path in COPY_FILES:
+        assert "uncategorized" in _text(path) or "sem categoria" in _text(path)
+    labels = _text(REPO / "web" / "src" / "content" / "labels.ts")
+    assert "uncategorized: 'Uncategorized'" in labels
+    assert "uncategorized: 'Sem categoria'" in labels
+
+
+def test_p05_headline_is_qualified_and_mean_error_matches_artifact() -> None:
+    p05 = json.loads((REPO / "web" / "src" / "data" / "p05.json").read_text(encoding="utf-8"))
+    errors = p05["errors"]
+    assert errors
+    # Mean error is reported per origin; bounds come from the committed scorecard.
+    report = json.loads(
+        (REPO / "projects" / "05-focus-vs-naive" / "reports" / "focus_scorecard.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    means = [cell["focus"]["mean_error"] for cell in report["headline"]["cells"]]
+    assert min(means) == pytest.approx(-0.8545229228291668)
+    assert max(means) == pytest.approx(-0.45665625616250005)
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    assert "no headline test cell survives" in en_text
+    assert "seven distinct tests" in en_text
+    assert "Holm 0.049" in en_text
+    assert "without 2015 and 2021" in en_text
+    assert "nenhuma célula do resultado principal resiste" in pt_text
+    assert "sete testes distintos" in pt_text
+    assert "Holm 0,049" in pt_text
+    assert "sem 2015 e 2021" in pt_text
+    assert "-0.46 to -0.85" in en_text
+    assert "-0,46 a -0,85" in pt_text
+    assert "-0.5 and -0.9" not in en_text
+    assert "-0,5 e -0,9" not in pt_text
+    for path in COPY_FILES:
+        assert "export_input.py" in _text(path)
+
+
+def test_p03_collection_summary_states_the_real_finding() -> None:
+    page = _text(REPO / "web" / "src" / "pages" / "CollectionPage.tsx")
+    assert "70.3% of complaints" in page
+    assert "68.9% of those are about the product" in page
+    assert "70,3% das reclamações" in page
+    assert "68,9% delas são sobre produto" in page
+    assert "Low-star comments cluster around delivery failure" not in page
+    assert "Comentários de nota baixa concentram falhas de entrega" not in page
+
+
+def test_olist_dbt_test_count_in_public_copy_matches_manifest_count() -> None:
+    # The manifest is generated by `dbt parse`; the committed copy must not
+    # regress to the old 91-test count.
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    readme = _text(REPO / "README.md")
+    assert "91 data tests" not in en_text
+    assert "91 testes de dados" not in pt_text
+    assert "91 data tests" not in readme
+    assert "99 data tests" in en_text
+    assert "99 testes de dados" in pt_text
+    assert "99 Olist data tests" in readme
+
+
+def test_p05_sensitivity_and_p06_placebo_are_in_public_copy() -> None:
+    en_text = _text(COPY_FILES[0])
+    pt_text = _text(COPY_FILES[1])
+    assert "2W ECOBANK S.A." in en_text and "2W ECOBANK S.A." in pt_text
+    assert "234 of 235" in en_text or "234 of the 235" in en_text
+    assert "234 de 235" in pt_text
+    assert "A–M" in en_text and "N–Z" in en_text
+    assert "A–M" in pt_text and "N–Z" in pt_text

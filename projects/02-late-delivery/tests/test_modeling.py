@@ -180,3 +180,47 @@ def test_pipeline_fits_with_missing_values(kind: str) -> None:
 
     assert scores.shape == (len(frame),)
     assert np.all((scores >= 0) & (scores <= 1))
+
+
+def test_feature_contract_uses_cyclic_month_and_day_not_linear_integers() -> None:
+    assert "purchase_month" not in FEATURES
+    assert "purchase_dow" not in FEATURES
+    for name in (
+        "purchase_month_sin",
+        "purchase_month_cos",
+        "purchase_dow_sin",
+        "purchase_dow_cos",
+    ):
+        assert name in FEATURES
+
+
+def test_missing_measurements_stay_missing_for_imputation() -> None:
+    frame = synthetic_frame(40)
+    frame.loc[5, "avg_weight_grams"] = np.nan
+    frame.loc[5, "max_installments"] = np.nan
+    matrix = prepare_features(frame)
+    assert np.isnan(matrix.loc[5, "avg_weight_grams"])
+    assert np.isnan(matrix.loc[5, "max_installments"])
+
+
+def test_mart_contract_keeps_missing_measurements_null_and_encodes_cyclically() -> None:
+    from pathlib import Path
+
+    sql = (
+        Path(__file__).resolve().parents[2]
+        / "01-retail-analytics"
+        / "dbt_project"
+        / "models"
+        / "marts"
+        / "mart_order_features.sql"
+    ).read_text(encoding="utf-8")
+    for forbidden in (
+        "coalesce(i.avg_weight_grams, 0)",
+        "coalesce(i.avg_volume_cm3, 0)",
+        "coalesce(i.avg_photos_qty, 0)",
+        "coalesce(p.max_installments, 1)",
+        "coalesce(p.paid_by_credit_card, false)",
+    ):
+        assert forbidden not in sql
+    assert "purchase_month_sin" in sql
+    assert "purchase_dow_cos" in sql

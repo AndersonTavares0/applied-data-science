@@ -9,6 +9,7 @@ interface ChartFrameProps {
   className?: string
   footnote?: ReactNode
   id?: string
+  markAsImage?: boolean
 }
 
 // One data plate: claim, definition, the mark, and the source note. The
@@ -20,6 +21,7 @@ export function ChartFrame({
   className,
   footnote,
   id,
+  markAsImage = true,
 }: ChartFrameProps) {
   return (
     <figure
@@ -35,7 +37,10 @@ export function ChartFrame({
         </h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 min-w-0" role="img" aria-label={copy.description}>
+      <div
+        className="mt-5 min-w-0"
+        {...(markAsImage ? { role: 'img', 'aria-label': copy.description } : {})}
+      >
         {children}
       </div>
       {footnote ? (

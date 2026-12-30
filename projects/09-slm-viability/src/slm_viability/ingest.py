@@ -15,6 +15,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 UPSTREAM_REPO = "https://github.com/AndersonTavares0/llm-research-bench"
 UPSTREAM_LICENSE = "MIT"
 UPSTREAM_COMMIT = "d4fbafa025654a6822870e6da178a2d5ce38b504"
@@ -25,7 +27,50 @@ RESEARCH_DATA_SHA256 = "90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a
 CASCADE_ORACLE_FILENAME = "quant-cascade-oracle-v1.json"
 CASCADE_ORACLE_SHA256 = "110b7f176d494cb5dad436fd2f5d0ce0412866dbe640916f326c73f1f0baa744"
 
+SYSTEM_METRICS_FILENAME = "system_metrics.json"
+SYSTEM_METRICS_SHA256 = "c65733e7e2511891f81ebea959c71fb0fab033d984293713083b4946d2eb74a2"
+
+EMPIRICAL_BENCHMARK_FILENAME = "empirical_slm_benchmark_results.json"
+EMPIRICAL_BENCHMARK_SHA256 = "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b"
+
+QUANT_COMPARISON_FILENAME = "quant_comparison_results.json"
+QUANT_COMPARISON_SHA256 = "00a99687f37b5450661b6d3dc1b196ef786975980fd98e08bdcc958cac676197"
+
+MTP_ABLATION_FILENAME = "mtp_ablation_results.json"
+MTP_ABLATION_SHA256 = "8c059c545badd348b74b90035dbb04c8357a5eaf8c0c0069070d459ec0e1c2f7"
+
 TARIFFS_FILENAME = "tariffs_2026.json"
+
+# Maps the project model identifiers to the empirical benchmark identifier. The
+# empirical file was collected as a second, separate measurement condition from
+# the primary system_metrics run; the mapping exists only to join summaries,
+# never to overwrite primary top-level values.
+EMPIRICAL_MODEL_ID_MAP: dict[str, str] = {
+    "gemma4-e2b": "gemma4:E2B",
+    "gemma4-base": "gemma4:MTP",
+    "qwen35-2b": "qwen3.5:2B",
+    "llama32-3b": "llama3.2:3B",
+    "qwen35-4b": "qwen3.5:4B",
+    "qwen25-05b": "qwen2.5-0.5b",
+    "smollm2-17b": "smollm2-1.7b",
+}
+
+SYSTEM_METRICS_MODEL_ID_MAP: dict[str, str] = {
+    "gemma4-e2b": "gemma4:E2B",
+    "qwen35-4b": "qwen3.5:4B",
+    "qwen35-2b": "qwen3.5:2B",
+    "llama32-3b": "llama3.2:3B",
+}
+
+PRIMARY_TELEMETRY_FIELDS: tuple[str, ...] = (
+    "vram_static_mib",
+    "vram_peak_mib",
+    "prompt_eval_tok_s",
+    "generation_tok_s",
+    "ttft_ms",
+    "speculative_decoding",
+    "context_window_tested",
+)
 
 DEFAULT_SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "data_snapshot"
 
@@ -149,6 +194,58 @@ def load_tariffs(snapshot_dir: Path | None = None) -> dict[str, Any]:
     """Load the dated 2026 cost and business-scenario tariff table."""
     base = snapshot_dir or DEFAULT_SNAPSHOT_DIR
     path = base / TARIFFS_FILENAME
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_system_metrics(
+    snapshot_dir: Path | None = None,
+    *,
+    verify_sha256: bool = True,
+) -> list[dict[str, Any]]:
+    """Load the primary system_metrics.json snapshot (4 directly measured rows)."""
+    base = snapshot_dir or DEFAULT_SNAPSHOT_DIR
+    path = base / SYSTEM_METRICS_FILENAME
+    if verify_sha256:
+        verify_snapshot_sha256(path, SYSTEM_METRICS_SHA256)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_empirical_benchmarks(
+    snapshot_dir: Path | None = None,
+    *,
+    verify_sha256: bool = True,
+) -> dict[str, Any]:
+    """Load the separate empirical 10-trial measurement condition snapshot."""
+    base = snapshot_dir or DEFAULT_SNAPSHOT_DIR
+    path = base / EMPIRICAL_BENCHMARK_FILENAME
+    if verify_sha256:
+        verify_snapshot_sha256(path, EMPIRICAL_BENCHMARK_SHA256)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_quant_comparison(
+    snapshot_dir: Path | None = None,
+    *,
+    verify_sha256: bool = True,
+) -> dict[str, Any]:
+    """Load the controlled quant comparison snapshot (Gemma-4:E2B)."""
+    base = snapshot_dir or DEFAULT_SNAPSHOT_DIR
+    path = base / QUANT_COMPARISON_FILENAME
+    if verify_sha256:
+        verify_snapshot_sha256(path, QUANT_COMPARISON_SHA256)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_mtp_ablation(
+    snapshot_dir: Path | None = None,
+    *,
+    verify_sha256: bool = True,
+) -> dict[str, Any]:
+    """Load the controlled MTP ablation snapshot (Gemma-4:E2B)."""
+    base = snapshot_dir or DEFAULT_SNAPSHOT_DIR
+    path = base / MTP_ABLATION_FILENAME
+    if verify_sha256:
+        verify_snapshot_sha256(path, MTP_ABLATION_SHA256)
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -445,12 +542,224 @@ def to_raw_tables(snapshot_dir: Path | None = None) -> dict[str, list[dict[str, 
     return {table: [_stringify_row(r) for r in rows] for table, rows in tables.items()}
 
 
+def summarize_empirical_trials(
+    models: list[dict[str, Any]],
+    research_data: dict[str, Any],
+    empirical: dict[str, Any],
+    *,
+    n_boot: int = 2000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Summarize the second measured condition (10 empirical trials per model).
+
+    The top-level model rows are the primary system_metrics values (e.g.,
+    Gemma-4:E2B 1510 MiB peak). These trials are a *separate* measurement
+    condition (Gemma-4:E2B 2036.69 MiB peak) and are kept in their own labelled
+    block, with distributions, bootstrap intervals, and explicit caveats. They
+    never replace the primary top-level fields.
+    """
+    from slm_viability.stats import summarize_distribution
+
+    by_research_id = {str(item["id"]): item for item in research_data["models"]}
+    rows: dict[str, Any] = {}
+    for model in models:
+        model_id = model["model_id"]
+        raw_model = by_research_id[model_id]
+        trials = raw_model.get("trials", [])
+        empirical_id = EMPIRICAL_MODEL_ID_MAP[model_id]
+        emp = empirical.get(empirical_id)
+        if emp is None:
+            raise ValueError(f"missing empirical model row {empirical_id!r}")
+        vram_values = [float(t["telemetry"]["vram_used_mib"]) for t in trials]
+        decode_values = [float(t["decode_tok_per_sec"]) for t in trials]
+        prompt_values = [float(t["prompt_tok_per_sec"]) for t in trials]
+        ttft_values = [float(t["ttft_ms"]) for t in trials]
+        temp_values = [float(t["telemetry"]["temp_c"]) for t in trials]
+        clock_values = [float(t["telemetry"]["clock_mhz"]) for t in trials]
+        if len(trials) != len(emp.get("perf_trials", [])):
+            raise ValueError(
+                f"empirical trial count mismatch for {model_id}: "
+                f"{len(trials)} != {len(emp.get('perf_trials', []))}"
+            )
+        # Cross-check against the snapshot's own pre-aggregated means so a
+        # stale embedded trials array cannot drift silently.
+        if abs(float(np.mean(decode_values)) - float(emp["decode_throughput"]["mean"])) > 0.05:
+            raise ValueError(f"empirical decode mean mismatch for {model_id}")
+        rows[model_id] = {
+            "empirical_model_id": empirical_id,
+            "evidence_label": "second_measured_condition",
+            "source_file": EMPIRICAL_BENCHMARK_FILENAME,
+            "source_sha256": EMPIRICAL_BENCHMARK_SHA256,
+            "n_trials": len(trials),
+            "vram_mib": summarize_distribution(vram_values, n_boot=n_boot, seed=seed),
+            "decode_tok_per_s": summarize_distribution(decode_values, n_boot=n_boot, seed=seed),
+            "prompt_tok_per_s": summarize_distribution(prompt_values, n_boot=n_boot, seed=seed),
+            "ttft_ms": summarize_distribution(ttft_values, n_boot=n_boot, seed=seed),
+            "max_temp_c": max(temp_values) if temp_values else None,
+            "clock_mhz_min": min(clock_values) if clock_values else None,
+            "clock_mhz_max": max(clock_values) if clock_values else None,
+            "upstream_reported": {
+                "vram_peak_mib": emp["peak_vram_mib"],
+                "decode_mean": emp["decode_throughput"]["mean"],
+                "decode_ci95": [
+                    emp["decode_throughput"]["ci95_low"],
+                    emp["decode_throughput"]["ci95_high"],
+                ],
+                "prompt_mean": emp["prompt_throughput"]["mean"],
+                "prompt_ci95": [
+                    emp["prompt_throughput"]["ci95_low"],
+                    emp["prompt_throughput"]["ci95_high"],
+                ],
+                "ttft_mean": emp["ttft"]["mean"],
+                "ttft_ci95": [emp["ttft"]["ci95_low"], emp["ttft"]["ci95_high"]],
+            },
+        }
+
+    primary_vs_empirical = {
+        model["model_id"]: {
+            "primary_vram_peak_mib": model["vram_peak_mib"],
+            "empirical_vram_peak_mib": empirical[EMPIRICAL_MODEL_ID_MAP[model["model_id"]]][
+                "peak_vram_mib"
+            ],
+            "delta_mib": round(
+                float(empirical[EMPIRICAL_MODEL_ID_MAP[model["model_id"]]]["peak_vram_mib"])
+                - float(model["vram_peak_mib"]),
+                2,
+            ),
+        }
+        for model in models
+    }
+
+    return {
+        "label": "empirical_benchmark_trials",
+        "description": (
+            "Second measured condition: 10-trial empirical_slm_benchmark_results.json "
+            "runs (also embedded as `trials` in researchData.json). Kept separate from "
+            "primary_system_performance; never substituted into the primary top-level "
+            "model fields."
+        ),
+        "source_file": EMPIRICAL_BENCHMARK_FILENAME,
+        "source_sha256": EMPIRICAL_BENCHMARK_SHA256,
+        "n_trials_per_model": 10,
+        "models": rows,
+        "primary_vs_empirical_vram": primary_vs_empirical,
+        "caveats": [
+            "Trials are a separate measurement condition from system_metrics.json; "
+            "VRAM peaks differ materially (e.g. Gemma-4:E2B 1510 MiB primary vs "
+            "2036.69 MiB empirical trials).",
+            "n = 10 repeated trials per model on one GTX 1050 Ti; bootstrap intervals "
+            "describe trial-to-trial variability, not cross-hardware generalisation.",
+            "Some trials include cold-start TTFT outliers (e.g. 4142 ms) and highly "
+            "variable prompt throughput; use medians and intervals, not only means.",
+        ],
+    }
+
+
+def verify_primary_system_metrics(
+    models: list[dict[str, Any]],
+    system_metrics: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Verify the 4 directly measured rows match system_metrics.json exactly."""
+
+    by_system_name = {str(row["model"]): row for row in system_metrics}
+    verified: list[str] = []
+    for model in models:
+        model_id = model["model_id"]
+        system_name = SYSTEM_METRICS_MODEL_ID_MAP.get(model_id)
+        if system_name is None:
+            continue
+        row = by_system_name.get(system_name)
+        if row is None:
+            raise ValueError(f"system_metrics.json missing {system_name!r}")
+        for field in PRIMARY_TELEMETRY_FIELDS:
+            expected = row[field]
+            actual = model[field]
+            if isinstance(expected, bool) or isinstance(actual, bool):
+                if bool(expected) != bool(actual):
+                    raise ValueError(f"primary telemetry mismatch for {model_id}.{field}")
+            elif field in {"context_window_tested"}:
+                if int(actual) != int(expected):
+                    raise ValueError(f"primary telemetry mismatch for {model_id}.{field}")
+            elif abs(float(actual) - float(expected)) > 1e-6:
+                raise ValueError(f"primary telemetry mismatch for {model_id}.{field}")
+        verified.append(model_id)
+
+    return {
+        "label": "primary_system_performance",
+        "source_file": SYSTEM_METRICS_FILENAME,
+        "source_sha256": SYSTEM_METRICS_SHA256,
+        "verified_model_ids": sorted(verified),
+        "unmatched_model_ids": sorted(
+            m["model_id"] for m in models if m["model_id"] not in verified
+        ),
+        "description": (
+            "Primary top-level model telemetry. The 4 rows present in "
+            "system_metrics.json are verified field-for-field on load (Gemma-4:E2B "
+            "1510 MiB peak VRAM, 468.2 prompt tok/s, 46.3 decode tok/s). The "
+            "remaining 3 models are carried from researchData.json top-level records "
+            "because system_metrics.json has no row for them; this gap is reported."
+        ),
+        "hardware_note": (
+            "system_metrics.json is the primary measured base; the 10-trial "
+            "empirical benchmark is a separate measured condition."
+        ),
+    }
+
+
+def summarize_controlled_experiments(
+    quant_comparison: dict[str, Any],
+    mtp_ablation: dict[str, Any],
+) -> dict[str, Any]:
+    """Compact summaries of the controlled quant and MTP snapshots."""
+    from slm_viability.stats import summarize_distribution
+
+    quant = {
+        arm: {
+            "quantization": cfg["quantization"],
+            "runs_n": len(cfg["runs"]),
+            "throughput_tok_s": summarize_distribution(cfg["runs"]),
+            "hardware": cfg["hardware"],
+        }
+        for arm, cfg in quant_comparison.items()
+    }
+    mtp = {
+        "timestamp": mtp_ablation["timestamp"],
+        "experiment": mtp_ablation["experiment"],
+        "speedup_ratio": mtp_ablation["speedup_ratio"],
+        "delta_throughput_pct": mtp_ablation["delta_throughput_pct"],
+        "models": {
+            arm: {
+                "name": cfg["name"],
+                "n": cfg["stats_tok_s"]["n"],
+                "mean_tok_s": cfg["stats_tok_s"]["mean"],
+                "ci95": [cfg["stats_tok_s"]["ci_low"], cfg["stats_tok_s"]["ci_high"]],
+                "throughput_tok_s": summarize_distribution(cfg["individual_runs_tok_s"]),
+                "hardware_telemetry": cfg["hardware_telemetry"],
+            }
+            for arm, cfg in mtp_ablation["models"].items()
+        },
+        "note": (
+            "Controlled experiment snapshot; arm identifiers are upstream labels and "
+            "differ from the primary system_metrics condition."
+        ),
+    }
+    return {"quant_comparison": quant, "mtp_ablation": mtp}
+
+
 def load_all_snapshots(snapshot_dir: Path | None = None) -> dict[str, Any]:
     """Load, SHA-256 verify, and flatten all Project 09 snapshot inputs."""
     base = snapshot_dir or DEFAULT_SNAPSHOT_DIR
     research_data = load_research_data(base, verify_sha256=True)
     cascade_oracle = load_cascade_oracle(base, verify_sha256=True)
+    system_metrics = load_system_metrics(base, verify_sha256=True)
+    empirical = load_empirical_benchmarks(base, verify_sha256=True)
+    quant_comparison = load_quant_comparison(base, verify_sha256=True)
+    mtp_ablation = load_mtp_ablation(base, verify_sha256=True)
     tariffs = load_tariffs(base)
+    models = flatten_models(research_data)
+    primary_system = verify_primary_system_metrics(models, system_metrics)
+    empirical_summary = summarize_empirical_trials(models, research_data, empirical)
+    controlled = summarize_controlled_experiments(quant_comparison, mtp_ablation)
 
     return {
         "provenance": {
@@ -459,15 +768,36 @@ def load_all_snapshots(snapshot_dir: Path | None = None) -> dict[str, Any]:
             "upstream_commit": UPSTREAM_COMMIT,
             "research_data_sha256": RESEARCH_DATA_SHA256,
             "cascade_oracle_sha256": CASCADE_ORACLE_SHA256,
+            "system_metrics_sha256": SYSTEM_METRICS_SHA256,
+            "empirical_benchmark_sha256": EMPIRICAL_BENCHMARK_SHA256,
+            "quant_comparison_sha256": QUANT_COMPARISON_SHA256,
+            "mtp_ablation_sha256": MTP_ABLATION_SHA256,
             "tariffs_as_of_date": tariffs["as_of_date"],
+            "tariffs_fx_rate_brl_per_usd": tariffs.get("fx_rate_brl_per_usd"),
+            "tariffs_fx_source": tariffs.get("fx_source"),
             "primary_hardware": research_data["metadata"]["primary_hardware"],
             "llama_cpp_build": research_data["metadata"]["llama_cpp_build"],
+            "primary_system_performance": primary_system,
+            "empirical_benchmark_trials": {
+                "source_file": EMPIRICAL_BENCHMARK_FILENAME,
+                "source_sha256": EMPIRICAL_BENCHMARK_SHA256,
+                "n_trials_per_model": 10,
+            },
+            "controlled_experiments": {
+                "quant_comparison_file": QUANT_COMPARISON_FILENAME,
+                "quant_comparison_sha256": QUANT_COMPARISON_SHA256,
+                "mtp_ablation_file": MTP_ABLATION_FILENAME,
+                "mtp_ablation_sha256": MTP_ABLATION_SHA256,
+            },
         },
-        "models": flatten_models(research_data),
+        "models": models,
         "benchmarks": flatten_benchmarks(research_data),
         "sweeps": flatten_sweeps(research_data),
         "tariff_rows": flatten_tariffs(tariffs),
         "tariffs": tariffs,
         "cascade_oracle": cascade_oracle,
+        "system_metrics": system_metrics,
+        "empirical_summary": empirical_summary,
+        "controlled_experiments": controlled,
         "research_questions": research_data.get("research_questions", []),
     }

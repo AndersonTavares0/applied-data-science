@@ -57,9 +57,15 @@ FORBIDDEN_FEATURES = (
 
 # Explicit allow-list, not "everything except FORBIDDEN_FEATURES": a new column
 # added to the mart then fails closed instead of silently joining the model.
+# Month and day of week enter as sine/cosine pairs, not linear integers, so the
+# model does not treat December as 12 times January or Sunday as far from
+# Saturday. Missing measurements stay NaN and are median-imputed by the
+# pipeline; they are never coerced to a physically meaningful zero.
 FEATURES = (
-    "purchase_month",
-    "purchase_dow",
+    "purchase_month_sin",
+    "purchase_month_cos",
+    "purchase_dow_sin",
+    "purchase_dow_cos",
     "purchase_hour",
     "purchase_weekend",
     "promise_days",
@@ -104,9 +110,9 @@ def temporal_split(
     Training stops ``maturity_months`` before the cutoff and also requires
     delivery before the cutoff. The gap is deliberate: if purchases run right up
     to the cutoff and only already-delivered orders are kept, the slowest orders
-    are removed from training. In this dataset that would drop 3,852 orders with
-    a 39% late rate, leaving a training set that looks much easier than the
-    population it is meant to predict.
+    are removed from training. In this dataset that would drop the in-flight
+    orders with a much higher late rate, leaving a training set that looks much
+    easier than the population it is meant to predict.
     """
     delivered = frame.loc[frame[TARGET].notna()].copy()
     purchased_at = pd.to_datetime(delivered["purchased_at"])

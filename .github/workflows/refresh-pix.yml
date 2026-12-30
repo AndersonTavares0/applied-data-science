@@ -4,8 +4,10 @@ name: Refresh Pix data
 # tests and Gate 2 reconciliation checks. No secrets: the sources are public and the database is a
 # throwaway service container. Data are never committed; nothing is pushed.
 on:
-  schedule:
-    - cron: "0 9 15 * *"
+  # Automatic schedule disabled 2026-12-30 while the upstream BCB Olinda
+  # FunctionImports return HTTP 500/504. Manual dispatch remains available to
+  # probe the endpoints once BCB stabilises; no schedule means no failing cron
+  # job and no impact on CI.
   workflow_dispatch:
     inputs:
       months:

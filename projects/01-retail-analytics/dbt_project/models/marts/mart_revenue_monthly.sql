@@ -8,8 +8,9 @@
 --
 -- `revenue_brl` is the amount recorded as paid on the payment table. It includes
 -- orders later cancelled or marked unavailable, because a payment was recorded
--- for them. That is roughly 3% of orders, and the report states it rather than
--- letting the reader assume revenue means delivered-and-kept revenue.
+-- for them. That is 1,234 of 99,441 orders (about 1.2% of orders and 1.7% of
+-- recorded payment value, R$ 269,735.11). The report states it rather than letting
+-- the reader assume revenue means delivered-and-kept revenue.
 
 select
     date_trunc('month', purchased_at)::date as month,

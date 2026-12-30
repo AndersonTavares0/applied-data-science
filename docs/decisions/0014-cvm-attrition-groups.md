@@ -24,11 +24,10 @@ attrition differed across baseline leverage groups.
 - Treat this as a descriptive breakdown only. It does not repair survivorship
   bias, change the tested panel, or identify a causal leverage effect.
 
-The source CVM records are not present in the repository, so the committed
-company-level attrition artefact must be regenerated with the Project 06
-pipeline before publishing updated group-level counts. Offline tests cover the
-classification and arithmetic on synthetic data; they do not replace that
-refresh.
+The committed company-level attrition artefact (`reports/cvm_leverage.json`)
+was regenerated from the tested mart input and its `attrition.by_group` is
+exported to `web/src/data/p06.json` and rendered in the site table. Offline tests
+cover the classification and arithmetic on synthetic data and the export contract.
 
 ## Consequences
 

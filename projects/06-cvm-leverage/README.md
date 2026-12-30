@@ -8,7 +8,11 @@ hypothesis, but the 95% interval (-0.63 to 1.46) includes zero and the permutati
 
 The panel contains 235 companies. Of 374 non-financial companies with a filing, 127 lack a
 filing in one of the two years and 12 more have filings in both but no interest coverage
-defined in both. Attrition can bias the surviving panel if it relates to leverage. The
+defined in both (139 of 374 leave). Attrition is broken out by baseline leverage group
+across all four stages in `reports/cvm_leverage.json` and `web/src/data/p06.json`
+(`low`, `middle`, `high`, `no_baseline_leverage`). The placebo uses name A–M vs N–Z
+(160 vs 74 = 234 of 235 companies); 2W ECOBANK S.A. is excluded because its name starts
+with a digit. Attrition can bias the surviving panel if it relates to leverage. The
 question, population, groups and tests are specified in
 [decision 0011](../../docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md).
 

@@ -95,14 +95,28 @@ joined as (
         o.purchased_at,
 
         -- Calendar features, all derived from the purchase timestamp.
-        extract(month from o.purchased_at)::int        as purchase_month,
-        extract(dow from o.purchased_at)::int          as purchase_dow,
-        extract(hour from o.purchased_at)::int         as purchase_hour,
-        (extract(dow from o.purchased_at) in (0, 6))   as purchase_weekend,
+        -- (Cyclic month/day columns are added below alongside the promise.)
 
         -- The promise is shown to the customer at checkout, so its length is
         -- known at purchase time. It is also the lever the business controls.
         o.estimated_delivery_at::date - o.purchased_at::date as promise_days,
+
+        -- Calendar encodings for the model are cyclic: month and day of week
+        -- are not linear quantities (December is not 12 times January). The
+        -- raw integer columns stay for auditing, but FEATURES uses the sine
+        -- and cosine pair below.
+        extract(month from o.purchased_at)::int        as purchase_month,
+        extract(dow from o.purchased_at)::int          as purchase_dow,
+        extract(hour from o.purchased_at)::int         as purchase_hour,
+        (extract(dow from o.purchased_at) in (0, 6))   as purchase_weekend,
+        sin(2 * pi() * extract(month from o.purchased_at)::double precision / 12.0)
+                                                       as purchase_month_sin,
+        cos(2 * pi() * extract(month from o.purchased_at)::double precision / 12.0)
+                                                       as purchase_month_cos,
+        sin(2 * pi() * extract(dow from o.purchased_at)::double precision / 7.0)
+                                                       as purchase_dow_sin,
+        cos(2 * pi() * extract(dow from o.purchased_at)::double precision / 7.0)
+                                                       as purchase_dow_cos,
 
         o.customer_state,
         -- NULL when the order spans sellers in more than one state.
@@ -123,16 +137,20 @@ joined as (
             when o.items_value > 0 then o.freight_value / o.items_value
         end as freight_share,
 
-        coalesce(i.avg_weight_grams, 0)          as avg_weight_grams,
-        coalesce(i.avg_volume_cm3, 0)            as avg_volume_cm3,
-        coalesce(i.avg_photos_qty, 0)            as avg_photos_qty,
-        coalesce(i.items_missing_dimensions, 0)  as items_missing_dimensions,
+        -- Missing product measurements stay NULL/NaN for the model's median
+        -- imputer instead of being coerced to a fake zero (zero weight or zero
+        -- volume is a real measurement, not a missing one). Counts stay at zero
+        -- where zero is the actual count: an order with no payment has 0 rows.
+        i.avg_weight_grams                       as avg_weight_grams,
+        i.avg_volume_cm3                         as avg_volume_cm3,
+        i.avg_photos_qty                         as avg_photos_qty,
+        i.items_missing_dimensions               as items_missing_dimensions,
 
         coalesce(p.payment_count, 0)             as payment_count,
-        coalesce(p.max_installments, 1)          as max_installments,
-        coalesce(p.paid_by_credit_card, false)   as paid_by_credit_card,
-        coalesce(p.paid_by_boleto, false)        as paid_by_boleto,
-        coalesce(p.paid_by_voucher, false)       as paid_by_voucher,
+        p.max_installments                       as max_installments,
+        p.paid_by_credit_card                    as paid_by_credit_card,
+        p.paid_by_boleto                         as paid_by_boleto,
+        p.paid_by_voucher                        as paid_by_voucher,
 
         -- Outcome metadata, never features. The delivery timestamp is needed
         -- to keep in-flight labels out of training: at the cutoff, an order

@@ -8,7 +8,33 @@
   "coverage_defined_both_years": 235,
   "left_panel": 139,
   "missing_filing": 127,
-  "undefined_coverage": 12
+  "undefined_coverage": 12,
+  "by_group": {
+   "low": {
+    "non_financial_with_filing": 107,
+    "both_years_present": 85,
+    "coverage_defined_both_years": 79,
+    "leverage_defined_panel": 79
+   },
+   "middle": {
+    "non_financial_with_filing": 94,
+    "both_years_present": 81,
+    "coverage_defined_both_years": 78,
+    "leverage_defined_panel": 78
+   },
+   "high": {
+    "non_financial_with_filing": 96,
+    "both_years_present": 81,
+    "coverage_defined_both_years": 78,
+    "leverage_defined_panel": 78
+   },
+   "no_baseline_leverage": {
+    "non_financial_with_filing": 77,
+    "both_years_present": 0,
+    "coverage_defined_both_years": 0,
+    "leverage_defined_panel": 0
+   }
+  }
  },
  "n_middle_unused": 78,
  "scenarios": [
@@ -69,8 +95,8 @@
    "panel_companies": 235,
    "n_high": 78,
    "n_low": 79,
-   "median_high": -0.09123301709999992,
-   "median_low": -0.5310129697999999,
+   "median_high": -0.645054351089172,
+   "median_low": -0.27437257764331197,
    "difference": -0.37068177344585995,
    "ci_low": -1.6101206040805576,
    "ci_high": 0.61599141686867,
@@ -88,7 +114,13 @@
    "ci_low": -0.3706417657824998,
    "ci_high": 0.9077539406512498,
    "p_value": 0.19556088782243553,
-   "verdict": "not significant"
+   "verdict": "not significant",
+   "group_high_label": "A-M",
+   "group_low_label": "N-Z",
+   "n_excluded_non_letter": 1,
+   "excluded_non_letter_names": [
+    "2W ECOBANK S.A."
+   ]
   }
  ]
 }

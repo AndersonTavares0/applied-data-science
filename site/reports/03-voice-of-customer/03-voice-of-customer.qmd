@@ -98,10 +98,12 @@ The method is deliberately simple and fixed before looking at the outcome.
 2. **Keep 1–2 star reviews with a comment.** The star rating is the negative
    signal. The model is not asked to discover sentiment; it is asked to describe
    what the complaint is about.
-3. **Normalise conservatively.** Lowercase, remove links, digits and punctuation,
-   keep accents, and drop Portuguese function words plus seller names. Negation
-   stays: `não` is the difference between `recebi` and `não recebi`, and removing
-   it merged "received" and "never received" in an earlier fit.
+3. **Normalise conservatively.** Lowercase, fold accents so `nao` and `não` are
+   one token, remove links, digits and punctuation, and drop a manually curated
+   Portuguese function-word list (no seller names). Negation stays: `nao` is the
+   difference between `recebi` and `nao recebi`, and removing it merged "received"
+   and "never received" in an earlier fit. The committed topic artifacts predate
+   this cleanup and need a database refresh.
 4. **Fit LDA with six topics** on unigrams and bigrams (`min_df=20`,
    `max_df=0.5`, `random_state=0`, `max_iter=30`). The delivery outcome is not an
    input; it is joined after the topics are fitted.
@@ -198,9 +200,11 @@ The labels are readable but not reliable at the individual level: 20 of 30 were
 clearly consistent, 5 were partly consistent, and 5 were dominated by another
 theme. The delay topic was the weakest — three of its five sampled complaints
 were mainly about product quality or wrong items — which matches its low seed
-stability. This is one analyst's review, not independent human coding, and 30
-complaints cannot estimate label accuracy with useful precision. It supports the
-broad reading of the corpus, not the exact assignment of an individual complaint.
+stability. This is one analyst's review, not independent human coding; the 30-case sample
+file was not committed and the seed alone cannot reconstruct its IDs, so the
+audit is not independently reproducible. Thirty complaints cannot estimate label
+accuracy with useful precision. It supports the broad reading of the corpus, not
+the exact assignment of an individual complaint.
 
 Using the full topic distribution instead of only the largest weight gives the
 same picture. Delivery and non-receipt carry **58.9%** of the mean topic weight in

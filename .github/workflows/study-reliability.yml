@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
 
       # Dependency caches are disabled on purpose per ADR 0016 so Stage 1
-      # measures clean-checkout dependency installation on a fresh runner.
+      # measures dependency installation on a fresh runner for a verification-pipeline rebuild.
       - name: Install uv
         uses: astral-sh/setup-uv@v7
         with:

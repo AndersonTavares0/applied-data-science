@@ -55,21 +55,26 @@ comparison not listed here is exploratory and must be labelled as such.
 
 - **Unit:** one fresh GitHub-hosted runner job (one trial). Steps inside a trial
   are not independent observations.
-- **RQ1:** **10** independent clean-checkout trials on fresh runners.
+- **RQ1:** **10** independent verification-pipeline rebuilds on the synthetic fixture on fresh runners.
 - **RQ2:** **5** independent fresh-runner trials for each of **3** fault
   scenarios, for **15** trials.
 - **Total:** 25 fresh-runner trials, run from a dedicated study workflow after
   the implementation PR is committed. Fixed sample sizes; no optional stopping
   and no adding trials because a result looks interesting.
-- A trial is invalid only if the runner fails to start or a network/package
-  registry failure prevents dependency installation **before** fault injection
-  or the measured verification begins. Invalid trials are reported and replaced
-  to reach the planned N; a valid trial whose outcome is a failure (e.g. a
-  rebuild fails, a fault is not detected) is data and is **not** dropped.
+- A trial is invalid only if the runner fails to start or preparation
+  (dependency installation, fixture mutation/seed, dump creation) fails
+  **before** fault injection or the measured verification begins. The harness
+  records those as `PreparationError`; any unexpected exception after injection
+  is kept as a valid observed outcome (`detected=false, recovered=false`), not
+  discarded. The committed 25-trial matrix was obtained under the earlier
+  stricter rule (any scenario exception invalidated a trial) and was not re-run
+  after this tightening; no post-injection exception occurred in it. Invalid
+  trials and deviations are reported; a valid trial whose outcome is a failure
+  (e.g. a rebuild fails, a fault is not detected) is data and is **not** dropped.
 
 ### Reference pipeline and measurement boundaries (RQ1)
 
-A clean-checkout trial runs on a pinned `ubuntu-24.04` GitHub-hosted runner,
+A verification-pipeline rebuild trial on the synthetic fixture runs on a pinned `ubuntu-24.04` GitHub-hosted runner,
 with dependency caches disabled for the primary measurement, from a clean
 checkout at one pinned commit SHA. Runner image version, OS, CPU/memory,
 Python/uv/Node/PostgreSQL/Terraform versions and the run ID are recorded.

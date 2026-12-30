@@ -6,7 +6,7 @@ protocol in [decision 0016](../../docs/decisions/0016-pipeline-reliability-study
 
 ## Research questions
 
-- **RQ1 (Reproducibility):** Across 10 clean-checkout trials at a pinned commit,
+- **RQ1 (Reproducibility):** Across 10 verification-pipeline rebuilds on the synthetic fixture at a pinned commit,
   does the 7-stage reference verification pipeline succeed, how long does it
   take, and do repeated runs emit the same deterministic SHA-256 artifact
   fingerprint over `analytics_marts` and `web/src/data/*.json`?
@@ -39,7 +39,7 @@ per-trial data and aggregates are committed in
 [`reports/reliability_summary.json`](reports/reliability_summary.json) and
 [`reports/reliability_trials.csv`](reports/reliability_trials.csv).
 
-### RQ1 — Clean-checkout reproducibility (`n = 10`)
+### RQ1 — Verification-pipeline reproducibility on the synthetic fixture (`n = 10`)
 
 | Metric | Observed |
 |---|---|
@@ -81,7 +81,18 @@ deviations after the first trial are reported explicitly:
 - The ownership bug in the backup-drill container invocation was fixed in PR
   `#91` (passing `--user uid:gid`), and the full 25-trial protocol was re-run
   cleanly on commit `c75d0bb` (run `#52748210516`). All headline figures above
-  come from `#52748210516`.
+  come from `#52748210516`. The raw trial artifacts of the invalid run were not
+  retained/committed, so it is reported only as a deviation and is not
+  independently auditable from the repository. The committed matrix was obtained
+  under this stricter invalidity rule (any scenario exception invalidated a
+  trial) and was not re-run after the harness was tightened to invalidate only
+  preparation failures and record post-injection exceptions as valid outcomes;
+  no post-injection exception occurred in the committed trials.
+- Environment provenance: the committed JSON field `postgres` holds the `psql`
+  client version (16.16), not the server version; the service container was
+  `postgres:18`. `collect_environment()` now records `postgres_client`,
+  `postgres_server` from `select version()`, image tag/id, and CPU/RAM. The
+  committed matrix predates those fields and was not re-run.
 
 ## Usage
 
@@ -111,7 +122,7 @@ PYTHONPATH=projects/07-pipeline-reliability/src:projects/01-retail-analytics/src
 Per [decision 0016](../../docs/decisions/0016-pipeline-reliability-study.md):
 
 - **Single-repository case study.** Measurements reflect this repository's
-  synthetic-fixture verification pipeline on GitHub-hosted `ubuntu-24.04`
+  verification pipeline on the synthetic fixture on GitHub-hosted `ubuntu-24.04`
   runners, not production traffic, other CI providers, or other teams.
 - **Small sample sizes and wide CIs.** `n = 10` (RQ1) and `n = 5` per scenario
   (RQ2) yield wide exact Clopper–Pearson 95% confidence intervals (`69.2%–100%`

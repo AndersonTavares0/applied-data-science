@@ -56,14 +56,14 @@ const routes = [
     path: 'collections/reliability',
     title: 'Reliability & ML Systems — Applied Data Science',
     description:
-      'Two pre-specified engineering studies: clean-checkout CI pipeline reliability (10/10 rebuilds, 15/15 fault drills) and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM.',
+      'Two pre-specified engineering studies: verification-pipeline rebuilds on synthetic fixture (10/10 rebuilds, 15/15 fault drills) and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM.',
     lang: 'en',
   },
   {
     path: 'pt/collections/reliability',
     title: 'Confiabilidade e Sistemas de ML — Applied Data Science',
     description:
-      'Dois estudos de engenharia pré-especificados: confiabilidade de pipeline em CI (10/10 reconstruções, 15/15 drills de falha) e estudo de decisão de viabilidade, TCO, multi-agente e chatbot para SLMs em 4 GB de VRAM.',
+      'Dois estudos de engenharia pré-especificados: reconstruções do pipeline de verificação em amostra sintética (10/10 reconstruções, 15/15 drills de falha) e estudo de decisão de viabilidade, TCO, multi-agente e chatbot para SLMs em 4 GB de VRAM.',
     lang: 'pt-BR',
   },
   {
@@ -126,14 +126,14 @@ const routes = [
     path: 'projects/focus-vs-naive',
     title: 'Does the Focus Survey Beat a Naive Rule? — Anderson Tavares',
     description:
-      'A pre-specified scorecard of the Focus survey median compiled by the Banco Central do Brasil against two naive benchmarks, 2002 to 2025. Focus has the lower error, but with 24 targets no difference survives the Holm correction.',
+      'A pre-specified scorecard of the Focus survey median compiled by the Banco Central do Brasil against two naive benchmarks, 2002 to 2025. Focus has the lower error, but no headline cell survives the Holm correction (7 distinct tests in 8 cells); one pre-specified sensitivity crosses at 0.049.',
     lang: 'en',
   },
   {
     path: 'pt/projects/focus-vs-naive',
     title: 'O Focus supera uma regra ingênua? — Anderson Tavares',
     description:
-      'Um placar pré-especificado da mediana da pesquisa Focus, compilada pelo Banco Central do Brasil, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas com 24 alvos nenhuma diferença resiste à correção de Holm.',
+      'Um placar pré-especificado da mediana da pesquisa Focus, compilada pelo Banco Central do Brasil, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas nenhuma célula do resultado principal resiste à correção de Holm (7 testes distintos em 8 células); uma sensibilidade pré-especificada cruza em 0,049.',
     lang: 'pt-BR',
   },
   {
@@ -154,14 +154,14 @@ const routes = [
     path: 'projects/pipeline-reliability',
     title: 'Pipeline Reliability & Reproducibility — Anderson Tavares',
     description:
-      'Pre-specified CI case study on ubuntu-24.04 with caches disabled: 10/10 clean-checkout rebuilds (median 31.1 s, 1 SHA-256) and 15/15 controlled fault detections and recoveries across three synthetic-fixture scenarios.',
+      'Pre-specified CI case study on ubuntu-24.04 with caches disabled: 10/10 verification-pipeline rebuilds on the synthetic fixture (median 31.1 s, 1 SHA-256) and 15/15 controlled fault detections and recoveries across three synthetic-fixture scenarios.',
     lang: 'en',
   },
   {
     path: 'pt/projects/pipeline-reliability',
     title: 'Confiabilidade e Reprodutibilidade do Pipeline — Anderson Tavares',
     description:
-      'Estudo de caso pré-especificado em CI no ubuntu-24.04 sem cache: 10/10 reconstruções em checkout limpo (mediana 31,1 s, 1 SHA-256) e 15/15 detecções e recuperações em três cenários controlados de falha.',
+      'Estudo de caso pré-especificado em CI no ubuntu-24.04 sem cache: 10/10 reconstruções do pipeline de verificação em amostra sintética (mediana 31,1 s, 1 SHA-256) e 15/15 detecções e recuperações em três cenários controlados de falha.',
     lang: 'pt-BR',
   },
   {

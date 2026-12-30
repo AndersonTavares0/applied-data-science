@@ -8,7 +8,12 @@
 -- `revenue_brl` is item price only. Freight is not attributable to a category in
 -- this dataset — one shipment can carry items from several categories and the
 -- freight is charged once for the whole order — so it is excluded rather than
--- spread with an invented rule.
+-- spread with an invented rule. The residual between recorded payments and item
+-- price is mostly freight plus 775 payment-only orders with no item line; see
+-- docs/metrics.md.
+--
+-- Missing/blank product categories arrive here as the explicit `uncategorized`
+-- bucket from fct_order_items, never as an empty string.
 
 select
     category_name_english                   as category,

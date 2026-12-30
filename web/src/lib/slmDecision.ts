@@ -1,3 +1,5 @@
+import p09Json from '../data/p09.json'
+
 export type DecisionVerdict = 'GO' | 'CONDITIONAL' | 'NO-GO'
 
 export type RecommendedArchitecture =
@@ -22,6 +24,12 @@ export interface SlmSimulatorInput {
   airGapLgpd: boolean
 }
 
+export type CloudKey =
+  | 'gemini-2.5-flash-lite'
+  | 'claude-haiku-5-5'
+  | 'gpt-4o-mini'
+  | 'gpt-5.4-mini'
+
 export interface SlmSimulatorResult {
   verdict: DecisionVerdict
   recommendedArchitecture: RecommendedArchitecture
@@ -29,14 +37,31 @@ export interface SlmSimulatorResult {
   localMonthlyUsd: number
   localZeroOpsUsd: number
   cascadeMonthlyUsd: number
+  cascadeEscalationUsd: number
   geminiMonthlyUsd: number
+  claudeHaikuMonthlyUsd: number
   gpt4oMiniMonthlyUsd: number
   gpt54MiniMonthlyUsd: number
+  cheapestCloudName: string
+  cheapestCloudMonthlyUsd: number
   edgeNodes: number
   cascadeNodes: number
   daemonUtilizationPct: number
+  /** Batch / single-slot deterministic service time for one VarejoSul ticket. */
+  batchServiceTimeS: number
+  /** Deterministic service_time * concurrent_users approximation (not a p95). */
+  interactiveLatencyS: number
+  /** Backwards-compatible alias for interactiveLatencyS. */
   estimatedLatencyS: number
+  interactiveSlaS: number
+  meetsInteractiveSla: boolean
+  latencyMethod: string
   deltaVsGeminiUsd: number
+  cascadeDeltaVsGeminiUsd: number
+  localDeltaVsCheapestCloudUsd: number
+  cascadeDeltaVsCheapestCloudUsd: number
+  localBelowCheapestCloud: boolean
+  cascadeBelowCheapestCloud: boolean
 }
 
 export interface SlmSimulatorPreset {
@@ -45,26 +70,56 @@ export interface SlmSimulatorPreset {
   input: SlmSimulatorInput
 }
 
-/**
- * Economic & capacity constants pinned to ADR 0017 / projects/09-slm-viability
- * and mirrored from slm_viability/tco.py (GTX 1050 Ti 4096 MiB, tariffs as of
- * 2026-12-30). Multi-node scaling above the single-node 70% daemon ceiling
- * uses the same physical capacity (472.0M = 330.4M / 0.70) and 0.5x ops
- * amortization per additional node as the Python engine.
- */
-const CAPEX_USD = 270.0
-const AMORTIZATION_MONTHS = 36
-const IDLE_WATTS = 40.0
-const LOAD_WATTS = 135.0
-const HOURS_PER_MONTH = 720.0
-const ELECTRICITY_USD_PER_KWH = 0.19
-const INPUT_TOKENS_PER_TICKET = 1200.0
-const OUTPUT_TOKENS_PER_TICKET = 250.0
-const TOTAL_TOKENS_PER_TICKET = INPUT_TOKENS_PER_TICKET + OUTPUT_TOKENS_PER_TICKET
-const INPUT_SHARE = INPUT_TOKENS_PER_TICKET / TOTAL_TOKENS_PER_TICKET
+interface SimulatorAssumptions {
+  capex_usd: number
+  amortization_months: number
+  idle_watts: number
+  load_watts: number
+  hours_per_month: number
+  electricity_usd_per_kwh: number
+  ops_rate_usd_per_hr: number
+  ops_hours_per_month_base: number
+  multi_node_ops_amortization: number
+  daemon_ceiling_m_tokens: number
+  physical_capacity_100pct_m_tokens: number
+  utilization_cap: number
+  input_share: number
+  output_share: number
+  cascade_local_share: number
+  cascade_cloud_model: CloudKey
+  service_time_s_knee: number
+  interactive_sla_s: number
+  cloud_blended_usd_per_1m: Record<CloudKey, number>
+  cloud_raw_usd_per_1m: Record<
+    CloudKey,
+    {
+      input_usd_per_1m: number
+      output_usd_per_1m: number
+      batch_discount: number
+      zdr_prompt_caching_discount: number
+      batch_zdr: boolean
+    }
+  >
+  business_case: {
+    input_tokens_per_ticket: number
+    output_tokens_per_ticket: number
+    monthly_total_tokens_m: number
+  }
+}
 
-const blendedApiRate = (inputUsdPer1m: number, outputUsdPer1m: number): number =>
-  INPUT_SHARE * inputUsdPer1m + (1 - INPUT_SHARE) * outputUsdPer1m
+/**
+ * Economic & capacity constants are loaded from the committed p09.json export
+ * (generated from Python tco.py / tariffs_2026.json), never duplicated here.
+ */
+const A = (p09Json as unknown as { simulator_assumptions: SimulatorAssumptions })
+  .simulator_assumptions
+
+const CAPEX_USD = A.capex_usd
+const AMORTIZATION_MONTHS = A.amortization_months
+const IDLE_WATTS = A.idle_watts
+const LOAD_WATTS = A.load_watts
+const HOURS_PER_MONTH = A.hours_per_month
+const ELECTRICITY_USD_PER_KWH = A.electricity_usd_per_kwh
 
 export const SLM_CONSTANTS = {
   capexUsd: CAPEX_USD,
@@ -75,24 +130,45 @@ export const SLM_CONSTANTS = {
   hoursPerMonth: HOURS_PER_MONTH,
   electricityUsdPerKwh: ELECTRICITY_USD_PER_KWH,
   idlePowerMonthlyUsd: (IDLE_WATTS * HOURS_PER_MONTH * ELECTRICITY_USD_PER_KWH) / 1000,
-  opsRateUsdPerHr: 17.5,
-  opsHoursPerMonthBase: 4.0,
-  multiNodeOpsAmortization: 0.5,
-  daemonCeilingMTokens: 330.4,
-  utilizationCap: 0.7,
-  physicalCapacityMTokens: 330.4 / 0.7,
-  inputShare: INPUT_SHARE,
+  opsRateUsdPerHr: A.ops_rate_usd_per_hr,
+  opsHoursPerMonthBase: A.ops_hours_per_month_base,
+  multiNodeOpsAmortization: A.multi_node_ops_amortization,
+  daemonCeilingMTokens: A.daemon_ceiling_m_tokens,
+  utilizationCap: A.utilization_cap,
+  physicalCapacityMTokens: A.physical_capacity_100pct_m_tokens,
+  inputShare: A.input_share,
+  outputShare: A.output_share,
+  cloudBlendedUsdPerM: A.cloud_blended_usd_per_1m,
   cloudApis: {
-    geminiFlashLite: { inputUsdPer1m: 0.1, outputUsdPer1m: 0.4 },
-    gpt4oMini: { inputUsdPer1m: 0.15, outputUsdPer1m: 0.6 },
-    gpt54Mini: { inputUsdPer1m: 0.75, outputUsdPer1m: 4.5 },
+    geminiFlashLite: {
+      inputUsdPer1m: A.cloud_blended_usd_per_1m['gemini-2.5-flash-lite'],
+      outputUsdPer1m: A.cloud_blended_usd_per_1m['gemini-2.5-flash-lite'],
+    },
+    claudeHaiku55: {
+      inputUsdPer1m: A.cloud_blended_usd_per_1m['claude-haiku-5-5'],
+      outputUsdPer1m: A.cloud_blended_usd_per_1m['claude-haiku-5-5'],
+    },
+    gpt4oMini: {
+      inputUsdPer1m: A.cloud_blended_usd_per_1m['gpt-4o-mini'],
+      outputUsdPer1m: A.cloud_blended_usd_per_1m['gpt-4o-mini'],
+    },
+    gpt54Mini: {
+      inputUsdPer1m: A.cloud_blended_usd_per_1m['gpt-5.4-mini'],
+      outputUsdPer1m: A.cloud_blended_usd_per_1m['gpt-5.4-mini'],
+    },
   },
-  blendedGeminiPerMUsd: blendedApiRate(0.1, 0.4),
-  blendedGpt4oMiniPerMUsd: blendedApiRate(0.15, 0.6),
-  blendedGpt54MiniPerMUsd: blendedApiRate(0.75, 4.5),
-  serviceTimeS: 7.9626,
-  cascadeLocalShare: 0.8,
-  cascadeCloudShare: 0.2,
+  blendedGeminiPerMUsd: A.cloud_blended_usd_per_1m['gemini-2.5-flash-lite'],
+  blendedClaudeHaikuPerMUsd: A.cloud_blended_usd_per_1m['claude-haiku-5-5'],
+  blendedGpt4oMiniPerMUsd: A.cloud_blended_usd_per_1m['gpt-4o-mini'],
+  blendedGpt54MiniPerMUsd: A.cloud_blended_usd_per_1m['gpt-5.4-mini'],
+  serviceTimeS: A.service_time_s_knee,
+  interactiveSlaS: A.interactive_sla_s,
+  cascadeLocalShare: A.cascade_local_share,
+  cascadeCloudShare: 1 - A.cascade_local_share,
+  cascadeCloudModel: A.cascade_cloud_model,
+  inputTokensPerTicket: A.business_case.input_tokens_per_ticket,
+  outputTokensPerTicket: A.business_case.output_tokens_per_ticket,
+  baseVolumeMTokens: A.business_case.monthly_total_tokens_m,
 } as const
 
 export const SLM_PRESETS: SlmSimulatorPreset[] = [
@@ -100,9 +176,9 @@ export const SLM_PRESETS: SlmSimulatorPreset[] = [
     id: 'varejosul',
     label: { en: 'VarejoSul Ops (21.75M)', pt: 'VarejoSul Ops (21,75M)' },
     input: {
-      volumeMTokens: 21.75,
+      volumeMTokens: A.business_case.monthly_total_tokens_m,
       concurrentUsers: 1,
-      opsHoursPerMonth: 4,
+      opsHoursPerMonth: A.ops_hours_per_month_base,
       airGapLgpd: false,
     },
   },
@@ -112,7 +188,7 @@ export const SLM_PRESETS: SlmSimulatorPreset[] = [
     input: {
       volumeMTokens: 30,
       concurrentUsers: 1,
-      opsHoursPerMonth: 4,
+      opsHoursPerMonth: A.ops_hours_per_month_base,
       airGapLgpd: true,
     },
   },
@@ -142,7 +218,7 @@ interface LocalEdgeCost {
 /** Mirror of tco.local_edge_monthly_usd (multi-node scaling above daemon ceiling). */
 function localEdgeMonthly(volumeM: number, opsHoursPerMonth: number): LocalEdgeCost {
   const nodes = Math.max(1, Math.ceil(volumeM / SLM_CONSTANTS.daemonCeilingMTokens))
-  const fullCap = SLM_CONSTANTS.daemonCeilingMTokens / SLM_CONSTANTS.utilizationCap
+  const fullCap = SLM_CONSTANTS.physicalCapacityMTokens
   const capexMonthly = SLM_CONSTANTS.capexMonthlyUsd * nodes
   const utilization = Math.min(1, Math.max(0, volumeM / nodes / fullCap))
   const idlePowerMonthly =
@@ -172,9 +248,10 @@ function localEdgeMonthly(volumeM: number, opsHoursPerMonth: number): LocalEdgeC
 
 /**
  * Pure deterministic evaluator for the interactive "Cloud Wins Unless..."
- * simulator. Reproduces the ADR 0017 / p09 TCO and queueing boundaries,
- * including multi-node local/cascade scaling above the 330.4M single-node
- * daemon ceiling.
+ * simulator. Mirrors ADR 0017/0018 and tco.py, including multi-node scaling
+ * above the 330.4M single-node daemon ceiling. Cloud APIs always compete on
+ * their cheapest blended rate; local edge or cascade is recommended only when
+ * it is cheaper (or air-gap forces local).
  */
 export function evaluateSlmDecision(input: SlmSimulatorInput): SlmSimulatorResult {
   const volume = Math.max(5, Math.min(500, input.volumeMTokens))
@@ -188,35 +265,68 @@ export function evaluateSlmDecision(input: SlmSimulatorInput): SlmSimulatorResul
   const edgeNodes = localEdge.nodes
 
   const geminiMonthlyUsd = round2(volume * SLM_CONSTANTS.blendedGeminiPerMUsd)
+  const claudeHaikuMonthlyUsd = round2(volume * SLM_CONSTANTS.blendedClaudeHaikuPerMUsd)
   const gpt4oMiniMonthlyUsd = round2(volume * SLM_CONSTANTS.blendedGpt4oMiniPerMUsd)
   const gpt54MiniMonthlyUsd = round2(volume * SLM_CONSTANTS.blendedGpt54MiniPerMUsd)
+  const cloudCosts: Record<CloudKey, number> = {
+    'gemini-2.5-flash-lite': geminiMonthlyUsd,
+    'claude-haiku-5-5': claudeHaikuMonthlyUsd,
+    'gpt-4o-mini': gpt4oMiniMonthlyUsd,
+    'gpt-5.4-mini': gpt54MiniMonthlyUsd,
+  }
+  const cheapestCloudName = (Object.keys(cloudCosts) as CloudKey[]).reduce((best, key) =>
+    cloudCosts[key] < cloudCosts[best] ? key : best,
+  )
+  const cheapestCloudMonthlyUsd = cloudCosts[cheapestCloudName]
 
   const cascadeLocalVolume = SLM_CONSTANTS.cascadeLocalShare * volume
   const cascadeCloudVolume = SLM_CONSTANTS.cascadeCloudShare * volume
   const cascadeEdge = localEdgeMonthly(cascadeLocalVolume, opsHours)
-  const cascadeEscalationUsd = cascadeCloudVolume * SLM_CONSTANTS.blendedGeminiPerMUsd
+  const cascadeEscalationUsd = cascadeCloudVolume *
+    SLM_CONSTANTS.cloudBlendedUsdPerM[SLM_CONSTANTS.cascadeCloudModel]
   const cascadeMonthlyUsd = round2(cascadeEdge.totalMonthlyUsd + cascadeEscalationUsd)
   const cascadeNodes = cascadeEdge.nodes
 
   const daemonUtilizationPct = round2(localEdge.utilization * 100)
-  const estimatedLatencyS = round2(SLM_CONSTANTS.serviceTimeS * users)
+  const batchServiceTimeS = round2(SLM_CONSTANTS.serviceTimeS)
+  const interactiveLatencyS = round2(SLM_CONSTANTS.serviceTimeS * users)
   const deltaVsGeminiUsd = round2(localMonthlyUsd - geminiMonthlyUsd)
+  const cascadeDeltaVsGeminiUsd = round2(cascadeMonthlyUsd - geminiMonthlyUsd)
+  const localDeltaVsCheapestCloudUsd = round2(localMonthlyUsd - cheapestCloudMonthlyUsd)
+  const cascadeDeltaVsCheapestCloudUsd = round2(cascadeMonthlyUsd - cheapestCloudMonthlyUsd)
+  const localBelowCheapestCloud = localMonthlyUsd <= cheapestCloudMonthlyUsd
+  const cascadeBelowCheapestCloud = cascadeMonthlyUsd <= cheapestCloudMonthlyUsd
 
   const base = {
     localMonthlyUsd,
     localZeroOpsUsd,
     cascadeMonthlyUsd,
+    cascadeEscalationUsd: round2(cascadeEscalationUsd),
     geminiMonthlyUsd,
+    claudeHaikuMonthlyUsd,
     gpt4oMiniMonthlyUsd,
     gpt54MiniMonthlyUsd,
+    cheapestCloudName,
+    cheapestCloudMonthlyUsd,
     edgeNodes,
     cascadeNodes,
     daemonUtilizationPct,
-    estimatedLatencyS,
+    batchServiceTimeS,
+    interactiveLatencyS,
+    estimatedLatencyS: interactiveLatencyS,
+    interactiveSlaS: SLM_CONSTANTS.interactiveSlaS,
+    meetsInteractiveSla: interactiveLatencyS <= SLM_CONSTANTS.interactiveSlaS,
+    latencyMethod:
+      'deterministic service_time * concurrent_users approximation; no p95/queueing distribution',
     deltaVsGeminiUsd,
+    cascadeDeltaVsGeminiUsd,
+    localDeltaVsCheapestCloudUsd,
+    cascadeDeltaVsCheapestCloudUsd,
+    localBelowCheapestCloud,
+    cascadeBelowCheapestCloud,
   }
 
-  // 1. Concurrency / interactive chatbot SLA cliff overrides everything on 4 GB GDDR5.
+  // 1. Concurrency / interactive chatbot SLA cliff overrides everything on 4 GB.
   if (users >= 5) {
     return {
       verdict: 'NO-GO',
@@ -237,18 +347,36 @@ export function evaluateSlmDecision(input: SlmSimulatorInput): SlmSimulatorResul
     }
   }
 
-  // 3. Cloud APIs permitted: check single-GPU capacity ceiling first.
+  // 3. Above the single-node daemon ceiling: compare cloud vs multi-node
+  // local edge vs 2-tier cascade. Recommend local/cascade only if cheaper.
   if (volume > SLM_CONSTANTS.daemonCeilingMTokens) {
+    if (localBelowCheapestCloud && localMonthlyUsd <= cascadeMonthlyUsd) {
+      return {
+        verdict: 'CONDITIONAL',
+        recommendedArchitecture: 'Local Edge SLM',
+        bindingConstraint: 'capacity_cloud',
+        ...base,
+      }
+    }
+    if (cascadeBelowCheapestCloud && cascadeMonthlyUsd < localMonthlyUsd) {
+      return {
+        verdict: 'CONDITIONAL',
+        recommendedArchitecture: '2-Tier Cascade',
+        bindingConstraint: 'capacity_cloud',
+        ...base,
+      }
+    }
     return {
-      verdict: 'CONDITIONAL',
-      recommendedArchitecture: '2-Tier Cascade',
-      bindingConstraint: 'capacity_cloud',
+      verdict: 'NO-GO',
+      recommendedArchitecture: 'n8n + Cloud API',
+      bindingConstraint: 'economics_cloud',
       ...base,
     }
   }
 
-  // 4. Within single-GPU capacity: pure economic comparison.
-  if (localMonthlyUsd <= geminiMonthlyUsd) {
+  // 4. Within single-GPU capacity: cloud is the benchmark. Local edge is GO
+  // only if it beats the cheapest cloud API; cascade only if it beats both.
+  if (localBelowCheapestCloud) {
     return {
       verdict: 'GO',
       recommendedArchitecture: 'Local Edge SLM',
@@ -257,10 +385,7 @@ export function evaluateSlmDecision(input: SlmSimulatorInput): SlmSimulatorResul
     }
   }
 
-  if (
-    localMonthlyUsd <= gpt4oMiniMonthlyUsd ||
-    (localMonthlyUsd <= gpt54MiniMonthlyUsd && volume >= 60)
-  ) {
+  if (cascadeBelowCheapestCloud && cascadeMonthlyUsd < localMonthlyUsd) {
     return {
       verdict: 'CONDITIONAL',
       recommendedArchitecture: '2-Tier Cascade',

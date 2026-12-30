@@ -183,7 +183,7 @@ export function FaultDrillsTable({ lang, copy, sourceLabel }: Props) {
   )
 }
 
-/** RQ1 raw per-trial rebuild wall times across all 10 clean-checkout runs. */
+/** RQ1 raw per-trial rebuild wall times across all 10 verification-pipeline rebuilds on the synthetic fixture. */
 export function RebuildTrialsChart({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
   const median = p07.rq1.rebuild_median_s

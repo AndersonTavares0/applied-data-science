@@ -136,6 +136,7 @@ def test_p09_breakeven_monte_carlo_and_ml_parity(report: dict, web_data: dict) -
         "p_edge_wins_250m_gpt4o_mini": mc_cp["250.0"]["gpt-4o-mini"],
         "p_edge_wins_100m_gpt54_mini": mc_cp["100.0"]["gpt-5.4-mini"],
         "p_edge_wins_250m_gpt54_mini": mc_cp["250.0"]["gpt-5.4-mini"],
+        "utilization_basis": mc.get("utilization_basis"),
     }
 
     ml = report["predictive_ml"]
@@ -143,7 +144,7 @@ def test_p09_breakeven_monte_carlo_and_ml_parity(report: dict, web_data: dict) -
     vram_logo = ml["vram_peak_mib_logo"]
     decode = ml["generation_tok_s_log_loo"]
     decode_logo = ml["generation_tok_s_log_logo"]
-    assert web_data["predictive_ml"] == {
+    expected_ml = {
         "vram_r2": vram["ridge_oof"]["r2"],
         "vram_mae_mib": round(vram["ridge_oof"]["mae"], 2),
         "vram_logo_r2": vram_logo["ridge_oof"]["r2"],
@@ -156,6 +157,10 @@ def test_p09_breakeven_monte_carlo_and_ml_parity(report: dict, web_data: dict) -
         "decode_logo_mae_tok_s": round(decode_logo["ridge_oof"]["mae"], 2),
         "n_models": vram["n_samples"],
     }
+    for key, value in expected_ml.items():
+        assert web_data["predictive_ml"][key] == value
+    assert web_data["predictive_ml"]["constant_model_features"] == ml["constant_model_features"]
+    assert web_data["predictive_ml"]["n_sweeps"] == ml["n_sweeps"]
 
 
 def test_p09_architectures_and_scenarios_parity(report: dict, web_data: dict) -> None:

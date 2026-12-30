@@ -84,8 +84,8 @@ The central table. Items, payments and reviews are aggregated to the order grain
 |---|---|
 | `order_id`, `order_item_id` | Composite grain |
 | `order_item_key` | `order_id || '-' || order_item_id`, so the composite grain can be `unique`-tested |
-| `product_id`, `category_name` | Product and its Portuguese category |
-| `category_name_english` | English category, falling back to Portuguese for the 3 untranslated ones |
+| `product_id`, `category_name` | Product and its Portuguese category (blank values are normalised to NULL in staging) |
+| `category_name_english` | English category, falling back to the Portuguese name for the 3 untranslated ones, then to `uncategorized` for missing categories |
 | `seller_id`, `seller_state` | Who sold it and where they are |
 | `customer_unique_id`, `customer_state` | Denormalised for convenience |
 | `purchased_at`, `purchased_month` | When it was bought |
@@ -111,7 +111,9 @@ than a sudden surge in demand.
 
 `category`, `orders`, `items`, `products`, `revenue_brl`,
 `avg_item_price_brl`. Built from items. **Freight is excluded**, so categories do
-not sum to total revenue — see [Metrics](metrics.md#category-revenue).
+not sum to total revenue; missing categories appear as the explicit
+`uncategorized` bucket rather than an empty string — see
+[Metrics](metrics.md#category-revenue).
 
 ### `mart_rfm` — one row per person
 
@@ -160,15 +162,19 @@ training cutoff.
 
 Pre-purchase columns only, because the model must be usable at checkout:
 
-- **Timing:** `purchase_month`, `purchase_dow`, `purchase_hour`,
-  `purchase_weekend`, `promise_days` (promised date − purchase date).
+- **Timing:** `purchase_month_sin`, `purchase_month_cos`, `purchase_dow_sin`,
+  `purchase_dow_cos`, `purchase_hour`, `purchase_weekend`, `promise_days`
+  (promised date − purchase date). Raw `purchase_month`/`purchase_dow` integers
+  remain for auditing but are not model features.
 - **Geography:** `customer_state`, `seller_state` (NULL when an order has more
   than one seller), `same_state` (NULL for those rows).
 - **Composition:** `category` (most frequent English category for multi-item
   orders, ties broken alphabetically), `item_count`, `product_count`, `seller_count`,
   `items_value`, `freight_value`, `order_value`, `freight_share`,
   `avg_weight_grams`, `avg_volume_cm3`, `avg_photos_qty`,
-  `items_missing_dimensions`.
+  `items_missing_dimensions`. Missing measurements stay NULL/NaN for imputation
+  rather than being coerced to zero, and `category` falls back to
+  `uncategorized`.
 - **Payment:** `payment_count`, `max_installments`, `paid_by_credit_card`,
   `paid_by_boleto`, `paid_by_voucher`.
 
@@ -186,6 +192,6 @@ uniqueness key), `is_intrastate`, `delivered_orders`, `late_orders`, `late_pct`,
 `orders_over_2w_late`, `late_pct_if_promise_plus3`, `late_pct_if_promise_plus7`.
 
 Covers the 96,411 of 96,476 delivered orders whose items all came from sellers in a
-single state; an order spanning two seller states has no single lane and is left
-out. The handling/transit split and the promise counterfactuals are defined in
+single state. Multi-seller orders are common (1,285 orders), but only 65 delivered
+orders have sellers in more than one state, have no single lane, and are left out. The handling/transit split and the promise counterfactuals are defined in
 [metrics.md](metrics.md).

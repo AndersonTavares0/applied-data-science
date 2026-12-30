@@ -49,7 +49,9 @@ def _terciles(lev: pd.Series, k: int = 3, *, reference: pd.Series | None = None)
 def _wide(df: pd.DataFrame, scope: str, start: int, end: int) -> pd.DataFrame:
     """One row per non-financial company with a filing in the scope, start/end side by side."""
     _check(df)
-    sub = df[(df["statement_scope"] == scope) & ~df["is_financial_or_holding"].astype(bool)]
+    # Explicit boolean mask: a missing sector gives a NULL flag and must be
+    # excluded, not treated as False by `~Series.astype(bool)`.
+    sub = df[(df["statement_scope"] == scope) & df["is_financial_or_holding"].eq(False)]
     if sub.duplicated(["cd_cvm", "fiscal_year"]).any():
         raise ValueError("duplicate (cd_cvm, fiscal_year): keep the highest VERSAO upstream")
     a = sub[sub["fiscal_year"] == start].set_index("cd_cvm")
@@ -159,17 +161,41 @@ def compare_groups(
             lab[g] = rng.permutation(high[g])
         perm[i] = _stat(y, lab, strata, min_cell)
     p = (np.sum(np.abs(perm) >= abs(obs) - 1e-12) + 1) / (n_perm + 1)
-    used = sum(
-        1
+    used_strata = [
+        s
         for s in np.unique(strata)
         if ((strata == s) & high).sum() >= min_cell and ((strata == s) & ~high).sum() >= min_cell
-    )
+    ]
+    used = len(used_strata)
+    if stratified and used_strata:
+        # Report medians consistent with the stratified estimand: the weighted
+        # average of within-stratum medians using the same stratum weights as
+        # the statistic. Reporting the overall group medians would show a
+        # median_high - median_low that contradicts `difference`.
+        total_weight = sum(int((strata == s).sum()) for s in used_strata)
+        median_high = (
+            sum(
+                float(np.median(y[(strata == s) & high])) * int((strata == s).sum())
+                for s in used_strata
+            )
+            / total_weight
+        )
+        median_low = (
+            sum(
+                float(np.median(y[(strata == s) & ~high])) * int((strata == s).sum())
+                for s in used_strata
+            )
+            / total_weight
+        )
+    else:
+        median_high = float(np.median(y[high]))
+        median_low = float(np.median(y[~high]))
     return {
         "n_high": int(high.sum()),
         "n_low": int((~high).sum()),
         "n_strata_used": used,
-        "median_high": float(np.median(y[high])),
-        "median_low": float(np.median(y[~high])),
+        "median_high": float(median_high),
+        "median_low": float(median_low),
         "difference": float(obs),
         "ci_low": float(low),
         "ci_high": float(up),
@@ -210,12 +236,23 @@ def leverage_test(panel: pd.DataFrame, k: int = 3, stratify: bool = False, **kw)
 
 
 def placebo_test(panel: pd.DataFrame, **kw) -> dict:
-    """Same test on the first letter of the company name, A-M vs N-Z; unrelated to leverage."""
+    """Same test on the first letter of the company name, A-M vs N-Z; unrelated to leverage.
+
+    Names whose first character is not an ASCII letter A-Z (for example a name
+    starting with a digit) cannot be assigned to either placebo side; they are
+    excluded explicitly and counted instead of silently disappearing.
+    """
     first = panel["company_name"].str.strip().str.upper().str[0]
-    sub = panel[first.str.fullmatch("[A-Z]").fillna(False)]
+    valid_letter = first.str.fullmatch(r"[A-Z]").fillna(False).to_numpy(dtype=bool)
+    excluded = panel.loc[~valid_letter, "company_name"].astype(str).tolist()
+    sub = panel.loc[valid_letter]
     am = (first[sub.index] <= "M").to_numpy()
     res = compare_groups(sub["change"].to_numpy(), am, **kw)
     res["significant"] = _is_significant(res)
+    res["placebo_group_high"] = "A-M"
+    res["placebo_group_low"] = "N-Z"
+    res["n_excluded_non_letter"] = len(excluded)
+    res["excluded_non_letter_names"] = sorted(excluded)
     return res
 
 

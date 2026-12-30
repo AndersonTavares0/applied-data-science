@@ -381,7 +381,7 @@ All ratios computed from relative luminance (`(L1 + 0.05) / (L2 + 0.05)`). Thres
 |----------------------------------|
 | 05 · ○ Pre-spec / Null           |
 | Does Focus beat a naive rule?    |
-| Lower error, no test survives    |
+| Lower error; 0/8 headline cells  |
 | Holm · Low power (n = 24)        |
 | [Mini plot: rel. RMSE vs 1.0]    |
 | [Read Study 05 ->]               |

@@ -76,9 +76,16 @@ directly to orders inflates every denominator.
   product complaints). This is not independent human coding, and it means the
   topic shares are usable as corpus-level description, not as a per-complaint
   classifier.
-- **A bag of words does not understand a sentence.** Keeping `não` preserves the
-  common `não recebi` bigram, but the model cannot represent scope, irony or
-  which product a complaint refers to.
+- **A bag of words does not understand a sentence.** Accent folding makes `nao`
+  and `não` one token and keeps negation (`nao recebi`), but the model cannot
+  represent scope, irony or which product a complaint refers to. The stopword list
+  is a manually curated Portuguese function-word list (no seller names; fictional
+  Game of Thrones house names from an earlier draft were removed). The committed
+  topic artifacts predate that cleanup and need a `tasks.py topics` refresh.
+- **The 30-case audit is not independently reproducible.** The seed 20261107 is
+  recorded, but the sampled complaint IDs/file were not committed, so the
+  20/5/5 counts are one analyst's reading and cannot be reconstructed from the
+  repository.
 - **No causal claim.** A topic being more common among late orders is an
   association between a delivery outcome and the subject of a complaint. It does
   not show that lateness produced that complaint, and the selection above makes

@@ -38,7 +38,9 @@ flagged.
 
 **Test and decision rule.** Diebold-Mariano on squared-error differentials with the
 Harvey-Leybourne-Newbold small-sample correction, per origin and benchmark. The family
-is 8 tests (4 origins by 2 benchmarks), corrected with Holm at 0.05. A result is
+is 8 cells (4 origins by 2 benchmarks), corrected with Holm at 0.05. The two January
+benchmarks coincide by construction, so the family contains seven distinct tests, not
+eight independent ones; Holm is still applied to the pre-specified eight-cell family. A result is
 "Focus is better" only if relative RMSE is below 1 and the corrected test rejects.
 Otherwise the report says "no evidence of a difference". It does not say Focus is worse
 unless that direction is the one that is significant.
@@ -61,9 +63,11 @@ expectations.
   `baseCalculo = 1` only exists from 2014.
 - **January origin.** On the first survey date on or after 15 January the last published
   12-month IPCA is December's, which equals the previous calendar year's IPCA. The two
-  benchmarks coincide at that origin by construction.
-- **Not implemented.** The "release dates approximated for every year" sensitivity needs
-  the benchmark recomputed in the mart.
+  benchmarks coincide at that origin by construction, so the eight-cell family contains
+  seven distinct tests; Holm is still applied to the pre-specified eight-cell family.
+- **Implemented later.** The "release dates approximated for every year" sensitivity was
+  implemented by recomputing both benchmarks in the mart (`bench_*_approx` columns); it
+  reports the same eight cells beside the other sensitivities.
 
 ## What it costs
 

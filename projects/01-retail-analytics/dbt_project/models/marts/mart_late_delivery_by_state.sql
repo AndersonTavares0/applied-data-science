@@ -1,8 +1,8 @@
 -- Where lateness actually happens, by the customer's state.
 --
--- This model exists to turn the headline ("a late order scores 2.57 instead of
--- 4.30") into something a person can act on ("start here"). A finding that
--- cannot be located is a complaint, not a recommendation.
+-- This model exists to turn the headline ("a late order averages 2.27 stars
+-- against 4.29 on time") into something a person can act on ("start here"). A
+-- finding that cannot be located is a complaint, not a recommendation.
 --
 -- `delivered_orders` is the denominator and is exposed rather than filtered,
 -- because a state with 12 deliveries and one late order has a 8.3% late rate and

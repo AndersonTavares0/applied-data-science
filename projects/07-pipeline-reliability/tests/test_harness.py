@@ -279,6 +279,71 @@ class TestRunRq2Trial:
         assert any("UPDATE analytics_staging.stg_focus_annual" in q for q in sql_log)
 
 
+class TestEnvironmentAndInvalidity:
+    def test_collect_environment_separates_client_server_image_and_hardware(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        versions = {
+            ("psql", "--version"): "psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)",
+            ("uv", "--version"): "uv 0.14.0",
+            ("node", "--version"): "v22.23.5",
+            ("terraform", "version"): "Terraform v1.10.5",
+            ("docker", "image", "inspect", "--format", "{{.Id}}", "postgres:18"): "sha256:abc",
+        }
+        monkeypatch.setattr(harness, "_probe_version", lambda cmd: versions.get(tuple(cmd)))
+        monkeypatch.setattr(
+            harness, "_postgres_server_version", lambda: "PostgreSQL 18.1 (Debian 18.1-1)"
+        )
+        monkeypatch.setattr(harness, "_memory_total_mb", lambda: 16384)
+        env = harness.collect_environment()
+        assert env["postgres_client"].startswith("psql (PostgreSQL) 16.16")
+        assert env["postgres_server"].startswith("PostgreSQL 18.1")
+        assert env["postgres_image"] == "postgres:18"
+        assert env["postgres_image_id"] == "sha256:abc"
+        assert env["cpu_count"] == harness.os.cpu_count()
+        assert env["memory_total_mb"] == 16384
+
+    def test_rq2_preparation_failure_invalidates_trial(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        def fail_prep(_root: Path) -> Any:
+            raise harness.PreparationError("S1 prep pg_dump failed")
+
+        monkeypatch.setattr(harness, "_run_s1_backup_integrity", fail_prep)
+        monkeypatch.setattr(harness, "collect_environment", lambda: {"os": "linux"})
+        trial = harness.run_rq2_trial(
+            tmp_path,
+            scenario="S1_backup_integrity",
+            trial_id="s1-invalid",
+            commit_sha="abc",
+            run_id="1",
+        )
+        assert trial["valid"] is False
+        assert "preparation failed" in trial["invalid_reason"]
+        assert trial["detected"] is False
+
+    def test_rq2_post_injection_exception_is_valid_outcome(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        def fail_after_injection(_root: Path) -> Any:
+            raise RuntimeError("detector crashed after fault activation")
+
+        monkeypatch.setattr(harness, "_run_s2_fixture_schema", fail_after_injection)
+        monkeypatch.setattr(harness, "collect_environment", lambda: {"os": "linux"})
+        trial = harness.run_rq2_trial(
+            tmp_path,
+            scenario="S2_fixture_schema",
+            trial_id="s2-post",
+            commit_sha="abc",
+            run_id="1",
+        )
+        assert trial["valid"] is True
+        assert trial["invalid_reason"] is None
+        assert trial["detected"] is False
+        assert trial["recovered"] is False
+        assert "detector crashed" in trial["post_injection_error"]
+
+
 def test_run_trial_cli_writes_outputs_and_exit_codes(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

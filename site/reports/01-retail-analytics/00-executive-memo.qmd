@@ -35,8 +35,8 @@ cause.**
 - São Paulo is late on **4.49%** of deliveries, Rio de Janeiro on **12.10%**,
   Bahia on **12.16%** and Ceará on **13.76%**.
 - **Seller behaviour does not explain the gap.** Sellers dispatch in about three days on lanes with volume. A Rio seller delivering inside Rio is late **4.76%** of the time,
-  close to São Paulo's **4.66%**, and 53 of the 65 sellers that ship to both
-  states are worse into Rio.
+  close to São Paulo's **4.66%**; the paired-seller count is not in the committed
+  route artefact.
 - **The lane is where the problem concentrates.** São Paulo to Rio carries **8,129** of Rio's 12,353
   deliveries and is late **14.17%**. Every intrastate lane with at least 250
   deliveries sits at 4.8% or below.
@@ -75,7 +75,7 @@ flowchart TB
   B -- "no" --> C["They dispatch in about three days<br/>on lanes with volume"]
   C --> D{"Is Rio hard to reach?"}
   D -- "no" --> E["Rio's own sellers deliver<br/>late 4.76% of the time"]
-  E --> F["The crossing is the problem,<br/>and its promise is the thinnest:<br/>27 days against 30.3 for the farther SP to RS lane"]
+  E --> F["The crossing is the problem,<br/>but its promise is not unusually short:<br/>27 days vs 17.9 within SP and 30.3 for the farther SP to RS lane"]
 ```
 
 *The seller question is answered by the data. The carrier question is not, and

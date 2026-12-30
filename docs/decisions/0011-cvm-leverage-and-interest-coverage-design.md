@@ -105,8 +105,13 @@ that leaves the sample is not a neutral event.
   not in the analysed population.
 - **Gross debt** is null, not zero, when a company reports neither loan account.
 - **Balance identity.** Assets equal liabilities plus equity within 1 currency unit for all
-  but 5 of 7,082 company-years in the data; the failures are named in the data PR and are
-  warned on, not hidden.
+  but 5 of 7,087 company-years in the current mart; the failures are named in the data PR
+  and are warned on, not hidden.
+- **Explicit boolean mask.** A company with no registry sector has a NULL
+  `is_financial_or_holding`; the population filter is `eq(False)`, so those companies are
+  excluded rather than accidentally treated as non-financial.
+- **Placebo coverage.** The A–M vs N–Z split covers 234 of the 235 panel companies; 2W
+  ECOBANK S.A. is excluded because its name begins with a digit.
 
 ## What it costs
 

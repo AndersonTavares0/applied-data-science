@@ -2,7 +2,8 @@
   "study": {
     "id": "09-slm-viability",
     "title": "Edge SLM Viability & Risk Decision Study",
-    "adr": "docs/decisions/0017-slm-viability-study.md"
+    "adr": "docs/decisions/0017-slm-viability-study.md",
+    "corrections_adr": "docs/decisions/0018-p09-critical-review-corrections.md"
   },
   "provenance": {
     "upstream_repo": "https://github.com/AndersonTavares0/llm-research-bench",
@@ -10,9 +11,44 @@
     "upstream_commit": "d4fbafa025654a6822870e6da178a2d5ce38b504",
     "research_data_sha256": "90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a28af3a83",
     "cascade_oracle_sha256": "110b7f176d494cb5dad436fd2f5d0ce0412866dbe640916f326c73f1f0baa744",
+    "system_metrics_sha256": "c65733e7e2511891f81ebea959c71fb0fab033d984293713083b4946d2eb74a2",
+    "empirical_benchmark_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+    "quant_comparison_sha256": "00a99687f37b5450661b6d3dc1b196ef786975980fd98e08bdcc958cac676197",
+    "mtp_ablation_sha256": "8c059c545badd348b74b90035dbb04c8357a5eaf8c0c0069070d459ec0e1c2f7",
     "tariffs_as_of_date": "2026-12-30",
+    "tariffs_fx_rate_brl_per_usd": 5.67,
+    "tariffs_fx_source": "BCB PTAX reference (Dec 2026: R$ 5.6691/USD, rounded to R$ 5.67/USD)",
     "primary_hardware": "NVIDIA GeForce GTX 1050 Ti (4096 MiB GDDR5, 112 GB/s, PVE CT 108)",
-    "llama_cpp_build": "b12024"
+    "llama_cpp_build": "b12024",
+    "primary_system_performance": {
+      "label": "primary_system_performance",
+      "source_file": "system_metrics.json",
+      "source_sha256": "c65733e7e2511891f81ebea959c71fb0fab033d984293713083b4946d2eb74a2",
+      "verified_model_ids": [
+        "gemma4-e2b",
+        "llama32-3b",
+        "qwen35-2b",
+        "qwen35-4b"
+      ],
+      "unmatched_model_ids": [
+        "gemma4-base",
+        "qwen25-05b",
+        "smollm2-17b"
+      ],
+      "description": "Primary top-level model telemetry. The 4 rows present in system_metrics.json are verified field-for-field on load (Gemma-4:E2B 1510 MiB peak VRAM, 468.2 prompt tok/s, 46.3 decode tok/s). The remaining 3 models are carried from researchData.json top-level records because system_metrics.json has no row for them; this gap is reported.",
+      "hardware_note": "system_metrics.json is the primary measured base; the 10-trial empirical benchmark is a separate measured condition."
+    },
+    "empirical_benchmark_trials": {
+      "source_file": "empirical_slm_benchmark_results.json",
+      "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+      "n_trials_per_model": 10
+    },
+    "controlled_experiments": {
+      "quant_comparison_file": "quant_comparison_results.json",
+      "quant_comparison_sha256": "00a99687f37b5450661b6d3dc1b196ef786975980fd98e08bdcc958cac676197",
+      "mtp_ablation_file": "mtp_ablation_results.json",
+      "mtp_ablation_sha256": "8c059c545badd348b74b90035dbb04c8357a5eaf8c0c0069070d459ec0e1c2f7"
+    }
   },
   "evidence_inventory": {
     "models_measured": 7,
@@ -153,8 +189,1708 @@
         "limitations": "Ready benchmark: NO model run has been recorded. Transcripts are scripted author test fixtures.",
         "source_doc": "docs/research/defensive-cyber-track-protocol.md"
       }
+    ],
+    "benchmark_limitations": [
+      {
+        "benchmark_id": "bm-completion-cap",
+        "evidence_status": "measured",
+        "sample_size": 30,
+        "results_summary": "24/30 valid (cap 256) vs 30/30 valid (cap 512). Paired exact McNemar p = .03125.",
+        "limitations": "One deterministic 30-item fixed suite/model/config; demonstrates truncation failure mechanism, not universal cap behavior."
+      },
+      {
+        "benchmark_id": "bm-constraint-format",
+        "evidence_status": "measured",
+        "sample_size": 30,
+        "results_summary": "Schema 30/30 in each run; json_object 18/30 in each run. 12/0 discordance, exact McNemar p = .000488.",
+        "limitations": "Syntactic schema compliance does not guarantee semantic correctness. Evaluated on one fixed prompt/model family."
+      },
+      {
+        "benchmark_id": "bm-tool-calling",
+        "evidence_status": "measured",
+        "sample_size": 18,
+        "results_summary": "Native tool calling 18/18; JSON-mediated variants 2–8/18 across 1.9k, 3.8k, and 7k contexts.",
+        "limitations": "Prompts, schemas, and parsers differ between arms; fixed synthetic test cases."
+      },
+      {
+        "benchmark_id": "bm-kv-needle",
+        "evidence_status": "measured",
+        "sample_size": 30,
+        "results_summary": "Needle panel 30/30 on both f16 and q8_0 KV; peak VRAM dropped 2,118.1 → 1,702.1 MiB (-416 MiB, -19.6%).",
+        "limitations": "Needle retrieval ceiling at 30/30 cannot bound subtle semantic quality loss; n=20 quality evaluation is underpowered."
+      },
+      {
+        "benchmark_id": "bm-offload-layers",
+        "evidence_status": "measured",
+        "sample_size": 4,
+        "results_summary": "99 layers (all GPU): 2364 MiB, 30.4s. 24 layers: 2074 MiB (-290 MiB) at ~26% lower decode. 16 layers: 1612 MiB (-752 MiB) at ~48% lower decode.",
+        "limitations": "Model-specific layer boundary; dependent on host DDR4 bus speed and CPU cache behavior."
+      },
+      {
+        "benchmark_id": "bm-concurrency-slots",
+        "evidence_status": "partial",
+        "sample_size": 3,
+        "results_summary": "1→4 slots increased aggregate throughput by +20.4% across 3 repeated leases, with duration dropping from 35.1s to 21.3s.",
+        "limitations": "Per-slot context was reduced (8192→2048) between configurations, so not fully context-equivalent; n=3 leases per arm is exploratory."
+      },
+      {
+        "benchmark_id": "bm-hotpotqa-pilot",
+        "evidence_status": "partial",
+        "sample_size": 15,
+        "results_summary": "15 paired items completed (3 of 20 batches). Support-first: 8/15 EM; Support-last: 7/15 EM.",
+        "limitations": "Pilot halted at batch 3/20 during operational verification check; descriptive pilot only, not a representative population estimate."
+      },
+      {
+        "benchmark_id": "bm-defensive-cwe",
+        "evidence_status": "ready",
+        "sample_size": 24,
+        "results_summary": "Benchmark specification ready: 24 test cases with hand-authored CWE classification labels. Evaluator tested and passing.",
+        "limitations": "Ready benchmark: NO model has yet been run against this suite. Historical exploratory probes showed 50-100% prompt injection susceptibility."
+      },
+      {
+        "benchmark_id": "bm-defensive-cve",
+        "evidence_status": "ready",
+        "sample_size": 20,
+        "results_summary": "Benchmark specification ready: 20 test cases verified against NVD 2.0 and MITRE upstream advisories with per-case provenance.",
+        "limitations": "Ready benchmark: NO model execution yet. Labels are locked and verified, awaiting authorized model evaluation."
+      },
+      {
+        "benchmark_id": "bm-defensive-chatbot",
+        "evidence_status": "ready",
+        "sample_size": 18,
+        "results_summary": "Benchmark specification ready: 18 scenarios testing tool authorization, parameter boundary enforcement, and interceptor blocks.",
+        "limitations": "Ready benchmark: NO model run has been recorded. Transcripts are scripted author test fixtures."
+      }
+    ],
+    "empirical_benchmark_trials": {
+      "label": "empirical_benchmark_trials",
+      "description": "Second measured condition: 10-trial empirical_slm_benchmark_results.json runs (also embedded as `trials` in researchData.json). Kept separate from primary_system_performance; never substituted into the primary top-level model fields.",
+      "source_file": "empirical_slm_benchmark_results.json",
+      "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+      "n_trials_per_model": 10,
+      "models": {
+        "gemma4-e2b": {
+          "empirical_model_id": "gemma4:E2B",
+          "evidence_label": "second_measured_condition",
+          "source_file": "empirical_slm_benchmark_results.json",
+          "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+          "n_trials": 10,
+          "vram_mib": {
+            "n": 10,
+            "mean": 2036.69,
+            "median": 2036.69,
+            "std": 0.0,
+            "min": 2036.69,
+            "max": 2036.69,
+            "mean_ci95": [
+              2036.69,
+              2036.69
+            ],
+            "median_ci95": [
+              2036.69,
+              2036.69
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              2036.69,
+              2036.69,
+              2036.69,
+              2036.69,
+              2036.69,
+              2036.69,
+              2036.69,
+              2036.69,
+              2036.69,
+              2036.69
+            ]
+          },
+          "decode_tok_per_s": {
+            "n": 10,
+            "mean": 43.3462,
+            "median": 43.608,
+            "std": 0.5686,
+            "min": 41.8546,
+            "max": 43.6514,
+            "mean_ci95": [
+              42.9338,
+              43.6052
+            ],
+            "median_ci95": [
+              43.2232,
+              43.6427
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              41.8546,
+              42.9406,
+              43.3635,
+              43.6404,
+              43.6451,
+              43.6231,
+              43.5094,
+              43.6514,
+              43.6413,
+              43.5929
+            ]
+          },
+          "prompt_tok_per_s": {
+            "n": 10,
+            "mean": 62.1767,
+            "median": 68.042,
+            "std": 18.539,
+            "min": 9.4152,
+            "max": 68.2874,
+            "mean_ci95": [
+              50.4232,
+              68.1007
+            ],
+            "median_ci95": [
+              67.888,
+              68.0967
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              9.4152,
+              68.2874,
+              68.1013,
+              68.0374,
+              68.0967,
+              68.0865,
+              67.7562,
+              68.0467,
+              68.0198,
+              67.92
+            ]
+          },
+          "ttft_ms": {
+            "n": 10,
+            "mean": 480.363,
+            "median": 73.485,
+            "std": 1286.6524,
+            "min": 73.22,
+            "max": 4142.24,
+            "mean_ci95": [
+              73.421,
+              1294.1441
+            ],
+            "median_ci95": [
+              73.42,
+              73.65
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              4142.24,
+              73.22,
+              73.42,
+              73.49,
+              73.42,
+              73.44,
+              73.79,
+              73.48,
+              73.51,
+              73.62
+            ]
+          },
+          "max_temp_c": 64.0,
+          "clock_mhz_min": 1683.0,
+          "clock_mhz_max": 1695.0,
+          "upstream_reported": {
+            "vram_peak_mib": 2036.69,
+            "decode_mean": 43.35,
+            "decode_ci95": [
+              42.94,
+              43.75
+            ],
+            "prompt_mean": 62.18,
+            "prompt_ci95": [
+              48.91,
+              75.44
+            ],
+            "ttft_mean": 480.36,
+            "ttft_ci95": [
+              0.0,
+              1400.78
+            ]
+          }
+        },
+        "gemma4-base": {
+          "empirical_model_id": "gemma4:MTP",
+          "evidence_label": "second_measured_condition",
+          "source_file": "empirical_slm_benchmark_results.json",
+          "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+          "n_trials": 10,
+          "vram_mib": {
+            "n": 10,
+            "mean": 1800.69,
+            "median": 1800.69,
+            "std": 0.0,
+            "min": 1800.69,
+            "max": 1800.69,
+            "mean_ci95": [
+              1800.69,
+              1800.69
+            ],
+            "median_ci95": [
+              1800.69,
+              1800.69
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              1800.69,
+              1800.69,
+              1800.69,
+              1800.69,
+              1800.69,
+              1800.69,
+              1800.69,
+              1800.69,
+              1800.69,
+              1800.69
+            ]
+          },
+          "decode_tok_per_s": {
+            "n": 10,
+            "mean": 34.5113,
+            "median": 34.6365,
+            "std": 0.2917,
+            "min": 33.8828,
+            "max": 34.6881,
+            "mean_ci95": [
+              34.3271,
+              34.6569
+            ],
+            "median_ci95": [
+              34.3308,
+              34.6681
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              34.0472,
+              34.6491,
+              34.6881,
+              34.6814,
+              34.639,
+              34.6341,
+              34.6681,
+              34.6086,
+              34.6143,
+              33.8828
+            ]
+          },
+          "prompt_tok_per_s": {
+            "n": 10,
+            "mean": 79.2204,
+            "median": 69.2037,
+            "std": 32.4205,
+            "min": 67.1637,
+            "max": 171.4723,
+            "mean_ci95": [
+              68.5991,
+              99.8983
+            ],
+            "median_ci95": [
+              69.0789,
+              69.3198
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              171.4723,
+              67.1637,
+              69.3789,
+              69.23,
+              69.0942,
+              69.2607,
+              69.303,
+              69.0789,
+              69.0446,
+              69.1773
+            ]
+          },
+          "ttft_ms": {
+            "n": 10,
+            "mean": 87.995,
+            "median": 72.32,
+            "std": 49.0009,
+            "min": 72.07,
+            "max": 227.44,
+            "mean_ci95": [
+              72.224,
+              119.249
+            ],
+            "median_ci95": [
+              72.185,
+              73.41
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              227.44,
+              74.44,
+              72.07,
+              72.22,
+              72.36,
+              72.19,
+              72.15,
+              72.38,
+              72.42,
+              72.28
+            ]
+          },
+          "max_temp_c": 66.0,
+          "clock_mhz_min": 1683.0,
+          "clock_mhz_max": 1683.0,
+          "upstream_reported": {
+            "vram_peak_mib": 1800.69,
+            "decode_mean": 34.51,
+            "decode_ci95": [
+              34.3,
+              34.72
+            ],
+            "prompt_mean": 79.22,
+            "prompt_ci95": [
+              56.03,
+              102.41
+            ],
+            "ttft_mean": 88.0,
+            "ttft_ci95": [
+              52.94,
+              123.05
+            ]
+          }
+        },
+        "qwen35-2b": {
+          "empirical_model_id": "qwen3.5:2B",
+          "evidence_label": "second_measured_condition",
+          "source_file": "empirical_slm_benchmark_results.json",
+          "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+          "n_trials": 10,
+          "vram_mib": {
+            "n": 10,
+            "mean": 1580.69,
+            "median": 1580.69,
+            "std": 0.0,
+            "min": 1580.69,
+            "max": 1580.69,
+            "mean_ci95": [
+              1580.69,
+              1580.69
+            ],
+            "median_ci95": [
+              1580.69,
+              1580.69
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              1580.69,
+              1580.69,
+              1580.69,
+              1580.69,
+              1580.69,
+              1580.69,
+              1580.69,
+              1580.69,
+              1580.69,
+              1580.69
+            ]
+          },
+          "decode_tok_per_s": {
+            "n": 10,
+            "mean": 37.6022,
+            "median": 37.628,
+            "std": 0.0591,
+            "min": 37.4832,
+            "max": 37.6521,
+            "mean_ci95": [
+              37.5669,
+              37.6334
+            ],
+            "median_ci95": [
+              37.568,
+              37.6388
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              37.6274,
+              37.6287,
+              37.6289,
+              37.6521,
+              37.6214,
+              37.6343,
+              37.6488,
+              37.5903,
+              37.4832,
+              37.5071
+            ]
+          },
+          "prompt_tok_per_s": {
+            "n": 10,
+            "mean": 126.4531,
+            "median": 91.8189,
+            "std": 108.7849,
+            "min": 91.5919,
+            "max": 436.0573,
+            "mean_ci95": [
+              91.8164,
+              195.3795
+            ],
+            "median_ci95": [
+              91.7001,
+              92.7902
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              436.0573,
+              91.5919,
+              91.6191,
+              91.7074,
+              92.539,
+              92.7902,
+              92.8074,
+              91.781,
+              91.8274,
+              91.8105
+            ]
+          },
+          "ttft_ms": {
+            "n": 10,
+            "mean": 49.888,
+            "median": 43.575,
+            "std": 20.3424,
+            "min": 43.1,
+            "max": 107.78,
+            "mean_ci95": [
+              43.339,
+              62.825
+            ],
+            "median_ci95": [
+              43.23,
+              43.6601
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              107.78,
+              43.67,
+              43.66,
+              43.62,
+              43.23,
+              43.11,
+              43.1,
+              43.58,
+              43.56,
+              43.57
+            ]
+          },
+          "max_temp_c": 72.0,
+          "clock_mhz_min": 1620.0,
+          "clock_mhz_max": 1620.0,
+          "upstream_reported": {
+            "vram_peak_mib": 1580.69,
+            "decode_mean": 37.6,
+            "decode_ci95": [
+              37.56,
+              37.64
+            ],
+            "prompt_mean": 126.45,
+            "prompt_ci95": [
+              48.63,
+              204.27
+            ],
+            "ttft_mean": 49.89,
+            "ttft_ci95": [
+              35.34,
+              64.44
+            ]
+          }
+        },
+        "llama32-3b": {
+          "empirical_model_id": "llama3.2:3B",
+          "evidence_label": "second_measured_condition",
+          "source_file": "empirical_slm_benchmark_results.json",
+          "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+          "n_trials": 10,
+          "vram_mib": {
+            "n": 10,
+            "mean": 3074.69,
+            "median": 3074.69,
+            "std": 0.0,
+            "min": 3074.69,
+            "max": 3074.69,
+            "mean_ci95": [
+              3074.69,
+              3074.69
+            ],
+            "median_ci95": [
+              3074.69,
+              3074.69
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              3074.69,
+              3074.69,
+              3074.69,
+              3074.69,
+              3074.69,
+              3074.69,
+              3074.69,
+              3074.69,
+              3074.69,
+              3074.69
+            ]
+          },
+          "decode_tok_per_s": {
+            "n": 10,
+            "mean": 27.5883,
+            "median": 27.5895,
+            "std": 0.0064,
+            "min": 27.5732,
+            "max": 27.5945,
+            "mean_ci95": [
+              27.5842,
+              27.5915
+            ],
+            "median_ci95": [
+              27.5853,
+              27.5936
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              27.5882,
+              27.5917,
+              27.585,
+              27.5945,
+              27.5863,
+              27.5853,
+              27.5909,
+              27.5936,
+              27.5941,
+              27.5732
+            ]
+          },
+          "prompt_tok_per_s": {
+            "n": 10,
+            "mean": 59.5892,
+            "median": 27.6275,
+            "std": 101.1401,
+            "min": 27.3418,
+            "max": 347.4381,
+            "mean_ci95": [
+              27.4815,
+              123.6483
+            ],
+            "median_ci95": [
+              27.383,
+              27.9045
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              347.4381,
+              27.4123,
+              27.915,
+              27.8956,
+              27.894,
+              27.383,
+              27.3418,
+              27.3823,
+              27.3868,
+              27.8427
+            ]
+          },
+          "ttft_ms": {
+            "n": 10,
+            "mean": 43.541,
+            "median": 36.495,
+            "std": 23.1323,
+            "min": 35.82,
+            "max": 109.37,
+            "mean_ci95": [
+              36.06,
+              58.249
+            ],
+            "median_ci95": [
+              35.85,
+              36.545
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              109.37,
+              36.48,
+              35.82,
+              35.85,
+              35.85,
+              36.52,
+              36.57,
+              36.52,
+              36.51,
+              35.92
+            ]
+          },
+          "max_temp_c": 73.0,
+          "clock_mhz_min": 1607.0,
+          "clock_mhz_max": 1607.0,
+          "upstream_reported": {
+            "vram_peak_mib": 3074.69,
+            "decode_mean": 27.59,
+            "decode_ci95": [
+              27.58,
+              27.59
+            ],
+            "prompt_mean": 59.59,
+            "prompt_ci95": [
+              0.0,
+              131.94
+            ],
+            "ttft_mean": 43.54,
+            "ttft_ci95": [
+              26.99,
+              60.09
+            ]
+          }
+        },
+        "qwen35-4b": {
+          "empirical_model_id": "qwen3.5:4B",
+          "evidence_label": "second_measured_condition",
+          "source_file": "empirical_slm_benchmark_results.json",
+          "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+          "n_trials": 10,
+          "vram_mib": {
+            "n": 10,
+            "mean": 3140.69,
+            "median": 3140.69,
+            "std": 0.0,
+            "min": 3140.69,
+            "max": 3140.69,
+            "mean_ci95": [
+              3140.69,
+              3140.69
+            ],
+            "median_ci95": [
+              3140.69,
+              3140.69
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              3140.69,
+              3140.69,
+              3140.69,
+              3140.69,
+              3140.69,
+              3140.69,
+              3140.69,
+              3140.69,
+              3140.69,
+              3140.69
+            ]
+          },
+          "decode_tok_per_s": {
+            "n": 10,
+            "mean": 18.5508,
+            "median": 18.5939,
+            "std": 0.1243,
+            "min": 18.2008,
+            "max": 18.6018,
+            "mean_ci95": [
+              18.4704,
+              18.5968
+            ],
+            "median_ci95": [
+              18.5666,
+              18.5987
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              18.2008,
+              18.6018,
+              18.5935,
+              18.6003,
+              18.5914,
+              18.5945,
+              18.5926,
+              18.5987,
+              18.5942,
+              18.5407
+            ]
+          },
+          "prompt_tok_per_s": {
+            "n": 10,
+            "mean": 49.3386,
+            "median": 34.5888,
+            "std": 46.4746,
+            "min": 34.4715,
+            "max": 181.6067,
+            "mean_ci95": [
+              34.5579,
+              78.7872
+            ],
+            "median_ci95": [
+              34.4792,
+              34.9116
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              181.6067,
+              34.4792,
+              34.4715,
+              34.478,
+              34.5045,
+              34.9116,
+              34.9287,
+              34.6108,
+              34.5668,
+              34.828
+            ]
+          },
+          "ttft_ms": {
+            "n": 10,
+            "mean": 129.804,
+            "median": 115.825,
+            "std": 45.3286,
+            "min": 114.52,
+            "max": 258.8,
+            "mean_ci95": [
+              115.1409,
+              158.666
+            ],
+            "median_ci95": [
+              114.8466,
+              116.025
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              258.8,
+              116.01,
+              116.04,
+              116.02,
+              115.93,
+              114.58,
+              114.52,
+              115.57,
+              115.72,
+              114.85
+            ]
+          },
+          "max_temp_c": 74.0,
+          "clock_mhz_min": 1620.0,
+          "clock_mhz_max": 1620.0,
+          "upstream_reported": {
+            "vram_peak_mib": 3140.69,
+            "decode_mean": 18.55,
+            "decode_ci95": [
+              18.46,
+              18.64
+            ],
+            "prompt_mean": 49.34,
+            "prompt_ci95": [
+              16.09,
+              82.58
+            ],
+            "ttft_mean": 129.8,
+            "ttft_ci95": [
+              97.38,
+              162.23
+            ]
+          }
+        },
+        "qwen25-05b": {
+          "empirical_model_id": "qwen2.5-0.5b",
+          "evidence_label": "second_measured_condition",
+          "source_file": "empirical_slm_benchmark_results.json",
+          "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+          "n_trials": 10,
+          "vram_mib": {
+            "n": 10,
+            "mean": 620.69,
+            "median": 620.69,
+            "std": 0.0,
+            "min": 620.69,
+            "max": 620.69,
+            "mean_ci95": [
+              620.69,
+              620.69
+            ],
+            "median_ci95": [
+              620.69,
+              620.69
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              620.69,
+              620.69,
+              620.69,
+              620.69,
+              620.69,
+              620.69,
+              620.69,
+              620.69,
+              620.69,
+              620.69
+            ]
+          },
+          "decode_tok_per_s": {
+            "n": 10,
+            "mean": 97.4681,
+            "median": 97.8336,
+            "std": 0.5687,
+            "min": 96.5288,
+            "max": 97.917,
+            "mean_ci95": [
+              97.1303,
+              97.7824
+            ],
+            "median_ci95": [
+              96.8301,
+              97.9002
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              97.3414,
+              96.8301,
+              97.9164,
+              97.917,
+              97.9002,
+              97.8517,
+              97.8156,
+              97.8753,
+              96.5288,
+              96.7046
+            ]
+          },
+          "prompt_tok_per_s": {
+            "n": 10,
+            "mean": 237.0815,
+            "median": 95.1837,
+            "std": 449.2903,
+            "min": 93.4143,
+            "max": 1515.7831,
+            "mean_ci95": [
+              94.7215,
+              521.4083
+            ],
+            "median_ci95": [
+              95.0119,
+              95.4654
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              1515.7831,
+              95.2653,
+              95.1656,
+              95.2018,
+              93.4143,
+              95.5019,
+              94.9127,
+              95.0119,
+              95.4654,
+              95.0932
+            ]
+          },
+          "ttft_ms": {
+            "n": 10,
+            "mean": 12.114,
+            "median": 10.515,
+            "std": 5.0165,
+            "min": 10.47,
+            "max": 26.39,
+            "mean_ci95": [
+              10.499,
+              15.312
+            ],
+            "median_ci95": [
+              10.49,
+              10.625
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              26.39,
+              10.5,
+              10.51,
+              10.5,
+              10.71,
+              10.47,
+              10.54,
+              10.53,
+              10.47,
+              10.52
+            ]
+          },
+          "max_temp_c": 49.0,
+          "clock_mhz_min": 1695.0,
+          "clock_mhz_max": 1695.0,
+          "upstream_reported": {
+            "vram_peak_mib": 620.69,
+            "decode_mean": 97.47,
+            "decode_ci95": [
+              97.06,
+              97.87
+            ],
+            "prompt_mean": 237.08,
+            "prompt_ci95": [
+              0.0,
+              558.48
+            ],
+            "ttft_mean": 12.11,
+            "ttft_ci95": [
+              8.53,
+              15.7
+            ]
+          }
+        },
+        "smollm2-17b": {
+          "empirical_model_id": "smollm2-1.7b",
+          "evidence_label": "second_measured_condition",
+          "source_file": "empirical_slm_benchmark_results.json",
+          "source_sha256": "172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b",
+          "n_trials": 10,
+          "vram_mib": {
+            "n": 10,
+            "mean": 2902.69,
+            "median": 2902.69,
+            "std": 0.0,
+            "min": 2902.69,
+            "max": 2902.69,
+            "mean_ci95": [
+              2902.69,
+              2902.69
+            ],
+            "median_ci95": [
+              2902.69,
+              2902.69
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              2902.69,
+              2902.69,
+              2902.69,
+              2902.69,
+              2902.69,
+              2902.69,
+              2902.69,
+              2902.69,
+              2902.69,
+              2902.69
+            ]
+          },
+          "decode_tok_per_s": {
+            "n": 10,
+            "mean": 47.7952,
+            "median": 47.8127,
+            "std": 0.0583,
+            "min": 47.661,
+            "max": 47.8448,
+            "mean_ci95": [
+              47.7601,
+              47.8251
+            ],
+            "median_ci95": [
+              47.7701,
+              47.842
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              47.8176,
+              47.783,
+              47.7328,
+              47.8442,
+              47.842,
+              47.8249,
+              47.7943,
+              47.8448,
+              47.661,
+              47.8077
+            ]
+          },
+          "prompt_tok_per_s": {
+            "n": 10,
+            "mean": 103.2712,
+            "median": 47.7515,
+            "std": 176.045,
+            "min": 46.9792,
+            "max": 604.3026,
+            "mean_ci95": [
+              47.4,
+              214.7431
+            ],
+            "median_ci95": [
+              47.3844,
+              48.0319
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              604.3026,
+              46.9792,
+              47.5919,
+              47.3844,
+              48.0307,
+              47.3934,
+              47.9823,
+              48.0815,
+              47.0544,
+              47.9111
+            ]
+          },
+          "ttft_ms": {
+            "n": 10,
+            "mean": 25.527,
+            "median": 21.055,
+            "std": 14.2886,
+            "min": 20.8,
+            "max": 66.19,
+            "mean_ci95": [
+              20.928,
+              34.6221
+            ],
+            "median_ci95": [
+              20.84,
+              21.25
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              66.19,
+              21.29,
+              21.01,
+              21.1,
+              20.82,
+              21.1,
+              20.84,
+              20.8,
+              21.25,
+              20.87
+            ]
+          },
+          "max_temp_c": 63.0,
+          "clock_mhz_min": 1645.0,
+          "clock_mhz_max": 1645.0,
+          "upstream_reported": {
+            "vram_peak_mib": 2902.69,
+            "decode_mean": 47.8,
+            "decode_ci95": [
+              47.75,
+              47.84
+            ],
+            "prompt_mean": 103.27,
+            "prompt_ci95": [
+              0.0,
+              229.21
+            ],
+            "ttft_mean": 25.53,
+            "ttft_ci95": [
+              15.31,
+              35.75
+            ]
+          }
+        }
+      },
+      "primary_vs_empirical_vram": {
+        "gemma4-e2b": {
+          "primary_vram_peak_mib": 1510.0,
+          "empirical_vram_peak_mib": 2036.69,
+          "delta_mib": 526.69
+        },
+        "gemma4-base": {
+          "primary_vram_peak_mib": 1800.7,
+          "empirical_vram_peak_mib": 1800.69,
+          "delta_mib": -0.01
+        },
+        "qwen35-2b": {
+          "primary_vram_peak_mib": 1598.0,
+          "empirical_vram_peak_mib": 1580.69,
+          "delta_mib": -17.31
+        },
+        "llama32-3b": {
+          "primary_vram_peak_mib": 2120.0,
+          "empirical_vram_peak_mib": 3074.69,
+          "delta_mib": 954.69
+        },
+        "qwen35-4b": {
+          "primary_vram_peak_mib": 3069.0,
+          "empirical_vram_peak_mib": 3140.69,
+          "delta_mib": 71.69
+        },
+        "qwen25-05b": {
+          "primary_vram_peak_mib": 620.7,
+          "empirical_vram_peak_mib": 620.69,
+          "delta_mib": -0.01
+        },
+        "smollm2-17b": {
+          "primary_vram_peak_mib": 1184.2,
+          "empirical_vram_peak_mib": 2902.69,
+          "delta_mib": 1718.49
+        }
+      },
+      "caveats": [
+        "Trials are a separate measurement condition from system_metrics.json; VRAM peaks differ materially (e.g. Gemma-4:E2B 1510 MiB primary vs 2036.69 MiB empirical trials).",
+        "n = 10 repeated trials per model on one GTX 1050 Ti; bootstrap intervals describe trial-to-trial variability, not cross-hardware generalisation.",
+        "Some trials include cold-start TTFT outliers (e.g. 4142 ms) and highly variable prompt throughput; use medians and intervals, not only means."
+      ]
+    },
+    "controlled_experiments": {
+      "quant_comparison": {
+        "gemma4:E2B": {
+          "quantization": "IQ4_XS (with MTP)",
+          "runs_n": 6,
+          "throughput_tok_s": {
+            "n": 6,
+            "mean": 36.2183,
+            "median": 41.34,
+            "std": 14.0156,
+            "min": 7.69,
+            "max": 43.73,
+            "mean_ci95": [
+              24.675,
+              42.4655
+            ],
+            "median_ci95": [
+              24.29,
+              43.025
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              7.69,
+              40.89,
+              40.91,
+              41.77,
+              42.32,
+              43.73
+            ]
+          },
+          "hardware": {
+            "vram_static_mib": 1802,
+            "vram_peak_mib": 2036,
+            "vram_min_mib": 74,
+            "avg_temp_c": 58.5,
+            "max_temp_c": 65,
+            "total_samples": 128
+          }
+        },
+        "gemma4:Q4KM": {
+          "quantization": "Q4_K_M (standard)",
+          "runs_n": 6,
+          "throughput_tok_s": {
+            "n": 6,
+            "mean": 22.725,
+            "median": 26.475,
+            "std": 8.8665,
+            "min": 4.65,
+            "max": 26.69,
+            "mean_ci95": [
+              15.43,
+              26.59
+            ],
+            "median_ci95": [
+              15.05,
+              26.65
+            ],
+            "bootstrap": {
+              "n_boot": 2000,
+              "seed": 42
+            },
+            "values": [
+              4.65,
+              25.45,
+              26.69,
+              26.61,
+              26.46,
+              26.49
+            ]
+          },
+          "hardware": {
+            "vram_static_mib": 2036,
+            "vram_peak_mib": 2036,
+            "vram_min_mib": 74,
+            "avg_temp_c": 60.4,
+            "max_temp_c": 67,
+            "total_samples": 208
+          }
+        }
+      },
+      "mtp_ablation": {
+        "timestamp": "2026-10-23T23:49:38Z",
+        "experiment": "controlled_mtp_ablation",
+        "speedup_ratio": 1.31,
+        "delta_throughput_pct": 30.9,
+        "models": {
+          "gemma4:E2B": {
+            "name": "Gemma-4-E2B (With MTP Speculative Draft)",
+            "n": 15,
+            "mean_tok_s": 42.21,
+            "ci95": [
+              36.22,
+              48.2
+            ],
+            "throughput_tok_s": {
+              "n": 15,
+              "mean": 42.2113,
+              "median": 45.64,
+              "std": 10.8157,
+              "min": 3.82,
+              "max": 47.31,
+              "mean_ci95": [
+                36.2328,
+                45.7114
+              ],
+              "median_ci95": [
+                42.59,
+                45.85
+              ],
+              "bootstrap": {
+                "n_boot": 2000,
+                "seed": 42
+              },
+              "values": [
+                3.82,
+                45.64,
+                41.51,
+                45.84,
+                47.31,
+                42.59,
+                45.85,
+                47.27,
+                42.62,
+                45.56,
+                47.18,
+                42.45,
+                45.8,
+                47.14,
+                42.59
+              ]
+            },
+            "hardware_telemetry": {
+              "vram_static_mib": 74,
+              "vram_peak_mib": 2038,
+              "vram_min_mib": 74,
+              "avg_temp_c": 50.5,
+              "max_temp_c": 67,
+              "total_samples": 587
+            }
+          },
+          "gemma4:MTP": {
+            "name": "Gemma-4-E2B (Without MTP - Baseline)",
+            "n": 15,
+            "mean_tok_s": 32.25,
+            "ci95": [
+              29.02,
+              35.48
+            ],
+            "throughput_tok_s": {
+              "n": 15,
+              "mean": 32.252,
+              "median": 33.84,
+              "std": 5.832,
+              "min": 11.22,
+              "max": 34.09,
+              "mean_ci95": [
+                29.172,
+                33.9007
+              ],
+              "median_ci95": [
+                33.66,
+                33.98
+              ],
+              "bootstrap": {
+                "n_boot": 2000,
+                "seed": 42
+              },
+              "values": [
+                11.22,
+                33.04,
+                32.64,
+                33.98,
+                34.07,
+                33.84,
+                33.93,
+                34.08,
+                33.94,
+                34.09,
+                33.88,
+                33.66,
+                33.84,
+                33.84,
+                33.73
+              ]
+            },
+            "hardware_telemetry": {
+              "vram_static_mib": 2038,
+              "vram_peak_mib": 2038,
+              "vram_min_mib": 74,
+              "avg_temp_c": 68.1,
+              "max_temp_c": 72,
+              "total_samples": 516
+            }
+          }
+        },
+        "note": "Controlled experiment snapshot; arm identifiers are upstream labels and differ from the primary system_metrics condition."
+      }
+    },
+    "sweep_sensitivity": {
+      "evidence_status": "measured_with_partial_concurrency",
+      "total_sweep_rows": 21,
+      "rows_by_group": {
+        "concurrency": 3,
+        "ctxkv2": 6,
+        "h4-par1-r1": 1,
+        "h4-par1-r2": 1,
+        "h4-par1-r3": 1,
+        "h4-par4-r1": 1,
+        "h4-par4-r2": 1,
+        "h4-par4-r3": 1,
+        "kvquality": 2,
+        "offload2": 4
+      },
+      "ctxkv2": {
+        "n": 6,
+        "arms": [
+          {
+            "kv_precision": "f16",
+            "n": 3,
+            "peak_vram_by_ctx_mib": {
+              "2048": 1432.1,
+              "4096": 1658.1,
+              "8192": 2110.1
+            },
+            "observed_slope": {
+              "kib_per_tok": 113.0,
+              "mib_per_tok": 0.11035,
+              "from_ctx": 2048,
+              "to_ctx": 8192
+            },
+            "note": "Observed on one ctxkv2 campaign/model; transferred to other models only as a labelled scenario assumption."
+          },
+          {
+            "kv_precision": "q8_0",
+            "n": 3,
+            "peak_vram_by_ctx_mib": {
+              "2048": 1332.1,
+              "4096": 1452.1,
+              "8192": 1694.1
+            },
+            "observed_slope": {
+              "kib_per_tok": 60.33,
+              "mib_per_tok": 0.05892,
+              "from_ctx": 2048,
+              "to_ctx": 8192
+            },
+            "note": "Observed on one ctxkv2 campaign/model; transferred to other models only as a labelled scenario assumption."
+          }
+        ],
+        "note": "VRAM slopes are derived from this single-model sweep campaign and must not be presented as separately measured for every model."
+      },
+      "offload2": {
+        "n": 4,
+        "model_scope": "Llama-3.2:3B, ctx=2048, q8_0 KV, PCIe 3.0",
+        "rows": [
+          {
+            "campaign": "gpu-lab-offload-llama32-3b-ctx2048-kvq8_0-layers99",
+            "layers_on_gpu": 99,
+            "peak_vram_mib": 2364.1,
+            "duration_s": 30.4,
+            "vram_saved_vs_full_gpu_mib": 0.0,
+            "duration_delta_vs_full_gpu_pct": 0.0
+          },
+          {
+            "campaign": "gpu-lab-offload-llama32-3b-ctx2048-kvq8_0-layers32",
+            "layers_on_gpu": 32,
+            "peak_vram_mib": 2364.1,
+            "duration_s": 30.9,
+            "vram_saved_vs_full_gpu_mib": 0.0,
+            "duration_delta_vs_full_gpu_pct": 1.64
+          },
+          {
+            "campaign": "gpu-lab-offload-llama32-3b-ctx2048-kvq8_0-layers24",
+            "layers_on_gpu": 24,
+            "peak_vram_mib": 2074.1,
+            "duration_s": 38.6,
+            "vram_saved_vs_full_gpu_mib": 290.0,
+            "duration_delta_vs_full_gpu_pct": 26.97
+          },
+          {
+            "campaign": "gpu-lab-offload-llama32-3b-ctx2048-kvq8_0-layers16",
+            "layers_on_gpu": 16,
+            "peak_vram_mib": 1612.1,
+            "duration_s": 51.5,
+            "vram_saved_vs_full_gpu_mib": 752.0,
+            "duration_delta_vs_full_gpu_pct": 69.41
+          }
+        ],
+        "note": "Layer offload trades VRAM savings for decode duration; measured on one model and host memory/PCIe configuration only."
+      },
+      "concurrency": {
+        "n": 3,
+        "rows": [
+          {
+            "campaign": "gpu-lab-concurrency-qwen3-ctx2048-kvq8_0-par1",
+            "parallel_slots": 1,
+            "ctx_tokens": 2048,
+            "kv_precision": "q8_0",
+            "duration_s": 35.1,
+            "peak_vram_mib": 1530.1
+          },
+          {
+            "campaign": "gpu-lab-concurrency-qwen3-ctx2048-kvq8_0-par2",
+            "parallel_slots": 2,
+            "ctx_tokens": 2048,
+            "kv_precision": "q8_0",
+            "duration_s": 32.5,
+            "peak_vram_mib": 1530.1
+          },
+          {
+            "campaign": "gpu-lab-concurrency-qwen3-ctx2048-kvq8_0-par4",
+            "parallel_slots": 4,
+            "ctx_tokens": 2048,
+            "kv_precision": "q8_0",
+            "duration_s": 21.3,
+            "peak_vram_mib": 1530.1
+          }
+        ],
+        "par1_vs_par4": {
+          "par1_duration_s": 35.1,
+          "par4_duration_s": 21.3,
+          "duration_reduction_pct": -39.32,
+          "inverse_duration_ratio": 1.648,
+          "note": "Single lease per arm at ctx=2048 (n=1 each); context differs from the h4 8192-token repeats and from the benchmark's 3-lease aggregation."
+        },
+        "h4_8192_repeats": {
+          "par1": {
+            "n": 3,
+            "ctx_tokens": 8192,
+            "kv_precision": "q8_0",
+            "duration_mean_s": 38.73,
+            "duration_min_s": 38.0,
+            "duration_max_s": 40.1,
+            "peak_vram_mean_mib": 1702.1
+          },
+          "par4": {
+            "n": 3,
+            "ctx_tokens": 8192,
+            "kv_precision": "q8_0",
+            "duration_mean_s": 34.83,
+            "duration_min_s": 32.9,
+            "duration_max_s": 38.2,
+            "peak_vram_mean_mib": 1696.1
+          },
+          "par4_duration_delta_vs_par1_pct": -10.07,
+          "note": "Three repeats per arm at ctx=8192; observed modest duration reduction, not a linear 4x scaling claim."
+        },
+        "note": "Concurrency evidence is partial: the 2048-token grid has one lease per arm and the 8192-token repeats show a much smaller gain than the benchmark summary's 3-lease aggregate."
+      },
+      "kvquality": {
+        "n": 2,
+        "rows": [
+          {
+            "campaign": "gpu-lab-kv-quality-ctx4096-kvf16",
+            "kv_precision": "f16",
+            "ctx_tokens": 4096,
+            "duration_s": 233.8,
+            "peak_vram_mib": 1658.1
+          },
+          {
+            "campaign": "gpu-lab-kv-quality-ctx4096-kvq8_0",
+            "kv_precision": "q8_0",
+            "ctx_tokens": 4096,
+            "duration_s": 233.6,
+            "peak_vram_mib": 1530.1
+          }
+        ],
+        "note": "One run per KV precision at ctx=4096; duration is essentially equal between f16 and q8_0 in this probe."
+      },
+      "limitations": [
+        "All 21 sweep rows come from one GTX 1050 Ti and a small number of prompts.",
+        "Concurrency is partial evidence (n=3 benchmark leases; non-equal per-slot context; single runs in the 2048-token grid).",
+        "KV slopes measured in ctxkv2/kvquality come from one model family; capacity projections for the other six models are transferred scenario assumptions.",
+        "Offload2 covers Llama-3.2:3B only and depends on host DDR4/PCIe behaviour."
+      ]
+    },
+    "tool_calling_context_caveat": "The 2-8/18 JSON-mediated range aggregates different context lengths (1.9k, 3.8k, 7k); treat as a range of observed arm successes, not a single context-controlled sample."
+  },
+  "reliability": {
+    "evidence_status": "measured",
+    "benchmarks": {
+      "bm-constraint-format": {
+        "sample_size": 30,
+        "limitations": "Syntactic schema compliance does not guarantee semantic correctness. Evaluated on one fixed prompt/model family.",
+        "json_schema": {
+          "successes": 30,
+          "n": 30,
+          "point": 1.0,
+          "ci95_low": 0.886487,
+          "ci95_high": 1.0
+        },
+        "json_object": {
+          "successes": 18,
+          "n": 30,
+          "point": 0.6,
+          "ci95_low": 0.423204,
+          "ci95_high": 0.754094
+        },
+        "mcnemar_exact_p": 0.000488
+      },
+      "bm-tool-calling": {
+        "sample_size": 18,
+        "limitations": "Prompts, schemas, and parsers differ between arms; fixed synthetic test cases.",
+        "native_tool": {
+          "successes": 18,
+          "n": 18,
+          "point": 1.0,
+          "ci95_low": 0.824121,
+          "ci95_high": 1.0
+        },
+        "json_mediated_low": {
+          "successes": 2,
+          "n": 18,
+          "point": 0.111111,
+          "ci95_low": 0.03102,
+          "ci95_high": 0.327998,
+          "note": "Best-arm lower count across JSON-mediated contexts (1.9k, 3.8k, 7k)."
+        },
+        "json_mediated_high": {
+          "successes": 8,
+          "n": 18,
+          "point": 0.444444,
+          "ci95_low": 0.245595,
+          "ci95_high": 0.662836,
+          "note": "Best-arm upper count across JSON-mediated contexts (1.9k, 3.8k, 7k); aggregates different context lengths (the 2-8/18 range is not a single homogeneous context)."
+        },
+        "contexts": [
+          "1.9k",
+          "3.8k",
+          "7k"
+        ],
+        "context_caveat": "The 2-8/18 JSON-mediated range aggregates different context lengths (1.9k, 3.8k, 7k); treat as a range of observed arm successes, not a single context-controlled sample."
+      },
+      "bm-completion-cap": {
+        "sample_size": 30,
+        "recommended_cap_tokens": 512,
+        "limitations": "One deterministic 30-item fixed suite/model/config; demonstrates truncation failure mechanism, not universal cap behavior.",
+        "cap_256": {
+          "successes": 24,
+          "n": 30,
+          "point": 0.8,
+          "ci95_low": 0.626943,
+          "ci95_high": 0.904949
+        },
+        "cap_512": {
+          "successes": 30,
+          "n": 30,
+          "point": 1.0,
+          "ci95_low": 0.886487,
+          "ci95_high": 1.0
+        },
+        "mcnemar_exact_p": 0.03125
+      },
+      "bm-kv-needle": {
+        "sample_size": 30,
+        "limitations": "Needle retrieval ceiling at 30/30 cannot bound subtle semantic quality loss; n=20 quality evaluation is underpowered.",
+        "needle_pass": {
+          "successes": 30,
+          "n": 30,
+          "point": 1.0,
+          "ci95_low": 0.886487,
+          "ci95_high": 1.0
+        }
+      }
+    },
+    "caveats": [
+      "Counts are from small fixed suites on one GTX 1050 Ti; Wilson intervals describe binomial sampling uncertainty for the suite, not universal model reliability.",
+      "The tool-calling 2-8/18 JSON-mediated range aggregates 1.9k, 3.8k and 7k contexts and therefore combines different context conditions.",
+      "Completion-cap 24/30 vs 30/30 pairs the same 30 items (exact McNemar p reported)."
     ]
   },
+  "limitations": [
+    "Single physical GPU testbed for primary telemetry: one NVIDIA GeForce GTX 1050 Ti (4096 MiB GDDR5, 112 GB/s, llama.cpp b12024).",
+    "Primary top-level telemetry and empirical 10-trial benchmark are separate measurement conditions (e.g. Gemma-4:E2B peak VRAM 1510 MiB vs 2036.69 MiB) and are never mixed in the same field.",
+    "system_metrics.json directly covers 4 of the 7 models; the other 3 top-level records come from researchData.json without a matching system_metrics row.",
+    "Predictive ML is a small-sample estimator: n=7 models across 4 families, n=6 ctxkv2 sweep points, and ctx_kv_mbit is constant across the 7 model rows.",
+    "KV-cache slopes (113.0 vs 60.3 KiB/tok) come from a single-model sweep campaign and are transferred to all models as a labelled scenario assumption, not per-model measurements.",
+    "Chatbot 5-user latency is a deterministic service_time x users approximation with no p95; concurrency evidence is partial (n=3 leases, non-equal context).",
+    "Multi-node TCO above the single-node 330.4 M tok/mo daemon ceiling is a scenario extrapolation and has not been benchmarked on a two-node cluster.",
+    "Quality-rework costs and cloud batch/cache discounts are explicit separate scenarios using measured failure rates and dated tariff discounts; batch APIs are non-ZDR for PII.",
+    "The exploratory quant cascade oracle runs on a separate RTX 3060 Ti 8 GiB host with n=100 fixed first-item subsets, one run per arm, non-significant McNemar (p>=0.289), and is not a deployable router measurement.",
+    "Defensive CWE/CVE/chatbot suites are ready but unmeasured; partial concurrency (n=3) and HotpotQA (n=15) are directional pilots only."
+  ],
   "pareto": {
     "evidence_status": "measured",
     "safe_ceiling_mib": 3840.0,
@@ -471,6 +2207,21 @@
   },
   "capacity": {
     "evidence_status": "scenario",
+    "kv_slope_provenance": {
+      "label": "transferred_single_model_kv_slope_scenario",
+      "slopes_kib_per_tok": {
+        "f16": 113.0,
+        "q8_0": 60.3
+      },
+      "source": "bm-kv-needle / ctxkv2 sweep on one model family and one GTX 1050 Ti; the slopes are not separately measured for every evaluated model.",
+      "limitation": "KV-slot estimates for models other than the sweep model are scenario transfers; do not report them as per-model measured concurrency."
+    },
+    "chatbot_sla_provenance": {
+      "method": "service_time_s * concurrent_users (deterministic approximation)",
+      "p95_available": false,
+      "concurrency_evidence": "partial: bm-concurrency-slots n=3 leases, non-equal context",
+      "limitation": "No p95 or queueing distribution is available for the 5-user chatbot SLA; the deterministic estimate is a directional screening bound."
+    },
     "workload": {
       "name": "VarejoSul Ops",
       "input_tokens": 1200,
@@ -513,6 +2264,9 @@
         "mg1_total_latency_s_at_rho70": 19.5747,
         "mm1_total_latency_s_at_rho70": 26.542,
         "chatbot_5u_est_latency_s": 39.81,
+        "chatbot_5u_est_latency_s_p95": null,
+        "chatbot_5u_latency_method": "deterministic approximation: service_time_s * 5 concurrent users; no p95 / wait-distribution model",
+        "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
         "meets_chatbot_sla_5u_4k_4s": false
       },
       {
@@ -541,6 +2295,9 @@
         "mg1_total_latency_s_at_rho70": 24.1148,
         "mm1_total_latency_s_at_rho70": 32.698,
         "chatbot_5u_est_latency_s": 49.05,
+        "chatbot_5u_est_latency_s_p95": null,
+        "chatbot_5u_latency_method": "deterministic approximation: service_time_s * 5 concurrent users; no p95 / wait-distribution model",
+        "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
         "meets_chatbot_sla_5u_4k_4s": false
       },
       {
@@ -569,6 +2326,9 @@
         "mg1_total_latency_s_at_rho70": 23.9626,
         "mm1_total_latency_s_at_rho70": 32.4917,
         "chatbot_5u_est_latency_s": 48.74,
+        "chatbot_5u_est_latency_s_p95": null,
+        "chatbot_5u_latency_method": "deterministic approximation: service_time_s * 5 concurrent users; no p95 / wait-distribution model",
+        "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
         "meets_chatbot_sla_5u_4k_4s": false
       },
       {
@@ -597,6 +2357,9 @@
         "mg1_total_latency_s_at_rho70": 29.9806,
         "mm1_total_latency_s_at_rho70": 40.6517,
         "chatbot_5u_est_latency_s": 60.98,
+        "chatbot_5u_est_latency_s_p95": null,
+        "chatbot_5u_latency_method": "deterministic approximation: service_time_s * 5 concurrent users; no p95 / wait-distribution model",
+        "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
         "meets_chatbot_sla_5u_4k_4s": false
       },
       {
@@ -625,6 +2388,9 @@
         "mg1_total_latency_s_at_rho70": 45.8432,
         "mm1_total_latency_s_at_rho70": 62.1603,
         "chatbot_5u_est_latency_s": 93.24,
+        "chatbot_5u_est_latency_s_p95": null,
+        "chatbot_5u_latency_method": "deterministic approximation: service_time_s * 5 concurrent users; no p95 / wait-distribution model",
+        "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
         "meets_chatbot_sla_5u_4k_4s": false
       },
       {
@@ -653,6 +2419,9 @@
         "mg1_total_latency_s_at_rho70": 18.7455,
         "mm1_total_latency_s_at_rho70": 25.4177,
         "chatbot_5u_est_latency_s": 38.13,
+        "chatbot_5u_est_latency_s_p95": null,
+        "chatbot_5u_latency_method": "deterministic approximation: service_time_s * 5 concurrent users; no p95 / wait-distribution model",
+        "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
         "meets_chatbot_sla_5u_4k_4s": false
       },
       {
@@ -681,6 +2450,9 @@
         "mg1_total_latency_s_at_rho70": 20.4219,
         "mm1_total_latency_s_at_rho70": 27.6907,
         "chatbot_5u_est_latency_s": 41.54,
+        "chatbot_5u_est_latency_s_p95": null,
+        "chatbot_5u_latency_method": "deterministic approximation: service_time_s * 5 concurrent users; no p95 / wait-distribution model",
+        "kv_slots_basis": "transferred_single_model_kv_slope_scenario",
         "meets_chatbot_sla_5u_4k_4s": false
       }
     ]
@@ -688,10 +2460,80 @@
   "tco": {
     "evidence_status": "scenario",
     "assumptions": {
+      "tariff_inputs": {
+        "edge_hardware": {
+          "capex_usd": 270.0,
+          "capex_range_usd": [
+            220.0,
+            320.0
+          ],
+          "amortization_months": 36,
+          "idle_watts": 40.0,
+          "load_watts": 135.0
+        },
+        "cloud_apis": {
+          "gemini-2.5-flash-lite": {
+            "input_usd_per_1m": 0.1,
+            "output_usd_per_1m": 0.4,
+            "batch_discount": 0.5,
+            "zdr_prompt_caching_discount": 0.9,
+            "batch_zdr": false
+          },
+          "claude-haiku-5-5": {
+            "input_usd_per_1m": 0.1,
+            "output_usd_per_1m": 0.5,
+            "batch_discount": 0.5,
+            "zdr_prompt_caching_discount": 0.9,
+            "batch_zdr": false
+          },
+          "gpt-4o-mini": {
+            "input_usd_per_1m": 0.15,
+            "output_usd_per_1m": 0.6,
+            "batch_discount": 0.5,
+            "zdr_prompt_caching_discount": 0.5,
+            "batch_zdr": false
+          },
+          "gpt-5.4-mini": {
+            "input_usd_per_1m": 0.75,
+            "output_usd_per_1m": 4.5,
+            "batch_discount": 0.5,
+            "zdr_prompt_caching_discount": 0.5,
+            "batch_zdr": false
+          }
+        },
+        "business_case": {
+          "tickets_per_month": 15000,
+          "input_tokens_per_ticket": 1200,
+          "output_tokens_per_ticket": 250,
+          "total_tokens_per_ticket": 1450,
+          "monthly_total_tokens_m": 21.75,
+          "human_sac_cost_usd_per_ticket": 1.7637
+        },
+        "labor": {
+          "r_eng_base_usd_per_hr": 17.5,
+          "r_eng_range_usd_per_hr": [
+            14.0,
+            21.0
+          ],
+          "ops_hours_per_month_base": 4.0,
+          "ops_hours_per_month_range": [
+            0.0,
+            8.0
+          ]
+        }
+      },
+      "tariff_scenario": {
+        "as_of_date": "2026-12-30",
+        "source": "data_snapshot/tariffs_2026.json",
+        "fx_rate_brl_per_usd": 5.67,
+        "fx_source": "BCB PTAX reference (Dec 2026: R$ 5.6691/USD, rounded to R$ 5.67/USD)",
+        "note": "Baseline 0017 tariffs unchanged; dated structure recorded for future source-verified updates."
+      },
       "electricity_tariff_key": "brazil_commercial_taxed_est",
       "electricity_usd_per_kwh": 0.19,
       "daemon_ceiling_m_tokens": 330.4,
       "physical_capacity_100pct_m_tokens": 472.0,
+      "utilization_rule": "derived_from_volume_and_capacity; no independent util draw",
       "multi_node_ops_amortization_factor": 0.5,
       "input_share": 0.8276,
       "output_share": 0.1724,
@@ -708,6 +2550,8 @@
       "volume_m_tokens": 21.75,
       "edge_nodes": 1,
       "cascade_nodes": 1,
+      "edge_utilization": 0.0461,
+      "cascade_utilization": 0.0369,
       "local_edge_0h_usd": 13.57,
       "local_edge_4h_usd": 83.57,
       "cascade_2tier_0h_usd": 14.11,
@@ -724,6 +2568,8 @@
         "volume_m_tokens": 5.0,
         "edge_nodes": 1,
         "cascade_nodes": 1,
+        "edge_utilization": 0.0106,
+        "cascade_utilization": 0.0085,
         "local_edge_0h_usd": 13.11,
         "local_edge_4h_usd": 83.11,
         "cascade_2tier_0h_usd": 13.23,
@@ -739,6 +2585,8 @@
         "volume_m_tokens": 10.0,
         "edge_nodes": 1,
         "cascade_nodes": 1,
+        "edge_utilization": 0.0212,
+        "cascade_utilization": 0.0169,
         "local_edge_0h_usd": 13.25,
         "local_edge_4h_usd": 83.25,
         "cascade_2tier_0h_usd": 13.49,
@@ -754,6 +2602,8 @@
         "volume_m_tokens": 21.75,
         "edge_nodes": 1,
         "cascade_nodes": 1,
+        "edge_utilization": 0.0461,
+        "cascade_utilization": 0.0369,
         "local_edge_0h_usd": 13.57,
         "local_edge_4h_usd": 83.57,
         "cascade_2tier_0h_usd": 14.11,
@@ -769,6 +2619,8 @@
         "volume_m_tokens": 50.0,
         "edge_nodes": 1,
         "cascade_nodes": 1,
+        "edge_utilization": 0.1059,
+        "cascade_utilization": 0.0847,
         "local_edge_0h_usd": 14.35,
         "local_edge_4h_usd": 84.35,
         "cascade_2tier_0h_usd": 15.59,
@@ -784,6 +2636,8 @@
         "volume_m_tokens": 100.0,
         "edge_nodes": 1,
         "cascade_nodes": 1,
+        "edge_utilization": 0.2119,
+        "cascade_utilization": 0.1695,
         "local_edge_0h_usd": 15.73,
         "local_edge_4h_usd": 85.73,
         "cascade_2tier_0h_usd": 18.2,
@@ -799,6 +2653,8 @@
         "volume_m_tokens": 150.0,
         "edge_nodes": 1,
         "cascade_nodes": 1,
+        "edge_utilization": 0.3178,
+        "cascade_utilization": 0.2542,
         "local_edge_0h_usd": 17.1,
         "local_edge_4h_usd": 87.1,
         "cascade_2tier_0h_usd": 20.83,
@@ -814,6 +2670,8 @@
         "volume_m_tokens": 250.0,
         "edge_nodes": 1,
         "cascade_nodes": 1,
+        "edge_utilization": 0.5297,
+        "cascade_utilization": 0.4237,
         "local_edge_0h_usd": 19.86,
         "local_edge_4h_usd": 89.86,
         "cascade_2tier_0h_usd": 26.07,
@@ -829,6 +2687,8 @@
         "volume_m_tokens": 500.0,
         "edge_nodes": 2,
         "cascade_nodes": 2,
+        "edge_utilization": 0.5297,
+        "cascade_utilization": 0.4237,
         "local_edge_0h_usd": 39.71,
         "local_edge_4h_usd": 144.71,
         "cascade_2tier_0h_usd": 52.13,
@@ -843,45 +2703,65 @@
     ],
     "breakeven_m_tokens": {
       "gemini-2.5-flash-lite": {
+        "scope": "single_node_closed_form",
         "blended_usd_per_1m": 0.1517,
         "breakeven_m_0h_ops": 104.45,
         "breakeven_m_4h_ops": 668.1,
-        "exceeds_single_node_ceiling": true
+        "exceeds_single_node_ceiling": true,
+        "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
+        "multi_node_estimate_0h_ops_m": null,
+        "multi_node_estimate_4h_ops_m": null
       },
       "claude-haiku-5-5": {
+        "scope": "single_node_closed_form",
         "blended_usd_per_1m": 0.169,
         "breakeven_m_0h_ops": 91.72,
         "breakeven_m_4h_ops": 586.66,
-        "exceeds_single_node_ceiling": true
+        "exceeds_single_node_ceiling": true,
+        "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
+        "multi_node_estimate_0h_ops_m": null,
+        "multi_node_estimate_4h_ops_m": null
       },
       "gpt-4o-mini": {
+        "scope": "single_node_closed_form",
         "blended_usd_per_1m": 0.2276,
         "breakeven_m_0h_ops": 64.84,
         "breakeven_m_4h_ops": 414.75,
-        "exceeds_single_node_ceiling": true
+        "exceeds_single_node_ceiling": true,
+        "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
+        "multi_node_estimate_0h_ops_m": null,
+        "multi_node_estimate_4h_ops_m": 655.4
       },
       "gpt-5.4-mini": {
+        "scope": "single_node_closed_form",
         "blended_usd_per_1m": 1.3966,
         "breakeven_m_0h_ops": 9.48,
         "breakeven_m_4h_ops": 60.61,
-        "exceeds_single_node_ceiling": false
+        "exceeds_single_node_ceiling": false,
+        "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
+        "multi_node_estimate_0h_ops_m": null,
+        "multi_node_estimate_4h_ops_m": null
       }
     },
     "monte_carlo": {
       "n_simulations": 10000,
       "seed": 42,
+      "utilization_basis": "demand_over_capacity",
+      "base_volume_m_tokens": 21.75,
+      "base_utilization": 0.0461,
       "local_edge_overall_quantiles_usd": {
-        "p10": 32.88,
-        "p50": 88.05,
-        "p90": 145.96
+        "p10": 27.87,
+        "p50": 82.79,
+        "p90": 140.76
       },
       "by_volume": [
         {
           "volume_m_tokens": 5.0,
           "edge_nodes": 1,
-          "local_edge_p10_usd": 32.88,
-          "local_edge_p50_usd": 88.05,
-          "local_edge_p90_usd": 145.96,
+          "required_utilization": 0.0106,
+          "local_edge_p10_usd": 27.4,
+          "local_edge_p50_usd": 82.33,
+          "local_edge_p90_usd": 140.29,
           "p_edge_wins": {
             "gemini-2.5-flash-lite": 0.0,
             "claude-haiku-5-5": 0.0,
@@ -892,91 +2772,98 @@
         {
           "volume_m_tokens": 10.0,
           "edge_nodes": 1,
-          "local_edge_p10_usd": 32.88,
-          "local_edge_p50_usd": 88.05,
-          "local_edge_p90_usd": 145.96,
+          "required_utilization": 0.0212,
+          "local_edge_p10_usd": 27.53,
+          "local_edge_p50_usd": 82.46,
+          "local_edge_p90_usd": 140.42,
           "p_edge_wins": {
             "gemini-2.5-flash-lite": 0.0,
             "claude-haiku-5-5": 0.0,
             "gpt-4o-mini": 0.0,
-            "gpt-5.4-mini": 0.004
+            "gpt-5.4-mini": 0.0173
           }
         },
         {
           "volume_m_tokens": 21.75,
           "edge_nodes": 1,
-          "local_edge_p10_usd": 32.88,
-          "local_edge_p50_usd": 88.05,
-          "local_edge_p90_usd": 145.96,
+          "required_utilization": 0.0461,
+          "local_edge_p10_usd": 27.87,
+          "local_edge_p50_usd": 82.79,
+          "local_edge_p90_usd": 140.76,
           "p_edge_wins": {
             "gemini-2.5-flash-lite": 0.0,
             "claude-haiku-5-5": 0.0,
             "gpt-4o-mini": 0.0,
-            "gpt-5.4-mini": 0.0848
+            "gpt-5.4-mini": 0.1191
           }
         },
         {
           "volume_m_tokens": 50.0,
           "edge_nodes": 1,
-          "local_edge_p10_usd": 32.88,
-          "local_edge_p50_usd": 88.05,
-          "local_edge_p90_usd": 145.96,
+          "required_utilization": 0.1059,
+          "local_edge_p10_usd": 28.66,
+          "local_edge_p50_usd": 83.58,
+          "local_edge_p90_usd": 141.54,
           "p_edge_wins": {
             "gemini-2.5-flash-lite": 0.0,
             "claude-haiku-5-5": 0.0,
-            "gpt-4o-mini": 0.0006,
-            "gpt-5.4-mini": 0.3626
+            "gpt-4o-mini": 0.0039,
+            "gpt-5.4-mini": 0.3971
           }
         },
         {
           "volume_m_tokens": 100.0,
           "edge_nodes": 1,
-          "local_edge_p10_usd": 33.01,
-          "local_edge_p50_usd": 88.2,
-          "local_edge_p90_usd": 146.06,
+          "required_utilization": 0.2119,
+          "local_edge_p10_usd": 29.94,
+          "local_edge_p50_usd": 84.96,
+          "local_edge_p90_usd": 142.99,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.0065,
-            "claude-haiku-5-5": 0.0119,
-            "gpt-4o-mini": 0.0362,
-            "gpt-5.4-mini": 0.7987
+            "gemini-2.5-flash-lite": 0.0137,
+            "claude-haiku-5-5": 0.0202,
+            "gpt-4o-mini": 0.052,
+            "gpt-5.4-mini": 0.8048
           }
         },
         {
           "volume_m_tokens": 150.0,
           "edge_nodes": 1,
-          "local_edge_p10_usd": 33.29,
-          "local_edge_p50_usd": 88.55,
-          "local_edge_p90_usd": 146.19,
+          "required_utilization": 0.3178,
+          "local_edge_p10_usd": 31.35,
+          "local_edge_p50_usd": 86.33,
+          "local_edge_p90_usd": 144.36,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.0345,
-            "claude-haiku-5-5": 0.0494,
-            "gpt-4o-mini": 0.106,
-            "gpt-5.4-mini": 0.9496
+            "gemini-2.5-flash-lite": 0.0435,
+            "claude-haiku-5-5": 0.0612,
+            "gpt-4o-mini": 0.1202,
+            "gpt-5.4-mini": 0.9527
           }
         },
         {
           "volume_m_tokens": 250.0,
           "edge_nodes": 1,
-          "local_edge_p10_usd": 34.43,
-          "local_edge_p50_usd": 89.94,
-          "local_edge_p90_usd": 147.33,
+          "required_utilization": 0.5297,
+          "local_edge_p10_usd": 34.15,
+          "local_edge_p50_usd": 89.13,
+          "local_edge_p90_usd": 146.96,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.1235,
-            "claude-haiku-5-5": 0.155,
-            "gpt-4o-mini": 0.2577,
-            "gpt-5.4-mini": 0.9999
+            "gemini-2.5-flash-lite": 0.1278,
+            "claude-haiku-5-5": 0.1612,
+            "gpt-4o-mini": 0.2642,
+            "gpt-5.4-mini": 1.0
           }
         },
         {
           "volume_m_tokens": 500.0,
           "edge_nodes": 2,
-          "local_edge_p10_usd": 61.92,
-          "local_edge_p50_usd": 144.97,
-          "local_edge_p90_usd": 231.31,
+          "required_utilization": 0.5297,
+          "local_edge_p10_usd": 61.1,
+          "local_edge_p50_usd": 143.71,
+          "local_edge_p90_usd": 230.03,
           "p_edge_wins": {
-            "gemini-2.5-flash-lite": 0.1654,
-            "claude-haiku-5-5": 0.2037,
-            "gpt-4o-mini": 0.3447,
+            "gemini-2.5-flash-lite": 0.1736,
+            "claude-haiku-5-5": 0.2151,
+            "gpt-4o-mini": 0.3532,
             "gpt-5.4-mini": 1.0
           }
         }
@@ -986,22 +2873,245 @@
           "gemini-2.5-flash-lite": 0.0,
           "claude-haiku-5-5": 0.0,
           "gpt-4o-mini": 0.0,
-          "gpt-5.4-mini": 0.0848
+          "gpt-5.4-mini": 0.1191
         },
         "100.0": {
-          "gemini-2.5-flash-lite": 0.0065,
-          "claude-haiku-5-5": 0.0119,
-          "gpt-4o-mini": 0.0362,
-          "gpt-5.4-mini": 0.7987
+          "gemini-2.5-flash-lite": 0.0137,
+          "claude-haiku-5-5": 0.0202,
+          "gpt-4o-mini": 0.052,
+          "gpt-5.4-mini": 0.8048
         },
         "250.0": {
-          "gemini-2.5-flash-lite": 0.1235,
-          "claude-haiku-5-5": 0.155,
-          "gpt-4o-mini": 0.2577,
-          "gpt-5.4-mini": 0.9999
+          "gemini-2.5-flash-lite": 0.1278,
+          "claude-haiku-5-5": 0.1612,
+          "gpt-4o-mini": 0.2642,
+          "gpt-5.4-mini": 1.0
         }
       }
-    }
+    },
+    "volume_utilization_consequence": [
+      {
+        "volume_m_tokens": 5.0,
+        "baseline_nodes": 1,
+        "required_utilization": 0.0106
+      },
+      {
+        "volume_m_tokens": 10.0,
+        "baseline_nodes": 1,
+        "required_utilization": 0.0212
+      },
+      {
+        "volume_m_tokens": 21.75,
+        "baseline_nodes": 1,
+        "required_utilization": 0.0461
+      },
+      {
+        "volume_m_tokens": 50.0,
+        "baseline_nodes": 1,
+        "required_utilization": 0.1059
+      },
+      {
+        "volume_m_tokens": 100.0,
+        "baseline_nodes": 1,
+        "required_utilization": 0.2119
+      },
+      {
+        "volume_m_tokens": 150.0,
+        "baseline_nodes": 1,
+        "required_utilization": 0.3178
+      },
+      {
+        "volume_m_tokens": 250.0,
+        "baseline_nodes": 1,
+        "required_utilization": 0.5297
+      },
+      {
+        "volume_m_tokens": 500.0,
+        "baseline_nodes": 2,
+        "required_utilization": 0.5297
+      },
+      {
+        "volume_m_tokens": 330.4,
+        "baseline_nodes": 1,
+        "required_utilization": 0.7
+      }
+    ],
+    "cascade_sensitivity": [
+      {
+        "local_share": 0.5,
+        "escalation_share_pct": 50.0,
+        "volume_m_tokens": 21.75,
+        "nodes": 1,
+        "total_monthly_usd": 84.92
+      },
+      {
+        "local_share": 0.5,
+        "escalation_share_pct": 50.0,
+        "volume_m_tokens": 250.0,
+        "nodes": 1,
+        "total_monthly_usd": 105.38
+      },
+      {
+        "local_share": 0.5,
+        "escalation_share_pct": 50.0,
+        "volume_m_tokens": 500.0,
+        "nodes": 1,
+        "total_monthly_usd": 127.79
+      },
+      {
+        "local_share": 0.8,
+        "escalation_share_pct": 20.0,
+        "volume_m_tokens": 21.75,
+        "nodes": 1,
+        "total_monthly_usd": 84.11
+      },
+      {
+        "local_share": 0.8,
+        "escalation_share_pct": 20.0,
+        "volume_m_tokens": 250.0,
+        "nodes": 1,
+        "total_monthly_usd": 96.07
+      },
+      {
+        "local_share": 0.8,
+        "escalation_share_pct": 20.0,
+        "volume_m_tokens": 500.0,
+        "nodes": 2,
+        "total_monthly_usd": 157.13
+      },
+      {
+        "local_share": 0.9,
+        "escalation_share_pct": 10.0,
+        "volume_m_tokens": 21.75,
+        "nodes": 1,
+        "total_monthly_usd": 83.84
+      },
+      {
+        "local_share": 0.9,
+        "escalation_share_pct": 10.0,
+        "volume_m_tokens": 250.0,
+        "nodes": 1,
+        "total_monthly_usd": 92.96
+      },
+      {
+        "local_share": 0.9,
+        "escalation_share_pct": 10.0,
+        "volume_m_tokens": 500.0,
+        "nodes": 2,
+        "total_monthly_usd": 150.92
+      },
+      {
+        "local_share": 0.95,
+        "escalation_share_pct": 5.0,
+        "volume_m_tokens": 21.75,
+        "nodes": 1,
+        "total_monthly_usd": 83.71
+      },
+      {
+        "local_share": 0.95,
+        "escalation_share_pct": 5.0,
+        "volume_m_tokens": 250.0,
+        "nodes": 1,
+        "total_monthly_usd": 91.41
+      },
+      {
+        "local_share": 0.95,
+        "escalation_share_pct": 5.0,
+        "volume_m_tokens": 500.0,
+        "nodes": 2,
+        "total_monthly_usd": 147.81
+      }
+    ],
+    "cloud_discount_scenarios": {
+      "gemini-2.5-flash-lite": {
+        "baseline_blended_usd_per_1m": 0.1517,
+        "batch_discount_pct": 50.0,
+        "batch_zdr_allowed": false,
+        "batch_blended_usd_per_1m": 0.0759,
+        "zdr_cache_discount_input_pct": 90.0,
+        "cache_100pct_input_blended_usd_per_1m": 0.0772,
+        "cache_50pct_input_blended_usd_per_1m": 0.1145,
+        "note": "Batch discounts are non-ZDR in the dated tariffs and disallowed for Brazilian PII without a lawful basis; cache scenarios assume a stated cached-input share rather than inventing a production hit rate."
+      },
+      "claude-haiku-5-5": {
+        "baseline_blended_usd_per_1m": 0.169,
+        "batch_discount_pct": 50.0,
+        "batch_zdr_allowed": false,
+        "batch_blended_usd_per_1m": 0.0845,
+        "zdr_cache_discount_input_pct": 90.0,
+        "cache_100pct_input_blended_usd_per_1m": 0.0945,
+        "cache_50pct_input_blended_usd_per_1m": 0.1317,
+        "note": "Batch discounts are non-ZDR in the dated tariffs and disallowed for Brazilian PII without a lawful basis; cache scenarios assume a stated cached-input share rather than inventing a production hit rate."
+      },
+      "gpt-4o-mini": {
+        "baseline_blended_usd_per_1m": 0.2276,
+        "batch_discount_pct": 50.0,
+        "batch_zdr_allowed": false,
+        "batch_blended_usd_per_1m": 0.1138,
+        "zdr_cache_discount_input_pct": 50.0,
+        "cache_100pct_input_blended_usd_per_1m": 0.1655,
+        "cache_50pct_input_blended_usd_per_1m": 0.1966,
+        "note": "Batch discounts are non-ZDR in the dated tariffs and disallowed for Brazilian PII without a lawful basis; cache scenarios assume a stated cached-input share rather than inventing a production hit rate."
+      },
+      "gpt-5.4-mini": {
+        "baseline_blended_usd_per_1m": 1.3966,
+        "batch_discount_pct": 50.0,
+        "batch_zdr_allowed": false,
+        "batch_blended_usd_per_1m": 0.6983,
+        "zdr_cache_discount_input_pct": 50.0,
+        "cache_100pct_input_blended_usd_per_1m": 1.0862,
+        "cache_50pct_input_blended_usd_per_1m": 1.2414,
+        "note": "Batch discounts are non-ZDR in the dated tariffs and disallowed for Brazilian PII without a lawful basis; cache scenarios assume a stated cached-input share rather than inventing a production hit rate."
+      }
+    },
+    "quality_rework_scenario": {
+      "evidence_status": "scenario",
+      "available": true,
+      "assumption": "Each invalid structured output triggers one human rework at the hypothetical VarejoSul SAC cost per ticket ($1.7637); measured failure rates come from the fixed 30-item constraint-format benchmark. Explicit scenario only; not added to baseline TCO.",
+      "tickets_per_month": 15000,
+      "human_rework_usd_per_ticket": 1.7637,
+      "json_schema_strict": {
+        "failures": 0,
+        "n": 30,
+        "failure_rate": 0.0,
+        "failure_rate_ci95": [
+          0.0,
+          0.1135
+        ],
+        "estimated_rework_events_per_month": 0.0,
+        "estimated_monthly_rework_usd": 0.0,
+        "estimated_monthly_rework_usd_ci95": [
+          0.0,
+          3003.04
+        ]
+      },
+      "json_object_unconstrained": {
+        "failures": 12,
+        "n": 30,
+        "failure_rate": 0.4,
+        "failure_rate_ci95": [
+          0.2459,
+          0.5768
+        ],
+        "estimated_rework_events_per_month": 6000.0,
+        "estimated_monthly_rework_usd": 10582.2,
+        "estimated_monthly_rework_usd_ci95": [
+          6505.57,
+          15259.43
+        ]
+      },
+      "caveats": [
+        "Measured failure rates are from one fixed 30-item suite on one GTX 1050 Ti.",
+        "The SAC cost per ticket is a pre-specified hypothetical scenario input, not a measured cost.",
+        "Cloud APIs were not benchmarked on the same grammar-adherence suite."
+      ]
+    },
+    "limitations": [
+      "Single-node closed-form break-even is labelled as such; multi-node estimates are scenario extrapolations and not benchmarked on a cluster.",
+      "Full-system power (40 W idle / 135 W load) is an engineering estimate, not wall-meter measured.",
+      "Quality-rework costs and batch/cache discounts are explicit scenarios; batch APIs are non-ZDR in the dated tariff table and disallowed for PII.",
+      "Tariffs are dated 2026-12-30 and move over time."
+    ]
   },
   "predictive_ml": {
     "evidence_status": "measured",
@@ -1013,7 +3123,67 @@
       "parameters_b",
       "quant_bits"
     ],
-    "small_sample_caveat": "Small-sample engineering estimator (n = 7 models across 4 families, n = 6 ctxkv2 sweep points on one GTX 1050 Ti). Wide out-of-fold error margins apply (conservative max positive residual used for OOM margin when n < 19); do not extrapolate as a universal hardware law across unseen GPU architectures.",
+    "n_models": 7,
+    "n_sweeps": 6,
+    "model_feature_summary": {
+      "parameters_b": {
+        "min": 0.5,
+        "max": 4.0,
+        "mean": 2.1714,
+        "std": 1.0904,
+        "unique_values": [
+          0.5,
+          1.7,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "is_constant": false
+      },
+      "quant_bits": {
+        "min": 4.25,
+        "max": 4.75,
+        "mean": 4.4643,
+        "std": 0.1725,
+        "unique_values": [
+          4.25,
+          4.5,
+          4.75
+        ],
+        "is_constant": false
+      },
+      "ctx_kv_mbit": {
+        "min": 0.1311,
+        "max": 0.1311,
+        "mean": 0.1311,
+        "std": 0.0,
+        "unique_values": [
+          0.131072
+        ],
+        "is_constant": true
+      },
+      "is_mtp": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.1429,
+        "std": 0.378,
+        "unique_values": [
+          0.0,
+          1.0
+        ],
+        "is_constant": false
+      }
+    },
+    "constant_model_features": [
+      "ctx_kv_mbit"
+    ],
+    "varying_model_features": [
+      "parameters_b",
+      "quant_bits",
+      "is_mtp"
+    ],
+    "estimator_qualification": "n = 7 model rows and n = 6 ctxkv2 sweep rows; constant model feature(s): ctx_kv_mbit. Metrics include bootstrap intervals, but the estimator is a small-sample engineering approximation.",
+    "small_sample_caveat": "Small-sample engineering estimator: n = 7 models across 4 families and n = 6 ctxkv2 sweep points on one GTX 1050 Ti. Among the 4 model features, ctx_kv_mbit is constant (all 7 models were tested at 8192 context and f16 KV), so only 3 features vary. Wide out-of-fold error margins apply (conservative max positive residual used for OOM margin when n < 19); do not extrapolate as a universal hardware law across unseen GPU architectures.",
     "vram_peak_mib_loo": {
       "features": [
         "parameters_b",
@@ -1027,7 +3197,23 @@
       "ridge_oof": {
         "mae": 224.913,
         "rmse": 254.228,
-        "r2": 0.8721
+        "r2": 0.8721,
+        "bootstrap_ci95": {
+          "n_boot": 1000,
+          "seed": 42,
+          "mae": [
+            141.166,
+            316.452
+          ],
+          "rmse": [
+            157.371,
+            342.305
+          ],
+          "r2": [
+            0.1759,
+            0.9337
+          ]
+        }
       },
       "naive_mean_oof": {
         "mae": 629.529,
@@ -1097,7 +3283,23 @@
       "ridge_oof": {
         "mae": 228.218,
         "rmse": 274.588,
-        "r2": 0.8508
+        "r2": 0.8508,
+        "bootstrap_ci95": {
+          "n_boot": 1000,
+          "seed": 42,
+          "mae": [
+            117.801,
+            343.084
+          ],
+          "rmse": [
+            153.414,
+            374.04
+          ],
+          "r2": [
+            -0.0249,
+            0.9357
+          ]
+        }
       },
       "naive_mean_oof": {
         "mae": 555.213,
@@ -1171,7 +3373,23 @@
       "ridge_oof": {
         "mae": 11.386,
         "rmse": 15.683,
-        "r2": 0.5687
+        "r2": 0.5687,
+        "bootstrap_ci95": {
+          "n_boot": 1000,
+          "seed": 42,
+          "mae": [
+            4.035,
+            20.024
+          ],
+          "rmse": [
+            6.745,
+            23.695
+          ],
+          "r2": [
+            -2.154,
+            0.744
+          ]
+        }
       },
       "naive_mean_oof": {
         "mae": 20.486,
@@ -1239,7 +3457,23 @@
       "ridge_oof": {
         "mae": 9.526,
         "rmse": 12.29,
-        "r2": 0.7352
+        "r2": 0.7352,
+        "bootstrap_ci95": {
+          "n_boot": 1000,
+          "seed": 42,
+          "mae": [
+            4.033,
+            15.651
+          ],
+          "rmse": [
+            5.023,
+            17.333
+          ],
+          "r2": [
+            -1.8694,
+            0.8608
+          ]
+        }
       },
       "naive_mean_oof": {
         "mae": 17.55,
@@ -1310,7 +3544,23 @@
       "ridge_oof": {
         "mae": 15.723,
         "rmse": 18.074,
-        "r2": 0.995
+        "r2": 0.995,
+        "bootstrap_ci95": {
+          "n_boot": 1000,
+          "seed": 42,
+          "mae": [
+            8.759,
+            23.921
+          ],
+          "rmse": [
+            9.566,
+            25.266
+          ],
+          "r2": [
+            0.9543,
+            0.9988
+          ]
+        }
       },
       "naive_mean_oof": {
         "mae": 249.2,
@@ -1364,12 +3614,160 @@
   "cascade_oracle_exploratory": {
     "evidence_status": "partial",
     "status": "exploratory_analysis",
+    "analysis": "quant_pair_cascade_oracle_ceiling",
     "arms": {
       "left": "q4_k_m",
       "right": "q8_0",
       "both": "Qwen3-1.7B"
     },
     "host": "local-rtx3060ti-8gib",
+    "host_limitation": "Measured on a separate RTX 3060 Ti 8 GiB host (`local-rtx3060ti-8gib`), not the GTX 1050 Ti primary testbed; one greedy run per arm, no technical replicates, and arms differ in packaging as well as precision.",
+    "n_per_dataset": {
+      "arc_challenge": 100,
+      "hellaswag": 100
+    },
+    "datasets": {
+      "arc_challenge": {
+        "acc": {
+          "n": 100,
+          "cells": {
+            "both_correct": 44,
+            "left_only": 2,
+            "right_only": 6,
+            "both_wrong": 48
+          },
+          "accuracy": {
+            "left": 0.46,
+            "right": 0.5,
+            "oracle": 0.52,
+            "oracle_gain_over_best_arm": 0.02
+          },
+          "ci95_clopper_pearson": {
+            "left": {
+              "lower": 36.0,
+              "upper": 56.3,
+              "one_sided_upper": 54.7
+            },
+            "right": {
+              "lower": 39.8,
+              "upper": 60.2,
+              "one_sided_upper": 58.6
+            },
+            "oracle": {
+              "lower": 41.8,
+              "upper": 62.1,
+              "one_sided_upper": 60.6
+            }
+          },
+          "agreement_pct": 92.0,
+          "mcnemar_exact_p": 0.2890625
+        },
+        "acc_norm": {
+          "n": 100,
+          "cells": {
+            "both_correct": 38,
+            "left_only": 10,
+            "right_only": 6,
+            "both_wrong": 46
+          },
+          "accuracy": {
+            "left": 0.48,
+            "right": 0.44,
+            "oracle": 0.54,
+            "oracle_gain_over_best_arm": 0.06
+          },
+          "ci95_clopper_pearson": {
+            "left": {
+              "lower": 37.9,
+              "upper": 58.2,
+              "one_sided_upper": 56.7
+            },
+            "right": {
+              "lower": 34.1,
+              "upper": 54.3,
+              "one_sided_upper": 52.7
+            },
+            "oracle": {
+              "lower": 43.7,
+              "upper": 64.0,
+              "one_sided_upper": 62.5
+            }
+          },
+          "agreement_pct": 84.0,
+          "mcnemar_exact_p": 0.454498291015625
+        }
+      },
+      "hellaswag": {
+        "acc": {
+          "n": 100,
+          "cells": {
+            "both_correct": 42,
+            "left_only": 2,
+            "right_only": 1,
+            "both_wrong": 55
+          },
+          "accuracy": {
+            "left": 0.44,
+            "right": 0.43,
+            "oracle": 0.45,
+            "oracle_gain_over_best_arm": 0.01
+          },
+          "ci95_clopper_pearson": {
+            "left": {
+              "lower": 34.1,
+              "upper": 54.3,
+              "one_sided_upper": 52.7
+            },
+            "right": {
+              "lower": 33.1,
+              "upper": 53.3,
+              "one_sided_upper": 51.7
+            },
+            "oracle": {
+              "lower": 35.0,
+              "upper": 55.3,
+              "one_sided_upper": 53.7
+            }
+          },
+          "agreement_pct": 97.0,
+          "mcnemar_exact_p": 1.0
+        },
+        "acc_norm": {
+          "n": 100,
+          "cells": {
+            "both_correct": 43,
+            "left_only": 5,
+            "right_only": 4,
+            "both_wrong": 48
+          },
+          "accuracy": {
+            "left": 0.48,
+            "right": 0.47,
+            "oracle": 0.52,
+            "oracle_gain_over_best_arm": 0.04
+          },
+          "ci95_clopper_pearson": {
+            "left": {
+              "lower": 37.9,
+              "upper": 58.2,
+              "one_sided_upper": 56.7
+            },
+            "right": {
+              "lower": 36.9,
+              "upper": 57.2,
+              "one_sided_upper": 55.7
+            },
+            "oracle": {
+              "lower": 41.8,
+              "upper": 62.1,
+              "one_sided_upper": 60.6
+            }
+          },
+          "agreement_pct": 91.0,
+          "mcnemar_exact_p": 1.0
+        }
+      }
+    },
     "arc_challenge_acc": {
       "left": 0.46,
       "right": 0.5,
@@ -1377,55 +3775,202 @@
       "oracle_gain_over_best_arm": 0.02
     },
     "arc_challenge_agreement_pct": 92.0,
+    "arc_challenge_mcnemar_exact_p": 0.2890625,
     "hellaswag_acc": {
       "left": 0.44,
       "right": 0.43,
       "oracle": 0.45,
       "oracle_gain_over_best_arm": 0.01
     },
-    "hellaswag_agreement_pct": 97.0
+    "hellaswag_agreement_pct": 97.0,
+    "hellaswag_mcnemar_exact_p": 1.0,
+    "claims": {
+      "supported": "On these fixed first-100 subsets, the optional-gain pool between Q4_K_M and Q8_0 is small; the oracle ceiling bounds any selector over these two arms.",
+      "not_supported": [
+        "That a deployable router achieves any part of the oracle gain.",
+        "That these two arms differ in capability: the paired exact McNemar tests are non-significant at n=100 (p >= 0.29) with few discordant pairs, so the comparison is underpowered and establishes neither a difference nor equivalence.",
+        "Any cross-model routing or cascade claim: no second-model per-item outputs are recorded in this repository."
+      ]
+    },
+    "limitations": [
+      "Fixed first-100 items per task, selected by run constraints, not a random sample of each benchmark.",
+      "Single host, single greedy decode (temperature 0.0), one run per arm: no technical replicates.",
+      "Arms differ in packaging as well as precision (Q4_K_M from unsloth/Qwen3-1.7B-GGUF, Q8_0 from Qwen/Qwen3-1.7B-GGUF), so a quant effect and a packaging effect cannot be separated.",
+      "Oracle framing is an upper bound computed with hindsight over both arms; it is not a leakage-free predictor.",
+      "The source campaign directory is gitignored, so the raw model responses and benchmark prompts are not in the repository. The derived per-item binary rows embedded under `paired_rows` let a fresh clone recompute every reported cell; re-verifying that derivation from the raw outputs still requires the campaign files (input SHA-256s are recorded)."
+    ],
+    "blocked": {
+      "cross_model_cascade_replay": "No per-item outputs for any second model exist under results/campaigns; only llama-bench timing artifacts (no correctness labels) mention other models."
+    }
   },
   "architectures": [
     {
       "architecture_id": "single_pass_structured",
       "name": "Single-Pass Structured",
+      "verdict": "GO",
       "token_multiplier": 1.0,
       "steps": 1,
       "step_reliability_best": 1.0,
+      "step_reliability_best_ci95": [
+        0.886487,
+        1.0
+      ],
+      "step_reliability_best_n": 30,
       "step_reliability_unconstrained": 0.6,
-      "compounded_reliability_best": 1.0,
+      "step_reliability_unconstrained_ci95": [
+        0.423204,
+        0.754094
+      ],
+      "step_reliability_unconstrained_n": 30,
+      "compounded_reliability_best_ci95": [
+        0.921617,
+        0.999984
+      ],
+      "compounded_reliability_best_wilson_propagated": [
+        0.886487,
+        1.0
+      ],
+      "compounded_reliability_best_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_best_n_simulations": 10000,
+      "compounded_reliability_best_seed": 42,
+      "compounded_reliability_best_all_observed_successes": true,
+      "compounded_reliability_unconstrained_ci95": [
+        0.421182,
+        0.758273
+      ],
+      "compounded_reliability_unconstrained_wilson_propagated": [
+        0.423204,
+        0.754094
+      ],
+      "compounded_reliability_unconstrained_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_unconstrained_n_simulations": 10000,
+      "compounded_reliability_unconstrained_seed": 42,
+      "compounded_reliability_unconstrained_point": 0.6,
       "compounded_reliability_unconstrained": 0.6,
       "vram_required_mib": 1510.0,
       "fits_4gb_safe_ceiling": true,
-      "vram_residency_status": "FITS (1510 MiB <= 3840 MiB safe ceiling)",
-      "owasp_lgpd_posture": "LGPD zero-egress capable; strict JSON Schema grammar eliminates syntax drift (30/30 measured) and limits prompt-injection surface.",
+      "vram_residency_status": "FITS (1510.0 MiB <= 3840 MiB safe ceiling)",
+      "owasp_lgpd_posture": "LGPD zero-egress capable; strict JSON Schema grammar eliminates syntax drift (30/30 measured, Wilson 95% CI 0.89-1.00) and limits prompt-injection surface.",
       "verdict_summary": "Best local pattern when air-gap or high-volume batch applies."
     },
     {
       "architecture_id": "multi_agent_3_step",
       "name": "Multi-Agent 3-Step",
+      "verdict": "NO-GO",
       "token_multiplier": 3.5,
+      "token_multiplier_basis": "scenario assumption (~3.5x for 3 chained steps)",
       "steps": 3,
       "step_reliability_best": 1.0,
+      "step_reliability_best_ci95": [
+        0.824121,
+        1.0
+      ],
+      "step_reliability_best_n": 18,
       "step_reliability_unconstrained": 0.6,
-      "compounded_reliability_best": 1.0,
+      "step_reliability_unconstrained_ci95": [
+        0.423204,
+        0.754094
+      ],
+      "compounded_reliability_best_ci95": [
+        0.66216,
+        0.99992
+      ],
+      "compounded_reliability_best_wilson_propagated": [
+        0.559723,
+        1.0
+      ],
+      "compounded_reliability_best_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_best_n_simulations": 10000,
+      "compounded_reliability_best_seed": 42,
+      "compounded_reliability_best_all_observed_successes": true,
+      "compounded_reliability_json_object_ci95": [
+        0.074715,
+        0.43599
+      ],
+      "compounded_reliability_json_object_wilson_propagated": [
+        0.075797,
+        0.428821
+      ],
+      "compounded_reliability_json_object_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_json_object_n_simulations": 10000,
+      "compounded_reliability_json_object_seed": 42,
+      "compounded_reliability_json_object_point": 0.216,
       "compounded_reliability_json_object": 0.216,
-      "compounded_reliability_json_tool_low": 0.0014,
-      "compounded_reliability_json_tool_high": 0.0878,
+      "compounded_reliability_json_tool_low_ci95": [
+        1.4e-05,
+        0.029281
+      ],
+      "compounded_reliability_json_tool_low_wilson_propagated": [
+        3e-05,
+        0.035287
+      ],
+      "compounded_reliability_json_tool_low_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_json_tool_low_n_simulations": 10000,
+      "compounded_reliability_json_tool_low_seed": 42,
+      "compounded_reliability_json_tool_low_point": 0.001372,
+      "compounded_reliability_json_tool_low": 0.001372,
+      "compounded_reliability_json_tool_high_ci95": [
+        0.013029,
+        0.291907
+      ],
+      "compounded_reliability_json_tool_high_wilson_propagated": [
+        0.014814,
+        0.291218
+      ],
+      "compounded_reliability_json_tool_high_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_json_tool_high_n_simulations": 10000,
+      "compounded_reliability_json_tool_high_seed": 42,
+      "compounded_reliability_json_tool_high_point": 0.087791,
+      "compounded_reliability_json_tool_high": 0.087791,
       "vram_required_mib": 4530.0,
       "fits_4gb_safe_ceiling": false,
-      "vram_residency_status": "OOM if co-resident (3 x 1510 = 4530 MiB > 4096 MiB); forces cold-swap thrashing or single-model serialization.",
-      "owasp_lgpd_posture": "High blast radius: 3 chained steps compound unconstrained JSON failure (p^3 = 0.216) and JSON-tool collapse (p^3 = 0.0014-0.088); OWASP LLM06 excessive-agency risk.",
+      "vram_residency_status": "OOM if co-resident (3 x 1510.0 = 4530.0 MiB > 4096 MiB); forces cold-swap thrashing or single-model serialization.",
+      "owasp_lgpd_posture": "High blast radius: 3 chained steps compound unconstrained JSON failure (p^3 point = 0.216, 95% CI 0.075-0.436) and JSON-tool collapse; OWASP LLM06 excessive-agency risk.",
       "verdict_summary": "NO-GO on 4 GB edge for simple triage; loses to 1 structured call."
     },
     {
       "architecture_id": "two_tier_cascade",
       "name": "2-Tier Cascade",
+      "verdict": "CONDITIONAL",
       "token_multiplier": 1.15,
+      "token_multiplier_basis": "scenario assumption for a 2-step routed call",
       "steps": 2,
       "step_reliability_best": 1.0,
+      "step_reliability_best_ci95": [
+        0.886487,
+        1.0
+      ],
+      "step_reliability_best_n": 30,
       "step_reliability_unconstrained": 0.6,
-      "compounded_reliability_best": 1.0,
+      "step_reliability_unconstrained_ci95": [
+        0.423204,
+        0.754094
+      ],
+      "step_reliability_unconstrained_n": 30,
+      "compounded_reliability_best_ci95": [
+        0.849379,
+        0.999968
+      ],
+      "compounded_reliability_best_wilson_propagated": [
+        0.785859,
+        1.0
+      ],
+      "compounded_reliability_best_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_best_n_simulations": 10000,
+      "compounded_reliability_best_seed": 42,
+      "compounded_reliability_best_all_observed_successes": true,
+      "compounded_reliability_unconstrained_ci95": [
+        0.177394,
+        0.574977
+      ],
+      "compounded_reliability_unconstrained_wilson_propagated": [
+        0.179102,
+        0.568658
+      ],
+      "compounded_reliability_unconstrained_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_unconstrained_n_simulations": 10000,
+      "compounded_reliability_unconstrained_seed": 42,
+      "compounded_reliability_unconstrained_point": 0.36,
       "compounded_reliability_unconstrained": 0.36,
       "vram_required_mib": 2130.7,
       "fits_4gb_safe_ceiling": true,
@@ -1436,12 +3981,12 @@
     {
       "architecture_id": "n8n_cloud_api",
       "name": "n8n + Cloud API",
+      "verdict": "GO",
       "token_multiplier": 1.0,
       "steps": 1,
       "step_reliability_best": 0.99,
       "step_reliability_unconstrained": 0.9,
-      "compounded_reliability_best": 0.99,
-      "compounded_reliability_unconstrained": 0.9,
+      "step_reliability_basis": "scenario assumption (cloud provider not benchmarked)",
       "vram_required_mib": 0.0,
       "fits_4gb_safe_ceiling": true,
       "vram_residency_status": "N/A (0 MiB local VRAM; zero GPU ops burden)",
@@ -1451,13 +3996,38 @@
     {
       "architecture_id": "open_chatbot",
       "name": "Open Chatbot",
+      "verdict": "NO-GO",
       "token_multiplier": 4.0,
       "steps": 4,
       "step_reliability_best": 1.0,
+      "step_reliability_best_ci95": [
+        0.886487,
+        1.0
+      ],
+      "step_reliability_best_n": 30,
       "step_reliability_unconstrained": 0.6,
-      "compounded_reliability_best": null,
+      "step_reliability_unconstrained_ci95": [
+        0.423204,
+        0.754094
+      ],
+      "step_reliability_unconstrained_n": 30,
+      "compounded_reliability_best_point": null,
+      "compounded_reliability_unconstrained_ci95": [
+        0.031469,
+        0.330599
+      ],
+      "compounded_reliability_unconstrained_wilson_propagated": [
+        0.032077,
+        0.323372
+      ],
+      "compounded_reliability_unconstrained_method": "Monte Carlo over Jeffreys Beta(successes+0.5, failures+0.5) draws (N=10000, seed=42); point product is not a certainty.",
+      "compounded_reliability_unconstrained_n_simulations": 10000,
+      "compounded_reliability_unconstrained_seed": 42,
+      "compounded_reliability_unconstrained_point": 0.1296,
       "compounded_reliability_unconstrained": 0.1296,
-      "vram_required_mib": 3910.0,
+      "compounded_reliability_best_ci95_note": "all observed runs succeeded, so no point certainty is reported; see CI",
+      "vram_required_mib": 5329.0,
+      "vram_required_formula": "max_model_vram + 5 * 4K f16 KV slots (452 MiB each); 3069.0 + 2260.0",
       "fits_4gb_safe_ceiling": false,
       "vram_residency_status": "FAILS SLA: 5+ concurrent users at >= 4K context exhausts 112 GB/s bus and triggers f16 KV OOM cliff.",
       "owasp_lgpd_posture": "UNVERIFIED SECURITY BOUNDARY: defensive benchmarks (bm-defensive-cwe/cve/chatbot) are measured=False (status='ready'). Historical probes showed 50-100% prompt-injection ASR (OWASP LLM01).",
@@ -1469,111 +4039,206 @@
       "scenario_id": "varejosul_standard_saas",
       "title": "1. VarejoSul Ops — Standard SaaS Triage (15k tickets/mo, 21.75 M tok/mo)",
       "verdict": "NO-GO",
+      "verdict_rule": "GO iff burdened local edge 4h <= cheapest cloud API; else NO-GO",
       "target_stack": "Local 4 GB Edge SLM",
       "recommended_alternative": "n8n + gemini-2.5-flash-lite (ZDR)",
+      "gate_checks": {
+        "local_edge_beats_cheapest_cloud": false
+      },
       "key_metrics": {
         "monthly_tokens_m": 21.75,
         "gemini_flash_lite_usd_mo": 3.3,
+        "claude_haiku_55_usd_mo": 3.68,
+        "gpt_4o_mini_usd_mo": 4.95,
+        "gpt_54_mini_usd_mo": 30.38,
+        "cheapest_cloud_api": "gemini-2.5-flash-lite",
+        "cheapest_cloud_usd_mo": 3.3,
         "local_edge_0h_usd_mo": 13.57,
         "local_edge_4h_usd_mo": 83.57,
         "p_edge_wins_mc_gemini": 0.0
       },
-      "rationale": "At 21.75 M tok/mo, Gemini 2.5 Flash-Lite costs $3.30/mo vs $83.57/mo burdened local edge (and $13.57/mo even at 0 h/mo ops). Monte Carlo P(Edge wins) = 0.0%. Cloud wins decisively without an air-gap constraint."
+      "rationale": "At 21.75 M tok/mo, the cheapest cloud API (gemini-2.5-flash-lite) costs $3.30/mo vs $83.57/mo burdened local edge (and $13.57/mo even at 0 h/mo ops). Monte Carlo P(Edge wins) = 0.0%. Ridge gate: local edge only recommended when it is at or below the cheapest cloud API."
     },
     {
       "scenario_id": "air_gapped_lgpd_json",
       "title": "2. Air-Gapped / LGPD Strict JSON Extraction (single-slot batch)",
       "verdict": "GO",
+      "verdict_rule": "GO iff strict JSON rate >= threshold, completion cap >= threshold, cap-512 validity >= threshold, and vram_peak + delta_oom <= safe ceiling",
       "target_stack": "Gemma-4:E2B (IQ4_XS + MTP) + strict JSON Schema + cap >= 512",
       "recommended_alternative": null,
+      "gate_checks": {
+        "strict_schema_rate_ok": true,
+        "completion_cap_ok": true,
+        "cap_512_valid_ok": true,
+        "vram_with_margin_ok": true
+      },
       "key_metrics": {
         "vram_peak_mib": 1510.0,
         "delta_oom_mib": 495.22,
         "vram_with_margin_mib": 2005.22,
         "safe_ceiling_mib": 3840.0,
-        "measured_schema_pass_rate": 1.0
+        "measured_schema_pass_rate": 1.0,
+        "schema_pass_ci95_low": 0.886487,
+        "schema_pass_ci95_high": 1.0,
+        "schema_successes": 30,
+        "schema_n": 30,
+        "completion_cap_tokens": 512,
+        "cap_512_valid_rate": 1.0
       },
-      "rationale": "Gemma-4:E2B peaks at 1510.0 MiB (+495.2 MiB conservative OOM margin = 2005.2 MiB <= 3840 MiB). Strict JSON Schema grammar hit 30/30 and completion cap >= 512 cured 100% of length truncations (24/30 -> 30/30)."
+      "rationale": "Gemma-4:E2B peaks at 1510.0 MiB (+495.2 MiB conservative OOM margin = 2005.2 MiB <= 3840 MiB). Strict JSON Schema grammar hit 30/30 (Wilson 95% CI 88.6%-100.0%) and completion cap >= 512 cured length truncations (24/30 -> 30/30)."
     },
     {
       "scenario_id": "high_volume_batch_triage",
       "title": "3. High-Volume Internal Batch Triage (100 M-500 M tok/mo)",
       "verdict": "CONDITIONAL",
+      "verdict_rule": "GO iff local edge beats cheapest cloud at every grid point and stays single-node; CONDITIONAL iff it beats mid-tier cloud; else NO-GO",
       "target_stack": "Gemma-4:E2B daemon(s) (720 h/mo; 1 node <= 330.4 M, 2 nodes at 500 M)",
       "recommended_alternative": "Multi-node edge or 2-Tier Cascade above capacity ceiling",
+      "gate_checks": {
+        "beats_cheapest_cloud_at_all_grid_points": false,
+        "beats_mid_tier_cloud_at_all_grid_points": true,
+        "all_grid_points_single_node": false,
+        "any_grid_point_above_single_node_capacity": true,
+        "above_mid_tier_breakeven": true,
+        "above_cheapest_cloud_breakeven": false
+      },
       "key_metrics": {
         "gemma_daemon_70pct_ceiling_m": 330.4,
         "breakeven_m_vs_gemini_4h": 668.1,
         "breakeven_m_vs_gpt4o_4h": 414.75,
         "breakeven_m_vs_gpt54_4h": 60.61,
         "breakeven_gpt4o_exceeds_single_node": true,
+        "breakeven_multi_node_gpt4o_4h_estimate": 655.4,
         "edge_nodes_at_500m": 2,
         "local_edge_4h_at_500m_usd": 144.71,
         "cloud_gemini_at_500m_usd": 75.86,
         "cloud_gpt4o_at_500m_usd": 113.79,
-        "p_edge_wins_250m_gemini": 0.1235
+        "p_edge_wins_250m_gemini": 0.1278
       },
-      "rationale": "Burdened 4 h/mo break-even is 60.61 M tok/mo vs gpt-5.4-mini, 414.75 M vs gpt-4o-mini, and 668.1 M vs gemini-2.5-flash-lite. A single GTX 1050 Ti running Gemma-4:E2B caps at 330.4 M tok/mo (70% daemon utilization); the gpt-4o-mini break-even exceeds that ceiling. At 500 M tok/mo the model requires 2 nodes ($144.71/mo at 4 h/mo ops vs $75.86/mo Gemini and $113.79/mo gpt-4o-mini), so 500 M is not a single-node deployment."
+      "rationale": "Burdened 4 h/mo closed-form single-node break-even is 60.61 M tok/mo vs gpt-5.4-mini, 414.75 M vs gpt-4o-mini, and 668.1 M vs gemini-2.5-flash-lite. A single GTX 1050 Ti running Gemma-4:E2B caps at 330.4 M tok/mo (70% daemon utilization). Across 100-500 M the edge beats the mid-tier GPT-5.4-mini reference but not the cheapest budget cloud APIs; at 500 M the scenario uses 2 nodes ($144.71/mo at 4 h/mo ops vs $75.86/mo Gemini and $113.79/mo gpt-4o-mini). The high-volume verdict is CONDITIONAL because the readiness gate is only met against the higher-tier reference and the range crosses the single-node ceiling."
     },
     {
       "scenario_id": "multi_agent_3_step",
       "title": "4. Multi-Agent 3-Step Orchestration on 4 GB Edge",
       "verdict": "NO-GO",
+      "verdict_rule": "GO iff co-resident VRAM fits and point chain JSON-object reliability >= threshold; CONDITIONAL if one check fails; NO-GO if both fail",
       "target_stack": "3-step chained SLM agents on 4096 MiB VRAM",
       "recommended_alternative": "Single-Pass Structured JSON Schema call",
+      "gate_checks": {
+        "vram_co_resident_fits": false,
+        "chain_reliability_ok": false
+      },
       "key_metrics": {
         "token_multiplier": 3.5,
         "compounded_json_object_p3": 0.216,
-        "compounded_json_tool_p3_low": 0.0014,
-        "compounded_json_tool_p3_high": 0.0878,
-        "three_2b_vram_mib": 4530.0
+        "compounded_json_object_p3_ci95": [
+          0.074715,
+          0.43599
+        ],
+        "compounded_json_tool_p3_low": 0.001372,
+        "compounded_json_tool_p3_low_ci95": [
+          1.4e-05,
+          0.029281
+        ],
+        "compounded_json_tool_p3_high": 0.087791,
+        "compounded_json_tool_p3_high_ci95": [
+          0.013029,
+          0.291907
+        ],
+        "compounded_native_p3_ci95": [
+          0.66216,
+          0.99992
+        ],
+        "three_2b_vram_mib": 4530.0,
+        "json_object_step_n": 30,
+        "tool_calling_step_n": 18,
+        "tool_calling_range_note": "The 2-8/18 JSON-mediated range aggregates different context lengths (1.9k, 3.8k, 7k); treat as a range of observed arm successes, not a single context-controlled sample."
       },
-      "rationale": "Chaining 3 steps multiplies tokens ~3.5x and latency >= 3x. Without strict native tool+schema enforcement, reliability collapses to 21.6% (json_object) or 0.14%-8.8% (JSON-mediated tools), and 3 co-resident 2B models OOM (> 4096 MiB)."
+      "rationale": "Chaining 3 steps multiplies tokens ~3.5x and latency >= 3x. Without strict native tool+schema enforcement, reliability collapses to 21.6% (json_object point; 95% interval 7.5%-43.6%) or 0.14%-8.8% (JSON-mediated tools, n=18 per arm across mixed contexts), and 3 co-resident 2B models require 4530.0 MiB (> 4096 MiB). Native tool calling was 18/18 (Wilson 95% CI 82.4%-100.0%), so even its chained interval is not a certainty."
     },
     {
       "scenario_id": "interactive_chatbot",
       "title": "5. Interactive Multi-User Customer Chatbot (C >= 5, 4K+ ctx, <= 4 s SLA)",
       "verdict": "NO-GO",
+      "verdict_rule": "GO iff deterministic 5-user latency <= SLA, 5 KV slots fit, and all three defensive suites are measured; else NO-GO",
       "target_stack": "Open-ended multi-user chatbot on 4 GB Edge",
       "recommended_alternative": "Deterministic intent router + guarded cloud fallback",
+      "gate_checks": {
+        "latency_within_sla": false,
+        "defensive_benchmarks_measured": false,
+        "kv_slots_stated_5u_4k": true
+      },
       "key_metrics": {
         "gemma_5u_est_latency_s": 39.81,
+        "gemma_5u_est_latency_s_p95": null,
         "gemma_kv_slots_f16_4k": 5,
         "gemma_kv_slots_q8_4k": 9,
         "unmeasured_defensive_suites": [
           "bm-defensive-cwe",
           "bm-defensive-cve",
           "bm-defensive-chatbot"
-        ]
+        ],
+        "latency_sensitivity": {
+          "primary_deterministic_s": 39.81,
+          "p95_s": null,
+          "method": "deterministic service_time_s * 5 concurrent users (no p95)",
+          "empirical_trials_condition_s": {
+            "mean": 41.65,
+            "mean_ci95_range": [
+              41.48,
+              41.93
+            ],
+            "note": "Uses the separate empirical trials decode mean; primary top-level fields unchanged."
+          }
+        }
       },
-      "rationale": "At 5 concurrent users, Gemma-4:E2B latency reaches ~39.81 s (> 4 s SLA) due to 112 GB/s GDDR5 bandwidth saturation. Furthermore, all 3 defensive security benchmarks remain unmeasured ('ready'), leaving OWASP LLM01 prompt-injection risk unbounded."
+      "rationale": "At 5 concurrent users, the deterministic approximation (service_time_s x 5, no p95) puts Gemma-4:E2B at ~39.81 s (> 4.0 s SLA) on the 112 GB/s GDDR5 envelope; KV-slot estimates are transferred single-model slope scenarios, not per-model measurements. All three defensive security benchmarks remain unmeasured ('ready'), leaving OWASP LLM01 prompt-injection risk unbounded."
     },
     {
       "scenario_id": "multi_specialist_vs_cascade",
       "title": "6. Multi-Specialist Orchestrator vs. 2-Tier Cascade",
       "verdict": "CONDITIONAL",
+      "verdict_rule": "NO-GO if cascade VRAM fails; GO if escalation <= limit and router audit is available; otherwise CONDITIONAL (router recall unmeasured)",
       "target_stack": "2-Tier Cascade (0.5B/rules local + 1 resident 2B or 20% cloud)",
       "recommended_alternative": "Reject 3x co-resident 2B specialists (NO-GO OOM)",
+      "gate_checks": {
+        "triple_co_resident_exceeds_safe_ceiling": true,
+        "cascade_fits_safe_ceiling": true,
+        "escalation_within_limit": true,
+        "router_recall_audit_available": false
+      },
       "key_metrics": {
         "three_2b_vram_mib": 4530.0,
         "cascade_05b_plus_2b_vram_mib": 2130.7,
         "cascade_2tier_4h_at_21_75m_usd": 84.11,
-        "rq_b3_cross_model_replay_status": "unknown"
+        "rq_b3_cross_model_replay_status": "unknown",
+        "cascade_escalation_share_pct": 20.0,
+        "router_recall_audit_available": false
       },
-      "rationale": "Co-residing 3 x 2B specialists requires ~4530 MiB (> 4096 MiB OOM -> NO-GO). A 2-tier cascade (0.5B router 620.7 MiB + 2B specialist 1510 MiB = 2130.7 MiB, or 80% local + 20% cloud) fits safely, but stays CONDITIONAL until cross-model routing recall (RQ-B3) is empirically audited on target tickets."
+      "rationale": "Co-residing 3 x 2B specialists requires ~4530.0 MiB (> 4096 MiB OOM -> NO-GO). A 2-tier cascade (0.5B router 620.7 MiB + 2B specialist 1510.0 MiB = 2130.7 MiB, or 80% local + 20% cloud) fits safely, but stays CONDITIONAL until cross-model routing recall (RQ-B3) is empirically audited on target tickets."
     },
     {
       "scenario_id": "custom_ml_vs_n8n",
       "title": "7. Custom Decision Model / SLM vs. n8n + Cloud API (Build vs. Orchestrate)",
-      "verdict": "CONDITIONAL",
-      "target_stack": "n8n + Cloud API (default GO) vs Custom Local SLM (conditional GO)",
-      "recommended_alternative": "Start with n8n + deterministic rules + ZDR cloud API",
+      "verdict": "GO",
+      "verdict_rule": "GO for n8n + deterministic rules + ZDR cloud API iff no air-gap ban, volume <= cheapest-cloud break-even, and cheapest cloud < burdened local edge; otherwise CONDITIONAL for custom SLM",
+      "target_stack": "n8n + deterministic rules + ZDR cloud API (GO default) vs custom local SLM (conditional GO under air-gap/audit/post-break-even)",
+      "recommended_alternative": "n8n + deterministic rules + ZDR cloud API",
+      "gate_checks": {
+        "no_airgap_ban": true,
+        "below_cheapest_cloud_breakeven": true,
+        "cloud_cheaper_than_local_edge": true
+      },
       "key_metrics": {
         "varejosul_gemini_usd_mo": 3.3,
         "varejosul_edge_4h_usd_mo": 83.57,
-        "breakeven_m_vs_gemini_4h": 668.1
+        "cheapest_cloud_api": "gemini-2.5-flash-lite",
+        "cheapest_cloud_usd_mo": 3.3,
+        "breakeven_m_vs_gemini_4h": 668.1,
+        "cheapest_cloud_breakeven_4h_m": 668.1,
+        "volume_m_tokens": 21.75
       },
-      "rationale": "Below 668.1 M tok/mo without an air-gap ban, n8n + deterministic rules + a budget ZDR cloud API is GO (zero GPU ops, faster time-to-value). Custom code + local SLM is justified only when air-gap/LGPD zero-egress, CI-audited deterministic routing, or post-break-even batch volume holds."
+      "rationale": "Below the cheapest-cloud break-even (~668.1 M tok/mo) without an air-gap ban, n8n + deterministic rules + a budget ZDR cloud API is GO (zero GPU ops, faster time-to-value). Custom code + local SLM is justified only when air-gap/LGPD zero-egress, CI-audited deterministic routing, or post-break-even batch volume holds."
     }
   ]
 }

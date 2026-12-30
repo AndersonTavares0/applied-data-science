@@ -5,6 +5,8 @@
 --
 -- Several of these attributes are genuinely missing for some products, so the
 -- safe casts matter: without them, a missing weight fails the whole build.
+-- A blank category is missing, not the empty string: normalising it to NULL
+-- here lets the mart label it once and keeps it out of joins on a blank key.
 
 with source as (
 
@@ -16,7 +18,7 @@ renamed as (
 
     select
         product_id,
-        product_category_name                            as category_name,
+        nullif(trim(product_category_name), '')         as category_name,
         {{ safe_integer('product_name_lenght') }}        as name_length,
         {{ safe_integer('product_description_lenght') }} as description_length,
         {{ safe_integer('product_photos_qty') }}         as photos_qty,

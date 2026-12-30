@@ -69,6 +69,8 @@ CATEGORY_LABELS = {
     "garden_tools": "Garden tools",
     "toys": "Toys",
     "baby": "Baby",
+    "uncategorized": "Uncategorized",
+    "": "Uncategorized",
 }
 CATEGORY_LABELS_PT = {
     "health_beauty": "Saúde & beleza",
@@ -83,6 +85,8 @@ CATEGORY_LABELS_PT = {
     "garden_tools": "Jardim & ferramentas",
     "toys": "Brinquedos",
     "baby": "Bebê",
+    "uncategorized": "Sem categoria",
+    "": "Sem categoria",
 }
 
 STRINGS = {

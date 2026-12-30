@@ -33,7 +33,7 @@ Both research documents in `docs/research/` are historical provenance for decisi
 
 ## 2. Open assumptions from NPC/BDE: resolved vs still open **[repo]**
 
-- **Resolved:** CVM balance-sheet identity checked across all 7,082 company-years (2020–2025, `con` + `ind`); fails in 5/7,082 (`tests/assert_cvm_balance_sheet_balances.sql` warns on those 5 and fails on a 6th). Repeated/conflicting CVM accounts (4 company-years in 2023) handled explicitly via `ambiguous_accounts`.
+- **Resolved:** CVM balance-sheet identity checked across all 7,087 company-years in the current mart (2020–2025, `con` + `ind`); fails in 5/7,087 (`tests/assert_cvm_balance_sheet_balances.sql` warns on those 5 and fails on a 6th). Repeated/conflicting CVM accounts (4 company-years in 2023) handled explicitly via `ambiguous_accounts`.
 - **Resolved in code, pending live rerun:** CVM attrition by baseline leverage (`0014`) and Focus 4th sensitivity (`approx_release_dates` in `score.py`) are coded and unit-tested, waiting for a local/live DB refresh to update committed JSON artefacts.
 - **Still open / `[NOT VERIFIED]`:** Focus `baseCalculo` (0 vs 1) formal meaning in BCB metadata; IBGE IPCA release dates before 2017; IBGE calendar/SIDRA licence statements; Pix OData units/on-us gap/`QT_PES_*` definitions.
 

@@ -64,6 +64,38 @@ export function CvmResultsTable({ lang, copy, sourceLabel }: Props) {
           </tbody>
         </table>
       </div>
+      <div className="mt-6 border-t border-rule pt-5">
+        <h4 className="font-sans text-sm font-semibold text-ink">{ui.attritionTitle}</h4>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[36rem] border-collapse text-xs" aria-label={ui.attritionTitle}>
+            <thead className="border-b border-rule">
+              <tr>
+                <th scope="col" className={head}>{ui.attritionGroup}</th>
+                <th scope="col" className={head}>{ui.attritionAnyFiling}</th>
+                <th scope="col" className={head}>{ui.attritionBothYears}</th>
+                <th scope="col" className={head}>{ui.attritionCoverageBoth}</th>
+                <th scope="col" className={head}>{ui.attritionPanel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(['low', 'middle', 'high', 'no_baseline_leverage'] as const).map((group) => {
+                const row = p06.attrition.by_group[group]
+                return (
+                  <tr key={group} className="border-b border-rule last:border-0">
+                    <th scope="row" className="py-2 pr-3 text-left font-normal text-ink">
+                      {ui[`cvm_group_${group}` as const]}
+                    </th>
+                    <td className={cell}>{row.non_financial_with_filing}</td>
+                    <td className={cell}>{row.both_years_present}</td>
+                    <td className={cell}>{row.coverage_defined_both_years}</td>
+                    <td className={cell}>{row.leverage_defined_panel}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
         <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
           {sourceLabel}
@@ -139,7 +171,10 @@ export function CvmSensitivityTable({ lang, copy, sourceLabel }: Props) {
             {p06.scenarios.map((row) => (
               <tr key={row.name} className="border-b border-rule last:border-0">
                 <th scope="row" className="py-2.5 pr-3 text-left text-sm font-normal text-ink">{ui[`cvm_${row.name}` as const]}</th>
-                <td className={cell}>{row.panel_companies ?? `${row.n_high} / ${row.n_low}`}</td>
+                <td className={cell}>
+                  {row.panel_companies ??
+                    `${row.n_high}${row.group_high_label ? ` (${row.group_high_label})` : ''} / ${row.n_low}${row.group_low_label ? ` (${row.group_low_label})` : ''}`}
+                </td>
                 <td className={cell}>{signed(row.difference, lang)}</td>
                 <td className={cell}>{signed(row.ci_low, lang)} … {signed(row.ci_high, lang)}</td>
                 <td className={cell}>{num(row.p_value, lang)}</td>

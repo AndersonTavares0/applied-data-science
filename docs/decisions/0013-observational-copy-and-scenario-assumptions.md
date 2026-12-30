@@ -14,10 +14,11 @@ score-propensity assumptions inside the calculation. It also described reviews a
 self-selected, conflating scores (98,673 of 99,441 orders, near-census) with written
 comments (57.57% of late orders against 39.07% of on-time orders). Project 06's
 metadata stated the directional point estimate as a fact before the null verdict,
-and attributed all 126 lost companies to a missing filing even though the panel
-loses 138 of 373: 126 lack a filing in one of the two years and 12 have filings in
+and attributed all 127 lost companies to a missing filing even though the panel
+loses 139 of 374: 127 lack a filing in one of the two years and 12 have filings in
 both without coverage defined in both. Project 05 promised a fourth sensitivity in
-one place while another place said it was not implemented. The internal
+one place while another place said it was not implemented (it was implemented
+later and is now reported beside the other sensitivities). The internal
 pre-specification recorded in git was also sometimes called "pre-registered" without
 saying it was not an external registry entry.
 
@@ -38,9 +39,8 @@ saying it was not an external registry entry.
   the selected corpus.
 - The rules fixed in the repository before results are called an **internal
   pre-specification recorded in git**, not an external registration. Project 05's
-  unimplemented fourth sensitivity is named as not implemented wherever it is
-  mentioned.
-- Project 06's attrition is stated as **138 of 373**, with the 126 + 12 split, and
+  fourth sensitivity is implemented and reported beside the other sensitivities.
+- Project 06's attrition is stated as **139 of 374**, with the 127 + 12 split, and
   its directional estimate is always paired with the interval including zero and
   the no-evidence verdict.
 
@@ -59,5 +59,5 @@ The copy now matches the design and the committed artefacts. A reader can tell
 which claims are observational, which are illustrative scenarios, which sample is
 selected, and which analysis is confirmatory only in the internal git sense. Guard
 tests in `projects/01-retail-analytics/tests/test_copy_numbers.py` keep the banned
-claims, the 138 attribution, the scenario assumptions and the sensitivity
+claims, the 139/374 attribution, the scenario assumptions and the sensitivity
 contradiction from returning silently.
