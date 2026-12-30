@@ -82,7 +82,7 @@ tested place. It also prevents the classic silent bug where the zip-code prefix
 uv run python tasks.py db-up      # start PostgreSQL
 uv run python tasks.py data       # download + validate (once, ~126 MB)
 uv run python tasks.py load       # into the `raw` schema
-uv run python tasks.py dbt-build  # models + tests
+uv run python tasks.py dbt-build --olist  # models + tests
 uv run python tasks.py test       # Python tests
 ```
 

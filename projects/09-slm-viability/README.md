@@ -71,7 +71,7 @@ All outputs preserve strict evidence labels:
 
 # Load raw.slm_* tables as TEXT, then build/test the dbt SLM layer
 .venv/bin/python projects/09-slm-viability/scripts/load_slm.py
-.venv/bin/python tasks.py dbt-build --select stg_slm_models+
+.venv/bin/python tasks.py dbt-build
 
 .venv/bin/pytest projects/09-slm-viability/tests
 .venv/bin/ruff check projects/09-slm-viability

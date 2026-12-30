@@ -77,7 +77,7 @@ so the value is a reproducible, tested, refreshing scorecard through 2026, not a
 ### 2.1 What the comparison would be **[repo]**
 
 Project 03 (decision record `docs/decisions/0008-review-corpus-and-topic-model.md`) analyses 1-2 star reviews with a written comment
-(9,237 low-star comments, 98 dropped as too short), six LDA topics, with documented instability (mean ARI 0.258 across refits).
+(9,237 low-star comments, 98 dropped as too short), six LDA topics, with documented instability (mean ARI 0.192 across refits).
 Proposed experiment: hand-label a random sample of about 200 complaint reviews with one of the six topic labels (or "other"), then measure agreement
 (accuracy, macro-F1, Cohen's kappa between the human and each method) for (a) LDA assignment, (b) embedding model plus clustering or nearest-label-description,
 (c) a small instruction model prompted to pick a label. Report runtime and electricity-free cost (local).

@@ -27,74 +27,88 @@
   },
   "groups": [
     {
-      "group": "Delivery and non-receipt",
-      "late_n": 1780,
-      "on_time_n": 1186,
-      "late_share_pct": 65.6584,
-      "on_time_share_pct": 18.4505,
-      "diff_pp": 47.2079,
-      "ci_low_pp": 45.1845,
-      "ci_high_pp": 49.2313,
-      "late_weight_share_pct": 58.8886,
-      "on_time_weight_share_pct": 22.806,
+      "group": "Delivery timing and waiting",
+      "late_n": 1553,
+      "on_time_n": 1594,
+      "late_share_pct": 57.2851,
+      "on_time_share_pct": 24.7978,
+      "diff_pp": 32.4874,
+      "ci_low_pp": 30.3469,
+      "ci_high_pp": 34.6279,
+      "late_weight_share_pct": 51.0485,
+      "on_time_weight_share_pct": 26.3719,
       "p_value": 0.0,
       "q_value": 0.0
     },
     {
       "group": "Product",
-      "late_n": 492,
-      "on_time_n": 4430,
-      "late_share_pct": 18.1483,
-      "on_time_share_pct": 68.9172,
-      "diff_pp": -50.769,
-      "ci_low_pp": -52.6088,
-      "ci_high_pp": -48.9291,
-      "late_weight_share_pct": 24.8691,
-      "on_time_weight_share_pct": 63.0737,
+      "late_n": 209,
+      "on_time_n": 3081,
+      "late_share_pct": 7.7093,
+      "on_time_share_pct": 47.9309,
+      "diff_pp": -40.2216,
+      "ci_low_pp": -41.8026,
+      "ci_high_pp": -38.6406,
+      "late_weight_share_pct": 12.7664,
+      "on_time_weight_share_pct": 43.2155,
       "p_value": 0.0,
       "q_value": 0.0
     },
     {
       "group": "Mixed or general",
-      "late_n": 439,
-      "on_time_n": 812,
-      "late_share_pct": 16.1933,
-      "on_time_share_pct": 12.6322,
-      "diff_pp": 3.5611,
-      "ci_low_pp": 1.954,
-      "ci_high_pp": 5.1681,
-      "late_weight_share_pct": 16.2423,
-      "on_time_weight_share_pct": 14.1203,
+      "late_n": 949,
+      "on_time_n": 1753,
+      "late_share_pct": 35.0055,
+      "on_time_share_pct": 27.2713,
+      "diff_pp": 7.7342,
+      "ci_low_pp": 5.6344,
+      "ci_high_pp": 9.834,
+      "late_weight_share_pct": 36.1851,
+      "on_time_weight_share_pct": 30.4126,
       "p_value": 0.0,
       "q_value": 0.0
     }
   ],
   "groups_k4": [
     {
-      "group": "Delivery and non-receipt",
-      "late_n": 2259,
-      "on_time_n": 1881,
-      "late_share_pct": 83.3272,
-      "on_time_share_pct": 29.2626,
-      "diff_pp": 54.0646,
-      "ci_low_pp": 52.2741,
-      "ci_high_pp": 55.855,
-      "late_weight_share_pct": 75.9174,
-      "on_time_weight_share_pct": 34.9387,
+      "group": "Delivery timing and waiting",
+      "late_n": 1667,
+      "on_time_n": 2050,
+      "late_share_pct": 61.4902,
+      "on_time_share_pct": 31.8917,
+      "diff_pp": 29.5985,
+      "ci_low_pp": 27.4413,
+      "ci_high_pp": 31.7557,
+      "late_weight_share_pct": 58.1709,
+      "on_time_weight_share_pct": 36.5034,
       "p_value": 0.0,
       "q_value": 0.0
     },
     {
       "group": "Product",
-      "late_n": 452,
-      "on_time_n": 4547,
-      "late_share_pct": 16.6728,
-      "on_time_share_pct": 70.7374,
-      "diff_pp": -54.0646,
-      "ci_low_pp": -55.855,
-      "ci_high_pp": -52.2741,
-      "late_weight_share_pct": 24.0826,
-      "on_time_weight_share_pct": 65.0613,
+      "late_n": 169,
+      "on_time_n": 2698,
+      "late_share_pct": 6.2339,
+      "on_time_share_pct": 41.9726,
+      "diff_pp": -35.7388,
+      "ci_low_pp": -37.25,
+      "ci_high_pp": -34.2275,
+      "late_weight_share_pct": 9.5356,
+      "on_time_weight_share_pct": 37.4172,
+      "p_value": 0.0,
+      "q_value": 0.0
+    },
+    {
+      "group": "Mixed or general",
+      "late_n": 875,
+      "on_time_n": 1680,
+      "late_share_pct": 32.2759,
+      "on_time_share_pct": 26.1357,
+      "diff_pp": 6.1403,
+      "ci_low_pp": 4.0785,
+      "ci_high_pp": 8.2021,
+      "late_weight_share_pct": 32.2935,
+      "on_time_weight_share_pct": 26.0793,
       "p_value": 0.0,
       "q_value": 0.0
     }
@@ -110,17 +124,17 @@
       1,
       2
     ],
-    "perplexity": 332.92,
+    "perplexity": 346.45,
     "coherence": {
       "metric": "UMass, top 10 terms",
-      "mean": -2.6766,
+      "mean": -2.6393,
       "per_topic": [
-        -3.1446,
-        -2.6679,
-        -2.3848,
-        -2.4604,
-        -2.7475,
-        -2.6545
+        -2.2438,
+        -2.9105,
+        -2.2567,
+        -2.9538,
+        -2.7065,
+        -2.7643
       ]
     },
     "selection": {
@@ -129,59 +143,59 @@
         1,
         2
       ],
-      "seed0_best": 6,
+      "seed0_best": 5,
       "mean_best": 4,
       "selected": 6,
-      "note": "k=6 was the initial analysis choice and is retained for interpretability, not because it is coherence-optimal; k=4 has the highest seed-averaged coherence but merges product and return complaints.",
+      "note": "k=6 was the initial analysis choice and is retained for interpretability. The k=4 sensitivity groups product quality and returns in a single topic.",
       "rows": [
         {
           "topics": 4,
-          "seed0_coherence": -2.6986,
-          "mean_coherence": -2.6279,
-          "sd_coherence": 0.0668,
-          "perplexity": 340.0868
+          "seed0_coherence": -2.5864,
+          "mean_coherence": -2.4729,
+          "sd_coherence": 0.1014,
+          "perplexity": 345.7255
         },
         {
           "topics": 5,
-          "seed0_coherence": -2.6993,
-          "mean_coherence": -2.6916,
-          "sd_coherence": 0.0256,
-          "perplexity": 343.6812
+          "seed0_coherence": -2.5171,
+          "mean_coherence": -2.5521,
+          "sd_coherence": 0.0514,
+          "perplexity": 346.9984
         },
         {
           "topics": 6,
-          "seed0_coherence": -2.6766,
-          "mean_coherence": -2.7386,
-          "sd_coherence": 0.0558,
-          "perplexity": 342.6913
+          "seed0_coherence": -2.6393,
+          "mean_coherence": -2.6429,
+          "sd_coherence": 0.0078,
+          "perplexity": 345.9456
         },
         {
           "topics": 7,
-          "seed0_coherence": -2.6912,
-          "mean_coherence": -2.7549,
-          "sd_coherence": 0.1185,
-          "perplexity": 340.1667
+          "seed0_coherence": -2.6712,
+          "mean_coherence": -2.7022,
+          "sd_coherence": 0.0934,
+          "perplexity": 342.7801
         },
         {
           "topics": 8,
-          "seed0_coherence": -2.745,
-          "mean_coherence": -2.752,
-          "sd_coherence": 0.0232,
-          "perplexity": 336.7343
+          "seed0_coherence": -2.6958,
+          "mean_coherence": -2.7162,
+          "sd_coherence": 0.0245,
+          "perplexity": 339.5054
         },
         {
           "topics": 9,
-          "seed0_coherence": -2.8495,
-          "mean_coherence": -2.8453,
-          "sd_coherence": 0.1002,
-          "perplexity": 341.8941
+          "seed0_coherence": -2.7759,
+          "mean_coherence": -2.7852,
+          "sd_coherence": 0.0127,
+          "perplexity": 332.0876
         },
         {
           "topics": 10,
-          "seed0_coherence": -2.8326,
-          "mean_coherence": -2.8714,
-          "sd_coherence": 0.0433,
-          "perplexity": 338.8974
+          "seed0_coherence": -2.8944,
+          "mean_coherence": -2.8527,
+          "sd_coherence": 0.037,
+          "perplexity": 334.1657
         }
       ]
     },
@@ -193,73 +207,73 @@
         3,
         4
       ],
-      "mean_jaccard": 0.4125961864932453,
-      "min_jaccard": 0.17647058823529413,
-      "max_jaccard": 0.8181818181818182,
-      "mean_adjusted_rand": 0.2583119015735066,
-      "min_adjusted_rand": 0.23381388001540954,
-      "max_adjusted_rand": 0.28307351713401935,
+      "mean_jaccard": 0.3437529926500515,
+      "min_jaccard": 0.1111111111111111,
+      "max_jaccard": 0.6666666666666666,
+      "mean_adjusted_rand": 0.19238709889903471,
+      "min_adjusted_rand": 0.145158248001208,
+      "max_adjusted_rand": 0.2265039390885832,
       "per_topic_jaccard": [
-        0.2549019607843137,
-        0.580919080919081,
-        0.5476190476190476,
-        0.5088036963036963,
-        0.29166666666666663,
-        0.29166666666666663
+        0.3601190476190476,
+        0.4084249084249084,
+        0.4322344322344322,
+        0.25245098039215685,
+        0.4471153846153846,
+        0.16217320261437906
       ],
       "by_seed": [
         {
           "seed": 1,
-          "mean_jaccard": 0.3294728147669324,
-          "adjusted_rand": 0.23381388001540954
+          "mean_jaccard": 0.28439153439153436,
+          "adjusted_rand": 0.145158248001208
         },
         {
           "seed": 2,
-          "mean_jaccard": 0.489996114996115,
-          "adjusted_rand": 0.267052243696968
+          "mean_jaccard": 0.433105293399411,
+          "adjusted_rand": 0.2265039390885832
         },
         {
           "seed": 3,
-          "mean_jaccard": 0.4577922077922078,
-          "adjusted_rand": 0.28307351713401935
+          "mean_jaccard": 0.30917366946778707,
+          "adjusted_rand": 0.1809386984122496
         },
         {
           "seed": 4,
-          "mean_jaccard": 0.37312360841772607,
-          "adjusted_rand": 0.2493079654476296
+          "mean_jaccard": 0.34834147334147336,
+          "adjusted_rand": 0.21694751009409807
         }
       ]
     },
     "soft_assignment": {
       "max_weight_quantiles": {
-        "p10": 0.42535517499353565,
-        "p25": 0.5109179037071352,
-        "p50": 0.6335576147856036,
-        "p75": 0.7942522413690796,
-        "p90": 0.8808079222925711
+        "p10": 0.41290092937757245,
+        "p25": 0.5003558164001836,
+        "p50": 0.621771656809688,
+        "p75": 0.7915256468703096,
+        "p90": 0.8805956874933053
       },
-      "share_max_below_0_5_pct": 22.672064777327936,
-      "share_max_below_0_4_pct": 7.484407484407485,
-      "share_second_at_least_0_3_pct": 31.68836853047379,
-      "share_second_at_least_0_25_pct": 44.87361855782908,
-      "mean_normalized_entropy": 0.5215000052148461
+      "share_max_below_0_5_pct": 24.827661669766933,
+      "share_max_below_0_4_pct": 8.425429478061057,
+      "share_second_at_least_0_3_pct": 32.02757413283729,
+      "share_second_at_least_0_25_pct": 46.503993872414924,
+      "mean_normalized_entropy": 0.5315545325951654
     },
     "mean_weight_by_outcome": {
       "late": [
-        0.0705,
-        0.2517,
-        0.0767,
-        0.3371,
-        0.1624,
-        0.1015
+        0.3832,
+        0.0737,
+        0.2283,
+        0.1273,
+        0.0539,
+        0.1336
       ],
       "on_time": [
-        0.2344,
-        0.1024,
-        0.2114,
-        0.1256,
-        0.1412,
-        0.185
+        0.138,
+        0.1581,
+        0.1846,
+        0.1258,
+        0.2741,
+        0.1196
       ]
     }
   }

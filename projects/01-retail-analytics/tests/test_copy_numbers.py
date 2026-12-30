@@ -573,10 +573,9 @@ def test_p05_headline_is_qualified_and_mean_error_matches_artifact() -> None:
 
 def test_p03_collection_summary_states_the_real_finding() -> None:
     page = _text(REPO / "web" / "src" / "pages" / "CollectionPage.tsx")
-    assert "70.3% of complaints" in page
-    assert "68.9% of those are about the product" in page
-    assert "70,3% das reclamações" in page
-    assert "68,9% delas são sobre produto" in page
+    # The refit retired this share; the page now uses the tested bilingual copy.
+    assert "68.9%" not in page
+    assert "68,9%" not in page
     assert "Low-star comments cluster around delivery failure" not in page
     assert "Comentários de nota baixa concentram falhas de entrega" not in page
 

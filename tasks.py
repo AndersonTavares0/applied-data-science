@@ -220,8 +220,10 @@ def task_topics() -> None:
     run([sys.executable, str(VOICE_SCRIPTS / "analyze_reviews.py")])
 
 
-def task_dbt_build() -> None:
-    """Build every dbt model and run every dbt test."""
+def task_dbt_build(extra_args: list[str] | None = None) -> None:
+    """Build and test all models, or just those backed by Olist."""
+    if extra_args and extra_args != ["--olist"]:
+        raise SystemExit("usage: tasks.py dbt-build [--olist]")
     run(
         [
             "dbt",
@@ -230,6 +232,7 @@ def task_dbt_build() -> None:
             str(DBT_DIR),
             "--profiles-dir",
             str(DBT_DIR),
+            *(["--exclude", *CI_EXCLUDE] if extra_args else []),
         ]
     )
 
@@ -249,10 +252,9 @@ def task_dbt_docs() -> None:
     )
 
 
-# Projects 05, 06, 08 and 09 read raw tables (Focus, SGS, IBGE, CVM, Pix, SLM) that the Olist
-# fixture does not provide, so the fixture build leaves them and everything downstream out, unit
-# tests included (dbt reads the columns of the real relations, which do not exist here).
-# See docs/ci-fixture.md.
+# Projects 05, 06, 08 and 09 read raw tables absent from both the real Olist dataset and
+# its CI fixture. Exclude their staging models and everything downstream, including unit
+# tests that need those relations. See docs/ci-fixture.md.
 CI_EXCLUDE = [
     f"{model}+"
     for model in (
@@ -527,7 +529,7 @@ TASKS: dict[str, tuple[str, object]] = {
         "Load pinned SLM snapshots + build/test SLM dbt models (needs a *_ci database)",
         task_slm_dbt_ci,
     ),
-    "dbt-build": ("Build and test all dbt models", task_dbt_build),
+    "dbt-build": ("Build and test dbt models (use --olist for Olist only)", task_dbt_build),
     "dbt-ci": ("Build + test dbt on the synthetic fixture (needs a *_ci database)", task_dbt_ci),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
     "test": ("Run the Python test suite", task_test),
@@ -548,6 +550,7 @@ TASKS: dict[str, tuple[str, object]] = {
 
 
 TASKS_ACCEPTING_EXTRA_ARGS = {
+    "dbt-build",
     "doctor",
     "db-backup-verify",
     "pix",

@@ -36,7 +36,8 @@ SPLIT_CUTOFF = "2018-04-01"
 LABEL_MATURITY_MONTHS = 3
 # The final test period starts in April 2018. The preceding three months are a
 # retrospective descriptive validation slice; model selection uses rolling
-# origins, so the test set is touched once.
+# origins, so each run scores the test set once and never selects on it. Earlier
+# designs scored the same orders; see docs/metrics.md.
 VALIDATION_CUTOFF = "2018-01-01"
 
 # Columns that exist in the mart but must never reach a model. Each one is

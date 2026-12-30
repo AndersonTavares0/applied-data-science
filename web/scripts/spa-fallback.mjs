@@ -124,14 +124,14 @@ export const routes = [
     path: 'projects/voice-of-customer',
     title: 'Customer Complaint Topic Modeling & Comparative Analysis — Anderson Tavares',
     description:
-      'A topic model of Portuguese complaint text. Late and on-time customers complain about different things: the parcel and the product. Selection and topic stability are stated first.',
+      'A topic model of Portuguese complaint text. Delivery themes are more common in late-order complaints, product themes in on-time ones. Selection and topic stability are stated first.',
     lang: 'en',
   },
   {
     path: 'pt/projects/voice-of-customer',
     title: 'Modelagem de Tópicos de Reclamações e Análise Comparativa — Anderson Tavares',
     description:
-      'Um modelo de tópicos sobre reclamações em português. Clientes com atraso e no prazo reclamam de coisas diferentes: o pacote e o produto. Seleção e estabilidade vêm antes.',
+      'Um modelo de tópicos sobre reclamações em português. Temas de entrega aparecem mais nas reclamações de atrasados; temas de produto, nas de pedidos no prazo. Seleção e estabilidade vêm antes.',
     lang: 'pt-BR',
   },
   {

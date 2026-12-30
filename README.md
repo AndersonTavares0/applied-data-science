@@ -40,7 +40,7 @@ The published site is a static React application in [`web/`](web/); the original
 | Dataset | Olist, 99,441 orders, Sep 2016–Oct 2018 |
 | Recorded payment value | R$ 16.0M — payment records, **not** realized revenue after refunds |
 | Late deliveries | 6.77% (6,535 / 96,476 delivered orders) |
-| Prediction holdout | 32,150 orders; ROC AUC 0.685; average precision 0.082 |
+| Prediction holdout | 32,150 orders; ROC AUC 0.723; average precision 0.109 |
 | Complaint corpus | 9,139 written 1–2★ complaints from delivered orders |
 | Site | React 19 + TypeScript + Tailwind, EN/PT, light/dark, GitHub Pages |
 
@@ -50,7 +50,7 @@ The published site is a static React application in [`web/`](web/); the original
 |---|---|---|---|
 | 01 | [E-commerce Performance & Fulfillment Analytics](https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics) | Which factors are associated with satisfaction and repeat purchase? | 96.9% of customers buy once; lateness concentrates on one crossing, mostly in two quarters |
 | 02 | [Late-Delivery Risk Prediction & Temporal Validation](https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery) | Can orders be ranked at checkout without leaking the future? | Modest ranking signal; **no-go** as a production queue |
-| 03 | [Customer Complaint Topic Modeling & Comparative Analysis](https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer) | What do late and on-time customers complain about? | Late = parcel; on-time = product |
+| 03 | [Customer Complaint Topic Modeling & Comparative Analysis](https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer) | What do late and on-time customers complain about? | Delivery timing and waiting: 57.3% of late vs 24.8% of on-time complaints |
 | 04 | [Is Late Delivery the Route or the Period?](https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period) | Does lateness travel with the São Paulo → Rio route, or with the calendar? | Same-seller gap +21.4 pp in 2017 Q4–2018 Q1, +0.7 pp outside it |
 
 A second collection, on Brazilian economic data, is not about Olist:
@@ -81,18 +81,17 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 
 ### 02 · Late-Delivery Risk Prediction & Temporal Validation
 
-- **The ranking is modest.** On 32,150 orders purchased after 2018-04-01, logistic regression reaches ROC AUC **0.685** (95% bootstrap 0.671–0.698) and average precision **0.082** (0.076–0.091) against a 4.42% base rate. The top 10% captures 19.7% of late orders at 8.7% precision — **1.97×** the base rate. The top 5% is less precise than the top 10%.
-- **Labels must mature before training.** The mature training set is 43,691 orders at 5.61% late. A naive “purchase before April, keep delivered” rule would drop the in-flight orders at the cutoff — a much higher-late-rate tail. The exact count/rate is not stored in the committed metrics artifact, so it is not quoted.
-- **The probability is close in level but not uniformly calibrated.** Mean prediction is 4.26% against 4.42% observed; slope 0.82, intercept −0.47. The ninth decile predicts 7.0% and observes 9.8%; the top decile predicts 12.3% and observes 8.7%. The score is a ranking, not a risk percentage.
-- **The model class is not settled.** Logistic regression won rolling-origin selection; boosting was slightly better on the final holdout, and the paired interval does not establish a winner. **No-go for deployment**, go as a case study in leakage and honest evaluation.
+- **Checkout data can rank late orders.** On 32,150 temporal holdout orders, logistic regression reaches ROC AUC **0.723** (95% bootstrap interval 0.711–0.737) and average precision **0.109** (0.099–0.121). At 10% review capacity it captures 27.8% of late orders at 12.3% precision, **2.78×** the 4.42% base rate.
+- **Labels must mature before training.** The mature training set is 43,691 orders at 5.61% late. A cutoff that kept only already-delivered orders would drop the much higher-late-rate tail still in flight.
+- **The model underestimates the rate.** The mean prediction is 3.38% against 4.42% observed, with calibration slope 1.01 and intercept +0.33. The score is a ranking, not a risk percentage.
+- **The holdout has been reused.** Three earlier committed designs scored AUC 0.724, 0.708 and 0.685 on the same orders, and the current feature encoding came after the 0.685 result. Mean rolling-origin AUC, the check that does not use this holdout, is **0.613** (0.605 before the change), so 0.723 may be optimistic.
+- **No-go for deployment.** Logistic regression wins rolling-origin selection on average and the paired holdout comparison, but boosting is slightly ahead at the most recent origin. Yield varies by month, and a production decision requires intervention costs and a prospective pilot.
 
 ### 03 · Customer Complaint Topic Modeling & Comparative Analysis
 
-- **Late complaints are about the parcel.** Delivery problems and non-receipt are **65.7%** of late complaints against **18.5%** of on-time complaints. Delivery problems alone are 39.8% vs 11.0%; non-receipt 25.9% vs 7.5%.
-- **On-time complaints are about the product.** Quality, incomplete orders and wrong items are **68.9%** of on-time complaints against **18.1%** of late ones.
-- **Delay is mixed, not logistics.** The delay topic is 16.2% vs 12.6% (+3.6 pp) and is reported separately. The manual audit found several “delay” cases were really product complaints.
-- **The corpus is selected, and the report says so first.** Late orders are 6.8% of deliveries but 29.7% of complaints: 57.6% of late orders comment against 39.1% of on-time ones. The comparison is compositional, not a customer survey, and carries no causal claim.
-- **Six topics was the initial choice, not a proven optimum.** Seed 0 ranks k=6 highest on UMass coherence, but the seed-averaged score is highest at k=4. k=4 merges product and return complaints, so six is retained for granularity; seed refits show the exact boundaries are unstable (ARI 0.258), while the parcel/product contrast survives.
+- **Delivery complaints are more common among late orders.** Delivery timing and waiting make up **57.3%** of late complaints and **24.8%** of on-time complaints. Product topics account for **47.9%** of on-time complaints and **7.7%** of late complaints. A topic mixing full non-receipt with missing items stays in the mixed group. Counting it as delivery gives 80.9% vs 43.3%.
+- **The corpus is selected.** Late orders are 6.8% of deliveries and 29.7% of written low-star complaints. Written comments come from 57.6% of late orders and 39.1% of on-time orders. The comparison describes complaints within this corpus. It is not a customer survey and carries no causal claim.
+- **The broad contrast survives alternative summaries.** It appears with four topics and when summing all topic weights. The exact partition varies by seed (mean adjusted Rand index 0.192). Six topics were kept for interpretation; coherence peaks at four or five. The refreshed labels were reviewed against top terms, and the earlier human audit does not validate the new labels.
 
 ### 04 — Is Late Delivery the Route or the Period?
 
@@ -168,7 +167,17 @@ npm run preview
 
 Regenerate the site data after rebuilding all required marts and report artefacts with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
 
-The dataset is about 126 MB and is not committed. CI needs no local dataset: it runs ruff, 411 Python tests, a dbt parse, a synthetic-fixture `dbt build` plus SLM snapshot `dbt build` in a Postgres service container and a backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build with dist SEO/link verification from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
+To refresh Projects 01–03 from the Olist data alone, run `setup` and then:
+
+```bash
+uv run python tasks.py load
+uv run python tasks.py dbt-build --olist
+uv run python tasks.py train
+uv run python tasks.py topics
+uv run python tasks.py web-export --project p01 --project p02 --project p03
+```
+
+The dataset is about 126 MB and is not committed. CI needs no local dataset: it runs ruff, the Python test suite, a dbt parse, a synthetic-fixture `dbt build` plus SLM snapshot `dbt build` in a Postgres service container and a backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build with dist SEO/link verification from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
 
 ## Repository map
 

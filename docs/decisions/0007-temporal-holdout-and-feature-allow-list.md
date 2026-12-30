@@ -98,9 +98,10 @@ excellent score.
 - **The allow-list needs maintenance.** A genuinely useful pre-purchase feature
   added to the mart will not appear in the model until the list is updated. That
   is the intended failure mode: it fails closed.
-- **Contract corrections after the first run (not yet reflected in the committed
-  model artifact).** Month and day of week enter as sine/cosine pairs rather than
-  linear integers; missing product measurements stay NULL/NaN for median
-  imputation rather than being coalesced to zero; counts remain zero where zero is
-  the true count. The committed metrics/importance artifacts predate this contract
-  update and require a `tasks.py train` rerun with a built database.
+- **Contract corrections after the first run.** Month and weekday use sine/cosine
+  pairs. Missing product measurements stay NULL/NaN for median imputation.
+  Counts remain zero where zero is the true count. The original results above
+  describe the earlier feature contract. This change came after the holdout result
+  was known, and earlier designs had already been scored on the same orders, so
+  the holdout is no longer untouched. The reuse and the refreshed results are recorded in
+  [the metrics reference](../metrics.md#late-delivery-model-project-02).

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import matplotlib
@@ -50,32 +51,39 @@ ACCENT = "#d97706"
 MUTED = "#6b7280"
 
 # Topic order is fixed by `random_state=0` and the pinned scikit-learn version.
-# The anchors are checked after fitting: if an upgrade reorders the topics, the
-# script fails instead of publishing mismatched labels.
+# Labels and groups were reviewed against the highest-weight terms, before
+# comparing delivery outcomes. Check both fits before writing their aggregates.
 TOPIC_LABELS = (
-    "Product quality or not as described",
-    "Not received (still waiting)",
-    "Incomplete order (missing items)",
-    "Delivery problem (promise or carrier)",
-    "Delay and long wait",
+    "Delivery timing or non-arrival",
+    "Product quality or refund",
+    "Non-receipt or missing items",
+    "Waiting or carrier problem",
     "Wrong item, defect or return",
+    "General purchase complaint",
 )
-TOPIC_ANCHORS = ("qualidade", "recebi", "apenas", "correios", "demora", "troca")
+TOPIC_ANCHORS = ("nao chegou", "qualidade", "recebi apenas", "correios", "troca", "compra")
+K4_LABELS = (
+    "Delivery timing or non-arrival",
+    "Product quality or return",
+    "Non-receipt or missing items",
+    "Waiting or purchase problem",
+)
+K4_ANCHORS = ("nao chegou", "qualidade", "apenas", "correios")
 SHORT_LABELS = (
-    "Quality / not as described",
-    "Not received",
-    "Incomplete order",
-    "Delivery problem",
-    "Delay / long wait",
+    "Delivery timing / non-arrival",
+    "Quality / refund",
+    "Non-receipt / missing items",
+    "Waiting / carrier",
     "Wrong item / return",
+    "General purchase complaint",
 )
 SHORT_LABELS_PT = (
-    "Qualidade / diferente",
-    "Não recebido",
-    "Pedido incompleto",
-    "Problema de entrega",
-    "Atraso / demora",
+    "Prazo / não entrega",
+    "Qualidade / reembolso",
+    "Não recebimento / itens faltantes",
+    "Espera / transportadora",
     "Item errado / troca",
+    "Reclamação geral de compra",
 )
 STRINGS = {
     "en": {
@@ -226,6 +234,21 @@ def plot_mix(table: pd.DataFrame, language: str, destination: Path) -> None:
     plt.close(fig)
 
 
+def check_topic_anchors(terms: list[list[str]], anchors: tuple[str, ...]) -> None:
+    """Stop when the fitted topics no longer support the reviewed mapping."""
+    for topic, (vocabulary, anchor) in enumerate(zip(terms, anchors, strict=True)):
+        if anchor not in vocabulary:
+            raise SystemExit(
+                f"k={len(anchors)} topic {topic} no longer contains anchor {anchor!r}; "
+                "review topic labels and groups before publishing"
+            )
+
+
+def score_topic_count(texts: list[str], topic_count: int) -> pd.DataFrame:
+    """Run the fixed seed comparison for one candidate topic count."""
+    return coherence_by_topic_count(texts, topic_counts=(topic_count,), seeds=(0, 1, 2))
+
+
 def main() -> int:
     validate_group_partition(TOPIC_GROUPS, TOPIC_COUNT)
     validate_group_partition(K4_GROUPS, 4)
@@ -247,13 +270,14 @@ def main() -> int:
         texts, n_topics=TOPIC_COUNT, seed=SEED, max_iter=30
     )
     corpus["topic"] = weights.argmax(axis=1)
-    terms = top_terms(vectorizer, model, n=12)
-    for topic, anchor in enumerate(TOPIC_ANCHORS):
-        if anchor not in terms[topic]:
-            raise SystemExit(
-                f"topic {topic} no longer contains anchor {anchor!r}; "
-                "re-check TOPIC_LABELS before publishing"
-            )
+    check_topic_anchors(top_terms(vectorizer, model, n=12), TOPIC_ANCHORS)
+
+    # Review the coarser fit independently; mixed receipt terms do not support
+    # assigning every complaint to either product or delivery.
+    vectorizer_k4, model_k4, weights_k4 = fit_topic_model(texts, n_topics=4, seed=SEED, max_iter=30)
+    check_topic_anchors(top_terms(vectorizer_k4, model_k4, n=12), K4_ANCHORS)
+    corpus_k4 = corpus.assign(topic=weights_k4.argmax(axis=1))
+    grouped_k4 = group_prevalence(corpus_k4, weights_k4, K4_GROUPS)
 
     table = topic_prevalence(corpus)
     table["label"] = table["topic"].map(dict(enumerate(TOPIC_LABELS)))
@@ -275,9 +299,14 @@ def main() -> int:
         ]
     ].sort_values("share_pct", ascending=False)
 
-    selection = coherence_by_topic_count(
-        texts, topic_counts=(4, 5, 6, 7, 8, 9, 10), seeds=(0, 1, 2)
-    )
+    # Each candidate reads the same ordered text and uses independent seeds.
+    # Map results in k order so scheduling cannot change the report layout.
+    topic_counts = range(4, 11)
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        selection = pd.concat(
+            pool.map(score_topic_count, [texts] * len(topic_counts), topic_counts),
+            ignore_index=True,
+        )
     seed0_best = int(selection.loc[selection["seed0_coherence"].idxmax(), "topics"])
     mean_best = int(selection.loc[selection["mean_coherence"].idxmax(), "topics"])
     stability = topic_stability(texts, n_topics=TOPIC_COUNT, seeds=(0, 1, 2, 3, 4), max_iter=30)
@@ -285,14 +314,6 @@ def main() -> int:
     coherence = umass_coherence(vectorizer, model, texts)
 
     grouped = group_prevalence(corpus, weights, TOPIC_GROUPS)
-
-    # A coarser fit, reported as a sensitivity check rather than as the model.
-    # If the product/delivery contrast vanished at k=4, the six-topic labels
-    # would be carrying the result rather than the complaints.
-    _, _, weights_k4 = fit_topic_model(texts, n_topics=4, seed=SEED, max_iter=30)
-    corpus_k4 = corpus.copy()
-    corpus_k4["topic"] = weights_k4.argmax(axis=1)
-    grouped_k4 = group_prevalence(corpus_k4, weights_k4, K4_GROUPS)
 
     scope = build_scope(frame, corpus)
     scope["groups"] = grouped.round(4).to_dict(orient="records")
@@ -318,9 +339,8 @@ def main() -> int:
             "selected": TOPIC_COUNT,
             "note": (
                 "k=6 was the initial analysis choice and is retained for "
-                "interpretability, not because it is coherence-optimal; k=4 "
-                "has the highest seed-averaged coherence but merges product "
-                "and return complaints."
+                "interpretability. The k=4 sensitivity groups product quality "
+                "and returns in a single topic."
             ),
             "rows": selection.round(4).to_dict(orient="records"),
         },
@@ -337,6 +357,9 @@ def main() -> int:
     )
     topic_terms_frame(vectorizer, model, TOPIC_LABELS, n=12).to_csv(
         REPORT_DIR / "topic_terms.csv", index=False
+    )
+    topic_terms_frame(vectorizer_k4, model_k4, K4_LABELS, n=12).to_csv(
+        REPORT_DIR / "topic_terms_k4.csv", index=False
     )
     selection.to_csv(REPORT_DIR / "topic_selection.csv", index=False, float_format="%.6g")
     table.to_csv(REPORT_DIR / "topic_prevalence.csv", index=False, float_format="%.6g")

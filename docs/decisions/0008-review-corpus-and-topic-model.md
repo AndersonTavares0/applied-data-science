@@ -1,6 +1,7 @@
 # 0008. Read complaints, not all reviews, and compare their mix
 
 **Status:** Accepted
+**Updated by:** [0019](0019-relabel-refit-complaint-topics.md) for the refreshed topic labels and groups. The results and audit below describe the earlier fit.
 **Date:** 2026-11-07
 
 ## The situation
@@ -80,8 +81,8 @@ directly to orders inflates every denominator.
   and `não` one token and keeps negation (`nao recebi`), but the model cannot
   represent scope, irony or which product a complaint refers to. The stopword list
   is a manually curated Portuguese function-word list (no seller names; fictional
-  Game of Thrones house names from an earlier draft were removed). The committed
-  topic artifacts predate that cleanup and need a `tasks.py topics` refresh.
+  Game of Thrones house names from an earlier draft were removed). The artifacts
+  were refreshed after that cleanup; see [0019](0019-relabel-refit-complaint-topics.md).
 - **The 30-case audit is not independently reproducible.** The seed 20261107 is
   recorded, but the sampled complaint IDs/file were not committed, so the
   20/5/5 counts are one analyst's reading and cannot be reconstructed from the

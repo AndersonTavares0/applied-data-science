@@ -47,6 +47,7 @@ anything older than the last change.
 | [0016](0016-pipeline-reliability-study.md) | Pipeline reliability and reproducibility study is specified before measurements | Accepted |
 | [0017](0017-slm-viability-study.md) | Edge SLM viability, TCO, multi-agent, and chatbot decision study is pre-specified | Accepted |
 | [0018](0018-p09-critical-review-corrections.md) | Project 09 post-review corrections: multi-node TCO and conservative OOM margin | Accepted |
+| [0019](0019-relabel-refit-complaint-topics.md) | Review topic labels and groups after refitting | Accepted |
 
 ## Format
 

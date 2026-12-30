@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
 import { collectionConfig } from '../content'
-import type { CaseSlug, Lang } from '../content/types'
+import type { CaseSlug } from '../content/types'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Button } from '../components/ui/button'
@@ -10,11 +10,6 @@ import {
   dataArtifactUrl,
   studyProvenance,
 } from '../components/ui/EvidenceBadge'
-
-const complaintTakeaway: Record<Lang, string> = {
-  en: 'On-time orders supply 70.3% of complaints; 68.9% of those are about the product.',
-  pt: 'Pedidos no prazo respondem por 70,3% das reclamações; 68,9% delas são sobre produto.',
-}
 
 export function CollectionPage({ slug }: { slug: CaseSlug }) {
   const { lang, t, path, project } = useLang()
@@ -87,12 +82,6 @@ export function CollectionPage({ slug }: { slug: CaseSlug }) {
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                   </div>
-
-                  {block.id === 'complaints' ? (
-                    <p className="mt-4 max-w-prose border-y border-rule py-3 text-sm font-medium leading-relaxed text-ink">
-                      {complaintTakeaway[lang]}
-                    </p>
-                  ) : null}
 
                   {block.takeaway ? (
                     <div className="mt-5 border-t border-rule pt-4">

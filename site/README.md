@@ -2,7 +2,7 @@
 
 **Status:** Historical archive — **not deployed** and **not maintained**.
 
-This directory preserves the original Quarto (`.qmd`) versions of the first studies for historical reference. Some prose and older exploratory numbers here predate later revisions (for example, the post hoc episode framing in Project 04 and the observational copy updates in Decision `0013`).
+This directory preserves the original Quarto (`.qmd`) versions of the first studies for historical reference. Some prose and older exploratory numbers here predate later revisions (for example, the post hoc episode framing in Project 04 and the observational copy updates in Decision `0013`, and the refreshed Project 02 and 03 results).
 
 ## Canonical sources
 
