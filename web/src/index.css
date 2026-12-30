@@ -165,7 +165,7 @@
 
   /* Long-form case-study copy: one measure, generous leading, quiet links. */
   .prose-editorial {
-    @apply max-w-prose text-[1.0625rem] leading-[1.75] text-ink-soft;
+    @apply max-w-prose break-words text-[1.0625rem] leading-[1.75] text-ink-soft;
   }
 
   .prose-editorial > * + * {

@@ -189,11 +189,11 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
               >
                 {formatPp(stat.gap.gap_pp, lang, 1)}
               </dd>
-              <p className="mt-1.5 font-mono text-xs leading-snug text-muted tabular-nums">
+              <dd className="mt-1.5 font-mono text-xs leading-snug text-muted tabular-nums">
                 {copy.ciLabel} {formatDecimal(stat.gap.ci_low_pp, lang, 1)}–
                 {formatDecimal(stat.gap.ci_high_pp, lang, 1)} · {stat.gap.sellers}{' '}
                 {copy.sellersLabel}
-              </p>
+              </dd>
             </div>
           ))}
         </dl>
@@ -290,7 +290,7 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
         <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs uppercase tracking-[0.08em] text-muted">
           {copy.tableSummary}
         </summary>
-        <div className="table-scroll mt-2">
+        <div className="table-scroll mt-2" tabIndex={0} role="region" aria-label={copy.tableSummary}>
           <table className="data-table">
             <caption className="sr-only">{copy.tableSummary}</caption>
             <thead>

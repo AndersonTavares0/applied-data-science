@@ -117,13 +117,18 @@ export function MethodPage() {
         <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">
           {method.commandsIntro}
         </p>
-        <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
           {method.commands.map((block) => (
             <div key={block.label} className="rounded-xl border border-rule bg-surface p-4">
               <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
                 {block.label}
               </p>
-              <pre className="mt-3 overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink">
+              <pre
+                className="mt-3 overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink"
+                tabIndex={0}
+                role="region"
+                aria-label={block.label}
+              >
                 <code>{block.code.join('\n')}</code>
               </pre>
             </div>

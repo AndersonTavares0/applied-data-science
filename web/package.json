@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node scripts/spa-fallback.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "verify:dist": "node scripts/verify_dist.mjs"
+    "verify:dist": "node scripts/verify_dist.mjs",
+    "test:a11y": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -25,6 +26,8 @@
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
