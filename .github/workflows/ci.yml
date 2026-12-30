@@ -139,3 +139,60 @@ jobs:
             projects/01-retail-analytics/dbt_project/target/catalog.json
             projects/01-retail-analytics/dbt_project/target/manifest.json
           if-no-files-found: error
+
+  # IaC and observability static checks for Project 07 (mocked provider, no AWS
+  # credentials or apply). See docs/decisions/0016-pipeline-reliability-study.md.
+  terraform:
+    name: terraform + observability checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+          terraform_wrapper: false
+
+      - name: Terraform format, init, validate, and test
+        working-directory: projects/07-pipeline-reliability/infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+          terraform test
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Validate observability YAML and JSON configs
+        run: |
+          uv run --no-project --with pyyaml python - <<'EOF'
+          import json
+          from pathlib import Path
+          import yaml
+
+          obs_dir = Path("projects/07-pipeline-reliability/observability")
+          if not obs_dir.is_dir():
+              raise SystemExit(f"Missing observability directory: {obs_dir}")
+
+          yaml_files = sorted([*obs_dir.rglob("*.yml"), *obs_dir.rglob("*.yaml")])
+          json_files = sorted(obs_dir.rglob("*.json"))
+
+          if not yaml_files and not json_files:
+              raise SystemExit(f"No YAML or JSON files found under {obs_dir}")
+
+          for path in yaml_files:
+              yaml.safe_load(path.read_text(encoding="utf-8"))
+          for path in json_files:
+              json.loads(path.read_text(encoding="utf-8"))
+
+          print(
+              f"Validated {len(yaml_files)} YAML and {len(json_files)} JSON "
+              f"observability config files."
+          )
+          EOF

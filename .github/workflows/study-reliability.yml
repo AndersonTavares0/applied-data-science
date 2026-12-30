@@ -1,0 +1,224 @@
+name: Study — Pipeline Reliability & Reproducibility
+
+# Pre-specified 25-trial measurement protocol for Project 07.
+# See docs/decisions/0016-pipeline-reliability-study.md for measurement
+# boundaries, sample sizes (10 RQ1 + 3x5 RQ2), and runner controls.
+on:
+  workflow_dispatch:
+    inputs:
+      run_rq1:
+        description: "Run RQ1 reproducibility trials (10 fresh runners)"
+        type: boolean
+        default: true
+      run_rq2:
+        description: "Run RQ2 fault-injection trials (3 scenarios x 5 fresh runners)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  rq1:
+    name: RQ1 reproducibility (trial ${{ matrix.trial }})
+    if: ${{ inputs.run_rq1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        trial: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio
+          POSTGRES_DB: olist_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U portfolio -d olist_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: olist_ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Dependency caches are disabled on purpose per ADR 0016 so Stage 1
+      # measures clean-checkout dependency installation on a fresh runner.
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Set up Terraform (for recorded tool versions)
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+          terraform_wrapper: false
+
+      - name: Run RQ1 trial
+        run: |
+          mkdir -p trial-out
+          TRIAL_ID=$(printf 'rq1-%02d' "${{ matrix.trial }}")
+          PYTHONPATH="projects/07-pipeline-reliability/src" \
+            python3 projects/07-pipeline-reliability/scripts/run_trial.py \
+              --mode rq1 \
+              --trial-id "$TRIAL_ID" \
+              --out "trial-out/${TRIAL_ID}.json" \
+              --prom-out "trial-out/${TRIAL_ID}.prom" \
+              --commit-sha "${{ github.sha }}" \
+              --run-id "${{ github.run_id }}"
+
+      - name: Upload RQ1 trial outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: study-rq1-trial-${{ matrix.trial }}
+          path: trial-out/
+          if-no-files-found: ignore
+
+  rq2:
+    name: RQ2 ${{ matrix.scenario }} (trial ${{ matrix.trial }})
+    if: ${{ inputs.run_rq2 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        scenario: [S1_backup_integrity, S2_fixture_schema, S3_freshness_slo]
+        trial: [1, 2, 3, 4, 5]
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio
+          POSTGRES_DB: olist_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U portfolio -d olist_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: olist_ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run RQ2 fault-injection trial
+        run: |
+          mkdir -p trial-out
+          TRIAL_ID=$(printf 'rq2-%s-%02d' "${{ matrix.scenario }}" "${{ matrix.trial }}")
+          PYTHONPATH="projects/07-pipeline-reliability/src" \
+            uv run python projects/07-pipeline-reliability/scripts/run_trial.py \
+              --mode rq2 \
+              --scenario "${{ matrix.scenario }}" \
+              --trial-id "$TRIAL_ID" \
+              --out "trial-out/${TRIAL_ID}.json" \
+              --prom-out "trial-out/${TRIAL_ID}.prom" \
+              --commit-sha "${{ github.sha }}" \
+              --run-id "${{ github.run_id }}"
+
+      - name: Upload RQ2 trial outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: study-rq2-${{ matrix.scenario }}-trial-${{ matrix.trial }}
+          path: trial-out/
+          if-no-files-found: ignore
+
+  aggregate:
+    name: Aggregate study results
+    needs: [rq1, rq2]
+    if: always() && (needs.rq1.result == 'success' || needs.rq2.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Download trial artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: study-rq*
+          path: collected-trials
+          merge-multiple: true
+
+      - name: Aggregate trial results
+        run: |
+          mkdir -p study-out
+          PYTHONPATH="projects/07-pipeline-reliability/src" \
+            uv run python projects/07-pipeline-reliability/scripts/analyze_trials.py \
+              --input-dir collected-trials \
+              --out-json study-out/reliability_summary.json \
+              --out-csv study-out/reliability_trials.csv \
+              --summary-md "$GITHUB_STEP_SUMMARY"
+
+      - name: Ephemeral observability smoke check
+        run: |
+          set -euo pipefail
+          METRICS_TMP="$(mktemp -d)"
+          trap 'rm -rf "$METRICS_TMP"' EXIT
+          PROM_FILE="$(find collected-trials -maxdepth 2 -name '*.prom' | sort | head -n 1)"
+          if [ -z "$PROM_FILE" ]; then
+            echo "No .prom files found in collected-trials/" >&2
+            exit 1
+          fi
+          cp "$PROM_FILE" "$METRICS_TMP/study_trial.prom"
+          test -s "$METRICS_TMP/study_trial.prom"
+          docker compose -f projects/07-pipeline-reliability/observability/docker-compose.observability.yml config > /dev/null
+          echo "Observability smoke check passed with $(basename "$PROM_FILE")."
+
+      - name: Upload study reliability results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: study-reliability-results
+          path: |
+            study-out/
+            collected-trials/
+          if-no-files-found: ignore

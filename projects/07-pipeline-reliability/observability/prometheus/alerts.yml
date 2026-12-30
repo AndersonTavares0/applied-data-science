@@ -1,0 +1,46 @@
+groups:
+  - name: pipeline-reliability-alerts
+    rules:
+      - alert: PipelineRebuildFailed
+        expr: pipeline_rebuild_success == 0
+        for: 0m
+        labels:
+          severity: critical
+          study: 07-pipeline-reliability
+          rq: rq1
+        annotations:
+          summary: "RQ1 reference pipeline rebuild failed"
+          description: "A clean-checkout reference pipeline trial exited non-zero (pipeline_rebuild_success == 0)."
+
+      - alert: PipelineFingerprintDrift
+        expr: pipeline_fingerprint_unique_count > 1 or pipeline_fingerprint_match == 0
+        for: 0m
+        labels:
+          severity: critical
+          study: 07-pipeline-reliability
+          rq: rq1
+        annotations:
+          summary: "Deterministic artifact fingerprint drift detected"
+          description: "Repeated RQ1 trials produced more than one artifact fingerprint or diverged from the reference SHA-256."
+
+      - alert: PipelineFaultUndetected
+        expr: pipeline_fault_detected == 0
+        for: 0m
+        labels:
+          severity: critical
+          study: 07-pipeline-reliability
+          rq: rq2
+        annotations:
+          summary: "Injected fault scenario was not detected ({{ $labels.scenario }})"
+          description: "Verification guard failed to detect injected fault in RQ2 scenario {{ $labels.scenario }}."
+
+      - alert: FocusFreshnessSLOBreach
+        expr: pipeline_focus_freshness_age_days > 14
+        for: 0m
+        labels:
+          severity: warning
+          study: 07-pipeline-reliability
+          rq: rq2
+        annotations:
+          summary: "Focus survey freshness SLO breached (> 14 days)"
+          description: "Latest Focus survey_date age is {{ $value }} days, exceeding the 14-day freshness SLO."
