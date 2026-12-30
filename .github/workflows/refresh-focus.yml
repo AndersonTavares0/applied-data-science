@@ -102,6 +102,22 @@ jobs:
               raise SystemExit(f"Focus freshness SLO breached: latest_survey_date={latest_date} (age={age_days}d > 14d)")
           EOF
 
+      - name: Export Focus input and score
+        run: |
+          uv run python projects/05-focus-vs-naive/scripts/export_input.py focus-input.json
+          uv run python projects/05-focus-vs-naive/scripts/score.py focus-input.json projects/05-focus-vs-naive/reports/focus_scorecard.json
+          uv run python web/scripts/export_data.py --project p05
+
+      - name: Upload Focus report artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: focus-study-report
+          path: |
+            projects/05-focus-vs-naive/reports/focus_scorecard.json
+            web/src/data/p05.json
+          if-no-files-found: ignore
+
       - name: Upload refresh telemetry
         if: always()
         uses: actions/upload-artifact@v7

@@ -303,7 +303,7 @@ export const pt: SiteContent = {
         question: 'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025?',
         headline: 'Sem evidência de diferença, e a estimativa pontual tem o sinal oposto ao da hipótese.',
         headlineNote:
-          'A variação mediana do grupo de alta alavancagem aponta para o outro lado (-0,09 contra -0,53, diferença de +0,44), mas o intervalo de 95% de -0,63 a 1,46 inclui zero e o p é 0,106. 235 empresas, e 138 de 373 saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos.',
+          'A variação mediana do grupo de alta alavancagem aponta para o outro lado (-0,09 contra -0,53, diferença de +0,44), mas o intervalo de 95% de -0,63 a 1,46 inclui zero e o p é 0,106. 235 empresas, e 139 de 374 saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos.',
         method: 'Demonstrações da CVM · bootstrap · permutação',
         tags: ['pré-especificado', 'bootstrap', 'sobrevivência'],
         cta: 'Ler o estudo',
@@ -1024,7 +1024,7 @@ export const pt: SiteContent = {
         ],
         bullets: [
           'A amostra efetiva tem 24 alvos anuais, com possível dependência serial entre ciclos inflacionários. Isso produz baixo poder estatístico, por isso a magnitude do efeito e a incerteza importam mais que o p-valor isolado: um ganho pontual grande (RMSE relativo de 0,48 a 0,96) ainda pode não se separar do acaso.',
-          'Sem 2015 e 2021, os dois grandes choques inflacionários, um dos oito testes passa da linha: outubro contra o ano anterior, Holm 0,049. Está reportado como sensibilidade. Foi definido pela regra, não depois, mas é um teste entre 32 no resultado principal e nas três sensibilidades.',
+          'Sem 2015 e 2021, os dois grandes choques inflacionários, um dos oito testes passa da linha: outubro contra o ano anterior, Holm 0,049. Está reportado como sensibilidade. Foi definido pela regra, não depois, mas é um teste entre 40 no resultado principal e nas quatro sensibilidades.',
           'Na origem de janeiro as duas referências são o mesmo número por construção: o último IPCA de 12 meses publicado é o de dezembro, que é o ano-calendário anterior. As duas linhas de janeiro são, portanto, idênticas.',
           'O Focus tem viés para baixo em todas as origens no resultado principal: o erro médio fica entre cerca de -0,5 e -0,9 ponto percentual. É um fato descritivo, não um teste, e poucos anos o puxam: 2002, 2015 e 2021 são subprevisões grandes.',
         ],
@@ -1055,7 +1055,7 @@ export const pt: SiteContent = {
         'Baixo poder e dependência serial. São 24 alvos anuais e quatro origens, formando oito testes com correção de Holm. Choques inflacionários persistentes podem correlacionar anos consecutivos, então a variância HAC (2 defasagens) é cautela conservadora, não cura para uma série curta. Um resultado de nenhuma diferença é provável e legítimo, e é publicado como tal.',
         'O início em 2002 é herdado de uma nota exploratória, não de uma hipótese fixada de antemão. O resultado principal diz isso, e 2000 a 2025 é reportado como sensibilidade.',
         'O resultado principal usa baseCalculo = 0. O serviço não documenta o que este campo significa, então essa escolha não está verificada. baseCalculo = 1 é reportado ao lado.',
-        'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação. A quarta sensibilidade pré-especificada, que aproxima datas de divulgação em todos os anos, ainda não foi implementada, então essa aproximação não tem placar separado.',
+        'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação. A quarta sensibilidade pré-especificada, que aproxima datas de divulgação em todos os anos, reporta os mesmos oito testes ao lado das outras sensibilidades.',
         'O Focus não é independente da política monetária. Suas expectativas alimentam as decisões do Banco Central, então superar uma regra ingênua não diz nada sobre racionalidade ou eficiência.',
         'O teste de Holm é conservador com poucas observações, o que torna mais difícil declarar uma diferença real.',
         'Fora do escopo desta versão: alvos mensais e as expectativas de Selic e câmbio.',
@@ -1083,8 +1083,8 @@ export const pt: SiteContent = {
         },
         sensitivities: {
           title: 'Sensibilidades fixadas de antemão',
-          subtitle: 'Os mesmos oito testes sob três escolhas alternativas. Ficam ao lado do resultado principal e não o substituem.',
-          note: 'Um dos 24 testes nos três cenários passa da linha de Holm. A quarta sensibilidade, datas de divulgação aproximadas em todos os anos, ainda não foi implementada.',
+          subtitle: 'Os mesmos oito testes sob quatro escolhas alternativas. Ficam ao lado do resultado principal e não o substituem.',
+          note: 'Um dos 32 testes nos quatro cenários passa da linha de Holm.',
           description:
             'Tabela com uma linha por cenário: número de alvos, faixa do RMSE relativo, quantos dos oito testes o Focus é melhor, e o menor p de Holm com a sua origem e referência.',
         },
@@ -1107,7 +1107,7 @@ export const pt: SiteContent = {
       deck:
         'As empresas listadas no Brasil entregam demonstrações anuais ao regulador do mercado de capitais, a CVM. Este estudo pergunta se a cobertura de juros caiu mais entre os exercícios de 2020 e 2025 nas empresas muito alavancadas em 2020. Os grupos, o teste e a regra de decisão foram fixados antes de qualquer cobertura ser calculada.',
       heroStats: [
-        { value: '235', label: 'empresas no painel', note: 'Não financeiras, com demonstração consolidada em 2020 e 2025 e cobertura definida nos dois anos. 138 de 373 saem do painel: 126 não têm demonstração em um dos anos e 12 têm nos dois sem cobertura definida em ambos.' },
+        { value: '235', label: 'empresas no painel', note: 'Não financeiras, com demonstração consolidada em 2020 e 2025 e cobertura definida nos dois anos. 139 de 374 saem do painel: 127 não têm demonstração em um dos anos e 12 têm nos dois sem cobertura definida em ambos.' },
         { value: '+0,44', label: 'alto menos baixo, variação mediana', note: 'A variação mediana do grupo de alta alavancagem aponta para o outro lado, o oposto da hipótese. Intervalo bootstrap de 95% de -0,63 a 1,46 inclui zero.' },
         { value: '0,106', label: 'p de permutação', note: 'Acima de 0,05 e com o intervalo incluindo zero: pela regra fixada antes, sem evidência de diferença.' },
       ],
@@ -1134,7 +1134,7 @@ export const pt: SiteContent = {
         'Fonte: as demonstrações financeiras anuais (DFP) e o cadastro de companhias que a CVM publica como dados abertos (ODbL, https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp). Os arquivos são baixados sob demanda e não são versionados neste repositório.',
         'População: empresas não financeiras com demonstração consolidada nos exercícios de 2020 e 2025. Bancos, seguradoras, corretoras e outros intermediários financeiros ficam de fora, assim como toda holding, pelo setor do cadastro.',
         'Medidas: o EBIT é a conta DFP 3.05 (resultado antes do resultado financeiro e dos tributos) e as despesas financeiras são o negativo da conta 3.06.02. A conta 3.06.02 é mais ampla que juros puros — pode incluir câmbio, derivativos, tarifas e atualizações monetárias —, então esta razão é uma aproximação contábil, não cobertura pura do serviço da dívida. Como contexto da métrica em outra população (empresas não financeiras dos EUA, não como evidência para o Brasil), ver Federal Reserve (2020, https://www.federalreserve.gov/econres/notes/feds-notes/interest-coverage-ratios-assessing-vulnerabilities-in-nonfinancial-corporate-credit-20201203.html). Só a versão mais alta de uma demonstração reapresentada é usada.',
-        'Atrito: 373 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 138 de 373 saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. É um limite de sobrevivência.',
+        'Atrito: 374 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 139 de 374 saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. É um limite de sobrevivência.',
       ],
       method: {
         intro: [
@@ -1182,7 +1182,7 @@ export const pt: SiteContent = {
         ],
       },
       limitations: [
-        'Sobrevivência. 138 de 373 empresas não financeiras com demonstração saem do painel: 126 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel. Se a ausência variar com a alavancagem, o painel sobrevivente pode ser enviesado em qualquer direção; as contagens de atrito mostram o tamanho e não conseguem repará-lo.',
+        'Sobrevivência. 139 de 374 empresas não financeiras com demonstração saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel. Se a ausência variar com a alavancagem, o painel sobrevivente pode ser enviesado em qualquer direção; as contagens de atrito mostram o tamanho e não conseguem repará-lo.',
         'Comparação descritiva entre dois extremos, não desenho causal de ciclo de juros. O exercício de 2020 é um ano de choque, então a variação até 2025 mistura recuperação de 2020 com outros fatores. A identificação causal de um efeito do ciclo da Selic exigiria painel empresa-ano, medida comparável de custo de financiamento e exposição pré-ciclo, além de tratar exclusões setoriais e atrito anual.',
         'Não é causal. A alavancagem se correlaciona com o setor e o tipo de ativo, e uma empresa com cobertura baixa em 2020 tem mais espaço para se mover.',
         'A exclusão de setores foi feita à mão a partir do cadastro. Usa o setor atual, não o da época, e cobre também todo setor que começa com Emp. Adm. Part. Empresas sem setor no cadastro não estão no painel.',

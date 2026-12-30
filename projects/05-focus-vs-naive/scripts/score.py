@@ -5,9 +5,6 @@
 
 INPUT columns are documented in `focus_score.score`. OUT defaults to
 `reports/focus_scorecard.json`. Only aggregates are written.
-
-Not implemented: the "release dates approximated for every year" sensitivity of
-decision 0010, which needs the benchmark recomputed upstream, in the mart.
 """
 
 from __future__ import annotations

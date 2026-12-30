@@ -357,7 +357,7 @@ All ratios computed from relative luminance (`(L1 + 0.05) / (L2 + 0.05)`). Thres
 | | origin (rel. RMSE 0.48–0.96),    |  | difference; point estimate has   |   |
 | | but NO test survives Holm.       |  | opposite sign (+0.44).           |   |
 | |                                  |  |                                  |   |
-| | POWER: Low (n = 24 annual IPCA   |  | ATTRITION: 138 of 373 firms      |   |
+| | POWER: Low (n = 24 annual IPCA   |  | ATTRITION: 139 of 374 firms      |   |
 | | targets, 2002–2025).             |  | leave panel (n = 235 paired).    |   |
 | |                                  |  |                                  |   |
 | | [Mini plot: relative RMSE vs 1.0]|  | [Mini plot: diff +0.44, 95% CI   |   |
@@ -389,7 +389,7 @@ All ratios computed from relative luminance (`(L1 + 0.05) / (L2 + 0.05)`). Thres
 | 06 · ○ Pre-spec / Null           |
 | Leverage vs interest coverage    |
 | Opposite sign; CI crosses 0      |
-| 138/373 leave panel (n = 235)    |
+| 139/374 leave panel (n = 235)    |
 | [Mini plot: CI -0.63 to +1.46]   |
 | [Read Study 06 ->]               |
 |----------------------------------|
@@ -494,7 +494,7 @@ Then immediately the **lead figure** answering the question, followed by layered
 | **Question** | Among listed non-financial companies, did interest coverage fall more at the highly leveraged ones between 2020 and 2025? | Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025? |
 | **Verdict** | No evidence of a difference, and the point estimate has the opposite sign: **−0.09 vs −0.53** (difference **+0.44**, 95% CI **−0.63 to +1.46**, *p* = 0.106). | Sem evidência de diferença, e a estimativa pontual tem o sinal oposto: **−0,09 contra −0,53** (diferença de **+0,44**, IC 95% **−0,63 a +1,46**, *p* = 0,106). |
 | **Evidence Status** | `○ Pre-specified / Null` | `○ Pré-especificado / Nulo` |
-| **Main Caveat** | Panel attrition removes 138 of 373 firms (126 lack a filing in 2020 or 2025; 12 lack defined coverage in both), leaving 235 paired companies. | A saída do painel remove 138 de 373 empresas (126 sem demonstração em 2020 ou 2025; 12 sem cobertura definida nos dois anos), restando 235 empresas pareadas. |
+| **Main Caveat** | Panel attrition removes 139 of 374 firms (127 lack a filing in 2020 or 2025; 12 lack defined coverage in both), leaving 235 paired companies. | A saída do painel remove 139 de 374 empresas (127 sem demonstração em 2020 ou 2025; 12 sem cobertura definida nos dois anos), restando 235 empresas pareadas. |
 | **Provenance** | `docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md` · `docs/decisions/0014-cvm-attrition-groups.md` · `web/src/data/p06.json` | `docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md` · `docs/decisions/0014-cvm-attrition-groups.md` · `web/src/data/p06.json` |
 
 ---
