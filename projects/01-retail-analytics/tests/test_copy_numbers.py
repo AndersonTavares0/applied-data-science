@@ -15,10 +15,21 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 P01 = REPO / "web" / "src" / "data" / "p01.json"
+P07 = REPO / "web" / "src" / "data" / "p07.json"
 METRICS = REPO / "docs" / "metrics.md"
+P07_README = REPO / "projects" / "07-pipeline-reliability" / "README.md"
 COPY_FILES = [
     REPO / "web" / "src" / "content" / "en.ts",
     REPO / "web" / "src" / "content" / "pt.ts",
+]
+P07_COPY_FILES = [
+    *COPY_FILES,
+    REPO / "README.md",
+    P07_README,
+]
+P07_BANNED_OVERCLAIMS = [
+    "elite dora",
+    "proves production reliability",
 ]
 PUBLIC_COPY = [
     *COPY_FILES,
@@ -192,3 +203,65 @@ def test_metrics_states_scenario_assumptions_and_review_selection() -> None:
         "internal pre-specification",
     ):
         assert phrase in text, f"docs/metrics.md is missing {phrase!r}"
+
+
+# ---------------------------------------------------------------------------
+# Project 07 — Pipeline Reliability & Reproducibility
+# ---------------------------------------------------------------------------
+
+
+def _fmt_locale(value: str, *, is_pt: bool) -> str:
+    return value.replace(".", ",") if is_pt else value
+
+
+@pytest.mark.parametrize("path", P07_COPY_FILES, ids=lambda p: str(p.relative_to(REPO)))
+def test_p07_headline_values_match_json_in_copy(path: Path) -> None:
+    payload = json.loads(P07.read_text(encoding="utf-8"))
+    rq1 = payload["rq1"]
+    rq2 = payload["rq2"]
+    assert len(rq2) == 3
+
+    is_pt = path.name == "pt.ts"
+    median_2dp = _fmt_locale(f"{rq1['rebuild_median_s']:.2f}", is_pt=is_pt)
+    median_1dp = _fmt_locale(f"{rq1['rebuild_median_s']:.1f}", is_pt=is_pt)
+    rq1_ratio = f"{rq1['n_success']}/{rq1['n_valid']}"
+    rq1_ci_low = _fmt_locale(f"{rq1['ci_low'] * 100:.1f}%", is_pt=is_pt)
+    rq2_ratio = f"{rq2[0]['n_detected']}/{rq2[0]['n_valid']}"
+    rq2_ci_low = _fmt_locale(f"{rq2[0]['detection_ci_low'] * 100:.1f}%", is_pt=is_pt)
+
+    text = _text(path)
+    for token in (median_2dp, rq1_ratio, rq2_ratio, rq1_ci_low, rq2_ci_low):
+        assert token in text, f"{path.relative_to(REPO)} is missing p07 headline value {token!r}"
+    if path in COPY_FILES:
+        assert median_1dp in text, (
+            f"{path.relative_to(REPO)} is missing p07 rounded median {median_1dp!r}"
+        )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [COPY_FILES[0], P07_README],
+    ids=lambda p: str(p.relative_to(REPO)),
+)
+def test_p07_mandatory_caveats_are_preserved(path: Path) -> None:
+    text_lower = _text(path).lower()
+    for caveat in ("Clopper–Pearson", "mock_provider", "ceiling", "52747211762"):
+        assert caveat.lower() in text_lower, (
+            f"{path.relative_to(REPO)} dropped mandatory p07 caveat {caveat!r}"
+        )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [*P07_COPY_FILES, METRICS],
+    ids=lambda p: str(p.relative_to(REPO)),
+)
+def test_p07_copy_has_no_banned_overclaims(path: Path) -> None:
+    text_lower = _text(path).lower()
+    if path == METRICS:
+        # docs/metrics.md explicitly disclaims reporting "elite DORA" labels.
+        text_lower = text_lower.replace('or "elite dora" labels are reported', "")
+    for phrase in P07_BANNED_OVERCLAIMS:
+        assert phrase not in text_lower, (
+            f"{path.relative_to(REPO)} contains banned p07 overclaim {phrase!r}"
+        )

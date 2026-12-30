@@ -637,7 +637,7 @@ function StudiesIndex({ lang }: { lang: Lang }) {
       </div>
 
       {/* Desktop column header */}
-      <div className="hidden grid-cols-[minmax(0,2.2fr)_11.5rem_minmax(0,1.6fr)_1.5rem] gap-4 px-6 py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted md:grid">
+      <div className="hidden grid-cols-[minmax(0,2.2fr)_14.5rem_minmax(0,1.6fr)_1.5rem] gap-4 px-6 py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted md:grid">
         <span>{labels.colQuestion}</span>
         <span>{labels.colEvidence}</span>
         <span>{labels.colVerdict}</span>
@@ -654,7 +654,7 @@ function StudiesIndex({ lang }: { lang: Lang }) {
             <Link
               key={item.slug}
               to={project(item.slug)}
-              className="group block px-5 py-4 text-ink no-underline transition-colors hover:bg-surface-2 md:grid md:grid-cols-[minmax(0,2.2fr)_11.5rem_minmax(0,1.6fr)_1.5rem] md:items-center md:gap-4 md:px-6"
+              className="group block px-5 py-4 text-ink no-underline transition-colors hover:bg-surface-2 md:grid md:grid-cols-[minmax(0,2.2fr)_14.5rem_minmax(0,1.6fr)_1.5rem] md:items-center md:gap-4 md:px-6"
             >
               {/* Primary scannable line: Question + number + title */}
               <div>
@@ -721,7 +721,7 @@ function AtlasHome({ lang }: { lang: Lang }) {
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-ink">{t.about.title}</p>
           <p className="text-sm text-ink-soft">
-            {t.about.lookingFor} <span className="text-muted">SQL · dbt · Python</span>
+            {t.about.lookingFor} <span className="text-muted">SQL · dbt · Python · Docker · GitHub Actions · Terraform</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -746,7 +746,7 @@ function AtlasHome({ lang }: { lang: Lang }) {
       {/* 2. Spotlight Figure (Pattern AND Limit) — no 4-KPI Olist strip */}
       <SpotlightFigure lang={lang} />
 
-      {/* 3. Two Reading Paths (explicitly NOT pooled) */}
+      {/* 3. Three Reading Paths (explicitly NOT pooled) */}
       <ReadingPaths lang={lang} />
 
       {/* 4. Studies by Question */}

@@ -230,7 +230,7 @@ export function RebuildTrialsChart({ lang, copy, sourceLabel }: Props) {
               strokeDasharray="4 3"
               label={{
                 value: `${ui.medianRef} ${sec(median, lang, 1)}`,
-                position: 'insideTopRight',
+                position: 'insideTopLeft',
                 fill: 'var(--accent)',
                 fontSize: 11,
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',

@@ -76,7 +76,7 @@ export const pt: SiteContent = {
         'Os CSVs brutos são baixados de uma revisão fixada e carregados como texto. Conversões, renomeações e tratamento de células vazias acontecem só no staging do dbt.',
         'Cada mart tem descrição e chaves testadas. O dbt build roda 91 testes de dados, incluindo retenção no mês zero e concordância entre o flag de atraso e os dias de atraso.',
         'O Python lê os marts testados para o modelo e para a análise de reclamações. O site consome exportações JSON versionadas, então o frontend nunca consulta um banco.',
-        'Um único task runner reconstrói o pipeline. 167 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas, a análise de texto e a verificação de backup/restore sem rede nem banco.',
+        'Um único task runner reconstrói o pipeline. 226 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas, a análise de texto e a verificação de backup/restore sem rede nem banco.',
       ],
       note:
         'O conjunto tem cerca de 126 MB e não é versionado. O código é MIT; os dados são CC BY-NC-SA 4.0 e permanecem com a Olist.',
@@ -413,7 +413,7 @@ export const pt: SiteContent = {
       { value: '99.441', label: 'pedidos analisados' },
       { value: 'PostgreSQL + dbt', label: 'pipeline testado' },
       { value: '91', label: 'testes de dados no dbt' },
-      { value: '167', label: 'testes em Python' },
+      { value: '226', label: 'testes em Python' },
       { value: 'EN / PT', label: 'todas as páginas traduzidas' },
     ],
     closing: {
@@ -1407,8 +1407,8 @@ export const pt: SiteContent = {
         intro:
           'Dispare o workflow dedicado do estudo de confiabilidade no GitHub Actions ou rode o agregador local e os testes sobre os relatórios por execução versionados.',
         commands: [
-          'uv run python tasks.py reliability-report',
-          'uv run python tasks.py web-export',
+          'uv run python tasks.py reliability-analyze --input-dir <trials-dir> --out-json projects/07-pipeline-reliability/reports/reliability_summary.json --out-csv projects/07-pipeline-reliability/reports/reliability_trials.csv',
+          'uv run python web/scripts/export_data.py --project p07',
           'uv run pytest projects/07-pipeline-reliability/tests',
         ],
         note:
