@@ -44,7 +44,7 @@
    "rel_rmse_last12m": 0.7038261596186386,
    "rel_rmse_prev_year": 0.4807024881227741,
    "holm_p_last12m": 1.0,
-   "holm_p_prev_year": 0.0833667294655679,
+   "holm_p_prev_year": 0.08336672946556806,
    "verdict_last12m": "no_evidence_of_difference",
    "verdict_prev_year": "no_evidence_of_difference"
   }
@@ -539,20 +539,20 @@
    "cells_worse": 0,
    "rel_rmse_min": 0.5570178754472742,
    "rel_rmse_max": 0.8771352568288626,
-   "min_holm_p": 0.04916501364158905,
+   "min_holm_p": 0.04916501364158889,
    "min_holm_origin": "oct",
    "min_holm_benchmark": "bench_prev_year"
   },
   {
    "name": "years_2000_2025",
-   "n_years": 26,
+   "n_years": 25,
    "cells_better": 0,
    "cells_worse": 0,
-   "rel_rmse_min": NaN,
-   "rel_rmse_max": NaN,
-   "min_holm_p": 0.0,
-   "min_holm_origin": "jan",
-   "min_holm_benchmark": "bench_last12m"
+   "rel_rmse_min": 0.483840541385935,
+   "rel_rmse_max": 0.986069973221536,
+   "min_holm_p": 0.07832469829870226,
+   "min_holm_origin": "oct",
+   "min_holm_benchmark": "bench_prev_year"
   },
   {
    "name": "base_calculo_1",
@@ -572,7 +572,7 @@
    "cells_worse": 0,
    "rel_rmse_min": 0.4807024881227741,
    "rel_rmse_max": 0.9557690205508171,
-   "min_holm_p": 0.0833667294655679,
+   "min_holm_p": 0.08336672946556806,
    "min_holm_origin": "oct",
    "min_holm_benchmark": "bench_prev_year_approx"
   }
