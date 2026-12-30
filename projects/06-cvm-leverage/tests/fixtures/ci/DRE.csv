@@ -1,0 +1,25 @@
+CNPJ_CIA;DT_REFER;VERSAO;DENOM_CIA;CD_CVM;GRUPO_DFP;MOEDA;ESCALA_MOEDA;ORDEM_EXERC;DT_FIM_EXERC;CD_CONTA;DS_CONTA;VL_CONTA;ST_CONTA_FIXA
+00.000.901/0001-00;2020-12-31;1;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2020-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;99.0000000000;S
+00.000.901/0001-00;2020-12-31;1;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2020-12-31;3.06.02;Despesas Financeiras;-1.0000000000;S
+00.000.901/0001-00;2020-12-31;2;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2020-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;30.0000000000;S
+00.000.901/0001-00;2020-12-31;2;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2020-12-31;3.06.02;Despesas Financeiras;-10.0000000000;S
+00.000.901/0001-00;2020-12-31;2;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2019-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;7.0000000000;S
+00.000.901/0001-00;2020-12-31;2;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2019-12-31;3.06.02;Despesas Financeiras;-7.0000000000;S
+00.000.901/0001-00;2020-12-31;1;SYNTHETIC ALFA S.A.;000901;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2020-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;12.0000000000;S
+00.000.901/0001-00;2020-12-31;1;SYNTHETIC ALFA S.A.;000901;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2020-12-31;3.06.02;Despesas Financeiras;-4.0000000000;S
+00.000.901/0001-00;2025-12-31;1;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2025-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;20.0000000000;S
+00.000.901/0001-00;2025-12-31;1;SYNTHETIC ALFA S.A.;000901;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2025-12-31;3.06.02;Despesas Financeiras;-10.0000000000;S
+00.000.902/0001-00;2020-12-31;1;SYNTHETIC BETA S.A.;000902;DF Consolidado - Demonstração do Resultado;REAL;UNIDADE;ÚLTIMO;2020-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;60000.0000000000;S
+00.000.902/0001-00;2020-12-31;1;SYNTHETIC BETA S.A.;000902;DF Consolidado - Demonstração do Resultado;REAL;UNIDADE;ÚLTIMO;2020-12-31;3.06.02;Despesas Financeiras;-30000.0000000000;S
+00.000.902/0001-00;2025-12-31;1;SYNTHETIC BETA S.A.;000902;DF Consolidado - Demonstração do Resultado;REAL;UNIDADE;ÚLTIMO;2025-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;90000.0000000000;S
+00.000.902/0001-00;2025-12-31;1;SYNTHETIC BETA S.A.;000902;DF Consolidado - Demonstração do Resultado;REAL;UNIDADE;ÚLTIMO;2025-12-31;3.06.02;Despesas Financeiras;-30000.0000000000;S
+00.000.903/0001-00;2021-12-31;1;SYNTHETIC GAMA S.A.;000903;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2021-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;50.0000000000;S
+00.000.903/0001-00;2021-12-31;1;SYNTHETIC GAMA S.A.;000903;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2021-12-31;3.06.02;Despesas Financeiras;5.0000000000;S
+00.000.904/0001-00;2022-12-31;1;SYNTHETIC DELTA S.A.;000904;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2022-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;3.0000000000;S
+00.000.904/0001-00;2022-12-31;1;SYNTHETIC DELTA S.A.;000904;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2022-12-31;3.06.02;Despesas Financeiras;0.0000000000;S
+00.000.905/0001-00;2023-12-31;1;SYNTHETIC EPSILON S.A.;000905;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2023-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;10.0000000000;S
+00.000.905/0001-00;2023-12-31;1;SYNTHETIC EPSILON S.A.;000905;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2023-12-31;3.06.02;Despesas Financeiras;-5.0000000000;S
+00.000.906/0001-00;2024-06-30;3;SYNTHETIC ZETA S.A.;000906;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2024-06-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;1.0000000000;S
+00.000.906/0001-00;2024-06-30;3;SYNTHETIC ZETA S.A.;000906;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2024-06-30;3.06.02;Despesas Financeiras;-1.0000000000;S
+00.000.906/0001-00;2024-12-31;1;SYNTHETIC ZETA S.A.;000906;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2024-12-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;40.0000000000;S
+00.000.906/0001-00;2024-12-31;1;SYNTHETIC ZETA S.A.;000906;DF Consolidado - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2024-12-31;3.06.02;Despesas Financeiras;-20.0000000000;S

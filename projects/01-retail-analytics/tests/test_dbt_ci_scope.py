@@ -45,7 +45,7 @@ def _capture_run(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     return calls
 
 
-@pytest.mark.parametrize("task_name", ["task_dbt_ci", "task_slm_dbt_ci"])
+@pytest.mark.parametrize("task_name", ["task_dbt_ci", "task_ci_exports", "task_slm_dbt_ci"])
 @pytest.mark.parametrize("database", ["olist", "", "olist_ci_backup", "CI"])
 def test_ci_tasks_refuse_database_not_ending_in_ci(
     monkeypatch: pytest.MonkeyPatch, task_name: str, database: str
@@ -59,7 +59,7 @@ def test_ci_tasks_refuse_database_not_ending_in_ci(
     assert calls == []
 
 
-@pytest.mark.parametrize("task_name", ["task_dbt_ci", "task_slm_dbt_ci"])
+@pytest.mark.parametrize("task_name", ["task_dbt_ci", "task_ci_exports", "task_slm_dbt_ci"])
 def test_ci_tasks_refuse_when_postgres_db_is_missing(
     monkeypatch: pytest.MonkeyPatch, task_name: str
 ) -> None:
@@ -108,6 +108,27 @@ def test_olist_fixture_build_still_excludes_slm_models() -> None:
         "stg_slm_sweeps+",
         "stg_slm_cost_tariffs+",
     }.issubset(set(tasks.CI_EXCLUDE))
+
+
+def test_dbt_ci_excludes_only_slm_while_the_olist_build_excludes_every_other_project(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _capture_run(monkeypatch)
+    monkeypatch.setenv("POSTGRES_DB", "olist_ci")
+
+    tasks.task_dbt_ci()
+    loads = [Path(call[1]).name for call in calls if call[0] == sys.executable]
+    assert loads == ["load_raw.py", "load_ci_fixtures.py"]
+    for call in calls[2:]:
+        assert call[call.index("--exclude") + 1 :] == tasks.CI_EXCLUDE
+    assert all(name.startswith("stg_slm_") for name in tasks.CI_EXCLUDE)
+
+    calls.clear()
+    tasks.task_dbt_build(["--olist"])
+    assert calls[0][calls[0].index("--exclude") + 1 :] == tasks.OLIST_EXCLUDE
+    staging = {path.stem for path in (DBT_DIR / "models" / "staging").glob("stg_*.sql")}
+    other = ("stg_slm_", "stg_cvm_", "stg_focus_", "stg_pix_", "stg_sgs_", "stg_ibge_")
+    assert set(tasks.OLIST_EXCLUDE) == {f"{name}+" for name in staging if name.startswith(other)}
 
 
 def test_slm_frames_match_dbt_raw_contracts() -> None:

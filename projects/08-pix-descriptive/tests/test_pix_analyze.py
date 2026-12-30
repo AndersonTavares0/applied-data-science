@@ -107,6 +107,39 @@ def test_summarize_pix_builds_canonical_summary() -> None:
     assert recon["max_abs_value_residual_pct"] == pytest.approx(0.08)
 
 
+def test_summarize_pix_reads_the_column_names_the_marts_export() -> None:
+    summary = summarize_pix(
+        {
+            "municipality_concentration": [
+                {
+                    "anomes": 202401,
+                    "municipio_ibge": code,
+                    "municipio": None,
+                    "is_unclassified_municipality": code is None,
+                    "payer_value_brl": value,
+                    "payer_count": value / 10,
+                }
+                for code, value in (("9900001", 720.0), ("9900002", 180.0), (None, 100.0))
+            ],
+            "reconciliation": [
+                {
+                    "anomes": 202401,
+                    "payer_count_residual_pct": -4.0,
+                    "payer_value_residual_pct": -2.0,
+                }
+            ],
+        }
+    )
+
+    conc = summary["latest_month_concentration"]
+    assert conc["municipality_count"] == 2
+    assert conc["hhi_value"] == pytest.approx(0.68)
+    assert conc["hhi_count"] == pytest.approx(0.68)
+    assert conc["nd_bucket_value_share"] == pytest.approx(0.1)
+    assert summary["reconciliation_summary"]["max_abs_count_residual_pct"] == 4.0
+    assert summary["reconciliation_summary"]["max_abs_value_residual_pct"] == 2.0
+
+
 def test_summarize_pix_handles_empty_payload() -> None:
     summary = summarize_pix({})
     assert summary["attribution"] == ATTRIBUTION

@@ -1,0 +1,5 @@
+[
+ {"Indicador": "IPCA", "Data": "2018-01-16", "DataReferencia": "02/2018", "Media": 0.31, "Mediana": 0.31, "DesvioPadrao": 0.1, "Minimo": 0.1, "Maximo": 0.9, "numeroRespondentes": 9, "baseCalculo": 0},
+ {"Indicador": "IPCA", "Data": "2018-01-16", "DataReferencia": "02/2018", "Media": null, "Mediana": 0.33, "DesvioPadrao": null, "Minimo": null, "Maximo": null, "numeroRespondentes": null, "baseCalculo": 1},
+ {"Indicador": "IPCA", "Data": "2018-01-16", "DataReferencia": "12/2018", "Media": 0.45, "Mediana": 0.45, "DesvioPadrao": 0.1, "Minimo": 0.1, "Maximo": 0.9, "numeroRespondentes": 9, "baseCalculo": 0}
+]

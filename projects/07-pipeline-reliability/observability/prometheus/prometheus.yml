@@ -8,6 +8,8 @@ rule_files:
 scrape_configs:
   - job_name: pipeline-reliability
     metrics_path: /metrics.prom
+    # http.server sends .prom as octet-stream, which Prometheus 3 rejects without this.
+    fallback_scrape_protocol: PrometheusText0.0.4
     static_configs:
       - targets:
           - metrics-exporter:9108
