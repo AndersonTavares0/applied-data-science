@@ -7,7 +7,8 @@
 
 Dumps the live source database in custom format (`pg_dump -Fc`), computes a
 SHA-256 checksum, restores into an isolated `*_restore_verify` database,
-compares every table row count in `analytics_marts`, and always drops the
+compares schema metadata, row counts and canonical row digests for `raw`,
+`analytics_marts` and critical `analytics_staging` views, and always drops the
 temporary verification database on exit.
 """
 
@@ -22,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -30,6 +32,21 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import URL
 
 TARGET_SCHEMA = "analytics_marts"
+STAGING_SCHEMA = "analytics_staging"
+RAW_SCHEMA = "raw"
+VERIFY_SCHEMAS = (RAW_SCHEMA, STAGING_SCHEMA, TARGET_SCHEMA)
+HASH_TABLE_SCHEMAS = (RAW_SCHEMA, TARGET_SCHEMA)
+CRITICAL_VIEWS = (
+    "stg_customers",
+    "stg_geolocation",
+    "stg_order_items",
+    "stg_order_payments",
+    "stg_order_reviews",
+    "stg_orders",
+    "stg_product_category_translation",
+    "stg_products",
+    "stg_sellers",
+)
 VERIFY_SUFFIX = "_restore_verify"
 _SAFE_DB_NAME = re.compile(r"^[a-zA-Z0-9_]+$")
 _DOCKER_IMAGE = "postgres:18"
@@ -89,6 +106,112 @@ def compare_table_counts(source: dict[str, int], restored: dict[str, int]) -> li
     return mismatches
 
 
+def canonical_row_bytes(values: Sequence[Any]) -> bytes:
+    """Encode one row unambiguously so NULL, empty strings and delimiters differ."""
+    parts: list[bytes] = []
+    for value in values:
+        if value is None:
+            parts.append(b"N;")
+            continue
+        encoded = str(value).encode("utf-8")
+        parts.append(b"V" + str(len(encoded)).encode("ascii") + b":" + encoded + b";")
+    return b"".join(parts)
+
+
+def hash_canonical_rows(rows: Iterable[Sequence[Any]]) -> str:
+    """Return a SHA-256 digest over rows in the exact order supplied."""
+    digest = hashlib.sha256()
+    for row in rows:
+        digest.update(canonical_row_bytes(tuple(row)))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def compare_table_hashes(source: dict[str, str], restored: dict[str, str]) -> list[str]:
+    """Compare canonical table digests and describe missing, extra or changed tables."""
+    mismatches: list[str] = []
+    source_tables = set(source)
+    restored_tables = set(restored)
+
+    for table in sorted(source_tables - restored_tables):
+        mismatches.append(f"missing table in restored database: {table}")
+    for table in sorted(restored_tables - source_tables):
+        mismatches.append(f"extra table in restored database: {table}")
+    for table in sorted(source_tables & restored_tables):
+        if source[table] != restored[table]:
+            mismatches.append(
+                f"row digest mismatch for {table}: source={source[table]}, "
+                f"restored={restored[table]}"
+            )
+    return mismatches
+
+
+def _compare_name_lists(
+    label: str,
+    source: dict[str, list[str]],
+    restored: dict[str, list[str]],
+) -> list[str]:
+    mismatches: list[str] = []
+    source_keys = set(source)
+    restored_keys = set(restored)
+    for key in sorted(source_keys - restored_keys):
+        mismatches.append(f"missing {label} in restored database: {key}")
+    for key in sorted(restored_keys - source_keys):
+        mismatches.append(f"extra {label} in restored database: {key}")
+    for key in sorted(source_keys & restored_keys):
+        source_items = source[key]
+        restored_items = restored[key]
+        for item in sorted(set(source_items) - set(restored_items)):
+            mismatches.append(f"missing {label} in restored {key}: {item}")
+        for item in sorted(set(restored_items) - set(source_items)):
+            mismatches.append(f"extra {label} in restored {key}: {item}")
+        if sorted(source_items) != sorted(restored_items) and set(source_items) == set(
+            restored_items
+        ):
+            mismatches.append(f"duplicate {label} entries differ for {key}")
+    return mismatches
+
+
+def compare_metadata(source: dict[str, Any], restored: dict[str, Any]) -> list[str]:
+    """Compare schema/table/view/column/constraint/index snapshots."""
+    mismatches: list[str] = []
+    for section, label in (
+        ("tables", "table"),
+        ("views", "view"),
+        ("columns", "column"),
+        ("constraints", "constraint"),
+        ("indexes", "index"),
+    ):
+        mismatches.extend(
+            _compare_name_lists(label, source.get(section, {}), restored.get(section, {}))
+        )
+
+    source_defs = source.get("view_definitions", {})
+    restored_defs = restored.get("view_definitions", {})
+    for key in sorted(set(source_defs) - set(restored_defs)):
+        mismatches.append(f"missing view definition in restored database: {key}")
+    for key in sorted(set(restored_defs) - set(source_defs)):
+        mismatches.append(f"extra view definition in restored database: {key}")
+    for key in sorted(set(source_defs) & set(restored_defs)):
+        if source_defs[key] != restored_defs[key]:
+            mismatches.append(f"view definition mismatch for {key}")
+    return mismatches
+
+
+def relations_to_verify(metadata: dict[str, Any]) -> list[tuple[str, str]]:
+    """Select raw/marts base tables and critical staging views to verify."""
+    relations: set[tuple[str, str]] = set()
+    tables = metadata.get("tables", {})
+    for schema in HASH_TABLE_SCHEMAS:
+        for table in tables.get(schema, []):
+            relations.add((schema, str(table)))
+    staging_views = set(metadata.get("views", {}).get(STAGING_SCHEMA, []))
+    for view in CRITICAL_VIEWS:
+        if view in staging_views:
+            relations.add((STAGING_SCHEMA, view))
+    return sorted(relations)
+
+
 def build_manifest(
     source_db: str,
     verify_db: str,
@@ -98,10 +221,15 @@ def build_manifest(
     restore_seconds: float,
     table_counts: dict[str, int],
     mismatches: list[str],
+    *,
+    metadata: dict[str, Any] | None = None,
+    relation_counts: dict[str, int] | None = None,
+    row_hashes: dict[str, str] | None = None,
+    metadata_mismatches: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build the JSON-serialisable verification manifest."""
     status = "ok" if (not mismatches and table_counts) else "mismatch"
-    return {
+    manifest: dict[str, Any] = {
         "source_db": source_db,
         "verify_db": verify_db,
         "dump_size_bytes": dump_size_bytes,
@@ -112,6 +240,15 @@ def build_manifest(
         "table_counts": dict(sorted(table_counts.items())),
         "status": status,
     }
+    if metadata is not None:
+        manifest["schema_metadata"] = metadata
+    if relation_counts is not None:
+        manifest["relation_counts"] = dict(sorted(relation_counts.items()))
+    if row_hashes is not None:
+        manifest["table_row_hashes"] = dict(sorted(row_hashes.items()))
+    if metadata_mismatches is not None:
+        manifest["metadata_mismatches"] = metadata_mismatches
+    return manifest
 
 
 def _load_db_config() -> DbConfig:
@@ -162,6 +299,152 @@ def _query_table_counts(engine: Engine, schema: str = TARGET_SCHEMA) -> dict[str
             ).scalar_one()
             counts[table_name] = int(row_count)
     return counts
+
+
+def _in_schemas(schemas: Sequence[str]) -> str:
+    return ", ".join("'" + schema.replace("'", "''") + "'" for schema in schemas)
+
+
+def _query_schema_metadata(
+    engine: Engine, schemas: Sequence[str] = VERIFY_SCHEMAS
+) -> dict[str, Any]:
+    """Read schema, table, view, column, constraint and index definitions."""
+    metadata: dict[str, Any] = {
+        "tables": {},
+        "views": {},
+        "columns": {},
+        "constraints": {},
+        "indexes": {},
+        "view_definitions": {},
+    }
+    for schema in schemas:
+        metadata["tables"][schema] = []
+        metadata["views"][schema] = []
+
+    schema_list = _in_schemas(schemas)
+    with engine.connect() as conn:
+        relations = conn.execute(
+            text(
+                "SELECT table_schema, table_name, table_type "
+                "FROM information_schema.tables "
+                f"WHERE table_schema IN ({schema_list}) "
+                "ORDER BY table_schema, table_name"
+            )
+        ).fetchall()
+        for schema, table, relation_type in relations:
+            target = "tables" if relation_type == "BASE TABLE" else "views"
+            if relation_type in {"BASE TABLE", "VIEW"}:
+                metadata[target].setdefault(schema, []).append(table)
+
+        columns = conn.execute(
+            text(
+                "SELECT table_schema, table_name, column_name, data_type, "
+                "is_nullable, column_default "
+                "FROM information_schema.columns "
+                f"WHERE table_schema IN ({schema_list}) "
+                "ORDER BY table_schema, table_name, ordinal_position"
+            )
+        ).fetchall()
+        for schema, table, column, data_type, nullable, default in columns:
+            key = f"{schema}.{table}"
+            metadata["columns"].setdefault(key, []).append(
+                f"{column}:{data_type}:nullable={nullable}:default={default}"
+            )
+
+        constraints = conn.execute(
+            text(
+                "SELECT n.nspname, c.relname, con.conname, con.contype, "
+                "pg_get_constraintdef(con.oid) "
+                "FROM pg_constraint con "
+                "JOIN pg_class c ON c.oid = con.conrelid "
+                "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                f"WHERE n.nspname IN ({schema_list}) "
+                "ORDER BY n.nspname, c.relname, con.conname"
+            )
+        ).fetchall()
+        for schema, table, name, constraint_type, definition in constraints:
+            key = f"{schema}.{table}"
+            metadata["constraints"].setdefault(key, []).append(
+                f"{name}:{constraint_type}:{definition}"
+            )
+
+        indexes = conn.execute(
+            text(
+                "SELECT schemaname, tablename, indexname, indexdef "
+                "FROM pg_indexes "
+                f"WHERE schemaname IN ({schema_list}) "
+                "ORDER BY schemaname, tablename, indexname"
+            )
+        ).fetchall()
+        for schema, table, name, definition in indexes:
+            key = f"{schema}.{table}"
+            metadata["indexes"].setdefault(key, []).append(f"{name}:{definition}")
+
+        view_definitions = conn.execute(
+            text(
+                "SELECT schemaname, viewname, definition "
+                "FROM pg_views "
+                f"WHERE schemaname IN ({schema_list}) "
+                "ORDER BY schemaname, viewname"
+            )
+        ).fetchall()
+        for schema, view, definition in view_definitions:
+            metadata["view_definitions"][f"{schema}.{view}"] = definition
+    return metadata
+
+
+def hash_relation_rows(
+    engine: Engine, schema: str, relation: str, *, chunk_size: int = 2_000
+) -> str:
+    """Hash every row of a relation in a canonical full-column order."""
+    quoted_schema = _quote_ident(schema)
+    quoted_relation = _quote_ident(relation)
+    with engine.connect() as conn:
+        columns = [
+            row[0]
+            for row in conn.execute(
+                text(
+                    "SELECT column_name FROM information_schema.columns "
+                    "WHERE table_schema = :schema AND table_name = :relation "
+                    "ORDER BY ordinal_position"
+                ),
+                {"schema": schema, "relation": relation},
+            ).fetchall()
+        ]
+        if not columns:
+            return ""
+        column_sql = ", ".join(_quote_ident(str(column)) for column in columns)
+        order_sql = ", ".join(str(index) for index in range(1, len(columns) + 1))
+        result = conn.execution_options(stream_results=True).execute(
+            text(f"SELECT {column_sql} FROM {quoted_schema}.{quoted_relation} ORDER BY {order_sql}")
+        )
+        digest = hashlib.sha256()
+        while True:
+            batch = result.fetchmany(chunk_size)
+            if not batch:
+                break
+            for row in batch:
+                digest.update(canonical_row_bytes(tuple(row)))
+                digest.update(b"\n")
+        return digest.hexdigest()
+
+
+def _query_relation_counts(engine: Engine, relations: Sequence[tuple[str, str]]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    with engine.connect() as conn:
+        for schema, relation in relations:
+            row_count = conn.execute(
+                text(f"SELECT count(*) FROM {_quote_ident(schema)}.{_quote_ident(relation)}")
+            ).scalar_one()
+            counts[f"{schema}.{relation}"] = int(row_count)
+    return counts
+
+
+def _query_relation_hashes(engine: Engine, relations: Sequence[tuple[str, str]]) -> dict[str, str]:
+    hashes: dict[str, str] = {}
+    for schema, relation in relations:
+        hashes[f"{schema}.{relation}"] = hash_relation_rows(engine, schema, relation)
+    return hashes
 
 
 def _pg_command(
@@ -258,6 +541,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"[FAILED] schema '{TARGET_SCHEMA}' has no base tables in '{config.database}'",
                 file=sys.stderr,
             )
+        source_metadata = _query_schema_metadata(source_engine)
 
         with tempfile.TemporaryDirectory(prefix="backup_drill_") as tmp_dir:
             backup_dir = Path(tmp_dir)
@@ -290,11 +574,28 @@ def main(argv: list[str] | None = None) -> int:
                 restore_seconds = time.monotonic() - restore_start
 
                 restored_counts = _query_table_counts(verify_engine)
+                restored_metadata = _query_schema_metadata(verify_engine)
+                source_relations = relations_to_verify(source_metadata)
+                restored_relations = relations_to_verify(restored_metadata)
+                source_relation_counts = _query_relation_counts(source_engine, source_relations)
+                restored_relation_counts = _query_relation_counts(verify_engine, restored_relations)
+                source_hashes = _query_relation_hashes(source_engine, source_relations)
+                restored_hashes = _query_relation_hashes(verify_engine, restored_relations)
             finally:
                 verify_engine.dispose()
                 _drop_verify_db(admin_engine, verify_db)
 
-        mismatches = compare_table_counts(source_counts, restored_counts)
+        metadata_mismatches = compare_metadata(source_metadata, restored_metadata)
+        relation_count_mismatches = compare_table_counts(
+            source_relation_counts, restored_relation_counts
+        )
+        hash_mismatches = compare_table_hashes(source_hashes, restored_hashes)
+        mismatches = [
+            *compare_table_counts(source_counts, restored_counts),
+            *metadata_mismatches,
+            *relation_count_mismatches,
+            *hash_mismatches,
+        ]
         manifest = build_manifest(
             source_db=config.database,
             verify_db=verify_db,
@@ -304,6 +605,10 @@ def main(argv: list[str] | None = None) -> int:
             restore_seconds=restore_seconds,
             table_counts=source_counts,
             mismatches=mismatches,
+            metadata=source_metadata,
+            relation_counts=source_relation_counts,
+            row_hashes=source_hashes,
+            metadata_mismatches=metadata_mismatches,
         )
 
         if args.manifest is not None:

@@ -6,7 +6,9 @@ there is exactly one place to change if the dataset ever changes.
 The `size_bytes` values were read from the pinned revision's manifest via the
 Hugging Face API. They are used as a cheap integrity check: a truncated or
 half-finished download has the wrong size and is caught immediately, without
-hashing 126 MB.
+hashing 126 MB. Per-file `sha256` digests are optional: none are known for the
+real Olist CSVs in this repository, so they stay `None` rather than being
+invented. Supply a digest to opt into full content verification.
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ class OlistFile:
     size_bytes: int
     min_rows: int
     description: str
+    sha256: str | None = None
 
 
 # `min_rows` is a conservative lower bound (roughly 95-99% of the published

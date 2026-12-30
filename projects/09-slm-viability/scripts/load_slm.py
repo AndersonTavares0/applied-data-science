@@ -3,7 +3,9 @@
 
 Usage:
     .venv/bin/python projects/09-slm-viability/scripts/load_slm.py
-    uv run python tasks.py dbt-build --select stg_slm_models+
+    uv run python tasks.py slm-load
+    uv run python tasks.py slm-dbt-ci   # CI: load + dbt build --select stg_slm_*+
+    uv run python tasks.py dbt-build    # local: build all models incl. SLM
 """
 
 from __future__ import annotations

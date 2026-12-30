@@ -20,10 +20,12 @@ jobs:
     name: lint + tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: true
 
@@ -55,10 +57,12 @@ jobs:
     name: web typecheck + build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -68,6 +72,10 @@ jobs:
         working-directory: web
         run: npm ci
 
+      - name: Audit production dependencies
+        working-directory: web
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Typecheck
         working-directory: web
         run: npm run typecheck
@@ -76,11 +84,15 @@ jobs:
         working-directory: web
         run: npm run build
 
+      - name: Verify dist (SEO shells, sitemap, robots, links)
+        working-directory: web
+        run: node scripts/verify_dist.mjs
+
   # dbt models AND tests, on a small synthetic fixture (never the real data: the
   # Olist dataset is CC BY-NC-SA and is not redistributed here). What the fixture
   # covers and which models it leaves out: docs/ci-fixture.md.
   dbt:
-    name: dbt build (synthetic fixture)
+    name: dbt build (fixture + SLM snapshots)
     runs-on: ubuntu-latest
     services:
       db:
@@ -100,12 +112,12 @@ jobs:
       POSTGRES_PASSWORD: portfolio
       POSTGRES_DB: olist_ci
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: true
 
@@ -118,12 +130,15 @@ jobs:
       - name: Load fixture, dbt build, dbt docs generate
         run: uv run python tasks.py dbt-ci
 
+      - name: Load SLM snapshots, dbt build + tests (SLM scope)
+        run: uv run python tasks.py slm-dbt-ci
+
       - name: Backup and restore verification drill (synthetic fixture)
         run: uv run python tasks.py db-backup-verify --via-docker --manifest backup-drill-manifest.json
 
       - name: Upload backup drill manifest
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: backup-drill-manifest
           path: backup-drill-manifest.json
@@ -131,7 +146,7 @@ jobs:
 
       # An artifact only: nothing is deployed. To publish, see docs/ci-fixture.md.
       - name: Upload dbt docs
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dbt-docs
           path: |
@@ -146,12 +161,12 @@ jobs:
     name: terraform + observability checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: "1.10.5"
           terraform_wrapper: false
@@ -165,7 +180,7 @@ jobs:
           terraform test
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: true
 

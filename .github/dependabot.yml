@@ -41,6 +41,35 @@ updates:
       prefix: "chore"
       include: "scope"
 
+  # The published site ships from web/package-lock.json; updates go through the
+  # same CI gates (typecheck, build, dist verification, npm audit) as any PR.
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    groups:
+      npm:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  # Project 07's AWS provider and Terraform version live in this module.
+  - package-ecosystem: "terraform"
+    directory: "/projects/07-pipeline-reliability/infra/terraform"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    groups:
+      terraform:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
   # docker-compose.yml pins the PostgreSQL image, which is a dependency like any
   # other: a new minor release carries fixes, and the database is the one service
   # this repository cannot build without.
@@ -50,6 +79,23 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 3
+    groups:
+      docker-compose:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  # Project 07's observability stack pins Prometheus, Grafana and Python images.
+  - package-ecosystem: "docker-compose"
+    directory: "/projects/07-pipeline-reliability/observability"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    groups:
+      observability-docker:
+        patterns: ["*"]
     commit-message:
       prefix: "chore"
       include: "scope"

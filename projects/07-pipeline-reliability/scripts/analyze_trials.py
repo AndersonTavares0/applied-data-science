@@ -16,6 +16,14 @@ if str(SRC_DIR) not in sys.path:
 
 from reliability.stats import summarize_study  # noqa: E402
 
+EXPECTED_RQ1_TRIALS = 10
+EXPECTED_RQ2_TRIALS_PER_SCENARIO = 5
+RQ2_SCENARIOS = (
+    "S1_backup_integrity",
+    "S2_fixture_schema",
+    "S3_freshness_slo",
+)
+
 CSV_COLUMNS = [
     "mode",
     "scenario",
@@ -36,24 +44,91 @@ CSV_COLUMNS = [
 ]
 
 
+class TrialInputError(ValueError):
+    """Raised when a trial input directory or JSON artifact is unusable."""
+
+
 def _load_trials(input_dir: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Load every raw trial JSON, failing loudly on missing or corrupt inputs."""
+    if not input_dir.exists():
+        raise TrialInputError(f"trial input directory does not exist: {input_dir}")
+    if not input_dir.is_dir():
+        raise TrialInputError(f"trial input path is not a directory: {input_dir}")
+
+    paths = sorted(path for path in input_dir.rglob("*.json") if path.is_file())
+    if not paths:
+        raise TrialInputError(f"no trial JSON files found under: {input_dir}")
+
     rq1: list[dict[str, Any]] = []
     rq2: list[dict[str, Any]] = []
-    for path in sorted(input_dir.rglob("*.json")):
-        if not path.is_file():
-            continue
+    for path in paths:
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
+            raw = path.read_text(encoding="utf-8")
+        except OSError as error:
+            raise TrialInputError(f"could not read trial file {path}: {error}") from error
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError as error:
+            raise TrialInputError(f"invalid JSON in trial file {path}: {error}") from error
         if not isinstance(payload, dict):
-            continue
+            raise TrialInputError(
+                f"trial file {path} must contain a JSON object, got {type(payload).__name__}"
+            )
         mode = payload.get("mode")
         if mode == "rq1":
             rq1.append(payload)
         elif mode == "rq2":
             rq2.append(payload)
+        else:
+            raise TrialInputError(f"trial file {path} has unknown or missing mode: {mode!r}")
     return rq1, rq2
+
+
+def trial_count_mismatches(
+    rq1_trials: list[dict[str, Any]],
+    rq2_trials: list[dict[str, Any]],
+    *,
+    expected_rq1: int = EXPECTED_RQ1_TRIALS,
+    expected_rq2_per_scenario: int = EXPECTED_RQ2_TRIALS_PER_SCENARIO,
+) -> list[str]:
+    """Return protocol-count violations without mutating the trials."""
+    mismatches: list[str] = []
+    if len(rq1_trials) != expected_rq1:
+        mismatches.append(f"rq1 expected {expected_rq1} trials, found {len(rq1_trials)}")
+
+    counts: dict[str, int] = {}
+    for trial in rq2_trials:
+        scenario = str(trial.get("scenario", ""))
+        counts[scenario] = counts.get(scenario, 0) + 1
+
+    for scenario in RQ2_SCENARIOS:
+        found = counts.get(scenario, 0)
+        if found != expected_rq2_per_scenario:
+            mismatches.append(
+                f"rq2 scenario {scenario!r} expected {expected_rq2_per_scenario} trials, "
+                f"found {found}"
+            )
+    for scenario in sorted(set(counts) - set(RQ2_SCENARIOS)):
+        mismatches.append(f"rq2 unexpected scenario {scenario!r} with {counts[scenario]} trials")
+    return mismatches
+
+
+def validate_trial_counts(
+    rq1_trials: list[dict[str, Any]],
+    rq2_trials: list[dict[str, Any]],
+    *,
+    expected_rq1: int = EXPECTED_RQ1_TRIALS,
+    expected_rq2_per_scenario: int = EXPECTED_RQ2_TRIALS_PER_SCENARIO,
+) -> None:
+    """Enforce the protocol sample sizes (10 RQ1; 5 per RQ2 scenario)."""
+    mismatches = trial_count_mismatches(
+        rq1_trials,
+        rq2_trials,
+        expected_rq1=expected_rq1,
+        expected_rq2_per_scenario=expected_rq2_per_scenario,
+    )
+    if mismatches:
+        raise TrialInputError("trial count validation failed: " + "; ".join(mismatches))
 
 
 def _write_csv(out_csv: Path, trials: list[dict[str, Any]]) -> None:
@@ -130,12 +205,21 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--out-json", type=Path, required=True)
     parser.add_argument("--out-csv", type=Path, required=True)
     parser.add_argument("--summary-md", type=Path, default=None)
+    parser.add_argument(
+        "--strict",
+        "--strict-counts",
+        dest="strict",
+        action="store_true",
+        help="require 10 RQ1 trials and 5 trials for each RQ2 scenario",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     rq1_trials, rq2_trials = _load_trials(args.input_dir)
+    if args.strict:
+        validate_trial_counts(rq1_trials, rq2_trials)
     summary = summarize_study(rq1_trials, rq2_trials)
 
     args.out_json.parent.mkdir(parents=True, exist_ok=True)

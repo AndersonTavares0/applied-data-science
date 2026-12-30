@@ -119,22 +119,47 @@ def require(executable: str, install_hint: str) -> None:
 # ---------------------------------------------------------------------------
 # Tasks
 # ---------------------------------------------------------------------------
-def task_doctor() -> None:
-    """Report which required tools are available."""
-    tools = [
-        ("python", [sys.executable, "--version"]),
-        ("uv", ["uv", "--version"]),
-        ("docker", ["docker", "--version"]),
-        ("dbt", ["dbt", "--version"]),
-        ("quarto", ["quarto", "--version"]),
-    ]
-    for name, cmd in tools:
+# Quarto is only needed for the legacy archive under `site/`, which is kept but
+# not deployed; the supported web build uses Node. Keep strict mode focused on
+# the tools the reproducible data/CI workflow actually needs.
+DOCTOR_TOOLS = [
+    ("python", [sys.executable, "--version"]),
+    ("uv", ["uv", "--version"]),
+    ("docker", ["docker", "--version"]),
+    ("dbt", ["dbt", "--version"]),
+    ("quarto", ["quarto", "--version"]),
+]
+REQUIRED_TOOLS = ("python", "uv", "docker", "dbt")
+
+
+def task_doctor(extra_args: list[str] | None = None) -> None:
+    """Report which required tools are available; `--strict` exits non-zero if any is missing."""
+    strict = False
+    for arg in extra_args or []:
+        if arg == "--strict":
+            strict = True
+        else:
+            print(f"unknown option for doctor: {arg!r}", file=sys.stderr)
+            raise SystemExit(2)
+
+    missing: list[str] = []
+    for name, cmd in DOCTOR_TOOLS:
         if shutil.which(cmd[0]) is None:
+            missing.append(name)
             print(f"[missing] {name}")
             continue
         result = subprocess.run(cmd, capture_output=True, text=True)
         text = (result.stdout or result.stderr).strip().splitlines()
         print(f"[ok]      {name:<7} {text[0] if text else ''}")
+
+    if strict:
+        missing_required = [name for name in missing if name in REQUIRED_TOOLS]
+        if missing_required:
+            print(
+                f"[FAILED] missing required tool(s): {', '.join(missing_required)}",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
 
 
 def task_setup() -> None:
@@ -246,6 +271,16 @@ CI_EXCLUDE = [
     )
 ]
 CI_FIXTURE = PROJECT / "tests" / "fixtures" / "ci"
+SLM_DBT_SELECTOR = "stg_slm_*+"
+
+
+def _require_ci_database(task: str, *, replaces: str) -> None:
+    database = os.environ.get("POSTGRES_DB", "")
+    if not database.endswith("_ci"):
+        raise SystemExit(
+            f"[REFUSED] {task} replaces {replaces}; POSTGRES_DB={database!r} does not end in "
+            "'_ci'. Point it at a throwaway database (see docs/ci-fixture.md)."
+        )
 
 
 def task_dbt_ci() -> None:
@@ -254,16 +289,27 @@ def task_dbt_ci() -> None:
     DESTRUCTIVE: the loader replaces the `raw` tables. It refuses to run unless
     POSTGRES_DB ends in `_ci`, so it cannot overwrite the real `olist` database.
     """
-    database = os.environ.get("POSTGRES_DB", "")
-    if not database.endswith("_ci"):
-        raise SystemExit(
-            f"[REFUSED] dbt-ci replaces the raw tables; POSTGRES_DB={database!r} does not end in "
-            "'_ci'. Point it at a throwaway database (see docs/ci-fixture.md)."
-        )
+    _require_ci_database("dbt-ci", replaces="the raw tables")
     dbt = ["--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
     run([sys.executable, str(SCRIPTS / "load_raw.py"), "--source", str(CI_FIXTURE)])
     run(["dbt", "build", *dbt, "--exclude", *CI_EXCLUDE])
     run(["dbt", "docs", "generate", *dbt, "--exclude", *CI_EXCLUDE])
+
+
+def task_slm_dbt_ci() -> None:
+    """Load pinned SLM snapshots into `raw.slm_*`, then build and test SLM dbt models.
+
+    DESTRUCTIVE for `raw.slm_*` only: the loader drops and replaces those four
+    tables. It refuses to run unless POSTGRES_DB ends in `_ci`, so it cannot
+    overwrite the real `olist` database. No synthetic fixture is needed: the
+    committed SHA-256-verified snapshots are the input, and `stg_slm_*+` selects
+    the SLM staging views, marts, data/singular tests and unit tests without
+    touching Olist or other raw tables. See docs/ci-fixture.md.
+    """
+    _require_ci_database("slm-dbt-ci", replaces="the raw.slm_* tables")
+    dbt = ["--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
+    run([sys.executable, str(SLM_PROJECT / "scripts" / "load_slm.py")])
+    run(["dbt", "build", *dbt, "--select", SLM_DBT_SELECTOR])
 
 
 def task_test() -> None:
@@ -444,7 +490,10 @@ def task_clean() -> None:
 
 
 TASKS: dict[str, tuple[str, object]] = {
-    "doctor": ("Report which required tools are installed", task_doctor),
+    "doctor": (
+        "Report which required tools are installed (`--strict` fails if missing)",
+        task_doctor,
+    ),
     "setup": ("Install deps + start database + download data (run once)", task_setup),
     "data": ("Download and validate the Olist dataset", task_data),
     "db-up": ("Start the PostgreSQL service", task_db_up),
@@ -474,6 +523,10 @@ TASKS: dict[str, tuple[str, object]] = {
         "Run Project 09 Edge SLM viability & risk decision analysis",
         task_slm_analyze,
     ),
+    "slm-dbt-ci": (
+        "Load pinned SLM snapshots + build/test SLM dbt models (needs a *_ci database)",
+        task_slm_dbt_ci,
+    ),
     "dbt-build": ("Build and test all dbt models", task_dbt_build),
     "dbt-ci": ("Build + test dbt on the synthetic fixture (needs a *_ci database)", task_dbt_ci),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
@@ -495,6 +548,7 @@ TASKS: dict[str, tuple[str, object]] = {
 
 
 TASKS_ACCEPTING_EXTRA_ARGS = {
+    "doctor",
     "db-backup-verify",
     "pix",
     "reliability-analyze",
