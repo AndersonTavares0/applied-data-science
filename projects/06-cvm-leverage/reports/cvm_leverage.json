@@ -60,7 +60,13 @@
     "ci_low": -0.3706417657824998,
     "ci_high": 0.9077539406512498,
     "p_value": 0.19556088782243553,
-    "significant": false
+    "significant": false,
+    "placebo_group_high": "A-M",
+    "placebo_group_low": "N-Z",
+    "n_excluded_non_letter": 1,
+    "excluded_non_letter_names": [
+      "2W ECOBANK S.A."
+    ]
   },
   "sensitivities": {
     "quartiles": {
@@ -109,8 +115,8 @@
       "n_high": 78,
       "n_low": 79,
       "n_strata_used": 4,
-      "median_high": -0.09123301709999992,
-      "median_low": -0.5310129697999999,
+      "median_high": -0.645054351089172,
+      "median_low": -0.27437257764331197,
       "difference": -0.37068177344585995,
       "ci_low": -1.6101206040805576,
       "ci_high": 0.61599141686867,

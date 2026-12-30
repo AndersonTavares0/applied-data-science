@@ -55,11 +55,12 @@ payments as (
 
 ),
 
--- One score per order. 551 orders carry more than one review row, so a choice
--- has to be made and this is it: the LATEST review wins, on the reading that a
--- customer's final word is their real opinion. Taking the maximum instead would
--- systematically flatter the result. `nulls last` keeps rows with no timestamp
--- from winning the ordering by accident.
+-- One score per order. The source has 99,224 review rows for 98,673 orders:
+-- 551 extra rows spread across 547 orders, and 768 orders with no review at
+-- all. A choice has to be made and this is it: the LATEST review wins, on the
+-- reading that a customer's final word is their real opinion. Taking the
+-- maximum instead would systematically flatter the result. `nulls last` keeps
+-- rows with no timestamp from winning the ordering by accident.
 reviews as (
 
     select

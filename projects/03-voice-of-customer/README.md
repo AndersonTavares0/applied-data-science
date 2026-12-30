@@ -20,7 +20,12 @@ comments, so the report also compares full topic weights. The manual audit is
 one analyst's small sample (20 clearly consistent, 5 partial, 5 dominated by
 another theme) and does not estimate individual-label accuracy. Aggregate counts
 are reported, but no row-level audit file is committed; individual judgments
-cannot be independently reproduced here without source review text.
+cannot be independently reproduced here without source review text (the recorded
+seed 20261107 does not replace the missing case IDs). Text normalisation now folds
+accents so `nao` and `não` collapse to one token, and the stopword list is a
+manually curated Portuguese function-word list with no seller names; the committed
+topic artifacts predate those cleanups and need a database-backed `tasks.py topics`
+refresh.
 
 ## Reproduce
 

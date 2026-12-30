@@ -93,11 +93,15 @@ models:
         data_tests: [not_null]
 
   - name: stg_products
-    description: "Product attributes, with the source typos corrected."
+    description: >
+      Product attributes, with the source typos corrected. A blank
+      product_category_name is normalised to NULL in staging.
     columns:
       - name: product_id
         description: "Primary key."
         data_tests: [unique, not_null]
+      - name: category_name
+        description: "Portuguese category name, or NULL when the source cell is blank/whitespace."
 
   - name: stg_sellers
     description: "Seller identity and location."

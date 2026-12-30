@@ -27,7 +27,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Wall-clock duration of the RQ1 clean-checkout reference pipeline rebuild (seconds).",
+      "description": "Wall-clock duration of the RQ1 verification-pipeline rebuild on the synthetic fixture (seconds).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -94,7 +94,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "RQ1 clean-checkout rebuild outcome (1 = pass, 0 = fail).",
+      "description": "RQ1 verification-pipeline rebuild outcome on the synthetic fixture (1 = pass, 0 = fail).",
       "fieldConfig": {
         "defaults": {
           "color": {

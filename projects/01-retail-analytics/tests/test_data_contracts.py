@@ -202,3 +202,26 @@ def test_bilingual_copy_number_parity(en_num: str, pt_num: str) -> None:
         f"parity mismatch: {en_num!r} appears {en_count}x in en.ts, "
         f"{pt_num!r} appears {pt_count}x in pt.ts"
     )
+
+
+def test_p06_export_carries_grouped_attrition_and_explicit_placebo_labels() -> None:
+    p06 = json.loads((DATA_DIR / "p06.json").read_text(encoding="utf-8"))
+    by_group = p06["attrition"]["by_group"]
+    assert set(by_group) == {"low", "middle", "high", "no_baseline_leverage"}
+    for row in by_group.values():
+        assert set(row) == {
+            "non_financial_with_filing",
+            "both_years_present",
+            "coverage_defined_both_years",
+            "leverage_defined_panel",
+        }
+    placebo = next(s for s in p06["scenarios"] if s["name"] == "placebo")
+    assert placebo["group_high_label"] == "A-M"
+    assert placebo["group_low_label"] == "N-Z"
+    assert placebo["n_excluded_non_letter"] == 1
+    assert placebo["excluded_non_letter_names"] == ["2W ECOBANK S.A."]
+    stratified = next(s for s in p06["scenarios"] if s["name"] == "stratified_baseline_coverage")
+    assert (
+        abs((stratified["median_high"] - stratified["median_low"]) - stratified["difference"])
+        < 1e-9
+    )

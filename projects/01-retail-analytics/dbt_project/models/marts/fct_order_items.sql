@@ -56,9 +56,10 @@ joined as (
         p.category_name,
 
         -- Three of the 74 categories have no English translation. Falling back
-        -- to the Portuguese name keeps the revenue visible; defaulting to
-        -- 'unknown' would silently hide it inside a bucket nobody would check.
-        coalesce(t.category_name_english, p.category_name) as category_name_english,
+        -- to the Portuguese name keeps the revenue visible. Missing/blank
+        -- categories are labelled 'uncategorized' rather than left blank or
+        -- dropped, so their 1,451 orders and R$ 179.5k item value stay visible.
+        coalesce(t.category_name_english, p.category_name, 'uncategorized') as category_name_english,
 
         i.seller_id,
         s.state as seller_state,

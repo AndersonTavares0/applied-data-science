@@ -20,9 +20,11 @@
 -- destination, while `avg_transit_days` ranges from under 4 days to nearly 20.
 --
 -- Grain is (seller_state, customer_state), covering orders whose items all came
--- from sellers in ONE state. An order with items from sellers in two states has
--- no single lane, so it is left out rather than assigned to whichever state
--- sorted first. That is 65 of 96,476 delivered orders.
+-- from sellers in ONE state. Multi-seller orders are common (1,285 orders have
+-- items from more than one seller), but only 65 of the 96,476 delivered orders
+-- have sellers in more than one STATE. Those 65 have no single lane and are
+-- left out rather than assigned to whichever state sorted first; a multi-seller
+-- order whose sellers all sit in one state keeps that lane.
 --
 -- `is_intrastate` is kept because it is the comparison that carries the point:
 -- intrastate lanes with at least 250 deliveries sit at or below 4.8%, including

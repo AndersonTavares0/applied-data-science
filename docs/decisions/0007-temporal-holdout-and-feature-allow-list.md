@@ -40,11 +40,12 @@ excellent score.
 3. **Stop training early enough that labels are mature without selecting on
    delivery speed.** A naive rule — purchase before the cutoff, keep only
    delivered orders — excludes every order still in transit on the cutoff. Those
-   3,852 orders had a **39.1% late rate**, so the rule removes exactly the slow
-   tail. Training therefore uses purchases before 2018-01-01, delivered before
-   2018-04-01: **43,691 orders at 5.61% late**. Seven purchases before January
-   that arrived after April are excluded; all seven were late. January–March 2018
-   is a retrospective descriptive slice only.
+   in-flight orders are a much higher-late-rate tail, so the rule removes exactly
+   the slow tail (the exact count and rate are not stored in the committed metrics
+   artifact and are no longer quoted as numbers). Training therefore uses purchases
+   before 2018-01-01, delivered before 2018-04-01: **43,691 orders at 5.61% late**.
+   Seven purchases before January that arrived after April are excluded; all seven
+   were late. January–March 2018 is a retrospective descriptive slice only.
 4. **Select the model with rolling-origin evaluation.** At 2017-07-01,
    2017-10-01 and 2018-01-01, fit on labels matured three months before the origin
    and score the next three months. Every order in the test window with an
@@ -97,3 +98,9 @@ excellent score.
 - **The allow-list needs maintenance.** A genuinely useful pre-purchase feature
   added to the mart will not appear in the model until the list is updated. That
   is the intended failure mode: it fails closed.
+- **Contract corrections after the first run (not yet reflected in the committed
+  model artifact).** Month and day of week enter as sine/cosine pairs rather than
+  linear integers; missing product measurements stay NULL/NaN for median
+  imputation rather than being coalesced to zero; counts remain zero where zero is
+  the true count. The committed metrics/importance artifacts predate this contract
+  update and require a `tasks.py train` rerun with a built database.

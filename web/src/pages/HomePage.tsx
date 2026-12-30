@@ -455,7 +455,7 @@ function ReadingPaths({ lang }: { lang: Lang }) {
           lensLabel: 'Lens',
           lens: 'Clean CI · 4 GB Edge SLM TCO',
           scope: '25 fresh CI trials + 7 SLMs on 4 GB VRAM',
-          body: 'Two pre-specified engineering studies: clean-checkout CI pipeline reproducibility and fault drills (07), and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM (09).',
+          body: 'Two pre-specified engineering studies: verification-pipeline reproducibility on the synthetic fixture and controlled fault drills (07), and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM (09).',
           cta: 'Explore reliability & ML systems',
         },
       }

@@ -1,20 +1,24 @@
 """Text preparation for the review analysis.
 
 The corpus is Portuguese and short. Normalisation is deliberately conservative:
-it removes markup, links and punctuation but keeps accents, because ``nao`` and
-``não`` are different strings and stemming without a Portuguese lemmatiser would
-do more damage than good.
+it removes markup, links and punctuation and folds accents, so ``nao`` and
+``não`` become the same token; stemming without a Portuguese lemmatiser would do
+more damage than good. Negation is kept as a token (``nao``) rather than added
+to the stopword list, because "nao recebi" and "recebi" are different complaints.
 """
 
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from sklearn.feature_extraction.text import CountVectorizer
 
-# Function words plus the seller names that recur in this marketplace. The
-# seller names are data artefacts, not complaint themes, so they are removed
-# before the topic model sees them.
+# Manually curated Portuguese function words. There is no external source list:
+# the tokens are the standard articles, pronouns, prepositions, conjunctions and
+# common auxiliaries. No seller names (and no fictional house names) are in this
+# list; an earlier draft included Game of Thrones house names without provenance
+# and they were removed.
 STOPWORDS = (  # noqa: SIM905 - a literal word list is more readable than 150 list items
     "a à às ao aos aquela aquelas aquele aqueles aquilo as até com como da das de"
     " dela delas dele deles depois do dos e é ela elas ele eles em entre era eram"
@@ -26,15 +30,20 @@ STOPWORDS = (  # noqa: SIM905 - a literal word list is more readable than 150 li
     " umas uns você vocês vos pois porém pra pro nessa nesse nesta neste disso disto"
     " daquilo daquele daquela desses dessas deste desta sou somos são será serão"
     " seria seriam fui tive teve tiveram terá terão seja sejam"
-    " lannister baratheon targaryen stark greyjoy arryn tully tyrell martell bolton"
 ).split()
 
 TOKEN_PATTERN = r"(?u)\b[^\W\d_]{3,}\b"
 MIN_TOKENS = 2
 
 
+def _fold_accents(value: str) -> str:
+    """Strip combining marks so accented and unaccented spellings match."""
+    decomposed = unicodedata.normalize("NFKD", value)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
 def normalize_text(text: object) -> str:
-    """Lowercase, drop links/numbers/punctuation and collapse whitespace."""
+    """Lowercase, fold accents, drop links/numbers/punctuation, collapse spaces."""
     if text is None:
         return ""
     value = str(text).lower()
@@ -42,6 +51,7 @@ def normalize_text(text: object) -> str:
     value = re.sub(r"\d+", " ", value)
     value = re.sub(r"[^\w\s]", " ", value, flags=re.UNICODE)
     value = value.replace("_", " ")
+    value = _fold_accents(value)
     return re.sub(r"\s+", " ", value).strip()
 
 
@@ -57,10 +67,12 @@ def build_vectorizer(
     ngram_range: tuple[int, int] = (1, 2),
 ) -> CountVectorizer:
     """Count unigrams and bigrams after removing stopwords and short tokens."""
+    folded_stopwords = sorted({_fold_accents(word) for word in STOPWORDS})
     return CountVectorizer(
         min_df=min_df,
         max_df=max_df,
         ngram_range=ngram_range,
-        stop_words=list(STOPWORDS),
+        stop_words=folded_stopwords,
+        strip_accents="unicode",
         token_pattern=TOKEN_PATTERN,
     )

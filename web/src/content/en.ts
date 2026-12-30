@@ -74,9 +74,9 @@ export const en: SiteContent = {
         'Nothing on this site is typed by hand from a notebook. The path from the pinned download to the number on the page is scripted and tested.',
       steps: [
         'Raw CSVs are downloaded from a pinned revision and loaded as text. Casting, renaming and empty-cell handling happen only in dbt staging.',
-        'Every mart carries a description and tested keys. dbt build runs 91 data tests, including retention at month zero and agreement between the late flag and days late.',
+        'Every mart carries a description and tested keys. dbt build runs 99 data tests, including retention at month zero and agreement between the late flag and days late.',
         'Python reads the tested marts for the model and the complaint analysis. The site consumes committed JSON exports, so the frontend never queries a database.',
-        'One task runner rebuilds the pipeline. 310 Python tests cover the data contracts, temporal split, metrics, text analysis and backup/restore verification without a network or a database.',
+        'One task runner rebuilds the pipeline. 344 Python tests cover the data contracts, temporal split, metrics, text analysis and backup/restore verification without a network or a database.',
       ],
       note:
         'The dataset is about 126 MB and is not committed. Code is MIT; the data is CC BY-NC-SA 4.0 and stays with Olist.',
@@ -158,16 +158,16 @@ export const en: SiteContent = {
     reliability: {
       metaTitle: 'Reliability & ML Systems — Applied Data Science',
       metaDescription:
-        'Two pre-specified engineering studies: clean-checkout CI pipeline reliability (10/10 rebuilds, 15/15 fault drills) and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM.',
+        'Two pre-specified engineering studies: verification-pipeline rebuilds on the synthetic fixture (10/10 rebuilds, 15/15 fault drills) and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM.',
       eyebrow: 'Collection 03 · Reliability & ML systems',
       title: 'Reliability & ML systems',
       subtitle: 'Reproducible Studies in Data Science',
       lead:
         'Two pre-specified engineering studies that test operational claims directly instead of assuming them: whether this repository’s CI pipeline rebuilds deterministically and catches controlled faults (Study 07), and when a local 4 GB edge SLM actually beats budget cloud APIs once ops labor, queueing and security boundaries are priced (Study 09).',
       stats: [
-        { value: '10/10', label: 'clean-checkout rebuilds', note: 'Study 07 · Exact 95% CI 69.2%–100%, 1 SHA-256 (n = 10)' },
+        { value: '10/10', label: 'verification-pipeline rebuilds on synthetic fixture', note: 'Study 07 · Exact 95% CI 69.2%–100%, 1 SHA-256 (n = 10)' },
         { value: '15/15', label: 'fault drills detected', note: 'Study 07 · 5/5 per scenario (95% CI 47.8%–100%)' },
-        { value: '$3.30 vs $83.57', label: 'cloud vs 4 GB edge / mo', note: 'Study 09 · VarejoSul 21.75M tok/mo; MC P(Edge wins) = 0.0%' },
+        { value: '$3.30 vs $83.57', label: 'cloud vs 4 GB edge / mo', note: 'Study 09 · VarejoSul 21.75M tok/mo; cloud won 10,000/10,000 baseline draws' },
         { value: '34.3 w/s', label: 'Pareto knee PT-BR speed', note: 'Study 09 · Gemma-4:E2B (1,510 MiB) + 495.2 MiB conservative OOM margin' },
       ],
       scope: {
@@ -186,7 +186,7 @@ export const en: SiteContent = {
         intro:
           'Both studies commit their decision rules, sample boundaries and raw telemetry before computing headline verdicts.',
         steps: [
-          'Study 07 runs 10 clean-checkout rebuilds and 15 controlled fault drills on fresh ubuntu-24.04 runners (commit c75d0bb, run #52748210516), reporting exact Clopper–Pearson 95% intervals and canonical SHA-256 fingerprints.',
+          'Study 07 runs 10 verification-pipeline rebuilds on the synthetic fixture and 15 controlled fault drills on fresh ubuntu-24.04 runners (commit c75d0bb, run #52748210516), reporting exact Clopper–Pearson 95% intervals and canonical SHA-256 fingerprints.',
           'Study 09 ingests pinned upstream hardware JSON (SHA-256 verified) into dbt marts, computes a 3-objective Pareto frontier, runs 10,000-draw Monte Carlo TCO simulations (seed 42, scaling nodes above the 330.4M tok/mo single-node ceiling) and fits leakage-free LOO and family-grouped LOGO Ridge VRAM/speed estimators.',
           'Every security or operational boundary that has not been measured — such as live AWS applies in Study 07 or the three ready-status defensive cyber suites in Study 09 — is explicitly treated as an unverified No-Go boundary.',
           'All aggregated artifacts are committed to web/src/data/p07.json and web/src/data/p09.json and verified offline in CI.',
@@ -263,7 +263,7 @@ export const en: SiteContent = {
     lead:
       'I measured it across 99,441 Olist orders. Then I asked the two questions that follow: can a model see the risk at checkout, and what do customers actually write when the parcel goes wrong?',
     thesis:
-      'The site holds eight reproducible studies across three collections. The first (Olist) brings one dataset and four connected questions: which factors are associated with satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer hold across sellers and a post hoc episode? The second tests two pre-specified claims on Brazilian public data. The third covers reliability and ML systems: clean-checkout CI reproducibility (07) and a 4 GB edge SLM viability, TCO and risk decision study (09).',
+      'The site holds eight reproducible studies across three collections. The first (Olist) brings one dataset and four connected questions: which factors are associated with satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer hold across sellers and a post hoc episode? The second tests two pre-specified claims on Brazilian public data. The third covers reliability and ML systems: verification-pipeline reproducibility on the synthetic fixture (07) and a 4 GB edge SLM viability, TCO and risk decision study (09).',
     primaryCta: 'Read the operations analysis',
     secondaryCta: 'See all eight studies',
     collectionCard: {
@@ -345,9 +345,9 @@ export const en: SiteContent = {
         kind: 'Tested',
         title: 'Does the Focus Survey Beat a Naive Rule?',
         question: 'Does the Focus survey median compiled by the Banco Central beat a rule that needs no survey?',
-        headline: 'Focus has the lower error at every origin, but no test survives the correction.',
+        headline: 'Focus has lower error at every origin, but no headline test survives Holm; one pre-specified sensitivity crosses at 0.049.',
         headlineNote:
-          'Twenty-four annual targets, two naive benchmarks and a Holm correction. Relative RMSE runs from 0.48 to 0.96, and no verdict reaches significance in the headline.',
+          'Twenty-four annual targets, two naive benchmarks and a Holm correction. Relative RMSE runs from 0.48 to 0.96. The eight headline cells contain seven distinct tests (the two January benchmarks coincide) and none rejects; without 2015 and 2021 the October-vs-previous-year sensitivity reaches Holm 0.049.',
         method: 'Benchmarks · Diebold-Mariano · Holm',
         tags: ['pre-specified', 'benchmark', 'low power'],
         cta: 'Read the design',
@@ -371,7 +371,7 @@ export const en: SiteContent = {
         kind: 'Verified',
         title: 'Pipeline Reliability & Reproducibility',
         question: 'Does this repository’s verification pipeline rebuild deterministically on fresh runners, and how fast do its guards catch and recover from controlled faults?',
-        headline: '10/10 clean rebuilds (median 31.1 s, 1 SHA-256); 15/15 controlled faults detected and recovered.',
+        headline: '10/10 verification-pipeline rebuilds on the synthetic fixture (median 31.1 s, 1 SHA-256); 15/15 controlled faults detected and recovered.',
         headlineNote:
           'Single-repository CI case study on synthetic fixtures (run #52748210516, commit c75d0bb). Wide Clopper–Pearson intervals (69.2%–100% for n = 10; 47.8%–100% for n = 5), ceiling effects on deterministic drills, and one documented protocol deviation fixed in PR #91.',
         method: 'GitHub Actions · PostgreSQL · dbt · Clopper–Pearson',
@@ -384,7 +384,7 @@ export const en: SiteContent = {
         kind: 'Decided',
         title: 'Edge SLM Viability & Risk Decision Study',
         question: 'When does a local 4 GB edge SLM actually beat budget cloud APIs, when does multi-agent fail, and do we even need a chatbot?',
-        headline: 'Cloud wins unless air-gapped or high-volume: $3.30/mo vs $83.57/mo at 21.75M tok/mo (P(Edge wins) = 0.0%).',
+        headline: 'At 21.75M tok/mo, cloud costs $3.30/mo vs $83.57/mo local edge; high-volume and air-gap exceptions stay conditional.',
         headlineNote:
           'Single GTX 1050 Ti (4096 MiB) telemetry from llm-research-bench + hypothetical VarejoSul Ops scenario. Gemma-4:E2B leads at 34.3 PT-BR words/s; multi-agent and 5-user chatbots are No-Go; defensive cyber tracks remain unmeasured.',
         method: 'dbt · Pareto · Monte Carlo · LOO/LOGO Ridge · Interactive simulator',
@@ -406,7 +406,7 @@ export const en: SiteContent = {
           icon: 'clock',
           title: 'Temporal validation',
           body:
-            'The model trains only on labels that had matured before the cutoff. The naive split removed 3,852 in-flight orders with a 39.1% late rate.',
+            'The model trains only on labels that had matured before the cutoff. The naive split removed in-flight orders with a much higher late rate; the committed metrics artefact does not store that count.',
         },
         {
           icon: 'uncertainty',
@@ -425,8 +425,8 @@ export const en: SiteContent = {
     credibility: [
       { value: '99,441', label: 'orders analysed' },
       { value: 'PostgreSQL + dbt', label: 'tested pipeline' },
-      { value: '91', label: 'dbt data tests' },
-      { value: '310', label: 'Python tests' },
+      { value: '99', label: 'dbt data tests' },
+      { value: '344', label: 'Python tests' },
       { value: 'EN / PT', label: 'every page translated' },
     ],
     closing: {
@@ -464,7 +464,7 @@ export const en: SiteContent = {
       tocTitle: 'On this page',
       question: [
         'The question was which factors measured in the records are associated with customer satisfaction and repeat purchase, rather than what happened. The marketplace had 99,441 orders and a review score for almost every one. Candidate factors such as marketing, loyalty and discounts are not in the data, so they could not be tested; the analysis measures the associations the records support.',
-        'Three findings came out of it. In this 25-month window, 96.9% of customers never placed a second order. The promised delivery date is conservative almost everywhere. And the minority of late deliveries is not spread evenly across the country: it concentrates on a single crossing, and Project 04 shows most of that excess in two quarters (a window chosen after reading the series).',
+        'Three findings came out of it. In this 25-month window, 96.9% of customers never placed a second order. The promised delivery date is conservative on average, though promises vary widely by lane. And the minority of late deliveries is not spread evenly across the country: it concentrates on a single crossing, and Project 04 shows most of that excess in two quarters (a window chosen after reading the series).',
       ],
       why: [
         'In this window, 96.9% of customers never place a second order, so almost all recorded payment value comes from one-order customers. Keep three things separate: recorded payment value (gross receipts before refunds or costs), the lateness–rating association (delivery experience), and any retention or acquisition decision. The data show low repeat activity inside 25 months, not the economics of acquisition or whether a loyalty programme would pay back.',
@@ -484,7 +484,7 @@ export const en: SiteContent = {
           'Aggregate three finer-grained tables before joining them. Order items, payments and reviews are each more granular than an order; a direct join multiplies rows and nothing errors. An order with four items and three payments would count twelve times.',
           'Build marts for revenue by month, category revenue, delivery outcomes, lateness by state, lateness by lane, cohort retention and RFM. Each key is tested with unique and not-null; foreign keys use relationships tests.',
           'Measure lateness in whole days. The promised date is midnight for all 99,441 orders, while the delivery timestamp carries a time. Comparing to the second misclassified 1,292 orders.',
-          'Run 91 data tests in dbt build, including month-zero retention equals 100%, the late flag agrees with days late, and a longer promise can never make more orders late.',
+          'Run 99 data tests in dbt build, including month-zero retention equals 100%, the late flag agrees with days late, and a longer promise can never make more orders late.',
         ],
       },
       findings: {
@@ -494,13 +494,14 @@ export const en: SiteContent = {
         bullets: [
           'Almost every customer in this window bought once. 93,099 of 96,096 customers placed exactly one order (96.88%), and 2,997 ever placed a second (3.12%). One-order customers account for 94.1% of recorded payment value; repeat customers for 5.9%. The 25-month window truncates later returns, so this describes the window and does not prove those customers never returned.',
           'Ordering again in the next calendar month is 0.48%, and retention stays near 0.2% after that. It does not decay from a high base; it starts low. The offset is a calendar month, not a 30-day window, and the 25-month observation window truncates anyone who would return later. The figure is a floor.',
-          'RFM is reported but weak. Frequency barely varies when 96.9% of customers order once, so the frequency score is a count capped at five, not a quintile split. “Champions” means bought recently, spent well and returned at least once — 1,066 customers, not a large loyal segment.',
+          'RFM is reported but weak. Frequency barely varies when 96.9% of customers order once, so the frequency score is a count capped at five, not a quintile split. “Champions” means bought recently, spent well and returned at least once — 1,065 customers, not a large loyal segment.',
           '6,535 of 96,476 deliveries arrived after the promised date, 6.77%. Late orders average 2.27 stars against 4.29 for on-time orders. Beyond a week late, about 80% of reviewers give one or two stars, against 9.27% of on-time reviewers.',
-          'São Paulo is late on 4.49% of 40,495 deliveries. Rio de Janeiro is late on 12.10% of 12,353; Bahia on 12.16%; Ceará on 13.76%. The average delivered order arrives 11.88 days early, so the promise is conservative almost everywhere.',
-          'Seller dispatch timing does not account for the gap on its own. Sellers dispatch in about three days on lanes with volume. A Rio seller delivering inside Rio is late 4.76% of the time, close to São Paulo’s 4.66%, and among sellers with at least 30 deliveries in each state, 53 of the 65 that ship to both states are worse into Rio. That makes dispatch time or seller quality an unlikely sole explanation, but it does not rule out seller variation over time or other seller effects.',
+          'São Paulo is late on 4.49% of 40,495 deliveries. Rio de Janeiro is late on 12.10% of 12,353; Bahia on 12.16%; Ceará on 13.76%. The average delivered order arrives 11.88 days early, so the promise is conservative on average, even though its length varies across lanes.',
+          'Seller dispatch timing does not account for the gap on its own. Sellers dispatch in about three days on lanes with volume. A Rio seller delivering inside Rio is late 4.76% of the time, close to São Paulo’s 4.66%. That makes dispatch time or seller quality an unlikely sole explanation, but it does not rule out seller variation over time or other seller effects; the exact paired-seller count is not stored in the committed route artefact, so it is not quoted here.',
           'Pooled over the 25 months, the lane is where the problem concentrates, and Project 04 shows most of it falls in 2017 Q4 to 2018 Q1. São Paulo → Rio carries 8,129 of Rio’s 12,353 deliveries and is late 14.17%. Every intrastate lane with at least 250 deliveries sits at 4.8% or below. The median on the crossing is 12.8 days and the ninetieth percentile is 31.0, so the tail is the problem. This is an observed association: the route marks where to investigate the carrier and hand-off, not proof that the route itself causes the delay.',
-          'São Paulo → Rio also carries the thinnest promise: 27.0 days, against 30.3 for the farther São Paulo → Rio Grande do Sul lane, whose median is 13.9 days and p90 is 27.1. Three more days on the promise would report 11.60% instead of 14.17%; seven more would report 8.37%.',
-          'Category item value sums to R$ 13.59M against R$ 16.0M of recorded payments because it counts item price only. The gap is freight, not a mistake. The top ten of 74 categories account for 62.4% of item value.',
+          'Promises vary across lanes and are not calibrated to observed service. Within São Paulo the average promise is 17.9 days, Rio → Rio 19.7, São Paulo → Minas Gerais 25.0, São Paulo → Distrito Federal 24.6 and São Paulo → Rio 27.0; the farther São Paulo → Pará lane reaches 37.3 days. São Paulo → Rio is therefore not an exceptionally short promise, and no lane is uniquely tight. Three more days on the São Paulo → Rio promise would report 11.60% instead of 14.17%; seven more would report 8.37%.',
+          'Category item value sums to R$ 13,591,643.70 against R$ 16,008,872.12 of recorded payments because it counts item price only. The R$ 2,417,228.42 gap is mostly freight (R$ 2,251,909.54); the remaining R$ 165,318.88 includes R$ 162,591.95 from 775 orders that carry a payment but no item line. It is not a mistake. The top ten of 74 categories account for 62.4% of item value.',
+          'Product category is missing for 1,451 orders and 1,603 items (R$ 179,535.28 in item value). The mart normalises blank category names to NULL and labels them uncategorized instead of leaving an empty category; the three categories without an English translation keep their Portuguese names.',
           'Recorded payment value includes cancelled and unavailable orders — 1,234 orders and R$ 269,735.11, about 1.7% — because a payment was recorded. Excluding them would be a different but equally defensible definition. The report states which one is in use.',
         ],
         outro: [
@@ -520,7 +521,7 @@ export const en: SiteContent = {
           {
             title: 'Then recalibrate the promise, lane by lane',
             body:
-              'The promise is uniform where the service is not. Three more days would report 11.60% and seven more 8.37%, while the average parcel arrives 10.9 days early. Widening a promise changes the measurement rather than the parcel, so it belongs alongside the operational question, not instead of it.',
+              'Promises vary by lane (17.9 days within São Paulo, 19.7 within Rio, 24.6 to Distrito Federal, 25.0 to Minas Gerais and 27.0 on São Paulo → Rio) but do not track observed service. Three more days on São Paulo → Rio would report 11.60% and seven more 8.37%, while the average parcel arrives 10.9 days early. Widening a promise changes the measurement rather than the parcel, so it belongs alongside the operational question, not instead of it.',
           },
           {
             title: 'Test the missing-parcel result before acting on it',
@@ -543,7 +544,7 @@ export const en: SiteContent = {
         'Order counts and item counts are different grains. Products and categories come from fct_order_items; money, delivery and reviews come from fct_orders. Mixing them is the most likely way to produce a wrong total.',
         'A lane is a pair of states, not a measured route. Seller and customer states are the finest geography the dataset carries.',
         'The dataset has no carrier identifier. The lane finding says where the delay concentrates; it cannot identify the carrier or the cause.',
-        'Lane figures cover 96,411 of 96,476 delivered orders. The 65 orders whose items came from sellers in more than one state have no single lane.',
+        'Lane figures cover 96,411 of 96,476 delivered orders. Multi-seller orders are common (1,285 orders contain items from more than one seller), but only 65 delivered orders have sellers in more than one state and therefore no single lane; multi-seller orders whose sellers share a state keep that lane.',
         'Where delivery timestamps are missing, 2,965 orders are excluded from delivery statistics rather than imputed, and kept as separate buckets where the customer experience is the subject.',
         'This study is exploratory: the repo shows no hypothesis fixed before the analysis. The lane finding came from drilling into the state gap (decision 0006), and its concentration in two quarters appeared later (decision 0009). Every finding is an association, not a cause.',
         'External context: empirical marketplace research links fulfilment performance to customer ratings — e.g., Akturk, Ketzenberg and Yıldırım (2022, https://doi.org/10.1002/joom.1204) — as background only; it does not validate or explain the Olist estimates.',
@@ -559,7 +560,7 @@ export const en: SiteContent = {
           'uv run python tasks.py charts',
         ],
         note:
-          'dbt build also runs 91 data tests. The report and charts are committed, so the website builds without a database.',
+          'dbt build also runs 99 data tests. The report and charts are committed, so the website builds without a database.',
       },
       charts: {
         revenue: {
@@ -655,7 +656,7 @@ export const en: SiteContent = {
       ],
       data: [
         'The target is is_late: the delivery date is strictly after the promised date. Orders without an observed delivery timestamp have no label and are excluded. That is not the same as “never delivered”: the 2,965 excluded orders are mostly in flight or cancelled at the end of the dataset (1,107 shipped, 619 cancelled, 609 unavailable, and smaller statuses).',
-        'Training uses purchases before 2018-01-01 and deliveries before 2018-04-01. The three-month gap is the point. A naive rule — purchase before April, keep only delivered orders — drops every order still in transit on 1 April. Those 3,852 orders are not random: 39.1% were late. Removing them makes the training set look easier than the population it must predict.',
+        'Training uses purchases before 2018-01-01 and deliveries before 2018-04-01. The three-month gap is the point. A naive rule — purchase before April, keep only delivered orders — drops every order still in transit on 1 April. Those in-flight orders are not a random subset: they were late at a much higher rate. Removing them makes the training set look easier than the population it must predict.',
         'After the gap, the mature training set is 43,691 orders at 5.61% late. The test is purchases on or after 2018-04-01 with an observed label: 32,150 orders at 4.42% late. January–March 2018 is kept as a retrospective description only, because its 12.89% late rate reflects the 2018-02/03 backlog.',
         'The unit is one order: one row per delivered order with a label, using only information available at checkout.',
       ],
@@ -664,7 +665,7 @@ export const en: SiteContent = {
           'The feature contract is an allow-list, not a blocklist: a new mart column fails closed until someone adds it on purpose. It permits only information that exists when the order is placed.',
         ],
         steps: [
-          'Allowed: purchase month, day of week, hour and weekend flag; promise_days; customer and seller state, plus a same-state flag; order composition (category, counts, item value, freight, value, freight share, weight, volume, photos, missing dimensions); payment count, installments and method flags.',
+          'Allowed: cyclic month (sine/cosine) and day-of-week (sine/cosine) encodings, purchase hour and weekend flag; promise_days; customer and seller state, plus a same-state flag; order composition (category, counts, item value, freight, value, freight share, weight, volume, photos, missing dimensions); payment count, installments and method flags. Missing measurements stay missing (NaN) for median imputation instead of being coerced to zero.',
           'Forbidden: approval time, carrier hand-off, delivery date, delivery duration, days late, the label, review score and order status. Arrival time would predict lateness almost perfectly, which is why including it would make the forecast worthless. A unit test enforces the exclusion.',
           'Model selection uses rolling origin at 2017-07-01, 2017-10-01 and 2018-01-01. Each model is fitted on labels matured three months before the origin and scored on the next three months. Average precision selects logistic regression, 0.119 against 0.108 for boosting.',
           'The final model is refit on the full mature training set and evaluated once on the April–August holdout. Both models are reported there as a sensitivity check, not used to re-select. Metrics are ROC AUC and average precision for ranking, Brier and a calibration summary for probabilities, and precision/recall/lift at 5%, 10% and 20% capacity.',
@@ -680,7 +681,7 @@ export const en: SiteContent = {
           'A customer-state baseline captures 12.2% of late orders at 10% capacity, 5.4% precision and 1.22× lift. The model’s 8.7% precision is better, but the gain is modest.',
           'The aggregate probability level is close: mean prediction is 4.26% against 4.42% observed. The deciles are not uniformly calibrated. Middle and upper-middle bins under-predict — the ninth decile predicts 7.0% and observes 9.8% — while the top decile over-predicts, 12.3% against 8.7%. The calibration slope is 0.82 with intercept −0.47. The score is a ranking, not a probability for an individual order.',
           'The signal moves with the period. Monthly AUC ranges from 0.60 to 0.79; top-decile recall falls to 10.4% in August. Rolling origins are weaker still: AUC 0.59–0.62 and average precision 0.056–0.184 across three windows.',
-          'Permutation importance ranks promise_days first (a 0.026 drop in AP), then customer_state (0.017) and seller_state (0.003). Basket value, freight, weight, payment and category add almost nothing. purchase_month is slightly negative.',
+          'In the committed artefact (produced before the cyclic month/day and missing-value contract update), permutation importance ranks promise_days first (a 0.026 drop in AP), then customer_state (0.017) and seller_state (0.003). Basket value, freight, weight, payment and category add almost nothing; month and day terms are near zero or slightly negative. The model must be retrained after the contract update to refresh this artefact.',
           'The model class is not settled. Logistic regression won the rolling-origin comparison; boosting was slightly better on the final holdout. Neither paired interval excludes zero. Reporting one as “the model” would overstate what this split can decide.',
         ],
         outro: [
@@ -722,7 +723,7 @@ export const en: SiteContent = {
         'The training gap costs data. Training before 2018-01-01 avoids delivery-speed selection but discards the period with the highest late rate, January–March 2018.',
         'No carrier or warehouse identifier. The dataset stops at seller and state, so the most plausible operational cause of lateness is not in the model.',
         'The label is the promise, not the customer’s expectation. An order can be late against an aggressive promise and still arrive when the customer expected it.',
-        'Multi-seller orders lose their origin. 1,285 orders have no single seller state; imputation keeps them in evaluation but weakens geography for those rows.',
+        'Multi-seller orders are distinct from multi-state orders. 1,285 orders contain items from more than one seller, but only 65 of the 96,476 delivered orders have sellers in more than one state; only those lack a single seller state. Imputation keeps them in evaluation but weakens geography for those 65.',
         'Feature importance is associational. Shuffling promise_days breaks its correlation with lane difficulty, so the drop is not the causal effect of changing the promise.',
         'There is no cost model. The dataset has no intervention cost, refund value or margin. The capacity framing avoids inventing one; a real deployment would compare the cost of reviewing an order with the cost of a late delivery.',
         'The study is exploratory and was not pre-specified. The split and training rule were revised after a first run, whose 2.35× lift came from a training sample selected on delivery speed (decision 0007); the final design was shaped on this data.',
@@ -730,7 +731,7 @@ export const en: SiteContent = {
       ],
       reproduction: {
         intro:
-          'The feature contract, split and evaluation helpers have unit tests, including checks that no forbidden post-purchase column can enter the feature list and that training stops three months before the test cutoff.',
+          'The feature contract, split and evaluation helpers have unit tests, including checks that no forbidden post-purchase column can enter the feature list, that month and day enter as cyclic sine/cosine pairs rather than linear integers, that missing measurements stay missing for imputation, and that training stops three months before the test cutoff. The committed model metrics and importance table predate this contract update and require a database-backed `tasks.py train` refresh.',
         commands: [
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
@@ -819,9 +820,9 @@ export const en: SiteContent = {
         steps: [
           'One review per delivered order: the latest by review_created_at, then review_id. Joining all 99,224 review rows directly would add 551 duplicate rows across 547 orders and inflate every denominator.',
           'Keep 1–2 star reviews with a comment. The star rating is the negative signal; the model is not asked to discover sentiment, only to describe what the complaint is about.',
-          'Normalise conservatively: lowercase, remove links, digits and punctuation, keep accents, and drop Portuguese function words and seller names. Negation stays, because “não recebi” and “recebi” are different complaints.',
+          'Normalise conservatively: lowercase, fold accents so “nao” and “não” are the same token, remove links, digits and punctuation, and drop a manually curated Portuguese function-word list (no seller names). Negation stays, because “nao recebi” and “recebi” are different complaints.',
           'Fit LDA with six topics on unigrams and bigrams (min_df 20, max_df 0.5, random_state 0, max_iter 30). Assign each complaint to its highest-weight topic and label the topics from their top terms. A runtime check confirms every topic still contains its anchor term.',
-          'Check stability rather than assuming it. Refit with seeds 1–4: mean adjusted Rand index 0.258 against seed 0, mean top-term Jaccard 0.413. The exact partition is not stable; the logistics/product contrast is. A stratified manual audit read 30 complaints, five per topic.',
+          'Check stability rather than assuming it. Refit with seeds 1–4: mean adjusted Rand index 0.258 against seed 0, mean top-term Jaccard 0.413. The exact partition is not stable; the logistics/product contrast is. A stratified manual audit read 30 complaints, five per topic; its row-level sample was not saved, so those 30 judgments are not independently reproducible from the repository.',
         ],
       },
       findings: {
@@ -835,7 +836,7 @@ export const en: SiteContent = {
           'All six topic differences have 95% intervals excluding zero and Benjamini–Hochberg q-values below 0.001. The direction does not depend on forcing each complaint into one topic: using the full distribution, delivery and non-receipt carry 58.9% of late weight against 22.8% of on-time weight; product topics carry 24.9% against 63.1%.',
           'The four-topic alternative does not overturn the headline. At k=4, the delivery/non-receipt topics hold 83.3% of late complaints and 29.3% of on-time complaints; product/order topics hold 16.7% and 70.7%. The same contrast with coarser boundaries.',
           'Six was the initial analysis choice, not a coherence optimum established in advance. A later seed-0 check ranks k=6 highest on UMass coherence (−2.677), but the seed-averaged score is highest at k=4 (−2.628 against −2.739). k=4 merges product and return complaints, so six is retained for granularity. That is a judgement about interpretation, not evidence that six is the true number of topics.',
-          'The labels are readable but not reliable at the individual level. The manual audit found 20 of 30 clearly consistent, 5 partly consistent and 5 dominated by another theme. The delay topic was weakest: three of its five sampled complaints were mainly about product quality or wrong items. This is one analyst’s review, not independent coding.',
+          'The labels are readable but not reliable at the individual level. The manual audit found 20 of 30 clearly consistent, 5 partly consistent and 5 dominated by another theme. The delay topic was weakest: three of its five sampled complaints were mainly about product quality or wrong items. This is one analyst’s review, not independent coding, and the 30-case sample file was not committed (seed 20261107 is recorded but the case IDs cannot be reconstructed), so the audit counts are not independently reproducible. The committed topic artefacts predate the accent-folding/stopword cleanup and require a database-backed `tasks.py topics` refresh.',
           '22.7% of complaints have a largest topic weight below 0.5, 7.5% below 0.4, and 31.7% have a second topic at or above 0.3. Mean normalised entropy is 0.522. A late, damaged, incomplete order often has mass on more than one theme.',
         ],
         outro: [
@@ -878,7 +879,7 @@ export const en: SiteContent = {
         'Different values of k would produce a different but not necessarily wrong partition. k=4 preserves the headline contrast with coarser boundaries.',
         'One marketplace and one period: Olist, September 2016 to October 2018. The vocabulary and the delivery operation are specific to it.',
         'The label is the promise, not the carrier scan. is_late means the delivered timestamp is after the promised date. There is no carrier, route or warehouse, so “delivery problem” cannot be assigned to a responsible party.',
-        'The manual audit is one analyst’s reading of 30 complaints. It supports the broad reading of the corpus, not the exact assignment of an individual complaint.',
+        'The manual audit is one analyst’s reading of 30 complaints, without a committed row-level sample file, so it supports the broad reading of the corpus but is not independently reproducible and cannot establish per-complaint accuracy.',
         'The study is largely exploratory. Decision 0008 fixes the corpus rules and joins the delivery label after the topics are fitted, but six topics was the initial choice, not an optimum set in advance, and claims were corrected in later commits. The adjusted p-values cover the six topics only.',
         'Methodological context: Hoyle et al. (2021, https://proceedings.neurips.cc/paper_files/paper/2021/hash/0f83556a305d789b1d71815e8ea4f4b0-Abstract.html) document why automated coherence metrics do not guarantee human-aligned topic evaluation, and Li and Hitt (2008, https://doi.org/10.1287/isre.1070.0154) examine selection effects in online reviews. Cited as background, not as validation of this corpus.',
       ],
@@ -986,7 +987,7 @@ export const en: SiteContent = {
           'Inside the window the São Paulo to Rio late share was 25.0% in 2017 Q4 and 31.7% in 2018 Q1, then 5.3% in 2018 Q2.',
         ],
         outro: [
-          'Other destinations also worsened in the episode: Minas Gerais 9.1% against 4.0%, Rio Grande do Sul 13.0% against 2.7%, Santa Catarina 16.2% against 4.7%, Bahia 18.5% against 9.4%, and Paraná 8.4% against 1.9%. Rio was the worst at 28.5% against 4.3%, so the episode was broader than one corridor.',
+          'Other destinations also worsened in the episode: Minas Gerais 9.1% against 2.7%, Rio Grande do Sul 13.0% against 2.7%, Santa Catarina 16.2% against 4.7%, Bahia 18.5% against 9.4%, and Paraná 8.4% against 1.9%. Rio was the worst at 28.5% against 4.3%, so the episode was broader than one corridor.',
         ],
       },
       implications: {
@@ -1057,7 +1058,7 @@ export const en: SiteContent = {
     'focus-vs-naive': {
       metaTitle: 'Does the Focus Survey Beat a Naive Rule? — Anderson Tavares',
       metaDescription:
-        'A pre-specified scorecard of the Focus survey median compiled by the Banco Central do Brasil against two naive benchmarks, 2002 to 2025. Focus has the lower error, but with 24 targets no difference survives the Holm correction.',
+        'A pre-specified scorecard of the Focus survey median compiled by the Banco Central do Brasil against two naive benchmarks, 2002 to 2025. Focus has the lower error, but no headline test cell survives the Holm correction; one pre-specified sensitivity crosses at 0.049.',
       kicker: 'Project 05 · Does the Focus Survey Beat a Naive Rule?',
       shortTitle: 'Focus vs naive',
       title: 'Does the Focus Survey Beat a Naive Rule?',
@@ -1066,7 +1067,7 @@ export const en: SiteContent = {
       heroStats: [
         { value: '24', label: 'calendar years scored', note: 'IPCA from 2002 to 2025, compounded from the monthly series. 2000 and 2001 are a sensitivity.' },
         { value: '4', label: 'origins a year', note: 'The Focus median at the first survey on or after 15 January, April, July and October.' },
-        { value: '8', label: 'tests, Holm at 0.05', note: 'Diebold-Mariano with a small-sample correction, per origin and benchmark. None rejects in the headline.' },
+        { value: '8 cells', label: 'tests, Holm at 0.05', note: 'Diebold-Mariano with a small-sample correction, per origin and benchmark: 8 cells but 7 distinct tests, because the two January benchmarks coincide. None rejects in the headline; one sensitivity crosses at 0.049.' },
       ],
       sectionLabels: {
         question: 'The question',
@@ -1090,7 +1091,7 @@ export const en: SiteContent = {
       data: [
         'Target: calendar-year IPCA, compounded from the monthly series (Banco Central SGS 433), for 2002 to 2025. That is 24 annual targets — the effective unit of information. Neighbouring survey dates for the same year are near-duplicates and would inflate the sample without adding independent targets.',
         'Forecast: the Focus survey median compiled by the Banco Central for IPCA in each target year, at four fixed quarterly origins: the first survey date on or after 15 January, April, July and October. Choosing one date per quarter captures how the information set evolves over the year (12, 9, 6 and 3 months left).',
-        'Benchmarks: two zero-survey baselines using only public IBGE releases before the origin — the last 12-month IPCA (tracks recent momentum) and the previous calendar year’s IPCA (simple persistence). Together with four origins, they form the 8-test family (4 × 2) fixed in advance.',
+        'Benchmarks: two zero-survey baselines using only public IBGE releases before the origin — the last 12-month IPCA (tracks recent momentum) and the previous calendar year’s IPCA (simple persistence). Together with four origins they form the pre-specified eight-cell family (4 × 2); the two January cells are identical by construction, so the family contains seven distinct tests, not eight independent ones.',
         'The headline starts in 2002. The survey panel was new before then, and the 2002 start comes from an earlier exploratory note; the report says so rather than presenting it as fixed in advance. For institutional and forecasting context on the Focus survey (not as proof of our result), see Gaglianone et al. (2017, https://www.bcb.gov.br/pec/wps/ingl/wps436.pdf).',
       ],
       method: {
@@ -1099,21 +1100,21 @@ export const en: SiteContent = {
         ],
         steps: [
           'Metrics per origin: RMSE, MAE, relative RMSE (Focus divided by the benchmark) and mean error (forecast minus realised).',
-          'Test: Diebold-Mariano (1995, https://users.ssc.wisc.edu/~behansen/718/DieboldMariano1995.pdf) on squared-error differentials d_t = e_Focus² − e_bench², with the Harvey-Leybourne-Newbold (1997, https://doi.org/10.1016/S0169-2070(96)00719-4) small-sample correction. The test assumes a stationary loss differential. Even though annual targets are non-overlapping (h = 1), persistent inflation shocks can induce serial correlation, so variance uses a Bartlett-weighted HAC estimator with floor(n^(1/3)) = 2 lags at n = 24. One test per origin and benchmark: eight in all.',
-          'Decision rule: Focus is better only if its relative RMSE is below 1 and the Holm-corrected test (family of eight, level 0.05) rejects. Otherwise the report says no evidence of a difference. It says Focus is worse only if that direction is the significant one.',
+          'Test: Diebold-Mariano (1995, https://users.ssc.wisc.edu/~behansen/718/DieboldMariano1995.pdf) on squared-error differentials d_t = e_Focus² − e_bench², with the Harvey-Leybourne-Newbold (1997, https://doi.org/10.1016/S0169-2070(96)00719-4) small-sample correction. The test assumes a stationary loss differential. Even though annual targets are non-overlapping (h = 1), persistent inflation shocks can induce serial correlation, so variance uses a Bartlett-weighted HAC estimator with floor(n^(1/3)) = 2 lags at n = 24. One test per origin and benchmark: eight cells in all; because the two January benchmarks coincide, seven are distinct. Holm is applied to the pre-specified eight-cell family.',
+          'Decision rule: Focus is better only if its relative RMSE is below 1 and the Holm-corrected test (pre-specified family of eight cells, level 0.05) rejects. Otherwise the report says no evidence of a difference. It says Focus is worse only if that direction is the significant one.',
           'Sensitivities fixed in advance: without 2015 and 2021, the two large inflation shocks; 2000 to 2025; baseCalculo = 1; and release dates approximated for every year.',
         ],
       },
       findings: {
         intro: [
           'Focus has the lower RMSE at every origin against both benchmarks. The relative RMSE runs from 0.96 at the January origin to 0.48 in October against the previous year’s IPCA. The error gap widens as the year goes on, which is what one expects when later surveys know more.',
-          'None of the eight tests rejects after the Holm correction. The strongest is October against the previous year: raw p of 0.010, Holm-corrected 0.083. By the rule fixed in advance, the headline verdict is no evidence of a difference.',
+          'None of the eight headline cells rejects after the Holm correction (seven distinct tests; the two January rows coincide). The strongest is October against the previous year: raw p of 0.010, Holm-corrected 0.083. By the rule fixed in advance, the headline verdict is no evidence of a difference.',
         ],
         bullets: [
           'The effective sample is 24 annual targets, with possible serial dependence across inflation cycles. That gives low statistical power, so effect magnitude and uncertainty matter more than p-values alone: a large point gain (relative RMSE 0.48 to 0.96) can still fail to separate cleanly from chance.',
-          'Without 2015 and 2021, the two large inflation shocks, one of the eight tests crosses the line: October against the previous year, Holm 0.049. It is reported as a sensitivity. It was chosen by the rule, not after the fact, but it is one test out of 40 across the headline and the four sensitivities.',
+          'Without 2015 and 2021, the two large inflation shocks, one of the eight cells in that pre-specified sensitivity crosses the line: October against the previous year, Holm 0.049. It is reported as a sensitivity, not as the headline; it was chosen by the rule, not after the fact, but it is one of 40 cells across the headline and the four sensitivities.',
           'At the January origin the two benchmarks are the same number by construction: the last published 12-month IPCA is December’s, which is the previous calendar year. The two January rows are therefore identical.',
-          'Focus is biased low at every origin in the headline: the mean error is between about -0.5 and -0.9 percentage points. That is a descriptive fact, not a test, and a few years drive it: 2002, 2015 and 2021 are large under-forecasts.',
+          'Focus is biased low at every origin in the headline: the mean error runs from -0.46 to -0.85 percentage points. That is a descriptive fact, not a test, and a few years drive it: 2002, 2015 and 2021 are large under-forecasts.',
         ],
         outro: [
           'In short: Focus is closer, and the data cannot yet separate that from chance at this sample size.',
@@ -1139,10 +1140,10 @@ export const en: SiteContent = {
         ],
       },
       limitations: [
-        'Low power and serial dependence. There are 24 annual targets and four origins, giving eight tests with a Holm correction. Persistent inflation shocks can correlate consecutive years, so the HAC variance (2 lags) is conservative insurance rather than a cure for a short series. A no-difference result is a likely and legitimate outcome, and it is published as one.',
+        'Low power and serial dependence. There are 24 annual targets and four origins, giving eight test cells (seven distinct, because the two January benchmarks coincide) with a Holm correction. Persistent inflation shocks can correlate consecutive years, so the HAC variance (2 lags) is conservative insurance rather than a cure for a short series. A no-difference result is a likely and legitimate outcome, and it is published as one.',
         'The 2002 start is inherited from an exploratory note, not from a hypothesis fixed in advance. The headline says so, and 2000 to 2025 is reported as a sensitivity.',
         'The headline uses baseCalculo = 0. The service does not document what this field means, so that choice is not verified. baseCalculo = 1 is reported next to it.',
-        'Release dates before 2017 are approximated as the tenth of the following month. A mistake there can move a benchmark by at most one observation. The fourth pre-specified sensitivity, approximating release dates for every year, reports the same eight tests beside the other sensitivities.',
+        'Release dates before 2017 are approximated as the tenth of the following month. A mistake there can move a benchmark by at most one observation. The fourth pre-specified sensitivity, approximating release dates for every year, reports the same eight cells beside the other sensitivities.',
         'Focus is not independent of policy. Its expectations feed the central bank’s decisions, so beating a naive rule says nothing about rationality or efficiency.',
         'Holm is conservative with few observations, which makes a real difference harder to declare.',
         'Out of scope for this release: monthly targets, and the Selic and exchange-rate expectations.',
@@ -1153,27 +1154,28 @@ export const en: SiteContent = {
         commands: [
           'uv run python tasks.py focus',
           'uv run python tasks.py dbt-build',
-          'uv run python projects/05-focus-vs-naive/scripts/score.py INPUT.csv',
+          'uv run python projects/05-focus-vs-naive/scripts/export_input.py focus_input.json',
+          'uv run python projects/05-focus-vs-naive/scripts/score.py focus_input.json',
           'uv run python tasks.py web-export',
         ],
         note:
-          'The input columns are documented in the focus_score module. The scorecard is committed at projects/05-focus-vs-naive/reports/focus_scorecard.json. The Banco Central data is open (ODbL) and is not committed.',
+          'export_input.py reads the tested mart into the input contract; the columns are documented in the focus_score module. The scorecard is committed at projects/05-focus-vs-naive/reports/focus_scorecard.json. The Banco Central data is open (ODbL) and is not committed.',
       },
       charts: {
         scorecard: {
           title: 'Focus against two naive benchmarks, by origin',
           subtitle:
             'Root mean squared error in percentage points, and relative RMSE. Below 1 means Focus was more accurate than the benchmark.',
-          note: 'Headline: 24 targets, 2002 to 2025, baseCalculo 0. The verdict is Holm-corrected across the eight tests and the p-value shown is the corrected one.',
+          note: 'Headline: 24 targets, 2002 to 2025, baseCalculo 0. The verdict is Holm-corrected across the eight pre-specified cells (seven distinct tests; the two January rows coincide) and the p-value shown is the corrected one.',
           description:
             'Table with one row per origin: Focus RMSE, the two benchmark RMSEs, relative RMSE against each benchmark, and the Holm-corrected verdict with its p-value. Relative RMSE is below 1 in every row, and every verdict is no evidence of a difference.',
         },
         sensitivities: {
           title: 'Sensitivities fixed in advance',
-          subtitle: 'The same eight tests under four alternative choices. They sit next to the headline and do not replace it.',
-          note: 'One of the 32 tests across the four scenarios crosses the Holm line.',
+          subtitle: 'The same eight-cell family under four alternative choices. They sit next to the headline and do not replace it.',
+          note: 'One of the 32 cells across the four scenarios crosses the Holm line (without 2015–2021, October vs previous year, Holm 0.049); no headline cell does.',
           description:
-            'Table with one row per scenario: number of targets, range of relative RMSE, number of the eight tests where Focus is better, and the lowest Holm p-value with its origin and benchmark.',
+            'Table with one row per scenario: number of targets, range of relative RMSE, number of the eight cells where Focus is better, and the lowest Holm p-value with its origin and benchmark.',
         },
         errors: {
           title: 'Forecast error by target year, one panel per origin',
@@ -1194,7 +1196,7 @@ export const en: SiteContent = {
       deck:
         'Listed Brazilian companies file annual statements with the securities regulator, the CVM. This study asks whether interest coverage fell more between fiscal 2020 and 2025 at companies that were highly leveraged in 2020. The groups, the test and the decision rule were fixed before any coverage figure was computed.',
       heroStats: [
-        { value: '235', label: 'companies in the panel', note: 'Non-financial, with a consolidated filing in 2020 and 2025 and coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one year and 12 have filings in both without coverage defined in both.' },
+        { value: '235', label: 'companies in the panel', note: 'Non-financial, with a consolidated filing in 2020 and 2025 and coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one year and 12 have filings in both without coverage defined in both; the attrition table shows all four stages by baseline leverage group.' },
         { value: '+0.44', label: 'high minus low, median change', note: 'The high-leverage group’s median change points the other way, the opposite of the hypothesis. 95% bootstrap interval -0.63 to 1.46 includes zero.' },
         { value: '0.106', label: 'permutation p', note: 'Above 0.05 and the interval includes zero: by the rule fixed in advance, no evidence of a difference.' },
       ],
@@ -1221,7 +1223,7 @@ export const en: SiteContent = {
         'Source: the annual financial statements (DFP) and the company registry that the CVM publishes as open data (ODbL, https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp). The files are downloaded on demand and are not committed to this repository.',
         'Population: non-financial companies with a consolidated filing in fiscal 2020 and fiscal 2025. Banks, insurers, brokerages and other financial intermediaries are excluded, and so is every holding company, using the sector in the registry.',
         'Measures: EBIT is DFP account 3.05 (operating income before financial result and taxes) and financial expenses are the negative of account 3.06.02. Account 3.06.02 is broader than pure interest expense — it can include FX, derivatives, fees and monetary adjustments — so this ratio is an accounting proxy, not pure debt-service coverage. For context on interest coverage ratios in a different population (U.S. non-financial firms, not as evidence for Brazil), see Federal Reserve (2020, https://www.federalreserve.gov/econres/notes/feds-notes/interest-coverage-ratios-assessing-vulnerabilities-in-nonfinancial-corporate-credit-20201203.html). Only the highest version of a restated filing is used.',
-        'Attrition: 374 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. That is a survivorship limit.',
+        'Attrition: 374 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. By baseline leverage group, the 374 split into 107 low, 94 middle, 96 high and 77 with no defined baseline leverage; the four attrition stages for each group are in the chart below. That is a survivorship limit.',
       ],
       method: {
         intro: [
@@ -1230,19 +1232,19 @@ export const en: SiteContent = {
         steps: [
           'Outcome: the change in coverage per company, fiscal 2025 minus fiscal 2020. The test statistic is the difference in the median change, high group minus low group. Medians are used because coverage is skewed and can be negative.',
           'Decision rule: the high group deteriorated more only if its median change is lower, the 95% bootstrap interval of the difference (2000 draws, seed 11) excludes zero, and the permutation p-value (5000 draws, seed 11) is below 0.05. Otherwise the report says no evidence of a difference.',
-          'Placebo: the same test on a split unrelated to leverage, company name A to M against N to Z. If the placebo also rejected, the result would not be reported as meaningful.',
+          'Placebo: the same test on a split unrelated to leverage, company name A–M against N–Z. The placebo covers 234 of the 235 panel companies (160 A–M against 74 N–Z); 2W ECOBANK S.A. is excluded because its name starts with a digit, not an A–Z letter. If the placebo also rejected, the result would not be reported as meaningful.',
           'Sensitivities fixed in advance: quartiles instead of terciles, end year 2023 instead of 2025, individual instead of consolidated statements, and a version stratified on baseline coverage.',
         ],
       },
       findings: {
         intro: [
           'In the headline, the median change in coverage was -0.09 in the high-leverage group (78 companies) and -0.53 in the low-leverage group (79). The difference, high minus low, is +0.44, pointing the opposite way from the hypothesis; the interval below includes zero, so the verdict is no evidence of a difference.',
-          'The 95% bootstrap interval runs from -0.63 to 1.46 and the permutation p-value is 0.106. By the rule fixed in advance, the verdict is no evidence of a difference. The placebo, company name A to M against N to Z, is not significant either (p 0.196).',
+          'The 95% bootstrap interval runs from -0.63 to 1.46 and the permutation p-value is 0.106. By the rule fixed in advance, the verdict is no evidence of a difference. The placebo, company name A–M (160) against N–Z (74), is not significant either (p 0.196); the one excluded company, 2W ECOBANK S.A., has a name beginning with a digit.',
         ],
         bullets: [
           'The signs are mixed across specifications. Three of the five differences are positive (headline +0.44, quartiles +0.81, end year 2023 +0.27) and two are negative (individual statements -0.03, stratified on baseline coverage -0.37). No specification supports the hypothesis, and none contradicts it with confidence.',
           'With quartiles the permutation p-value is 0.018, but the interval, -0.77 to 1.79, includes zero. The rule needs both, so the verdict stays no evidence of a difference. It is one of five tests and is reported as such.',
-          'With individual statements the panel grows to 363 companies and the difference is -0.03 (p 0.948). Stratifying on baseline coverage gives -0.37 (interval -1.61 to 0.62, p 0.516), using four strata.',
+          'With individual statements the panel grows to 363 companies and the difference is -0.03 (p 0.948). Stratifying on baseline coverage gives -0.37 (interval -1.61 to 0.62, p 0.516), using four strata; its reported group medians are weighted within-stratum medians so their difference reconciles with the stratified estimate. The placebo group sizes are 160 A–M and 74 N–Z (234 of 235; 2W ECOBANK S.A. excluded for a digit-initial name).',
           'The sample is small and the ratio is noisy. The intervals are wide enough to hold both a clear difference in either direction and none at all.',
         ],
         outro: [
@@ -1307,25 +1309,25 @@ export const en: SiteContent = {
         sensitivities: {
           title: 'Sensitivities and placebo',
           subtitle: 'Fixed in decision 0011 before any coverage figure was computed. They sit next to the headline and do not replace it.',
-          note: 'Quartiles have p 0.018, but the interval includes zero, so the rule gives no evidence of a difference. The placebo columns show the A to M and N to Z group sizes.',
+          note: 'Quartiles have p 0.018, but the interval includes zero, so the rule gives no evidence of a difference. The placebo row shows the A–M and N–Z group sizes (160 and 74, 234 of 235 companies; 2W ECOBANK S.A. is excluded because its name starts with a digit). The headline table below also reports attrition by baseline leverage group across all four stages.',
           description:
-            'Table with one row per scenario: the number of companies, the difference high minus low, its 95% interval, the permutation p-value and the verdict. Every verdict is no evidence of a difference, and the placebo is not significant.',
+            'Table with one row per scenario: the number of companies, the difference high minus low, its 95% interval, the permutation p-value and the verdict. Every verdict is no evidence of a difference, and the placebo is not significant. A separate table shows attrition by baseline leverage group across all four stages.',
         },
       },
     },
     'pipeline-reliability': {
       metaTitle: 'Pipeline Reliability & Reproducibility — Anderson Tavares',
       metaDescription:
-        'A pre-specified CI case study on ubuntu-24.04 with caches disabled: 10/10 clean-checkout rebuilds (median 31.1 s, 1 SHA-256) and 15/15 controlled fault detections and recoveries across three synthetic-fixture scenarios.',
+        'A pre-specified CI case study on ubuntu-24.04 with caches disabled: 10/10 verification-pipeline rebuilds on the synthetic fixture (median 31.1 s, 1 SHA-256) and 15/15 controlled fault detections and recoveries across three synthetic-fixture scenarios.',
       kicker: 'Project 07 · Pipeline Reliability & Reproducibility',
       shortTitle: 'Pipeline reliability',
       title: 'Pipeline Reliability & Reproducibility',
       deck:
-        'A pre-specified descriptive case study of this repository’s own verification pipeline on fresh GitHub-hosted ubuntu-24.04 runners. Ten clean-checkout rebuilds and fifteen controlled fault drills on synthetic fixtures — with wide exact intervals and every limitation stated up front.',
+        'A pre-specified descriptive case study of this repository’s own verification pipeline on fresh GitHub-hosted ubuntu-24.04 runners. Ten verification-pipeline rebuilds on the synthetic fixture and fifteen controlled fault drills on synthetic fixtures — with wide exact intervals and every limitation stated up front.',
       heroStats: [
         {
           value: '10/10',
-          label: 'clean-checkout rebuilds',
+          label: 'verification-pipeline rebuilds on synthetic fixture',
           note: 'Exact Clopper–Pearson 95% CI: 69.2%–100%. All 10 trials matched 1 unique SHA-256 fingerprint (9ee0c0353787...).',
         },
         {
@@ -1351,7 +1353,7 @@ export const en: SiteContent = {
       },
       tocTitle: 'On this page',
       question: [
-        'RQ1 — Reproducibility: From a clean checkout on a fresh ubuntu-24.04 runner at one pinned commit with caches disabled, does the reference verification pipeline complete successfully, what is the distribution of its rebuild time, and do repeated trials produce the exact same deterministic artifact fingerprint?',
+        'RQ1 — Reproducibility: On a fresh ubuntu-24.04 runner at one pinned commit with caches disabled, does a verification-pipeline rebuild on the synthetic fixture complete successfully, what is the distribution of its rebuild time, and do repeated trials produce the exact same deterministic artifact fingerprint?',
         'RQ2 — Reliability: Under three controlled, pre-specified faults injected into the repository’s existing verification loops, how often and how quickly does the system detect each fault and recover to a verified good state?',
       ],
       why: [
@@ -1359,8 +1361,8 @@ export const en: SiteContent = {
         'The study is descriptive, pre-specified and non-causal. It tests the guards already documented in docs/architecture.md on synthetic fixtures and reports exact intervals, raw observations and protocol deviations rather than production-style claims.',
       ],
       data: [
-        'Object of study: this repository’s own verification pipeline running on GitHub-hosted ubuntu-24.04 runners against a postgres:18 service container, using synthetic fixtures only (no real Olist or CVM data and no external API calls).',
-        'Sample: 25 independent fresh-runner jobs in GitHub Actions run #52748210516 at pinned commit c75d0bb (2026-12-30 UTC) — 10 clean-checkout trials for RQ1 and 5 fresh-runner trials for each of 3 fault scenarios (15 trials) for RQ2.',
+        'Object of study: this repository’s own verification pipeline running on GitHub-hosted ubuntu-24.04 runners against a postgres:18 service container, using synthetic fixtures only (no real Olist or CVM data and no external API calls). The committed run recorded `psql` client 16.16 in its old `postgres` field; the service container was postgres:18. The harness now records `select version()` from the server, the image tag/id, and CPU/RAM separately; the committed matrix predates those fields and was not re-run. The committed matrix was also obtained under the stricter invalidity rule (any scenario exception invalidated a trial); the tightened harness invalidates only preparation failures and treats post-injection exceptions as valid outcomes.',
+        'Sample: 25 independent fresh-runner jobs in GitHub Actions run #52748210516 at pinned commit c75d0bb (2026-12-30 UTC) — 10 verification-pipeline rebuild trials on the synthetic fixture for RQ1 and 5 fresh-runner trials for each of 3 fault scenarios (15 trials) for RQ2.',
         'Unit of analysis: one fresh runner job (one trial). Stages inside a trial are not independent observations. Runner queue, provisioning, checkout and post-job cleanup are excluded from rebuild_seconds.',
         'Prior exposure: before ADR 0016 was written, historical GitHub Actions run durations were inspected on 2026-12-30 to check feasibility. Those historical durations are context, not study data; the protocol was not blinded to them.',
       ],
@@ -1377,10 +1379,10 @@ export const en: SiteContent = {
       },
       findings: {
         intro: [
-          'In run #52748210516 (commit c75d0bb, 2026-12-30 UTC), all 10 clean-checkout trials succeeded (10/10, exact Clopper–Pearson 95% CI: 69.2%–100%) and produced 1 unique SHA-256 artifact fingerprint (9ee0c0353787...) across all 10 runs.',
+          'In run #52748210516 (commit c75d0bb, 2026-12-30 UTC), all 10 verification-pipeline rebuilds on the synthetic fixture succeeded (10/10, exact Clopper–Pearson 95% CI: 69.2%–100%) and produced 1 unique SHA-256 artifact fingerprint (9ee0c0353787...) across all 10 runs.',
         ],
         bullets: [
-          'RQ1 rebuild wall time across 10 trials: median 31.1 s (31.07 s), IQR 12.9 s (28.3–41.2 s), range 27.5–43.8 s. Four trials ran slightly above 41 s and six ran between 27.5 s and 31.7 s, reflecting GitHub-hosted runner host variation across azure and aws kernels.',
+          'RQ1 rebuild wall time across 10 trials: median 31.1 s (31.07 s), IQR 12.9 s (28.3–41.2 s), range 27.5–43.8 s. Four trials ran slightly above 41 s and six ran between 27.5 s and 31.7 s. The recorded OS strings include azure and aws kernels; the study reports the spread descriptively and does not attribute timings to kernel or host type.',
           'RQ1 stage medians: dbt_ci 12.85 s, pytest 9.59 s, deps_install 6.48 s, backup_verify 2.06 s, offline_contract 0.50 s, fingerprint 0.29 s, and lint 0.10 s. Together, dbt_ci and pytest account for over 70% of the median rebuild time.',
           'S1 — Backup/restore integrity (50% truncated dump): detected 5/5 (95% CI: 47.8%–100%), median 0.36 s (range 0.21–0.40 s); recovered 5/5 (95% CI: 47.8%–100%), median 0.74 s (range 0.64–0.97 s).',
           'S2 — Synthetic-fixture schema/contract break (review_score=9): detected 5/5 (95% CI: 47.8%–100%), median 11.63 s (range 8.42–12.55 s); recovered 5/5 (95% CI: 47.8%–100%), median 10.16 s (range 9.05–13.48 s). Detection and recovery both require running dbt_ci.',
@@ -1398,7 +1400,7 @@ export const en: SiteContent = {
         items: [
           {
             title: 'Deterministic outputs are verified, not assumed',
-            body: 'All 10 clean checkouts produced the identical SHA-256 fingerprint over sorted mart tables and JSON exports. Any non-deterministic ordering or environment drift would break that check.',
+            body: 'All 10 verification-pipeline rebuilds on the synthetic fixture produced the identical SHA-256 fingerprint over sorted mart tables and JSON exports. Any non-deterministic ordering or environment drift would break that check.',
           },
           {
             title: 'Fast guards catch integrity and freshness faults in under a second',
@@ -1406,7 +1408,7 @@ export const en: SiteContent = {
           },
           {
             title: 'Protocol deviations belong in the report',
-            body: 'The Docker root-ownership failure in run #52747211762 caught a real harness bug in S1 preparation. Fixing it in PR #91 and reporting the invalid run preserves auditability.',
+            body: 'The Docker root-ownership failure in run #52747211762 caught a real harness bug in S1 preparation. PR #91 fixed it, but the raw trial artifacts of that invalid run were not committed, so it is reported only as a protocol deviation and does not carry an independent audit trail in the repository.',
           },
         ],
       },
@@ -1414,7 +1416,7 @@ export const en: SiteContent = {
         'Single-repository CI case study on synthetic fixtures. This measures one repository on GitHub-hosted ubuntu-24.04 runners, not production reliability, not a multi-team benchmark, and not timings that transfer to a laptop or another CI provider.',
         'Small samples yield wide exact intervals. With n = 10 in RQ1 the Clopper–Pearson 95% CI for 10/10 is 69.2%–100%; with n = 5 per scenario in RQ2 the 95% CI for 5/5 is 47.8%–100%.',
         'Ceiling effects on deterministic drills. Truncating a dump, injecting review_score=9 and backdating survey_date are scripted, controlled faults. Reaching 100% detection and recovery reflects deterministic guards, not immunity to real incidents.',
-        'Protocol deviation: initial run #52747211762 had 5 invalid S1 trials due to Docker root file ownership on dump.pg during prep; fixed in PR #91 (--user uid:gid) and re-run cleanly on commit c75d0bb (#52748210516).',
+        'Protocol deviation: initial run #52747211762 had 5 invalid S1 trials due to Docker root file ownership on dump.pg during prep; fixed in PR #91 (--user uid:gid) and re-run cleanly on commit c75d0bb (#52748210516). Its raw artifacts were not retained/committed, so the invalid run is not independently reproducible from the repository. The committed 25-trial matrix was obtained under the stricter invalidity rule then in force (any scenario exception invalidated a trial) and was not re-run after the harness was tightened to invalidate only preparation failures; no post-injection exception occurred in the committed trials.',
         'Prior exposure: historical GitHub Actions durations were viewed before ADR 0016 was written to confirm feasibility; the protocol was not blinded to them.',
         'Terraform AWS module (infra/terraform/) is validated via terraform fmt -check, terraform validate and terraform test with mock_provider (no AWS credentials, no live apply). Mocks do not verify real AWS API acceptance, IAM limits or cost.',
         'Prometheus and Grafana observability tooling is an ephemeral local/CI demonstration stack, not a hosted or long-running production monitoring service. Primary timings come from monotonic timestamps in the harness.',
@@ -1433,11 +1435,11 @@ export const en: SiteContent = {
       },
       charts: {
         stages: {
-          title: 'Clean-checkout rebuild time by pipeline stage',
+          title: 'Verification-pipeline rebuild time on synthetic fixture by stage',
           subtitle: 'Median duration in seconds across 10 fresh ubuntu-24.04 trials with caches disabled (sorted slowest first)',
           note: 'p07.json · run #52748210516 (commit c75d0bb). Total rebuild median is 31.07 s (IQR 12.90 s, range 27.48–43.83 s). Stage medians do not sum exactly to the overall median.',
           description:
-            'Horizontal bar chart of median stage durations across 10 clean-checkout trials: dbt_ci 12.85 s, pytest 9.59 s, deps_install 6.48 s, backup_verify 2.06 s, offline_contract 0.50 s, fingerprint 0.29 s, and lint 0.10 s.',
+            'Horizontal bar chart of median stage durations across 10 verification-pipeline rebuilds on the synthetic fixture: dbt_ci 12.85 s, pytest 9.59 s, deps_install 6.48 s, backup_verify 2.06 s, offline_contract 0.50 s, fingerprint 0.29 s, and lint 0.10 s.',
         },
         faults: {
           title: 'Controlled fault-injection drills (RQ2)',
@@ -1447,38 +1449,38 @@ export const en: SiteContent = {
             'Table of three fault scenarios: S1 backup/restore integrity detected 5/5 (median 0.36 s, range 0.21–0.40 s) and recovered 5/5 (median 0.74 s, range 0.64–0.97 s); S2 fixture schema break detected 5/5 (median 11.63 s, range 8.42–12.55 s) and recovered 5/5 (median 10.16 s, range 9.05–13.48 s); S3 freshness SLO breach detected 5/5 (median 0.33 s, range 0.26–0.33 s) and recovered 5/5 (median 0.33 s, range 0.25–0.33 s).',
         },
         trials: {
-          title: 'Raw rebuild wall time across all 10 clean-checkout trials',
+          title: 'Raw rebuild wall time across all 10 verification-pipeline rebuilds on synthetic fixture',
           subtitle: 'Individual trial wall times in seconds against the 31.1 s median reference line (all 10 succeeded with identical SHA-256)',
-          note: 'p07.json · run #52748210516 (commit c75d0bb). Hover a bar to inspect runner kernel (azure vs aws). Runner queue and checkout time are excluded per ADR 0016.',
+          note: 'p07.json · run #52748210516 (commit c75d0bb). Hover a bar to inspect the recorded OS string (descriptive context only; no kernel/host attribution). Runner queue and checkout time are excluded per ADR 0016.',
           description:
-            'Bar chart of all 10 clean-checkout trials ranging from 27.48 s (rq1-10) to 43.83 s (rq1-08), with a dashed reference line at the 31.07 s median.',
+            'Bar chart of all 10 verification-pipeline rebuilds on the synthetic fixture ranging from 27.48 s (rq1-10) to 43.83 s (rq1-08), with a dashed reference line at the 31.07 s median.',
         },
       },
     },
     'slm-viability': {
       metaTitle: 'Edge SLM Viability & Risk Decision Study — Anderson Tavares',
       metaDescription:
-        'A pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $83.57 at 21.75M tok/mo, P(Edge wins) = 0.0%), multi-agent failure compounding, LGPD/ANPD compliance and an interactive architecture simulator.',
+        'A pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $83.57 at 21.75M tok/mo; cloud won all 10,000 baseline draws), multi-agent failure compounding, LGPD/ANPD compliance and an interactive architecture simulator.',
       kicker: 'Project 09 · Edge SLM Viability & Risk Decision Study',
       shortTitle: 'Edge SLM viability',
       title: 'Edge SLM Viability & Risk Decision Study',
       deck:
-        'Running Small Language Models (0.5B–4B) locally on 4 GB edge hardware is frequently pitched as cheaper and safer than cloud APIs. Bridging pinned GTX 1050 Ti telemetry from llm-research-bench with a pre-specified TCO, queueing and risk model shows the opposite for typical SME workloads: cloud wins decisively unless strict air-gap/LGPD rules or sustained post-break-even batch volume apply.',
+        'Running Small Language Models (0.5B–4B) locally on 4 GB edge hardware is frequently pitched as cheaper and safer than cloud APIs. Bridging pinned GTX 1050 Ti telemetry from llm-research-bench with a pre-specified TCO, queueing and risk model shows the opposite for typical SME workloads: budget cloud APIs won every one of 10,000 baseline Monte Carlo draws at VarejoSul volume; the exceptions require strict air-gap/LGPD rules or sustained post-break-even economics, with multi-node scaling declared as an unbenchmarked scenario.',
       heroStats: [
         {
           value: '$3.30 vs $83.57',
           label: 'cloud vs 4 GB edge / mo',
-          note: 'VarejoSul Ops (21.75M tok/mo): Gemini 2.5 Flash-Lite ($3.30) and GPT-4o-mini ($4.95) vs burdened 4h-ops edge ($83.57; $13.57 at 0h ops). Monte Carlo P(Edge wins) = 0.0%.',
+          note: 'VarejoSul Ops (21.75M tok/mo): Gemini 2.5 Flash-Lite ($3.30) and GPT-4o-mini ($4.95) vs burdened 4h-ops edge ($83.57; $13.57 at 0h ops). Monte Carlo P(Edge wins) = 0.0% (0/10,000 baseline draws).',
         },
         {
           value: '34.3 w/s',
           label: 'Pareto knee PT-BR speed',
-          note: 'Gemma-4:E2B (IQ4_XS + MTP): 1,510 MiB peak VRAM, 0.520 composite quality, +22.7% PT-BR token tax vs +111.8% on SmolLM2:1.7B.',
+          note: 'Gemma-4:E2B (IQ4_XS + MTP): 1,510 MiB primary system-performance VRAM (separate empirical benchmark trials: 2,036.7 MiB), 0.520 composite quality, +22.7% PT-BR token tax vs +111.8% on SmolLM2:1.7B.',
         },
         {
           value: '30/30 vs 18/30',
           label: 'strict JSON Schema vs object',
-          note: 'Exact McNemar p = 0.000488 at ~7k ctx. LOO/LOGO Ridge OOM safety margin Δ_OOM = 495.2 MiB (LOO R² = 0.87, LOGO R² = 0.85, n = 7 models).',
+          note: 'Exact McNemar p = 0.000488 at ~7k ctx; Wilson 95% CI 88.6–100% (30/30) vs 42.3–75.4% (18/30). LOO/LOGO Ridge OOM safety margin Δ_OOM = 495.2 MiB (LOO R² = 0.87, LOGO R² = 0.85, n = 7 models).',
         },
       ],
       sectionLabels: {
@@ -1501,7 +1503,7 @@ export const en: SiteContent = {
         'At the same time, Brazilian teams face real LGPD cross-border transfer obligations (ANPD Resolution 19/2024) and subtle API traps: standard cloud endpoints can offer Zero Data Retention (ZDR) under a DPA, whereas discounted Batch APIs often retain payloads asynchronously and break strict PII policies.',
       ],
       data: [
-        'Measured hardware telemetry (MIT licence): pinned from sibling repository https://github.com/AndersonTavares0/llm-research-bench at commit d4fbafa0 (researchData.json SHA-256 verified) on one NVIDIA GeForce GTX 1050 Ti (4096 MiB GDDR5, 112 GB/s, 75 W TDP, Proxmox VE CT 108, llama.cpp b12024).',
+        'Measured hardware telemetry (MIT licence): pinned from sibling repository https://github.com/AndersonTavares0/llm-research-bench at commit d4fbafa0 with six SHA-256-verified snapshots on one NVIDIA GeForce GTX 1050 Ti (4096 MiB GDDR5, 112 GB/s, 75 W TDP, Proxmox VE CT 108, llama.cpp b12024). The primary system-performance metrics come from system_metrics.json (4 models field-verified); the remaining 3 models retain researchData.json provenance, and the 10-trial empirical benchmark runs are stored separately as a second measured condition.',
         'Strict evidence separation per ADR 0017: 7 evaluated SLMs (0.5B–4.0B), 5 measured benchmarks (completion cap, JSON Schema grammar, native vs JSON tool calling, KV-cache precision/needle, GPU layer offloading) and 21 sweep rows are [MEASURED]; concurrency slots (n = 3) and HotpotQA pilot (n = 15) are [PARTIAL]; defensive cyber tracks (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) are [UNMEASURED / READY] and treated as an unverified security boundary.',
         'Worked business scenario [SCENARIO / ECONOMIC MODEL]: VarejoSul Ops is a hypothetical Brazilian e-commerce/logistics operator processing 15,000 tickets/month (1,200 input + 250 output tokens = 21.75M tokens/month, 3× peak burst), swept from 5M to 500M tokens/month against dated 2026-12-30 API tariffs (Gemini 2.5 Flash-Lite, Claude Haiku 5.5, GPT-4o-mini, GPT-5.4-mini) and Brazilian commercial electricity ($0.19/kWh taxed estimate).',
       ],
@@ -1512,20 +1514,20 @@ export const en: SiteContent = {
         steps: [
           'dbt mart pipeline: raw SLM tables stay TEXT, safe-cast in staging (adding safe_boolean), and build mart_slm_pareto_frontier, mart_slm_sweep_envelope and mart_slm_tco_baseline with tested primary keys and singular physical-ceiling assertions.',
           '3-objective Pareto frontier: maximise composite quality (ARC, HellaSwag, GSM8K, IFEval), effective Portuguese output speed (generation_tok_s / pt_br_fertility), and VRAM headroom inside the 3,840 MiB safe ceiling (256 MiB OS/driver reserve).',
-          'Deterministic & Monte Carlo TCO (N = 10,000, seed 42): prices $270 refurbished hardware over 36 months ($7.50/mo), 40 W idle / 135 W load power at 720 h/mo and the 21.75/472 utilization, plus 0–8 h/mo ops labor ($17.50/h base), varying API rates ±50% and electricity ±30%. Above the 330.4M tok/mo single-node 70% daemon ceiling, the scenario scales nodes (CapEx/idle linearly; ops 1 + 0.5 × (nodes − 1)); 500M uses 2 nodes.',
-          'Leakage-free predictive ML: Leave-One-Out and family-grouped Leave-One-Group-Out Ridge regression predicting peak VRAM and log(decode speed) strictly from pre-run static features (parameters, quant bits, context, KV bits, MTP), including the bilinear ctx×KV footprint (ctx_kv_mbit). The q95 residuals remain diagnostics; the recommended Δ_OOM is the maximum positive out-of-fold residual (495.2 MiB) for conservative VRAM budgeting.',
+          'Deterministic & Monte Carlo TCO (N = 10,000, seed 42): prices $270 refurbished hardware over 36 months ($7.50/mo), 40 W idle / 135 W load power at 720 h/mo and demand-over-capacity utilization (volume / nodes / 472), plus 0–8 h/mo ops labor ($17.50/h base), varying API rates ±50% and electricity ±30%. Above the 330.4M tok/mo single-node 70% daemon ceiling, the scenario scales nodes (CapEx/idle linearly; ops 1 + 0.5 × (nodes − 1)); 500M uses 2 nodes. Quality rework, ZDR caching and batch discounts are separate labelled scenarios, not added to the baseline.',
+          'Leakage-free predictive ML on n = 7 models (4 families): Leave-One-Out and family-grouped Leave-One-Group-Out Ridge regression predicting peak VRAM and log(decode speed) strictly from pre-run static features (parameters, quant bits, context, KV bits, MTP), including the bilinear ctx×KV footprint (ctx_kv_mbit). For the 7 models ctx_kv_mbit is constant and only parameters, quant bits and MTP vary; 1,000-draw bootstrap CIs accompany the metrics, and the 21 sweep rows are summarised separately without transferring single-model KV slopes as measured. The q95 residuals remain diagnostics; the recommended Δ_OOM is the maximum positive out-of-fold residual (495.2 MiB) for conservative VRAM budgeting.',
         ],
       },
       findings: {
         intro: [
-          'Across 10,000 Monte Carlo simulations at VarejoSul Ops volume (21.75M tok/mo), budget cloud APIs win with 100% certainty against a burdened 4 GB edge node: Gemini 2.5 Flash-Lite costs $3.30/mo and GPT-4o-mini costs $4.95/mo, versus $83.57/mo for local edge with 4 h/mo ops (and $13.57/mo even at 0 h/mo hobby ops — P(Edge wins) = 0.0%).',
+          'Across 10,000 Monte Carlo baseline simulations at VarejoSul Ops volume (21.75M tok/mo), budget cloud APIs won every draw (0/10,000 for local edge): Gemini 2.5 Flash-Lite costs $3.30/mo and GPT-4o-mini costs $4.95/mo, versus $83.57/mo for local edge with 4 h/mo ops (and $13.57/mo even at 0 h/mo hobby ops).',
         ],
         bullets: [
           'Pareto frontier & Portuguese token tax: 4 of 7 models are Pareto-optimal (Gemma-4:E2B MTP, Qwen2.5:0.5B, SmolLM2:1.7B, Qwen3.5:4B). Gemma-4:E2B (MTP) is the knee model at 34.3 effective PT-BR words/s (46.3 tok/s, 1.35 fertility, +22.7% token tax) and 1,510 MiB peak VRAM. SmolLM2:1.7B decodes faster in raw tokens (52.1 tok/s) but suffers a +111.8% PT-BR token tax (2.33 fertility), dropping to 22.4 PT-BR words/s.',
-          'Economic break-even vs single-GPU capacity: at 4 h/mo ops, the single-node closed-form break-even is 60.6M tok/mo vs GPT-5.4-mini, 414.8M vs GPT-4o-mini, 586.7M vs Claude Haiku 5.5 and 668.1M vs Gemini 2.5 Flash-Lite (0 h/mo: 9.5M, 64.8M, 91.7M and 104.5M). One GTX 1050 Ti running Gemma-4:E2B caps at 330.4M tok/mo (70% 24/7 daemon utilization) and 90.9M tok/mo in business hours, so a single 4 GB card saturates before beating budget Flash-Lite. Above that ceiling the scenario scales nodes: 500M uses 2 nodes ($144.71/mo edge 4h vs $75.86/mo Gemini and $113.79/mo GPT-4o-mini).',
-          'Grammar & tool reliability kill naive multi-agent chains: strict JSON Schema hit 30/30 valid outputs versus 18/30 for unconstrained json_object (exact McNemar p = 0.000488), and completion cap 512 cured all 6 length truncations (24/30 → 30/30). Native tool calling hit 18/18 vs 2–8/18 for JSON-mediated tools. Chaining 3 unconstrained steps multiplies tokens ~3.5× and collapses reliability to 21.6% (p³) or 0.14%–8.8% for JSON tools, while 3 co-resident 2B specialists require ~4,530 MiB (OOM).',
-          'Interactive multi-user chatbots are No-Go on 4 GB edge: at 5 concurrent users, 112 GB/s GDDR5 bandwidth saturation pushes Gemma-4:E2B latency to ~39.8 s (nearly 10× a 4 s SLA), and all three defensive cybersecurity suites (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) remain unmeasured (status = ready).',
-          'Small-sample OOM budgeting: LOO Ridge achieves R² = 0.872 (MAE 224.9 MiB) and family-grouped LOGO R² = 0.851 (MAE 228.2 MiB) for peak VRAM; decode speed is R² = 0.569 (MAE 11.4 tok/s) LOO and R² = 0.735 (MAE 9.5 tok/s) LOGO across n = 7 models. The recommended conservative Δ_OOM = 495.2 MiB (max positive out-of-fold residual; q95 LOO 394.2 MiB) puts Gemma-4:E2B at 1,510 + 495.2 = 2,005.2 MiB, still well below 3,840 MiB.',
+          'Economic break-even vs single-GPU capacity: at 4 h/mo ops, the single-node closed-form break-even is 60.6M tok/mo vs GPT-5.4-mini, 414.8M vs GPT-4o-mini, 586.7M vs Claude Haiku 5.5 and 668.1M vs Gemini 2.5 Flash-Lite (0 h/mo: 9.5M, 64.8M, 91.7M and 104.5M). One GTX 1050 Ti running Gemma-4:E2B caps at 330.4M tok/mo (70% 24/7 daemon utilization) and 90.9M tok/mo in business hours, so a single 4 GB card saturates before beating budget Flash-Lite. Above that ceiling the scenario scales nodes: 500M uses 2 nodes ($144.71/mo edge 4h vs $75.86/mo Gemini and $113.79/mo GPT-4o-mini). Multi-node break-even estimates are labelled scenario extrapolations, not cluster benchmarks: GPT-4o-mini crosses at ~655.4M tok/mo while Gemini and Claude have no crossing up to 2,000M; GPT-5.4-mini already crosses at 60.6M single-node.',
+          'Grammar & tool reliability kill naive multi-agent chains: strict JSON Schema hit 30/30 valid outputs versus 18/30 for unconstrained json_object (exact McNemar p = 0.000488), and completion cap 512 cured all 6 length truncations (24/30 → 30/30). Wilson 95% CIs are 88.6–100% for 30/30 JSON Schema and 42.3–75.4% for 18/30 json_object; tool calling reaches 18/18 (82.4–100%) vs a 2–8/18 JSON-mediated range that mixes 1.9k/3.8k/7k contexts. Chaining 3 unconstrained steps multiplies tokens ~3.5×; Beta-binomial Monte Carlo gives 21.6% point reliability (95% interval 7.5–43.6%) for json_object and 0.0014–2.9% / 1.3–29.2% for JSON-tool low/high, with no point-1.0 claim; 3 co-resident 2B specialists require ~4,530 MiB (OOM).',
+          'Interactive multi-user chatbots are No-Go on 4 GB edge: at 5 concurrent users, the deterministic service×5 estimate reaches ~39.8 s (empirical concurrency sensitivity ~41.65 s, no measured p95), nearly 10× a 4 s SLA, and all three defensive cybersecurity suites (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) remain unmeasured (status = ready).',
+          'Small-sample OOM budgeting (n = 7 models, with ctx_kv_mbit constant and only parameters, quant bits and MTP varying): LOO Ridge achieves R² = 0.872 (MAE 224.9 MiB; bootstrap 95% interval 0.18–0.93) and family-grouped LOGO R² = 0.851 (MAE 228.2 MiB; interval −0.02–0.94) for peak VRAM; decode speed is R² = 0.569 (MAE 11.4 tok/s) LOO and R² = 0.735 (MAE 9.5 tok/s) LOGO. The recommended conservative Δ_OOM = 495.2 MiB (max positive out-of-fold residual; q95 LOO 394.2 MiB) puts Gemma-4:E2B at 1,510 + 495.2 = 2,005.2 MiB, still below 3,840 MiB.',
         ],
         outro: [
           'Use the interactive simulator below to test how volume, concurrent users, ops hours and air-gap/LGPD constraints flip the verdict between n8n + Cloud API, 2-Tier Cascade, Local Edge SLM and No-Go Chatbot.',
@@ -1538,7 +1540,7 @@ export const en: SiteContent = {
         items: [
           {
             title: 'Default to n8n + deterministic rules + ZDR cloud API below break-even',
-            body: 'When no air-gap ban applies and volume sits below ~60M–150M tok/mo, low-code orchestration calling Gemini 2.5 Flash-Lite or GPT-4o-mini over a Zero Data Retention (ZDR) endpoint with an ANPD Res. 19/2024 DPA beats local GPU ops on cost, latency and delivery speed. Avoid non-ZDR Batch APIs for PII.',
+            body: 'When no air-gap ban applies and volume sits below the cheapest-cloud single-node break-even (60.6M vs GPT-5.4-mini; 414.8M vs GPT-4o-mini; 586.7M vs Claude Haiku 5.5; 668.1M vs Gemini 2.5 Flash-Lite), low-code orchestration calling Gemini 2.5 Flash-Lite or GPT-4o-mini over a Zero Data Retention (ZDR) endpoint with an ANPD Res. 19/2024 DPA beats local GPU ops on cost, latency and delivery speed. Avoid non-ZDR Batch APIs for PII.',
           },
           {
             title: 'Deploy Gemma-4:E2B locally only under air-gap/LGPD zero-egress or sustained batch scale',
@@ -1555,12 +1557,14 @@ export const en: SiteContent = {
         ],
       },
       limitations: [
-        'Single physical GPU testbed. All [MEASURED] telemetry comes from one NVIDIA GTX 1050 Ti (Pascal, 4096 MiB GDDR5, 112 GB/s, no Tensor Cores). Numbers do not transfer directly to RTX 30/40-series, Apple Silicon or datacenter GPUs.',
+        'Single physical GPU testbed. All [MEASURED] telemetry comes from one NVIDIA GTX 1050 Ti (Pascal, 4096 MiB GDDR5, 112 GB/s, no Tensor Cores). Primary system-performance fields (4 models) and the separate empirical 10-trial benchmark condition (Gemma-4:E2B 2,036.7 MiB) are kept separate; 3 models lack a system_metrics row. Numbers do not transfer directly to RTX 30/40-series, Apple Silicon or datacenter GPUs.',
         'Hypothetical worked business case. VarejoSul Ops (15,000 tickets/mo, 21.75M tok/mo) is a transparent decision scenario, not a real company’s production log. Full-system power (40 W idle / 135 W load) is an engineering estimate, not wall-meter measured.',
-        'Small-sample ML estimator (n = 7 models across 4 families, n = 6 ctx/KV sweep points). LOO/LOGO Ridge illustrates leakage-free validation and empirical conservative OOM margin calibration (495.2 MiB max residual; q95 diagnostics 394.2/445.8 MiB); it is not a universal hardware law for unseen architectures.',
+        'Small-sample ML estimator (n = 7 models across 4 families; ctx_kv_mbit is constant and only parameters, quant bits and MTP vary; n = 6 ctx/KV sweep points). LOO/LOGO Ridge illustrates leakage-free validation with 1,000-draw bootstrap CIs and empirical conservative OOM margin calibration (495.2 MiB max residual; q95 diagnostics 394.2/445.8 MiB); the 21 sweep rows are summarised separately and single-model KV slopes are not treated as measured per architecture.',
         'Multi-node TCO above 330.4M tok/mo is a scenario extrapolation. CapEx and idle power scale linearly with nodes and ops hours by 1 + 0.5 × (nodes − 1); it has not been benchmarked on a real two-node cluster.',
+        'Scenario-only economics. Quality rework, ZDR caching, batch discounts and multi-node break-even are explicitly labelled scenarios built from measured failure rates or dated tariffs; they are not added to baseline TCO and need production logs/contracts to validate.',
+        'Chatbot latency uses a deterministic service×5 approximation without a measured p95; concurrency slots (n = 3 leases, non-equal context) are a directional pilot.',
+        'Cascade oracle is exploratory on a separate RTX 3060 Ti 8 GiB host (n = 100 per dataset, one greedy run per arm, no technical replicates); McNemar tests are not significant and the oracle is an upper bound, not a deployable router.',
         'Unmeasured defensive cybersecurity tracks. bm-defensive-cwe, bm-defensive-cve and bm-defensive-chatbot are specification-ready (measured = false) in llm-research-bench; security-critical and open chatbot deployments remain NO-GO until measured on GPU.',
-        'Partial evidence boundaries. Concurrency slots (n = 3 leases, non-equal context) and HotpotQA (n = 15 items) are directional pilots only; cross-model cascade routing replay (RQ-B3) remains unmeasured.',
         'Moving tariffs. Cloud API prices and Brazilian electricity taxes change rapidly; dated 2026-12-30 tariffs and ±50% / ±30% Monte Carlo bands bound drift but do not eliminate it.',
       ],
       reproduction: {
@@ -1570,11 +1574,12 @@ export const en: SiteContent = {
           'uv run python tasks.py slm-load',
           'uv run python tasks.py dbt-build --select stg_slm_models+',
           'uv run python tasks.py slm-analyze',
+          'uv run python tasks.py slm-analyze --check',
           'uv run python tasks.py web-export --project p09',
           'uv run pytest projects/09-slm-viability/tests',
         ],
         note:
-          'Upstream telemetry is pinned from https://github.com/AndersonTavares0/llm-research-bench (commit d4fbafa, MIT). The full report is committed at projects/09-slm-viability/reports/slm_viability.json and exported to web/src/data/p09.json.',
+          'Upstream telemetry is pinned from https://github.com/AndersonTavares0/llm-research-bench (commit d4fbafa, MIT) with six SHA-256-verified snapshots; primary system-performance metrics and separate empirical trials keep distinct provenance. The full report is committed at projects/09-slm-viability/reports/slm_viability.json and exported to web/src/data/p09.json; a Python parity test exercises the TypeScript simulator logic.',
       },
       charts: {
         pareto: {
@@ -1587,30 +1592,30 @@ export const en: SiteContent = {
         tco: {
           title: 'Monthly TCO sensitivity across 5M–500M tokens/month',
           subtitle: 'Local 4 GB edge (4h burdened ops, 0h hobby ops, and 10,000-run Monte Carlo P10–P90 band) vs budget cloud APIs',
-          note: 'p09.json · ADR 0017 tariffs as of 2026-12-30 (82.8% input / 17.2% output). Dashed red vertical line marks VarejoSul Ops (21.75M tok/mo).',
+          note: 'p09.json · ADR 0017 tariffs as of 2026-12-30 (82.8% input / 17.2% output). Logarithmic cost axis; dashed red vertical line marks VarejoSul Ops (21.75M tok/mo) and 330.4M marks the node-doubling scenario ceiling.',
           description:
-            'Line and shaded-band chart comparing monthly USD cost from 5M to 500M tokens. Local Edge 4h ops ranges from $83.11 to $144.71 across 5–500M tokens (1 node through 250M; 2 nodes at 500M) with a Monte Carlo P10–P90 band of $33–$146. At 21.75M tokens, Gemini 2.5 Flash-Lite is $3.30 and GPT-4o-mini is $4.95. GPT-5.4-mini crosses Local Edge 4h at 60.6M tokens.',
+            'Logarithmic line and shaded-band chart comparing monthly USD cost from 5M to 500M tokens. Local Edge 4h ops ranges from $83.11 to $144.71 across 5–500M tokens (1 node through 250M; 2 nodes at 500M). At 21.75M tokens the Monte Carlo P10–P90 band is $27.87–$140.76; Claude Haiku 5.5 and the 2-tier cascade are shown. At 21.75M tokens, Gemini 2.5 Flash-Lite is $3.30 and GPT-4o-mini is $4.95. GPT-5.4-mini crosses Local Edge 4h at 60.6M tokens.',
         },
         simulator: {
           title: 'Interactive simulator: Cloud Wins Unless…',
           subtitle: 'Adjust monthly token volume, concurrent users, engineering ops hours and air-gap/LGPD rules to see the binding constraint flip the architecture verdict.',
-          note: 'Deterministic TypeScript model mirroring ADR 0017 / p09.json and tco.py formulas ($7.50/mo CapEx per node, 40 W idle + 95 W active at $0.19/kWh over 720 h/mo, $17.50/h ops; one node covers 330.4M tok/mo at the 70% daemon ceiling of 472M physical capacity, scaling nodes above 330.4M with 0.5× ops amortization per extra node).',
+          note: 'Deterministic TypeScript model mirroring ADR 0017 / p09.json and tco.py formulas from simulator_assumptions ($7.50/mo CapEx per node, 40 W idle + 95 W incremental = 135 W load at $0.19/kWh over 720 h/mo, $17.50/h ops; one node covers 330.4M tok/mo at the 70% daemon ceiling of 472M physical capacity, scaling nodes above 330.4M with 0.5× ops amortization per extra node). Batch and interactive SLA semantics are separate; no p95 is measured.',
           description:
-            'Interactive decision simulator with presets for VarejoSul Ops (21.75M), Air-Gap LGPD (30M), and Scale Batch (200M), four controls, and a live verdict panel.',
+            'Interactive decision simulator with presets for VarejoSul Ops (21.75M), Air-Gap LGPD (30M), and Scale Batch (200M), four controls, separate batch/interactive latency labels and a live verdict panel.',
         },
         architectures: {
           title: 'Architecture comparison on 4096 MiB VRAM',
           subtitle: 'Five deployment patterns evaluated on token amplification, 4 GB VRAM residency, OWASP/LGPD posture and operational verdict',
-          note: 'p09.json · Based on Gemma-4:E2B (1,510 MiB) and Qwen2.5:0.5B (621 MiB) footprints plus measured grammar/tool reliability.',
+          note: 'p09.json · Based on Gemma-4:E2B (1,510 MiB primary system-performance VRAM) and Qwen2.5:0.5B (621 MiB) footprints plus measured grammar/tool reliability with Wilson intervals.',
           description:
-            'Table comparing Single-Pass Structured, Multi-Agent 3-Step (NO-GO, 4,530 MiB OOM), 2-Tier Cascade (CONDITIONAL, 2,131 MiB), n8n + Cloud API (GO default below break-even), and Open Chatbot (NO-GO, unmeasured security + SLA collapse).',
+            'Table comparing Single-Pass Structured (GO), Multi-Agent 3-Step (NO-GO, 4,530 MiB OOM), 2-Tier Cascade (CONDITIONAL, 2,131 MiB), n8n + Cloud API (GO default below break-even), and Open Chatbot (NO-GO, 5,329 MiB with five KV slots, unmeasured security + SLA collapse).',
         },
         scenarios: {
           title: 'Pre-specified 7-scenario Go / Conditional / No-Go matrix',
           subtitle: 'Verdicts evaluated strictly against the ADR 0017 decision rubric, with post-review corrections in ADR 0018',
           note: 'p09.json · Geometric shapes (● Go, ▲ Conditional, ◆ No-Go) encode verdicts without relying on color alone.',
           description:
-            'Table of 7 scenarios: VarejoSul Standard SaaS (No-Go), Air-Gapped LGPD JSON Extraction (Go), High-Volume Batch Triage (Conditional), Multi-Agent 3-Step (No-Go), Interactive Multi-User Chatbot (No-Go), Multi-Specialist vs 2-Tier Cascade (Conditional), and Custom SLM vs n8n + Cloud API (Conditional).',
+            'Table of 7 scenarios: VarejoSul Standard SaaS (No-Go), Air-Gapped LGPD JSON Extraction (Go), High-Volume Batch Triage (Conditional), Multi-Agent 3-Step (No-Go), Interactive Multi-User Chatbot (No-Go), Multi-Specialist vs 2-Tier Cascade (Conditional), and Custom SLM vs n8n + Cloud API (Go).',
         },
       },
     },
@@ -1640,7 +1645,7 @@ export const en: SiteContent = {
       },
       {
         title: 'Test the data, not just the code',
-        body: 'If an assumption breaks, the build should fail loudly. The dbt project carries 91 data tests, including month-zero retention and the agreement between the late flag and days late.',
+        body: 'If an assumption breaks, the build should fail loudly. The dbt project carries 99 data tests, including month-zero retention and the agreement between the late flag and days late.',
       },
       {
         title: 'Write the limitations down',

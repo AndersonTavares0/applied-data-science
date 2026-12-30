@@ -40,12 +40,12 @@ one about repeat purchase was uncomfortable.
 - **The delay is a property of one lane, not of the places or the sellers.** Rio
   de Janeiro is late on **12.1%** of deliveries and Ceará on **13.8%**, against
   São Paulo's **4.5%**. But a Rio seller delivering inside Rio matches São Paulo
-  (**4.7%** against **4.6%**), and 53 of the 65 sellers who ship to both states
-  are worse into Rio. The delay is concentrated in the crossing between São Paulo and
+  (**4.7%** against **4.6%**); the paired-seller count is not in the committed
+  route artefact. The delay is concentrated in the crossing between São Paulo and
   Rio, which carries two thirds of Rio's orders at **14.2%** late.
-- **That lane carries the thinnest promise in the dataset.** São Paulo to Rio is
-  promised 27 days against 30.3 for the farther São Paulo to Rio Grande do Sul
-  lane, and its tail is heavier. Three more days on the promise would report
+- **Promises vary across lanes and are not calibrated to service.** São Paulo to
+  Rio is promised 27 days, between 17.9 days within São Paulo and 30.3 for the
+  farther São Paulo to Rio Grande do Sul lane, and its tail is heavier. Three more days on the promise would report
   **11.6%** instead of **14.2%**, and seven more would report **8.4%**. The
   average parcel on the lane arrives **10.9 days early**, so the promise is not
   what makes deliveries late, it is why so much of the lateness is recorded.
@@ -180,11 +180,11 @@ who disagrees can disagree knowingly rather than silently.
 
 | Segment | Customers | Share | Avg spend (R$) | Avg days since last order |
 |---|---:|---:|---:|---:|
-| Others | 41,100 | 42.77% | 201.07 | 362 |
-| New / promising | 37,132 | 38.64% | 165.38 | 141 |
-| Lost / low value | 15,741 | 16.38% | 55.79 | 448 |
-| Champions | 1,066 | 1.11% | 382.18 | 137 |
-| At risk (repeat customer) | 1,057 | 1.10% | 301.37 | 433 |
+| Others | 41,058 | 42.73% | 201.32 | 362 |
+| New / promising | 37,133 | 38.64% | 165.29 | 141 |
+| Lost / low value | 15,785 | 16.43% | 55.77 | 448 |
+| Champions | 1,065 | 1.11% | 382.32 | 137 |
+| At risk (repeat customer) | 1,055 | 1.10% | 301.43 | 434 |
 
 **I am not going to pretend this segmentation is more useful than it is.** RFM
 works by finding customers who buy often, and frequency barely varies here:
@@ -373,13 +373,16 @@ with at least 250 deliveries sits at 4.8% or below; the two intrastate lanes
 above that are 14 and 7 orders, too small to support a rate. The difficulty is
 concentrated in the crossing; that is an association, not proof of cause.
 
-### The promise on that lane is the thinnest
+### The promise on that lane is tight, but not uniquely so
 
-São Paulo to Rio is not the longest route in the dataset. It is the route with
-the least room for error. The median delivery takes 12.8 days, almost the same
-as São Paulo to Rio Grande do Sul at 13.9 days, but its ninetieth percentile is
-31.0 days against 27.1, and its promise is **27.0 days against 30.3**. A heavier
-tail and a shorter deadline on the same lane.
+São Paulo to Rio is not the longest route in the dataset, and its promise is not
+the shortest either: within São Paulo the promise is 17.9 days, within Rio 19.7,
+São Paulo to Minas Gerais 25.0 and to Distrito Federal 24.6, while São Paulo to
+Rio is 27.0 and São Paulo to Pará 37.3. The median delivery on São Paulo to Rio
+takes 12.8 days, almost the same as São Paulo to Rio Grande do Sul at 13.9 days,
+but its ninetieth percentile is 31.0 days against 27.1 while its promise is
+**27.0 days against 30.3**. A heavier tail with a somewhat tighter deadline, not
+a unique promise.
 
 Giving that lane three more days would move it from 14.17% late to **11.60%**;
 seven more days would move it to **8.37%**. São Paulo to Rio Grande do Sul,
@@ -399,15 +402,16 @@ and the actual delivery time are correlated by construction.
 ## What I would do next
 
 1. **Investigate the São Paulo to Rio crossing, not seller quality alone.** Sellers dispatch in
-   about three days on every lane with volume, Rio's own sellers deliver on time inside Rio,
-   and 53 of the 65 sellers who ship to both states are worse into Rio. The
+   about three days on every lane with volume and Rio's own sellers deliver on time inside Rio;
+   the paired-seller count is not stored in the committed route artefact. The
    delay is concentrated in the crossing: 8,129 deliveries, 14.17% late, and 379 of
    them more than two weeks late. The operational question is what happens
    during the 9 days of median transit and in the 31 days at the ninetieth
    percentile.
-2. **Then recalibrate the promise, lane by lane.** The promise is uniform where
-   the service is not. São Paulo to Rio gets 27 days against 30.3 for the
-   farther São Paulo to Rio Grande do Sul lane, and three more days would report
+2. **Then recalibrate the promise, lane by lane.** Promises vary (17.9 days
+   within São Paulo, 19.7 within Rio, 27.0 on São Paulo to Rio, up to 37.3 to
+   Pará) but not with observed service. São Paulo to Rio gets 27 days against 30.3
+   for the farther São Paulo to Rio Grande do Sul lane, and three more days would report
    11.60% instead of 14.17%. Since the average parcel arrives 10.9 days early
    and 93.2% are on time, a wider promise costs little operationally. What it
    changes for the customer cannot be measured here, because the promise and the
@@ -519,7 +523,7 @@ flowchart TB
   CSV --> L["load_raw.py<br/>every column TEXT"]
   L --> DB[("PostgreSQL<br/>schema: raw")]
   DB --> S["dbt staging<br/>views — cast and rename"]
-  S --> F["dbt marts<br/>tables — 91 data tests"]
+  S --> F["dbt marts<br/>tables — 99 data tests"]
   F --> C["make_charts.py"]
   C --> FIG["PNG figures"]
   F --> REP["Quarto report"]
@@ -534,7 +538,7 @@ uv run python tasks.py setup      # start the database and fetch the data
 uv run python tasks.py pipeline   # load, build, charts, test, render
 ```
 
-`dbt build` also runs 91 data tests, including one that asserts month-zero
+`dbt build` also runs 99 data tests, including one that asserts month-zero
 retention is exactly 100%, one that asserts the late flag and the lateness in days
 cannot disagree, and one that asserts a longer promise can never make more orders
 late. The first two exist because they were wrong once.

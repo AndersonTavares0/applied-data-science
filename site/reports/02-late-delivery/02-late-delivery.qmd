@@ -30,10 +30,10 @@ figures are, and `uv run python tasks.py train` rebuilds them.
   orders** at **8.7% precision — 1.97× the base rate**.
 - **The earlier 2.35× lift was inflated by a subtle selection rule.** The previous
   version trained on purchases right up to the test cutoff and kept only orders
-  already delivered. That removed 3,852 orders with a **39.1% late rate**, exactly
-  the slow orders the model is supposed to find. Training now stops three months
-  before the test cutoff, so the training sample is not selected on delivery
-  speed. The honest number is smaller.
+  already delivered. That removed the in-flight slow tail with a much higher late
+  rate (exact count not in the committed metrics artefact). Training now stops
+  three months before the test cutoff, so the training sample is not selected on
+  delivery speed. The honest number is smaller.
 - **The model class is not settled.** Logistic regression won the rolling-origin
   comparison (mean AP 0.119 vs 0.108), while gradient boosting scored slightly
   better on the final holdout (AP 0.087 vs 0.082). A paired bootstrap over
@@ -79,11 +79,13 @@ worthless as a forecast.
 decide whether a training label was observable at the cutoff. They are forbidden
 in the feature matrix and a unit test enforces that.
 
-Two consequences are visible in the mart. `seller_state` is null for 1,285
-orders with more than one seller, because a multi-seller order has no single
-origin; `same_state` is null for the same rows. Both are imputed inside the
-pipeline rather than guessed. For orders with several categories, the mart keeps
-the most frequent category and breaks ties alphabetically.
+Two consequences are visible in the mart. Multi-seller orders are common (1,285
+orders contain items from more than one seller), but only 65 of the 96,476
+delivered orders have sellers in more than one state; only those lack a single
+seller state and `same_state` (a multi-seller order whose sellers share a state
+keeps that state). Both are imputed inside the pipeline rather than guessed. For
+orders with several categories, the mart keeps the most frequent category and
+breaks ties alphabetically; missing categories are labelled `uncategorized`.
 
 ---
 
@@ -101,8 +103,9 @@ statuses).
 **2018-01-01** and deliveries before **2018-04-01**. The three-month gap is the
 point. A naive rule — purchase before April, keep only delivered orders — looks
 reasonable but drops every order that was still in transit on 1 April. Those
-3,852 orders are not a random subset: **39.1% were late**. Removing them makes
-the training set look much easier than the population it is meant to predict.
+in-flight orders are not a random subset: they were late at a much higher rate.
+Removing them makes the training set look much easier than the population it is
+meant to predict.
 After the gap, the mature training set is **43,691 orders with a 5.61% late
 rate**. Seven purchases before January that arrived after April are excluded
 from training; all seven were late.
@@ -289,9 +292,10 @@ one from Project 01: why the crossing takes so long.
   “late” against an aggressive promise and still arrive when the customer
   expected it. Project 01 shows the review gap is real, but the label inherits
   the promise's definition.
-- **Multi-seller orders lose their origin.** 1,285 orders have no single seller
-  state. Imputation keeps them in the evaluation but weakens geography for those
-  rows.
+- **Multi-seller orders are distinct from multi-state orders.** 1,285 orders
+  contain items from more than one seller, but only 65 of the 96,476 delivered
+  orders have sellers in more than one state and lack a single seller state.
+  Imputation keeps them in the evaluation but weakens geography for those 65.
 - **Feature importance is associational.** Shuffling `promise_days` breaks its
   correlation with lane difficulty, so the drop is not the causal effect of
   changing the promise.

@@ -37,9 +37,10 @@ pronta para implantação.**
   de capacidade, a precisão é **7,7%** e o recall 8,7%; com 20%, a precisão é
   9,2% e o recall 41,8%.
 - **O lift anterior de 2,35× era alto demais.** A regra de treino anterior mantinha
-  apenas pedidos já entregues no corte do teste. Isso removia 3.852 pedidos com
-  **39,1% de atraso** — os pedidos lentos que o modelo deveria encontrar. O treino
-  agora termina três meses antes do corte, e o lift honesto é menor.
+  apenas pedidos já entregues no corte do teste. Isso removia pedidos em trânsito
+  com taxa de atraso muito maior — os pedidos lentos que o modelo deveria encontrar.
+  A contagem exata não está no artefato de métricas versionado. O treino agora
+  termina três meses antes do corte, e o lift honesto é menor.
 - **A classe do modelo não está decidida.** A regressão logística venceu a
   comparação com origens móveis (precisão média 0,119 contra 0,108), enquanto o
   gradient boosting foi um pouco melhor na amostra final (0,087 contra 0,082;

@@ -21,8 +21,11 @@ question the data cannot support.
 
 Delivery lateness is measured per **lane**: a pair of `seller_state` to
 `customer_state`, in `mart_late_delivery_by_lane`. An order counts in a lane only
-when every item on it came from sellers in one state. 65 of the 96,476 delivered
-orders span two seller states, have no single lane, and are excluded.
+when every item on it came from sellers in one state. Multi-seller orders are
+common (1,285 orders have items from more than one seller), but only 65 of the
+96,476 delivered orders have sellers in more than one state; those 65 have no
+single lane and are excluded. Multi-seller orders whose sellers share a state keep
+that state's lane.
 
 The model also splits elapsed time into `avg_handling_days` (purchase to carrier)
 and `avg_transit_days` (carrier to customer), and carries
@@ -49,12 +52,15 @@ and `avg_transit_days` (carrier to customer), and carries
 The handling/transit split answered what the geographic framing could not. Handling
 is between 2.75 and 3.69 days on every lane with volume, so a seller dispatches on
 schedule whatever the destination, and the entire Rio gap is in transit. Paired
-against the same sellers shipping to both states, 53 of 65 are worse into Rio. A
-Rio seller delivering inside Rio is late 4.76% of the time, which is close to what
-a São Paulo seller achieves inside São Paulo at 4.66%.
+a paired check against the same sellers shipping to both states found most worse
+into Rio (the exact paired-seller count is not stored in the committed route
+artefact, so it is not quoted here). A Rio seller delivering inside Rio is late
+4.76% of the time, which is close to what a São Paulo seller achieves inside São
+Paulo at 4.66%.
 
 That moved the recommendation from "investigate Rio" to "work the São Paulo to Rio
 lane": 8,129 of Rio's 12,353 deliveries cross it, it is late 14.17% of the time,
-and its promise is 27.0 days against 30.3 for the farther São Paulo to Rio Grande
-do Sul lane. A table of sellers would have produced a league table of names and no
-lever.
+and its promise is 27.0 days (not the shortest in the data: within São Paulo it is
+17.9 days and within Rio 19.7), against 30.3 for the farther São Paulo to Rio
+Grande do Sul lane. A table of sellers would have produced a league table of names
+and no lever.

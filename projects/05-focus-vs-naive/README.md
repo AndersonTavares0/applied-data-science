@@ -4,8 +4,12 @@ Does the median in the Banco Central do Brasil's Focus survey forecast annual
 IPCA more accurately than two benchmarks that use no survey?
 
 The scorecard compares 24 annual targets (2002–2025) at four forecast origins.
-Focus has lower RMSE at every origin, but none of the eight headline tests
-survives the Holm correction. The effective sample varies by sensitivity: for
+Focus has lower RMSE at every origin, but none of the eight headline cells
+survives the Holm correction. The two January benchmark rows coincide, so the
+eight-cell family contains seven distinct tests; Holm is still applied to the
+pre-specified eight-cell family. One pre-specified sensitivity (without 2015 and
+2021) crosses at Holm 0.049 and is reported beside the headline, not as the
+headline. The effective sample varies by sensitivity: for
 example, the 2000–2025 sensitivity has 25 observed targets, and
 `baseCalculo = 1` has only 12. `baseCalculo` is undocumented by the source
 service, so neither value is assigned an interpretation.
@@ -22,7 +26,8 @@ other three sensitivities.
 uv run python tasks.py db-up
 uv run python tasks.py focus        # collect + load (needs network)
 uv run python tasks.py dbt-build
-uv run python projects/05-focus-vs-naive/scripts/score.py INPUT.csv
+uv run python projects/05-focus-vs-naive/scripts/export_input.py focus_input.json
+uv run python projects/05-focus-vs-naive/scripts/score.py focus_input.json
 uv run python tasks.py test
 uv run python tasks.py web-export   # requires the other site source marts too
 ```

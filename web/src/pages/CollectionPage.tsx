@@ -52,8 +52,8 @@ const sequenceSteps: {
     step: '03',
     role: { en: 'Text', pt: 'Texto' },
     takeaway: {
-      en: 'Low-star comments cluster around delivery failure.',
-      pt: 'Comentários de nota baixa concentram falhas de entrega.',
+      en: 'On-time orders supply 70.3% of complaints; 68.9% of those are about the product.',
+      pt: 'Pedidos no prazo respondem por 70,3% das reclamações; 68,9% delas são sobre produto.',
     },
   },
   {
@@ -362,8 +362,8 @@ function FocusMiniVisual({ lang }: { lang: Lang }) {
         role="img"
         aria-label={
           lang === 'en'
-            ? `Relative RMSE across four forecast origins ranges from ${formatNumber(relMin, lang, 2)} to ${formatNumber(relMax, lang, 2)} against the 1.0 parity line. No test survives Holm correction.`
-            : `RMSE relativo nas quatro origens varia de ${formatNumber(relMin, lang, 2)} a ${formatNumber(relMax, lang, 2)} em relação à linha de paridade 1,0. Nenhum teste sobrevive à correção de Holm.`
+            ? `Relative RMSE across four forecast origins ranges from ${formatNumber(relMin, lang, 2)} to ${formatNumber(relMax, lang, 2)} against the 1.0 parity line. No headline test cell survives Holm; one pre-specified sensitivity crosses at Holm 0.049.`
+            : `RMSE relativo nas quatro origens varia de ${formatNumber(relMin, lang, 2)} a ${formatNumber(relMax, lang, 2)} em relação à linha de paridade 1,0. Nenhuma célula do resultado principal sobrevive à correção de Holm; uma sensibilidade pré-especificada cruza em Holm 0,049.`
         }
       >
         {/* Reference axis ticks */}
@@ -432,8 +432,8 @@ function FocusMiniVisual({ lang }: { lang: Lang }) {
       </svg>
       <p className="mt-1 text-[11px] leading-relaxed text-muted">
         {lang === 'en'
-          ? 'n = 24 annual targets · 0 of 8 tests survive Holm correction (low power).'
-          : 'n = 24 metas anuais · 0 de 8 testes sobrevivem à correção de Holm (baixo poder).'}
+          ? 'n = 24 annual targets · headline: 0 of 8 test cells survive Holm (7 distinct; the two January rows coincide). Pre-specified sensitivity without 2015–2021: October vs previous year reaches Holm 0.049.'
+          : 'n = 24 metas anuais · principal: 0 de 8 células sobrevivem a Holm (7 distintas; as duas linhas de janeiro coincidem). Sensibilidade pré-especificada sem 2015–2021: outubro contra o ano anterior chega a Holm 0,049.'}
       </p>
     </div>
   )
@@ -545,7 +545,7 @@ function ReliabilityMiniVisual({ lang }: { lang: Lang }) {
 
   const signals = [
     {
-      label: lang === 'en' ? 'Clean-checkout rebuilds' : 'Reconstruções limpas',
+      label: lang === 'en' ? 'Verification-pipeline rebuilds' : 'Reconstruções do pipeline de verificação',
       value: `${rq1.n_success}/${rq1.n_valid}`,
       note:
         lang === 'en'

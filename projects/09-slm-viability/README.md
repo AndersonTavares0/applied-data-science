@@ -16,8 +16,23 @@ SHA-256 on every load (`src/slm_viability/ingest.py`):
 
 - `data_snapshot/researchData.json`:
   `90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a28af3a83`
+- `data_snapshot/system_metrics.json`:
+  `c65733e7e2511891f81ebea959c71fb0fab033d984293713083b4946d2eb74a2`
+  — primary top-level model telemetry (`primary_system_performance`; 4 direct
+  rows verified, 3 other models flagged as carried from `researchData.json`).
+- `data_snapshot/empirical_slm_benchmark_results.json`:
+  `172783331d7dabe32d2df3cbd6588a6b21f9ef22172164b0adf866940c2c0b5b`
+  — separate measured condition (`empirical_benchmark_trials`, 10 trials/model;
+  e.g. Gemma-4:E2B peak `2036.69 MiB`, not the primary `1510 MiB`), reported
+  with distributions/bootstrap CIs and never mixed into primary fields.
+- `data_snapshot/quant_comparison_results.json`:
+  `00a99687f37b5450661b6d3dc1b196ef786975980fd98e08bdcc958cac676197`
+  and `data_snapshot/mtp_ablation_results.json`:
+  `8c059c545badd348b74b90035dbb04c8357a5eaf8c0c0069070d459ec0e1c2f7`
+  — controlled-experiment snapshots.
 - `data_snapshot/quant-cascade-oracle-v1.json`:
   `110b7f176d494cb5dad436fd2f5d0ce0412866dbe640916f326c73f1f0baa744`
+  — exploratory Qwen3-1.7B oracle on a separate RTX 3060 Ti host.
 - `data_snapshot/tariffs_2026.json`: dated `2026-12-30` scenario pricing table.
 
 All outputs preserve strict evidence labels:
@@ -41,7 +56,10 @@ All outputs preserve strict evidence labels:
 | `src/slm_viability/capacity.py` | Service time, 70% daemon/business ceilings (`330.4 M` tok/mo for Gemma-4:E2B), KV concurrency (`113.0` vs `60.3 KiB/tok`), M/G/1 wait |
 | `src/slm_viability/tco.py` | Deterministic TCO (`5–500 M` tok/mo) with multi-node scaling above `330.4 M` (500 M = 2 nodes), closed-form $M^*$, and `N = 10,000` Monte Carlo (`seed = 42`) |
 | `src/slm_viability/predict.py` | Leakage-free static allow-list LOO-CV and family-grouped LOGO-CV (`Ridge` vs naive mean, Duan smearing, bilinear `ctx_kv_mbit`, conservative max-positive-residual OOM margin) |
-| `src/slm_viability/decision.py` | 5-architecture matrix and pre-specified 7-scenario `Go / Conditional / No-Go` rubric |
+| `src/slm_viability/decision.py` | 5-architecture matrix and data-driven 7-scenario `Go / Conditional / No-Go` rubric (parsed reliability counts + explicit gates) |
+| `src/slm_viability/reliability.py` | Benchmark count parsing, Wilson 95% intervals and Beta-propagated multi-step reliability |
+| `src/slm_viability/sensitivity.py` | All 21 sweep rows summarized (ctxkv2, offload2, concurrency/h4, kvquality) with single-model transfer caveats |
+| `src/slm_viability/stats.py` | Wilson binomial intervals and seeded bootstrap distribution summaries |
 | `scripts/analyze.py` | Runs the full pipeline, writes `reports/slm_viability.json`, and supports `--check` |
 
 ## Running Locally
@@ -67,8 +85,19 @@ All outputs preserve strict evidence labels:
 - **Hypothetical business case**: *VarejoSul Ops* is a transparent decision
   scenario, not a real company log.
 - **Small ML sample**: `n = 7` models across 4 families and `n = 6` `ctxkv2`
-  sweep rows yield an engineering estimator with wide error margins (family
-  LOGO-CV and conservative max-residual OOM margin), not a universal hardware law.
+  sweep rows yield an engineering estimator with wide bootstrapped error margins
+  (family LOGO-CV, conservative max-residual OOM margin); `ctx_kv_mbit` is
+  constant across the 7 rows. It is not a universal hardware law.
+- **Separate second telemetry condition**: the empirical 10-trial benchmark
+  differs from the primary `system_metrics` base (Gemma-4:E2B `2036.69` vs
+  `1510 MiB` peak) and is reported in its own labelled block with CIs.
+- **KV-slope transfers and no p95**: KV slopes come from one single-model sweep
+  campaign and are scenario transfers for other models; the 5-user chatbot
+  latency is `service_time_s * 5` with no p95, and concurrency evidence is
+  partial (`n = 3` leases, non-equal context).
+- **Explicit TCO scenarios**: quality-rework costs, batch/cache discounts and
+  multi-node break-even estimates are separate scenarios/explicit
+  extrapolations; utilization is always derived from demand/capacity.
 - **Multi-node TCO is a scenario extrapolation**: above the single-node `330.4 M`
   tok/mo daemon ceiling, TCO scales CapEx/idle power linearly and ops hours by
   `1 + 0.5 x (nodes - 1)`; it has not been benchmarked on a real two-node cluster.

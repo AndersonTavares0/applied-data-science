@@ -53,10 +53,12 @@ FORBIDDEN_TELEMETRY_COLUMNS: frozenset[str] = frozenset(
 )
 
 SMALL_SAMPLE_CAVEAT = (
-    "Small-sample engineering estimator (n = 7 models across 4 families, n = 6 "
-    "ctxkv2 sweep points on one GTX 1050 Ti). Wide out-of-fold error margins apply "
-    "(conservative max positive residual used for OOM margin when n < 19); do not "
-    "extrapolate as a universal hardware law across unseen GPU architectures."
+    "Small-sample engineering estimator: n = 7 models across 4 families and n = 6 "
+    "ctxkv2 sweep points on one GTX 1050 Ti. Among the 4 model features, ctx_kv_mbit "
+    "is constant (all 7 models were tested at 8192 context and f16 KV), so only 3 "
+    "features vary. Wide out-of-fold error margins apply (conservative max positive "
+    "residual used for OOM margin when n < 19); do not extrapolate as a universal "
+    "hardware law across unseen GPU architectures."
 )
 
 
@@ -177,13 +179,35 @@ def _cv_ridge_vs_naive(
     q95_upper = float(max(0.0, np.quantile(residuals, 0.95)))
     max_pos_resid = float(max(0.0, float(np.max(residuals))))
 
+    # Percentile bootstrap over out-of-fold (actual, predicted) pairs. This
+    # qualifies the point metrics on small n without inventing extra samples.
+    rng = np.random.default_rng(42)
+    boot_mae: list[float] = []
+    boot_rmse: list[float] = []
+    boot_r2: list[float] = []
+    for _ in range(1000):
+        idx = rng.integers(0, n, size=n)
+        y_b = y_vec[idx]
+        p_b = oof_pred[idx]
+        boot_mae.append(float(mean_absolute_error(y_b, p_b)))
+        boot_rmse.append(float(root_mean_squared_error(y_b, p_b)))
+        boot_r2.append(float(r2_score(y_b, p_b)))
+    ridge_metrics = {
+        "mae": round(float(mean_absolute_error(y_vec, oof_pred)), 3),
+        "rmse": round(float(root_mean_squared_error(y_vec, oof_pred)), 3),
+        "r2": round(float(r2_score(y_vec, oof_pred)), 4),
+        "bootstrap_ci95": {
+            "n_boot": 1000,
+            "seed": 42,
+            "mae": [round(float(v), 3) for v in np.quantile(boot_mae, [0.025, 0.975])],
+            "rmse": [round(float(v), 3) for v in np.quantile(boot_rmse, [0.025, 0.975])],
+            "r2": [round(float(v), 4) for v in np.quantile(boot_r2, [0.025, 0.975])],
+        },
+    }
+
     return {
         "n_samples": n,
-        "ridge_oof": {
-            "mae": round(float(mean_absolute_error(y_vec, oof_pred)), 3),
-            "rmse": round(float(root_mean_squared_error(y_vec, oof_pred)), 3),
-            "r2": round(float(r2_score(y_vec, oof_pred)), 4),
-        },
+        "ridge_oof": ridge_metrics,
         "naive_mean_oof": {
             "mae": round(float(mean_absolute_error(y_vec, oof_naive)), 3),
             "rmse": round(float(root_mean_squared_error(y_vec, oof_naive)), 3),
@@ -283,9 +307,36 @@ def run_predictive_cv(
         sweep_cv["max_positive_residual"],
     )
 
+    feature_summary: dict[str, dict[str, Any]] = {}
+    constant_features: list[str] = []
+    for idx, name in enumerate(model_features):
+        col = x_models[:, idx]
+        unique = sorted({float(v) for v in col})
+        summary = {
+            "min": round(float(np.min(col)), 4),
+            "max": round(float(np.max(col)), 4),
+            "mean": round(float(np.mean(col)), 4),
+            "std": round(float(np.std(col, ddof=1)), 4) if len(col) > 1 else 0.0,
+            "unique_values": unique,
+            "is_constant": len(unique) <= 1,
+        }
+        feature_summary[name] = summary
+        if summary["is_constant"]:
+            constant_features.append(name)
+
     return {
         "evidence_status": "measured",
         "allowed_static_features": sorted(ALLOWED_STATIC_FEATURES),
+        "n_models": len(models),
+        "n_sweeps": len(ctxkv2_rows),
+        "model_feature_summary": feature_summary,
+        "constant_model_features": constant_features,
+        "varying_model_features": [f for f in model_features if f not in constant_features],
+        "estimator_qualification": (
+            "n = 7 model rows and n = 6 ctxkv2 sweep rows; constant model feature(s): "
+            f"{', '.join(constant_features) or 'none'}. Metrics include bootstrap "
+            "intervals, but the estimator is a small-sample engineering approximation."
+        ),
         "small_sample_caveat": SMALL_SAMPLE_CAVEAT,
         "vram_peak_mib_loo": {
             "features": list(model_features),

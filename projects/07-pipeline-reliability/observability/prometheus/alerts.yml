@@ -10,7 +10,7 @@ groups:
           rq: rq1
         annotations:
           summary: "RQ1 reference pipeline rebuild failed"
-          description: "A clean-checkout reference pipeline trial exited non-zero (pipeline_rebuild_success == 0)."
+          description: "A verification-pipeline rebuild trial on the synthetic fixture exited non-zero (pipeline_rebuild_success == 0)."
 
       - alert: PipelineFingerprintDrift
         expr: pipeline_fingerprint_unique_count > 1 or pipeline_fingerprint_match == 0

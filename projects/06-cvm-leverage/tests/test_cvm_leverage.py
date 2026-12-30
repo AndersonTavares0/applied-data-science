@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 from cvm_leverage.estimate import analyse, build_panel, compare_groups, placebo_test
 
 FAST = {"n_boot": 300, "n_perm": 500}
@@ -123,3 +124,32 @@ def test_sensitivities_present_and_stratified_runs() -> None:
         "stratified_baseline_coverage",
     }
     assert r["sensitivities"]["stratified_baseline_coverage"]["n_strata_used"] >= 1
+
+
+def test_missing_sector_flag_is_excluded_from_population() -> None:
+    df = make(n=12)
+    df["is_financial_or_holding"] = df["is_financial_or_holding"].astype(object)
+    df.loc[df["cd_cvm"] == 0, "is_financial_or_holding"] = None
+    panel, attrition = build_panel(df)
+    assert 0 not in panel.index
+    assert attrition["steps"]["non_financial_with_filing"] == 11
+
+
+def test_placebo_counts_and_excludes_non_letter_names() -> None:
+    df = make(n=12)
+    df.loc[df["cd_cvm"] == 0, "company_name"] = "2W ECOBANK S.A."
+    panel, _ = build_panel(df)
+    res = placebo_test(panel, n_boot=10, n_perm=10)
+    assert res["n_high"] + res["n_low"] == len(panel) - 1
+    assert res["n_excluded_non_letter"] == 1
+    assert res["excluded_non_letter_names"] == ["2W ECOBANK S.A."]
+    assert res["placebo_group_high"] == "A-M"
+    assert res["placebo_group_low"] == "N-Z"
+
+
+def test_stratified_medians_reconcile_with_difference() -> None:
+    r = analyse(make(gap=3.0), **FAST)
+    stratified = r["sensitivities"]["stratified_baseline_coverage"]
+    assert stratified["median_high"] - stratified["median_low"] == pytest.approx(
+        stratified["difference"], abs=1e-9
+    )

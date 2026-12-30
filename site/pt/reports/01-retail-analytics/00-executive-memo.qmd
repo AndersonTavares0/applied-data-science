@@ -36,8 +36,8 @@ vezes.**
   Bahia em **12.16%** e o Ceará em **13.76%**.
 - **O comportamento dos vendedores não explica a diferença.** Os vendedores despacham em cerca de três dias
   em corredores com volume. Um vendedor do Rio entregando dentro do Rio atrasa
-  **4.76%** das vezes, próximo dos **4.66%** de São Paulo, e 53 dos 65 vendedores
-  que enviam para os dois estados vão pior para o Rio.
+  **4.76%** das vezes, próximo dos **4.66%** de São Paulo; a contagem de vendedores
+  pareados não está no artefato de rota versionado.
 - **O corredor é onde o problema se concentra.** De São Paulo ao Rio carrega **8,129** das 12,353
   entregas do Rio e atrasa **14.17%**. Todo corredor interno com pelo menos 250
   entregas fica em 4.8% ou menos.
@@ -76,7 +76,7 @@ corredor cuja mediana é 12.8.
 flowchart TB
   A["São Paulo ao Rio<br/>8,129 entregas, 14.17% atrasadas"] --> B["Vendedores despacham em cerca de três dias<br/>em corredores com volume"]
   B --> C["Qualidade do vendedor é uma explicação improvável<br/>como causa única, mas não é descartada"]
-  A --> D["A travessia tem a promessa mais frágil:<br/>27 dias contra 30.3 para o corredor SP–RS, mais distante"]
+  A --> D["A travessia é o problema,<br/>mas a promessa não é excepcionalmente curta:<br/>27 dias contra 17.9 dentro de SP e 30.3 para SP–RS"]
   D --> E["O dado indica onde investigar<br/>a transportadora e a transferência"]
 ```
 

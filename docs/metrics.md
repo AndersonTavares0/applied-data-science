@@ -61,8 +61,17 @@ categories and the freight is charged once for the whole order, so there is no
 honest way to attribute it per category. Spreading it with an invented rule would
 produce a number that looks precise and is not.
 
-**Categories therefore do not sum to total revenue.** The gap is freight. This is
+**Categories therefore do not sum to total revenue.** The R$ 2,417,228.42 gap
+between R$ 13,591,643.70 of category item value and R$ 16,008,872.12 of recorded
+payments is mostly freight (R$ 2,251,909.54); the remaining R$ 165,318.88 includes
+R$ 162,591.95 from 775 orders that carry a payment but no item line. This is
 expected, not a bug.
+
+**Missing categories are explicit.** A blank or whitespace-only
+`product_category_name` becomes NULL in staging and is labelled `uncategorized`
+in `fct_order_items`/`mart_category_revenue`; that bucket holds 1,451 orders,
+1,603 items and R$ 179,535.28 of item value. It is visible rather than an empty
+category string or a silent drop.
 
 **Three of the 74 categories have no English translation.** They keep their
 Portuguese names rather than being folded into "unknown", so their revenue stays
@@ -117,9 +126,11 @@ must not be able to rank as "perfect" by arithmetic accident. The
 customer is in Rio de Janeiro. A lane is not a distance and not a route: the state
 is the finest geography the dataset carries.
 
-**Only orders with one seller state are counted.** An order whose items came from
-sellers in more than one state, 65 of the 96,476 delivered orders, has no single
-lane and is left out. No other delivery figure is affected.
+**Only orders with one seller state are counted.** Multi-seller orders are
+common — 1,285 orders contain items from more than one seller — but only 65 of
+the 96,476 delivered orders have sellers in more than one state. Those 65 have no
+single lane and are left out; a multi-seller order whose sellers share a state
+keeps that lane. No other delivery figure is affected.
 
 **Handling and transit are split, and that split is the point of the table.**
 `avg_handling_days` is purchase to carrier and `avg_transit_days` is carrier to
@@ -200,9 +211,14 @@ as published on its IBGE release date. Before 2017 that date is approximated as 
 of the following month and the approximation is flagged wherever it matters.
 
 **The test is Diebold-Mariano with the Harvey-Leybourne-Newbold correction, with Holm
-across the eight tests.** The rules, the scored years and the sensitivities are in
+across the eight pre-specified cells.** The two January benchmark rows coincide
+by construction, so the eight cells contain seven distinct tests, not eight
+independent ones; Holm is still applied to the pre-specified eight-cell family.
+The rules, the scored years and the sensitivities are in
 `docs/decisions/0010-focus-scorecard-design.md`, an internal pre-specification
 recorded in git before any error was computed (not an external registry entry).
+One pre-specified sensitivity (without 2015 and 2021) crosses at Holm 0.049; it is
+reported beside the headline, not as the headline verdict.
 
 **Which panel value is used is not verified.** `baseCalculo` has no description in the
 service metadata. The default value is used and the other is reported as a sensitivity. The fourth
@@ -355,13 +371,15 @@ sides and leak period-specific backlog into the score.
 **Label maturity, and why the training window stops early.** A training order
 must have an observable label before the test cutoff. A naive rule — purchase
 before April, keep only delivered orders — looks correct but selects on delivery
-speed: the 3,852 orders still in flight on 1 April had a **39.1% late rate** and
-would all disappear from training. Training therefore stops three months before
-the cutoff. That leaves **43,691 mature training orders, 5.61% late**. Seven
-orders purchased before January but delivered after April are excluded from
-training; all seven were late. January–March 2018 (20,628 orders, 12.89% late)
-is a retrospective descriptive slice only; it is not used to fit the selected
-model or to choose between models.
+speed: it drops the orders still in flight on 1 April, which are a much
+higher-late-rate tail and would all disappear from training. The exact naive-rule
+count and rate are not stored in the committed metrics artifact, so they are not
+quoted as a number here. Training therefore stops three months before the cutoff.
+That leaves **43,691 mature training orders, 5.61% late**. Seven orders purchased
+before January but delivered after April are excluded from training; all seven
+were late. January–March 2018 (20,628 orders, 12.89% late) is a retrospective
+descriptive slice only; it is not used to fit the selected model or to choose
+between models.
 
 **Model selection.** Rolling origin at **2017-07-01, 2017-10-01 and
 2018-01-01**. At each origin the model is fitted only on labels matured three
@@ -374,13 +392,19 @@ and evaluated once on the April–August holdout. Both models are still reported
 on the holdout as a sensitivity check; they are not used to re-select.
 
 **Feature policy.** The model uses an explicit allow-list in
-`late_delivery.features.FEATURES`: purchase timing, promised days, customer and
-seller state, the same-state flag, order composition and payment terms. Anything
-observed after checkout — approval, carrier hand-off, delivery date, delivery
-duration, days late, review score, order status — is forbidden. `order_status`
-and `delivered_to_customer_at` exist in the mart only to enforce label maturity.
-A new mart column is not a model feature until it is added to the allow-list on
-purpose.
+`late_delivery.features.FEATURES`: cyclic month and day-of-week (sine/cosine)
+encodings, purchase hour and weekend flag, promised days, customer and seller
+state, the same-state flag, order composition and payment terms. Month and day
+are not linear integers in the model contract. Missing product measurements stay
+NULL/NaN for the median imputer instead of being coerced to zero; counts stay at
+zero where zero is the true count. Anything observed after checkout — approval,
+carrier hand-off, delivery date, delivery duration, days late, review score,
+order status — is forbidden. `order_status` and `delivered_to_customer_at` exist
+in the mart only to enforce label maturity. A new mart column is not a model
+feature until it is added to the allow-list on purpose. The committed
+`model_metrics.json` and `feature_importance.csv` were produced before the
+cyclic/missing-value contract update; rerunning `tasks.py train` with a built
+database is required to refresh them (no new numbers are claimed here).
 
 **Metrics.**
 
@@ -460,8 +484,12 @@ customers. The report never converts one into the other.
 **Model.** Latent Dirichlet Allocation with six topics, fit on the complaint text
 only — the delivery label is joined afterwards and is not an input. Features are
 unigrams and bigrams, `min_df=20`, `max_df=0.5`, `random_state=0`,
-`learning_method="batch"`, `max_iter=30`, a conservative Portuguese stopword
-list, and tokens of at least three letters. Each complaint is assigned to the
+`learning_method="batch"`, `max_iter=30`, a manually curated Portuguese
+function-word stopword list (no seller names; an earlier draft's Game of Thrones
+house names were removed), accent folding so `nao` and `não` are the same token,
+and tokens of at least three letters. The committed topic artifacts predate the
+accent-folding/stopword cleanup and need a database-backed `tasks.py topics`
+refresh. Each complaint is assigned to the
 topic with the largest weight (hard assignment). UMass coherence (top 10 terms,
 using Gensim's topic-weight ordering) is **−2.677** at seed 0, the best of k=4–10 at that seed, but seed-averaged
 coherence is highest at k=4 (**−2.628** vs **−2.739** at k=6). Six is therefore
@@ -488,7 +516,9 @@ delay topic was the weakest, with three of five sampled complaints mainly about
 product quality or wrong items. This is one analyst's audit, not independent
 human coding, and 30 cases cannot estimate per-complaint accuracy with useful
 precision. It supports the readability of the broad topics, not the reliability
-of an individual assignment.
+of an individual assignment. The row-level 30-case sample file was not committed
+and the seed alone cannot reconstruct the case IDs, so these audit counts are not
+independently reproducible from the repository.
 
 **Grouping.** The reported three-way grouping is analyst-defined and written to
 `topic_groups.csv`: *delivery and non-receipt* = delivery problem + not received;
@@ -554,8 +584,17 @@ filings in both but no coverage defined in both (leaving the 235-company panel),
 For the attrition breakdown by leverage group, tercile cutpoints are calculated on the
 235-company tested panel and applied to every company with a defined 2020 leverage,
 including companies that later leave the panel. Companies without baseline leverage
-are counted in an explicit `no_baseline_leverage` bucket. This assigns dropouts for
-description; it does not repair selection bias or make the tested groups causal.
+are counted in an explicit `no_baseline_leverage` bucket; all four stages are in
+`cvm_leverage.json` and `p06.json`'s `attrition.by_group`. This assigns dropouts
+for description; it does not repair selection bias or make the tested groups
+causal.
+
+**Placebo and stratified medians.** The placebo splits company names A–M against
+N–Z, which covers 234 of the 235 panel companies (160 vs 74); 2W ECOBANK S.A. is
+excluded because its name starts with a digit, not an A–Z letter. For the
+stratified baseline-coverage sensitivity, the reported group medians are weighted
+within-stratum medians so that `median_high - median_low` reconciles with the
+weighted stratified difference.
 
 **It does not show that higher rates caused a fall in coverage.** It compares groups that
 differ in many ways besides leverage, over two fiscal years, in a sample that loses the
@@ -605,7 +644,7 @@ tests, p-values, or "elite DORA" labels are reported. Primary timings come from
 monotonic clock timestamps inside `projects/07-pipeline-reliability/src/reliability/harness.py`,
 not from scrape-resolution Prometheus samples.
 
-**RQ1 — Reproducibility (`n = 10` clean-checkout trials):**
+**RQ1 — Reproducibility (`n = 10` verification-pipeline rebuilds on the synthetic fixture):**
 
 - **`rebuild_success`** — boolean; TRUE when all 7 reference pipeline stages
   (`deps_install`, `lint`, `pytest`, `offline_contract`, `dbt_ci`,
@@ -644,9 +683,20 @@ deterministic synthetic drills, not proof of production reliability.
 
 **Invalid trials and deviations.** Per decision 0016, a trial is invalid only if
 runner startup or environment/prep fails *before* fault injection or measured
-verification begins; valid failures are kept as data. Invalid trials and
-protocol deviations (including run `#52747211762`'s `root`-owned `dump.pg` prep
-error fixed in PR `#91`) are reported alongside the clean run (`#52748210516`).
+verification begins; valid failures are kept as data. The harness now raises a
+preparation-only `PreparationError` for prep failures and records any
+post-injection exception as a valid outcome (`detected=false, recovered=false`).
+The committed 25-trial matrix was obtained under the earlier stricter rule (any
+scenario exception marked a trial invalid) and was not re-run afterwards; no
+post-injection exception occurred in it. Run `#52747211762`'s `root`-owned
+`dump.pg` prep error was fixed in PR `#91`; its raw trial artifacts were not
+retained/committed, so it is reported only as a protocol deviation without an
+independent repository audit trail. The committed matrix's `postgres` field holds
+the `psql` client version (16.16); the service container was `postgres:18`.
+`collect_environment()` now records client and server (`select version()`) versions
+separately, image tag/id, and CPU/RAM, and the outcomes are described as
+verification-pipeline rebuilds on the synthetic fixture, not production
+reliability claims.
 
 ---
 
@@ -661,12 +711,24 @@ telemetry is snapshotted from the MIT-licensed repository
 `AndersonTavares0/llm-research-bench` (pinned commit
 `d4fbafa025654a6822870e6da178a2d5ce38b504`, NVIDIA GeForce GTX 1050 Ti,
 4096 MiB GDDR5, 112 GB/s, `llama.cpp b12024`) and SHA-256 verified on every
-load. Every published number carries an explicit evidence tier:
+load. All pinned upstream snapshots are SHA-256 verified on load:
+`researchData.json` (`90f3a9f5…`), `system_metrics.json` (`c65733e7…`),
+`empirical_slm_benchmark_results.json` (`17278333…`),
+`quant-cascade-oracle-v1.json` (`110b7f17…`), `quant_comparison_results.json`
+(`00a99687…`) and `mtp_ablation_results.json` (`8c059c54…`). Every published
+number carries an explicit evidence tier:
 
 - **`[MEASURED]`** — 7 evaluated SLMs (`0.5B–4.0B`), 5 Track A/C benchmarks
   (`bm-completion-cap`, `bm-constraint-format`, `bm-tool-calling`,
   `bm-kv-needle`, `bm-offload-layers`), and 21 physical sweep rows recorded on
-  the single GTX 1050 Ti testbed.
+  the single GTX 1050 Ti testbed. Primary top-level model telemetry is the
+  `system_metrics.json` condition (verified field-for-field for the 4 models
+  present there: Gemma-4:E2B `1510 MiB`, `468.2` prompt tok/s, `46.3` decode
+  tok/s; the other 3 models come from `researchData.json` top-level records).
+  The 10-trial `empirical_slm_benchmark_results.json` runs are a **separate
+  measured condition** (`Gemma-4:E2B` peak `2036.69 MiB`, decode mean
+  `43.35 tok/s`) and are reported only in their own labelled block with
+  distributions and bootstrap 95% CIs — never mixed into the primary fields.
 - **`[PARTIAL]`** — `bm-concurrency-slots` (`n = 3` repeated leases, non-equal
   per-slot context), `bm-hotpotqa-pilot` (`n = 15` items, 3/20 batches), and
   exploratory `quant-cascade-oracle-v1`. Used only as bounded directional
@@ -721,8 +783,14 @@ load. Every published number carries an explicit evidence tier:
   (`227,865` tickets/mo).
 - **Queueing wait and KV slots.** Expected wait at `ρ = 0.70` uses the
   Pollaczek–Khinchine M/G/1 formula `W_q = (ρ / (1 − ρ)) × ((1 + C_s²) / 2) ×
-  E[S]`. Concurrent KV-cache slot limits use the measured GTX 1050 Ti memory
-  slopes (`113.0 KiB/tok` for `f16` vs `60.3 KiB/tok` for `q8_0`).
+  E[S]`. Concurrent KV-cache slot limits use the single-model sweep slopes
+  (`113.0 KiB/tok` for `f16` vs `60.3 KiB/tok` for `q8_0`), labelled as a
+  **transferred scenario assumption** for the other models rather than
+  per-model measured concurrency. The 5-user chatbot latency
+  (`service_time_s × 5`, about `39.81 s` for Gemma-4:E2B) is a deterministic
+  screening approximation with **no p95** (`p95 = null`); the empirical-trial
+  condition gives about `41.65 s` as a sensitivity range, and the concurrency
+  sweep is partial (`n = 3` leases, non-equal context).
 
 **TCO Monte Carlo break-even $M^*$ and LGPD / ANPD Res. 19/2024 rules.**
 
@@ -752,13 +820,26 @@ load. Every published number carries an explicit evidence tier:
   `gpt-5.4-mini` exceeds the single-node ceiling and is flagged
   `exceeds_single_node_ceiling = true`.
 - **Monte Carlo sensitivity (`N = 10,000`, `seed = 42`).** Jointly samples API
-  pricing, electricity tariff, utilization, and ops maintenance hours/rates to
-  estimate `P(Edge wins)` at each volume checkpoint. Overall local-edge monthly
-  cost quantiles are `$32.88` (P10), `$88.05` (P50) and `$145.96` (P90) at the
-  base workload. At `21.75 M` tok/mo, `P(Edge wins)` is `0.0%` against
-  `gemini-2.5-flash-lite`, `claude-haiku-5-5` and `gpt-4o-mini` (`8.48%` vs
-  `gpt-5.4-mini`); at `250 M` it rises to `12.35%`, `15.50%`, `25.77%` and
-  `99.99%` respectively.
+  pricing, electricity tariff, CapEx range, and ops maintenance hours/rates.
+  **Utilization is not a free draw**: it is derived from demand/capacity,
+  `(volume / nodes) / 472.0`, and the consequence table is reported separately.
+  Overall local-edge monthly cost quantiles at the base workload are `$27.87`
+  (P10), `$82.79` (P50) and `$140.76` (P90). At `21.75 M` tok/mo, `P(Edge wins)`
+  is `0.0%` against `gemini-2.5-flash-lite`, `claude-haiku-5-5` and
+  `gpt-4o-mini` (`11.91%` vs `gpt-5.4-mini`); at `250 M` it rises to `12.78%`,
+  `16.12%`, `26.42%` and `100%` respectively.
+- **Multi-node break-even and explicit scenarios.** Closed-form $M^*$ remains
+  explicitly single-node; numerical multi-node crossing estimates (unbenchmarked
+  scenario extrapolation, searched above `330.4 M`) are reported alongside and
+  are `655.4 M` for GPT-4o-mini (none for the other APIs within the `2000 M`
+  search cap). Three explicit non-baseline scenario blocks are reported:
+  (a) quality rework using the measured failure rate (unconstrained
+  `json_object` 12/30 failures → `$10,582.20/mo` point estimate at 15k tickets
+  × `$1.7637` SAC rework, CI `$6,505.57–$15,259.43`; strict JSON Schema 0/30
+  failures, point `$0` with upper CI `$3,003.04`); (b) dated cloud discounts
+  (50% batch — non-ZDR for PII, 90%/50% ZDR prompt caching at explicit
+  cached-input shares); and (c) cascade local-share sensitivity at
+  `50/80/90/95%`.
 - **LGPD & ANPD Res. 19/2024 compliance rule.** Cloud API paths handling
   Brazilian PII require a Data Processing Agreement (DPA), Zero Data Retention
   (ZDR) endpoints, and international transfer mechanisms under ANPD Resolution
@@ -771,14 +852,18 @@ load. Every published number carries an explicit evidence tier:
   `vram_peak_mib` and `log(generation_tok_s)` (back-transformed with Duan's
   smearing estimator) strictly from pre-run static features (`parameters_b`,
   `quant_bits`, `context_length`, `kv_bits`, `ctx_kv_mbit = ctx × kv_bits /
-  1e6`, `is_mtp`); no post-run telemetry is allowed as an input. The
-  `ctxkv2` sweep uses the bilinear `ctx_kv_mbit` feature (`R² = 0.9950`).
+  1e6`, `is_mtp`); no post-run telemetry is allowed as an input. Explicitly
+  `n = 7` models and **`ctx_kv_mbit` is constant** across all 7 rows, so only
+  three features vary; the estimator is qualified as a small-sample
+  engineering approximation. The `ctxkv2` sweep uses the bilinear
+  `ctx_kv_mbit` feature (`R² = 0.9950`).
 - **Validation.** Leave-One-Out and family-grouped Leave-One-Group-Out CV
   (`4` model families) compare regularized `Ridge` against a naive
   out-of-fold mean baseline. VRAM: LOO `MAE = 224.91 MiB`, `R² = 0.8721`;
   LOGO `MAE = 228.22 MiB`, `R² = 0.8508` (vs naive `MAE = 555.21 MiB`).
   Decode throughput: LOO `MAE = 11.39 tok/s`, `R² = 0.5687`; LOGO
-  `MAE = 9.53 tok/s`, `R² = 0.7352`.
+  `MAE = 9.53 tok/s`, `R² = 0.7352`. Out-of-fold metrics include 1,000-draw
+  percentile bootstrap CIs to expose the small-sample spread.
 - **Conservative OOM margin.** The recommended buffer is the maximum positive
   out-of-fold VRAM residual across LOO, LOGO and sweep CV (`495.22 MiB`; LOO
   max `453.46 MiB`, LOGO max `495.22 MiB`, sweep max `31.85 MiB`). The q95
@@ -787,3 +872,53 @@ load. Every published number carries an explicit evidence tier:
   conservative budget is `2,005.22 MiB <= 3,840 MiB`. Explicitly reported as
   a small-sample engineering estimator on one GTX 1050 Ti, not a universal
   hardware law.
+
+**Reliability intervals and data-driven decision gates.**
+
+- **Wilson 95% binomial intervals.** Measured rates are parsed from the
+  benchmark summaries and reported with intervals: strict JSON Schema
+  `30/30` (`p = 1.0`, Wilson `0.886–1.000`) vs `json_object` `18/30`
+  (`0.600`, `0.423–0.754`); native tool calling `18/18` (`0.824–1.000`) vs
+  JSON-mediated `2–8/18` (`0.111–0.444`, aggregating 1.9k, 3.8k and 7k
+  contexts — not one homogeneous context); completion cap 512 `30/30` vs
+  256 `24/30`. Multi-step reliability is propagated with 10,000 Beta draws;
+  no `1.0^3 = 1.0` certainty is published (`3-step` strict-schema interval
+  `0.662–1.000`, JSON-object `0.075–0.436`, JSON-tool low `0.000014–0.029`).
+- **Decision gates.** Every scenario verdict is computed from the payload and
+  explicit policy thresholds (`decision.py`), not hardcoded: scenario 1
+  `NO-GO` unless local edge beats the cheapest cloud; scenario 2 `GO` only if
+  schema rate, cap ≥ 512, cap-512 validity and VRAM+margin pass; scenario 3
+  `CONDITIONAL` because 100–500 M beats the mid-tier reference but not the
+  cheapest cloud and crosses the single-node ceiling; scenario 4 `NO-GO` when
+  VRAM and chain reliability both fail; scenario 5 `NO-GO` on SLA and
+  unmeasured defensive suites; scenario 6 `CONDITIONAL` until RQ-B3 router
+  recall is audited; scenario 7 is **`GO` for n8n + deterministic rules + ZDR
+  cloud API** below the cheapest-cloud break-even.
+
+**Sweep sensitivity and exploratory cascade oracle.**
+
+- **All 21 sweep rows summarized.** `ctxkv2` (`n = 6`) yields observed VRAM
+  slopes; `offload2` (`n = 4`, Llama-3.2:3B) shows layer-offload VRAM/duration
+  trade-offs; `concurrency` (`n = 3`, ctx 2048) and `h4` (`n = 6`, ctx 8192)
+  show context-dependent concurrency gains; `kvquality` (`n = 2`, ctx 4096)
+  compares f16/q8_0 duration and VRAM.
+- **Quant cascade oracle.** Exploratory Q4_K_M vs Q8_0 on Qwen3-1.7B on a
+  **separate RTX 3060 Ti 8 GiB host** (`local-rtx3060ti-8gib`), not the
+  GTX 1050 Ti; `n = 100` fixed first-item subset per task, one greedy run per
+  arm, packaging confounded with precision. ARC `acc` oracle `0.52` vs best
+  arm `0.50` (`+0.02`), Clopper–Pearson 95% CI `41.8–62.1`, McNemar exact
+  `p = 0.289`; HellaSwag oracle `0.45`, McNemar `p = 1.0`. The oracle is an
+  upper bound with hindsight and is **not** a deployable router measurement;
+  cross-model cascade replay is blocked.
+
+**Web simulator and export parity.**
+
+- `web/src/lib/slmDecision.ts` loads its economic/capacity constants directly
+  from the committed `web/src/data/p09.json` `simulator_assumptions` block
+  (generated from `tco.py` / `tariffs_2026.json`) rather than duplicating
+  hardcoded numbers. Local/cascade recommendations require beating the
+  cheapest cloud API (fixing the prior `economics_mid` bug), and the
+  `> 330.4 M` branch compares cloud vs multi-node/cascade economically.
+  Batch service time and deterministic interactive latency (`service_time_s ×
+  users`, no p95) are separate labelled fields. A Python parity test executes
+  the TypeScript evaluator via `sucrase-node` and compares it with the report.

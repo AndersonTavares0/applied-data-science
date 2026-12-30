@@ -115,7 +115,9 @@ models:
   - name: mart_category_revenue
     description: >
       Item revenue per product category (English name). Built from items, so the
-      categories sum to item revenue and not to order revenue.
+      categories sum to item revenue and not to order revenue. Missing/blank
+      product categories appear as the explicit `uncategorized` bucket rather
+      than an empty string; untranslated categories keep their Portuguese names.
     columns:
       - name: category
         data_tests:

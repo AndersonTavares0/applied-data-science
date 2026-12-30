@@ -12,12 +12,14 @@ verification gates are recorded in
 
 ## Live status: Blocked upstream (2026-12-30)
 
-The collector, raw loader, 64-bit dbt staging/mart models, singular
-reconciliation tests, offline unit tests (`26` tests), and scheduled GitHub
-Actions workflow (`.github/workflows/refresh-pix.yml`) are implemented and
-passing CI, **but publication remains paused** because the BCB Olinda
-transaction FunctionImports are currently returning upstream `500`/`504` errors.
-No figures or charts are published until a live run clears all four gates below.
+**26 offline tests pass in CI; live refresh is blocked upstream.** The collector,
+raw loader, 64-bit dbt staging/mart models, singular reconciliation tests,
+26 offline unit tests, and the manual GitHub Actions workflow
+(`.github/workflows/refresh-pix.yml`, scheduled trigger disabled while upstream
+is unstable) are implemented, **but publication remains paused** because the BCB
+Olinda transaction FunctionImports are currently returning upstream `500`/`504`
+errors. No figures, charts, or `p08.json` are published until a live run clears
+all four gates below.
 
 Diagnostic evidence recorded on `2026-12-30 UTC`:
 

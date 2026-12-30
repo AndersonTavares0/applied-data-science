@@ -14,6 +14,8 @@ export const categoryLabels: Record<Lang, Record<string, string>> = {
     garden_tools: 'Garden tools',
     toys: 'Toys',
     baby: 'Baby',
+    uncategorized: 'Uncategorized',
+    '': 'Uncategorized',
   },
   pt: {
     health_beauty: 'Saúde & beleza',
@@ -28,6 +30,8 @@ export const categoryLabels: Record<Lang, Record<string, string>> = {
     garden_tools: 'Jardim & ferramentas',
     toys: 'Brinquedos',
     baby: 'Bebê',
+    uncategorized: 'Sem categoria',
+    '': 'Sem categoria',
   },
 }
 
@@ -132,8 +136,12 @@ export const featureLabels: Record<Lang, Record<string, string>> = {
     payment_count: 'Payment count',
     same_state: 'Same state',
     order_value: 'Order value',
-    purchase_dow: 'Day of week',
-    purchase_month: 'Purchase month',
+    purchase_dow: 'Day of week (legacy)',
+    purchase_month: 'Purchase month (legacy)',
+    purchase_month_sin: 'Month (sine)',
+    purchase_month_cos: 'Month (cosine)',
+    purchase_dow_sin: 'Day of week (sine)',
+    purchase_dow_cos: 'Day of week (cosine)',
   },
   pt: {
     promise_days: 'Prazo prometido',
@@ -159,8 +167,12 @@ export const featureLabels: Record<Lang, Record<string, string>> = {
     payment_count: 'Número de pagamentos',
     same_state: 'Mesmo estado',
     order_value: 'Valor do pedido',
-    purchase_dow: 'Dia da semana',
-    purchase_month: 'Mês da compra',
+    purchase_dow: 'Dia da semana (legado)',
+    purchase_month: 'Mês da compra (legado)',
+    purchase_month_sin: 'Mês (seno)',
+    purchase_month_cos: 'Mês (cosseno)',
+    purchase_dow_sin: 'Dia da semana (seno)',
+    purchase_dow_cos: 'Dia da semana (cosseno)',
   },
 }
 

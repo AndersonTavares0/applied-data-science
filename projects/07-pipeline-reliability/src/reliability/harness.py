@@ -41,6 +41,14 @@ _FRESHNESS_SCRIPT_REL = Path("projects/07-pipeline-reliability/scripts/check_foc
 _FINGERPRINT_SCRIPT_REL = Path("projects/07-pipeline-reliability/scripts/compute_fingerprint.py")
 
 
+class PreparationError(RuntimeError):
+    """Raised when fault/trial preparation fails before measurement begins.
+
+    Only these failures invalidate a trial. Once a fault has been injected, any
+    later exception is a valid observed failure outcome and must be retained.
+    """
+
+
 @dataclass(frozen=True)
 class DbConfig:
     """PostgreSQL connection parameters loaded from environment variables."""
@@ -73,7 +81,13 @@ def _verify_db_name(source_db: str) -> str:
     return f"{source_db}{_VERIFY_SUFFIX}"
 
 
-def _make_engine(config: DbConfig, database: str, *, autocommit: bool = False) -> Any:
+def _make_engine(
+    config: DbConfig,
+    database: str,
+    *,
+    autocommit: bool = False,
+    connect_timeout: int | None = None,
+) -> Any:
     from sqlalchemy import create_engine
     from sqlalchemy.engine import URL
 
@@ -85,9 +99,12 @@ def _make_engine(config: DbConfig, database: str, *, autocommit: bool = False) -
         port=config.port,
         database=database,
     )
+    kwargs: dict[str, Any] = {}
     if autocommit:
-        return create_engine(url, isolation_level="AUTOCOMMIT")
-    return create_engine(url)
+        kwargs["isolation_level"] = "AUTOCOMMIT"
+    if connect_timeout is not None:
+        kwargs["connect_args"] = {"connect_timeout": connect_timeout}
+    return create_engine(url, **kwargs)
 
 
 def _sha256_file(path: Path) -> str:
@@ -111,14 +128,54 @@ def _probe_version(cmd: list[str]) -> str | None:
     return output.splitlines()[0].strip()
 
 
-def collect_environment() -> dict[str, str | None]:
-    """Capture runner OS and toolchain versions for trial provenance."""
+def _memory_total_mb() -> int | None:
+    """Total physical memory in MiB from /proc/meminfo when available."""
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal:"):
+                return round(int(line.split()[1]) / 1024)
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def _postgres_server_version() -> str | None:
+    """Ask the running PostgreSQL server for `select version()`.
+
+    The `psql` client binary on a GitHub-hosted runner can be a different major
+    version from the `postgres:18` service container; recording both separately
+    avoids reporting the client version as the server version.
+    """
+    try:
+        from sqlalchemy import text
+
+        config = load_db_config()
+        engine = _make_engine(config, config.database, connect_timeout=3)
+        try:
+            with engine.connect() as conn:
+                value = conn.execute(text("select version()")).scalar()
+        finally:
+            engine.dispose()
+        return str(value).strip() if value else None
+    except Exception:
+        return None
+
+
+def collect_environment() -> dict[str, str | int | None]:
+    """Capture runner OS, CPU/RAM, toolchain and server provenance."""
     return {
         "os": platform.platform(),
+        "cpu_count": os.cpu_count(),
+        "memory_total_mb": _memory_total_mb(),
         "python": platform.python_version(),
         "uv": _probe_version(["uv", "--version"]),
         "node": _probe_version(["node", "--version"]),
-        "postgres": _probe_version(["psql", "--version"]) or _DOCKER_IMAGE,
+        "postgres_client": _probe_version(["psql", "--version"]),
+        "postgres_server": _postgres_server_version(),
+        "postgres_image": _DOCKER_IMAGE,
+        "postgres_image_id": _probe_version(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", _DOCKER_IMAGE]
+        ),
         "terraform": _probe_version(["terraform", "version"]),
     }
 
@@ -273,7 +330,7 @@ def run_rq1_trial(
     run_id: str,
     skip_install: bool = False,
 ) -> dict[str, Any]:
-    """Execute one clean-checkout RQ1 reproducibility trial in fixed 7-stage order."""
+    """Execute one verification-pipeline rebuild trial on the synthetic fixture."""
     started_at = dt.datetime.now(dt.UTC).isoformat()
     environment = collect_environment()
     stage_seconds: dict[str, float | None] = {
@@ -412,9 +469,12 @@ def _run_s1_backup_integrity(repo_root: Path) -> tuple[bool, float, bool, float]
     pg_env = {"PGPASSWORD": config.password}
 
     # Prep (excluded from timers): ensure dbt-ci DB is built, dump, hash, then truncate 50%.
-    prep = _run_cmd(["uv", "run", "python", "tasks.py", "dbt-ci"], cwd=repo_root)
+    try:
+        prep = _run_cmd(["uv", "run", "python", "tasks.py", "dbt-ci"], cwd=repo_root)
+    except Exception as exc:
+        raise PreparationError(f"S1 prep dbt-ci raised: {exc}") from exc
     if prep.returncode != 0:
-        raise RuntimeError(f"S1 prep dbt-ci failed (rc={prep.returncode})")
+        raise PreparationError(f"S1 prep dbt-ci failed (rc={prep.returncode})")
 
     with tempfile.TemporaryDirectory(prefix="p07_s1_") as tmp_dir:
         backup_dir = Path(tmp_dir)
@@ -446,16 +506,22 @@ def _run_s1_backup_integrity(repo_root: Path) -> tuple[bool, float, bool, float]
             "/backup/dump.pg",
             config.database,
         ]
-        dump_proc = _run_cmd(dump_cmd, cwd=repo_root, env=pg_env)
+        try:
+            dump_proc = _run_cmd(dump_cmd, cwd=repo_root, env=pg_env)
+        except Exception as exc:
+            raise PreparationError(f"S1 prep pg_dump raised: {exc}") from exc
         if dump_proc.returncode != 0 or not dump_path.exists():
-            raise RuntimeError(f"S1 prep pg_dump failed (rc={dump_proc.returncode})")
+            raise PreparationError(f"S1 prep pg_dump failed (rc={dump_proc.returncode})")
 
-        expected_sha256 = _sha256_file(dump_path)
-        original_size = dump_path.stat().st_size
-        if original_size < 2:
-            raise RuntimeError(f"S1 prep dump unexpectedly small ({original_size} bytes)")
-        with dump_path.open("r+b") as handle:
-            handle.truncate(original_size // 2)
+        try:
+            expected_sha256 = _sha256_file(dump_path)
+            original_size = dump_path.stat().st_size
+            if original_size < 2:
+                raise RuntimeError(f"dump unexpectedly small ({original_size} bytes)")
+            with dump_path.open("r+b") as handle:
+                handle.truncate(original_size // 2)
+        except Exception as exc:
+            raise PreparationError(f"S1 prep truncate failed: {exc}") from exc
 
         # Detection (timed): verify SHA-256 AND attempt pg_restore into verify DB.
         det_start = time.monotonic()
@@ -523,13 +589,14 @@ def _run_s1_backup_integrity(repo_root: Path) -> tuple[bool, float, bool, float]
 def _run_s2_fixture_schema(repo_root: Path) -> tuple[bool, float, bool, float]:
     """Run S2: invalid review_score in CI fixture -> dbt-ci detection -> restore & rerun."""
     fixture_path = repo_root / _REVIEWS_FIXTURE_REL
-    original_bytes = fixture_path.read_bytes()
-    mutated_text = _mutate_reviews_csv(original_bytes.decode("utf-8"))
+    try:
+        original_bytes = fixture_path.read_bytes()
+        mutated_text = _mutate_reviews_csv(original_bytes.decode("utf-8"))
+        fixture_path.write_text(mutated_text, encoding="utf-8")
+    except Exception as exc:
+        raise PreparationError(f"S2 prep fixture mutation failed: {exc}") from exc
 
     try:
-        # Prep (excluded from timers): write mutated CSV.
-        fixture_path.write_text(mutated_text, encoding="utf-8")
-
         # Detection (timed): dbt-ci must exit non-zero.
         det_start = time.monotonic()
         det_proc = _run_cmd(["uv", "run", "python", "tasks.py", "dbt-ci"], cwd=repo_root)
@@ -565,8 +632,8 @@ def _run_s3_freshness_slo(repo_root: Path) -> tuple[bool, float, bool, float]:
         "PYTHONPATH": os.pathsep.join([src_path, existing_pp] if existing_pp else [src_path])
     }
 
+    # Prep (excluded from timers): seed stale Focus staging + mart row.
     try:
-        # Prep (excluded from timers): seed stale Focus staging + mart row.
         with engine.begin() as conn:
             conn.execute(text("CREATE SCHEMA IF NOT EXISTS analytics_staging"))
             conn.execute(text("CREATE SCHEMA IF NOT EXISTS analytics_marts"))
@@ -597,7 +664,11 @@ def _run_s3_freshness_slo(repo_root: Path) -> tuple[bool, float, bool, float]:
                     "VALUES (2026)"
                 )
             )
+    except Exception as exc:
+        engine.dispose()
+        raise PreparationError(f"S3 prep freshness seed failed: {exc}") from exc
 
+    try:
         # Detection (timed): freshness check exits non-zero.
         det_start = time.monotonic()
         det_proc = _run_cmd([sys.executable, str(script_path)], cwd=repo_root, env=script_env)
@@ -643,6 +714,7 @@ def run_rq2_trial(
 
     valid = True
     invalid_reason: str | None = None
+    post_injection_error: str | None = None
     detected = False
     detection_seconds: float | None = None
     recovered = False
@@ -650,9 +722,17 @@ def run_rq2_trial(
 
     try:
         detected, detection_seconds, recovered, recovery_seconds = runners[scenario](repo_root)
-    except Exception as exc:
+    except PreparationError as exc:
+        # Only preparation failures invalidate a trial.
         valid = False
-        invalid_reason = f"scenario setup/execution error: {exc}"
+        invalid_reason = f"preparation failed: {exc}"
+    except Exception as exc:
+        # The fault was already injected. A crash during detection or recovery
+        # is a valid observed outcome (not detected / not recovered), not a
+        # reason to discard the trial.
+        valid = True
+        invalid_reason = None
+        post_injection_error = f"{type(exc).__name__}: {exc}"
 
     finished_at = dt.datetime.now(dt.UTC).isoformat()
 
@@ -666,6 +746,7 @@ def run_rq2_trial(
         "finished_at_utc": finished_at,
         "valid": valid,
         "invalid_reason": invalid_reason,
+        "post_injection_error": post_injection_error,
         "detected": detected,
         "detection_seconds": detection_seconds,
         "recovered": recovered,

@@ -99,11 +99,13 @@ O método é deliberadamente simples e fixado antes de olhar o desfecho.
 2. **Manter avaliações de 1–2 estrelas com comentário.** A nota é o sinal
    negativo. O modelo não precisa descobrir sentimento; precisa descrever sobre o
    que é a reclamação.
-3. **Normalizar de forma conservadora.** Minúsculas, remoção de links, dígitos e
-   pontuação, acentos preservados, e remoção de palavras funcionais do português
-   e de nomes de vendedores. A negação fica: `não` é a diferença entre `recebi` e
-   `não recebi`, e removê-la juntou "recebi" e "nunca recebi" em um ajuste
-   anterior.
+3. **Normalizar de forma conservadora.** Minúsculas, dobra de acentos para que
+   `nao` e `não` sejam um só token, remoção de links, dígitos e pontuação, e
+   remoção de uma lista manual de palavras funcionais do português (sem nomes de
+   vendedores). A negação fica: `nao` é a diferença entre `recebi` e `nao recebi`,
+   e removê-la juntou "recebi" e "nunca recebi" em um ajuste anterior. Os
+   artefatos de tópicos versionados precedem essa limpeza e exigem refresh com
+   banco.
 4. **Ajustar LDA com seis tópicos** sobre unigramas e bigramas (`min_df=20`,
    `max_df=0,5`, `random_state=0`, `max_iter=30`). O desfecho de entrega não é
    entrada; ele é juntado depois que os tópicos são ajustados.
@@ -205,8 +207,10 @@ claramente consistentes, 5 eram parcialmente consistentes e 5 eram dominados por
 outro tema. O tópico de atraso foi o mais fraco — três das cinco reclamações
 sorteadas tratavam principalmente de qualidade do produto ou item errado —, o que
 combina com sua baixa estabilidade entre sementes. Esta é a leitura de um analista,
-não uma codificação humana independente, e 30 reclamações não estimam a acurácia
-dos rótulos com precisão útil. A auditoria sustenta a leitura ampla do corpus, não
+não uma codificação humana independente; o arquivo dos 30 casos não foi
+versionado e a semente sozinha não reconstrói os IDs, então a auditoria não é
+reproduzível de forma independente. Trinta reclamações não estimam a acurácia dos
+rótulos com precisão útil. A auditoria sustenta a leitura ampla do corpus, não
 a atribuição exata de uma reclamação individual.
 
 Usar a distribuição completa de tópicos, e não apenas o maior peso, leva à mesma
