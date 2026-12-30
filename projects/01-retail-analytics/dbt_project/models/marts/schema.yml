@@ -482,9 +482,9 @@ models:
       - name: financial_expenses
         description: "Minus account 3.06.02, so a cost is positive."
       - name: gross_debt
-        description: "Account 2.01.04 plus 2.02.01 (loans and financing, current and non-current)."
+        description: "Account 2.01.04 plus 2.02.01 (loans and financing, current and non-current). NULL if either is ambiguous."
       - name: leverage
-        description: "gross_debt / total_assets."
+        description: "gross_debt / total_assets. Not meaningful for banks, whose chart of accounts uses 2.02.01 for other items."
       - name: interest_coverage
         description: "ebit / financial_expenses; NULL unless financial expenses are positive."
 

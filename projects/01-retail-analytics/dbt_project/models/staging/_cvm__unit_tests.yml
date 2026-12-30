@@ -49,3 +49,30 @@ unit_tests:
       rows:
         - {company_year_key: "1|2020|con", source_versao: 2, total_assets: 120, gross_debt: 60, leverage: "0.50000000000000000000", ebit: 20, financial_expenses: 10, interest_coverage: "2.0000000000000000", is_financial_or_holding: false}
         - {company_year_key: "2|2020|con", source_versao: 1, total_assets: 800, gross_debt: null, leverage: null, ebit: 50, financial_expenses: -5, interest_coverage: null, is_financial_or_holding: true}
+
+  - name: fct_company_year_ambiguous_debt_is_unknown_not_zero
+    description: >
+      A loan account repeated with different values makes gross debt and leverage NULL, while a
+      loan account the filing does not carry counts as zero when the other one is there.
+    model: fct_company_year
+    given:
+      - input: ref('stg_cvm_companies')
+        rows:
+          - {cd_cvm: 1, sector: "Metalurgia e Siderurgia"}
+      - input: ref('stg_cvm_statement_lines')
+        rows:
+          - {cd_cvm: 1, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "1", amount: 100}
+          - {cd_cvm: 1, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "2.01.04", amount: 10}
+          - {cd_cvm: 1, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "2.01.04", amount: 20}
+          - {cd_cvm: 1, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "2.02.01", amount: 30}
+          - {cd_cvm: 2, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "1", amount: 100}
+          - {cd_cvm: 2, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "2.01.04", amount: 10}
+          - {cd_cvm: 2, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "2.02.01", amount: 30}
+          - {cd_cvm: 2, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "2.02.01", amount: 40}
+          - {cd_cvm: 3, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "1", amount: 100}
+          - {cd_cvm: 3, statement_scope: con, fiscal_year: 2020, reference_date: "2020-12-31", versao: 1, is_own_year: true, account_code: "2.02.01", amount: 30}
+    expect:
+      rows:
+        - {company_year_key: "1|2020|con", ambiguous_accounts: 1, gross_debt: null, leverage: null}
+        - {company_year_key: "2|2020|con", ambiguous_accounts: 1, gross_debt: null, leverage: null}
+        - {company_year_key: "3|2020|con", ambiguous_accounts: 0, gross_debt: 30, leverage: "0.30000000000000000000"}

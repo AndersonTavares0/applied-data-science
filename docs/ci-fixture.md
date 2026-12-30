@@ -27,7 +27,7 @@ POSTGRES_PORT=55432 POSTGRES_DB=olist_ci uv run python tasks.py ci-exports
 
 `dbt-ci` replaces the `raw` tables, so it refuses to run unless `POSTGRES_DB` ends in `_ci`.
 It loads the fixtures, runs `dbt build`, then `dbt docs generate`: 35 models, 211 data tests and
-4 unit tests.
+5 unit tests.
 
 ## What the fixtures exercise
 
