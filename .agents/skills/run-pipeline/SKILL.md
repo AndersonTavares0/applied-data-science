@@ -16,6 +16,7 @@ uv run python tasks.py dbt-build    # models AND tests
 uv run python tasks.py charts       # figures from the marts
 uv run python tasks.py train        # late-delivery model and figures
 uv run python tasks.py topics       # complaint topic model and figures
+uv run python tasks.py slm-analyze  # Project 09 Edge SLM viability report
 uv run python tasks.py test         # Python tests
 ```
 
@@ -29,7 +30,7 @@ and sets `PYTHONPATH`, and dbt does not read `.env` on its own.
 - `load` prints all nine tables with matching row counts, `ok` on each
 - `dbt-build` ends with `PASS=111 ERROR=0` (20 models + 91 data tests)
 - `topics` ends with `9,139 usable complaints from 9,237 low-star comments`
-- `pytest` ends with `226 passed` (the exact count can change as tests are added)
+- `pytest` ends with `275 passed`
 
 Row counts on a correct load: customers 99,441 · geolocation 1,000,163 ·
 order_items 112,650 · order_payments 103,886 · order_reviews 99,224 ·

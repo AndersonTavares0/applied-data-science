@@ -8,6 +8,7 @@ export type Slug =
   | 'focus-vs-naive'
   | 'cvm-leverage'
   | 'pipeline-reliability'
+  | 'slm-viability'
 
 export type CollectionSlug = 'olist' | 'tested-claims' | 'reliability'
 

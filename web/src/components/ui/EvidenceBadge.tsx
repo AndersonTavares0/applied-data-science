@@ -6,6 +6,7 @@ export type EvidenceStatus =
   | 'post-hoc'
   | 'pre-specified-null'
   | 'pre-specified-descriptive'
+  | 'decision-study'
 
 export interface StudyProvenance {
   status: EvidenceStatus
@@ -75,6 +76,14 @@ export const studyProvenance: Record<Slug, StudyProvenance> = {
       { id: '0016', label: 'ADR 0016', path: `${REPO_BLOB}/docs/decisions/0016-pipeline-reliability-study.md` },
     ],
   },
+  'slm-viability': {
+    status: 'decision-study',
+    collection: 'reliability',
+    dataFile: 'web/src/data/p09.json',
+    decisions: [
+      { id: '0017', label: 'ADR 0017', path: `${REPO_BLOB}/docs/decisions/0017-slm-viability-study.md` },
+    ],
+  },
 }
 
 const statusMeta: Record<
@@ -105,6 +114,11 @@ const statusMeta: Record<
     shape: '■',
     colorVar: 'var(--brand)',
     label: { en: 'Pre-specified · Descriptive', pt: 'Pré-especificado · Descritivo' },
+  },
+  'decision-study': {
+    shape: '◈',
+    colorVar: 'var(--brand)',
+    label: { en: 'Pre-specified · Decision study', pt: 'Pré-especificado · Estudo de decisão' },
   },
 }
 

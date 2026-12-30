@@ -418,13 +418,13 @@ function ReadingPaths({ lang }: { lang: Lang }) {
           cta: 'Explorar afirmações testadas',
         },
         reliability: {
-          eyebrow: 'Coleção 03 · Confiabilidade (Estudo 07)',
-          title: 'Confiabilidade e reprodutibilidade do pipeline',
+          eyebrow: 'Coleção 03 · Confiabilidade e Sistemas ML (Estudos 07, 09)',
+          title: 'Confiabilidade e Sistemas de ML',
           lensLabel: 'Lente',
-          lens: 'Checkout limpo · Falhas controladas',
-          scope: '25 execuções em runners limpos (ubuntu-24.04)',
-          body: 'Um estudo de caso pré-especificado sobre o pipeline de verificação deste repositório: 10 reconstruções limpas e 15 simulações de falhas em amostras sintéticas — com intervalos largos e desvios declarados.',
-          cta: 'Explorar confiabilidade',
+          lens: 'CI limpo · Viabilidade de SLM na borda',
+          scope: '25 execuções CI + 7 SLMs em 4 GB VRAM',
+          body: 'Dois estudos de engenharia pré-especificados: reprodutibilidade e falhas controladas do pipeline em CI (07) e um estudo de decisão de viabilidade, TCO, multi-agente e chatbot para SLMs em borda de 4 GB (09).',
+          cta: 'Explorar confiabilidade e ML',
         },
       }
     : {
@@ -450,13 +450,13 @@ function ReadingPaths({ lang }: { lang: Lang }) {
           cta: 'Explore tested claims',
         },
         reliability: {
-          eyebrow: 'Collection 03 · Reliability (Study 07)',
-          title: 'Pipeline Reliability & Reproducibility',
+          eyebrow: 'Collection 03 · Reliability & ML Systems (Studies 07, 09)',
+          title: 'Reliability & ML Systems',
           lensLabel: 'Lens',
-          lens: 'Clean checkout · Controlled faults',
-          scope: '25 fresh-runner CI trials (ubuntu-24.04)',
-          body: 'A pre-specified case study on this repository’s own verification pipeline: 10 clean rebuilds and 15 controlled fault drills on synthetic fixtures — with wide exact intervals and protocol deviations stated.',
-          cta: 'Explore reliability collection',
+          lens: 'Clean CI · 4 GB Edge SLM TCO',
+          scope: '25 fresh CI trials + 7 SLMs on 4 GB VRAM',
+          body: 'Two pre-specified engineering studies: clean-checkout CI pipeline reproducibility and fault drills (07), and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM (09).',
+          cta: 'Explore reliability & ML systems',
         },
       }
 
@@ -575,7 +575,7 @@ function StudiesIndex({ lang }: { lang: Lang }) {
     { key: 'all', label: d.studies.all },
     { key: 'olist', label: 'Olist (01–04)' },
     { key: 'tested-claims', label: isPt ? 'Afirmações (05–06)' : 'Tested Claims (05–06)' },
-    { key: 'reliability', label: isPt ? 'Confiabilidade (07)' : 'Reliability (07)' },
+    { key: 'reliability', label: isPt ? 'Confiabilidade e ML (07, 09)' : 'Reliability & ML (07, 09)' },
   ]
 
   const labels = isPt

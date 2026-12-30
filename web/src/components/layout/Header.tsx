@@ -5,6 +5,7 @@ import {
   BarChart3,
   Boxes,
   CalendarClock,
+  Cpu,
   FlaskConical,
   Home,
   Menu,
@@ -63,12 +64,13 @@ const projectIcons: Record<Slug, LucideIcon> = {
   'focus-vs-naive': TrendingUp,
   'cvm-leverage': Scale,
   'pipeline-reliability': ShieldCheck,
+  'slm-viability': Cpu,
 }
 
 const groupLabels: Record<CollectionSlug, Record<Lang, string>> = {
   olist: { en: 'Olist · 01–04', pt: 'Olist · 01–04' },
   'tested-claims': { en: 'Tested claims · 05–06', pt: 'Afirmações testadas · 05–06' },
-  reliability: { en: 'Reliability · 07', pt: 'Confiabilidade · 07' },
+  reliability: { en: 'Reliability & ML Systems · 07, 09', pt: 'Confiabilidade e Sistemas ML · 07, 09' },
 }
 
 const studyGroups: CollectionSlug[] = ['olist', 'tested-claims', 'reliability']

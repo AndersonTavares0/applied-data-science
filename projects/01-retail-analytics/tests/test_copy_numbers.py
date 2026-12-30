@@ -18,6 +18,7 @@ P01 = REPO / "web" / "src" / "data" / "p01.json"
 P07 = REPO / "web" / "src" / "data" / "p07.json"
 METRICS = REPO / "docs" / "metrics.md"
 P07_README = REPO / "projects" / "07-pipeline-reliability" / "README.md"
+P09_README = REPO / "projects" / "09-slm-viability" / "README.md"
 COPY_FILES = [
     REPO / "web" / "src" / "content" / "en.ts",
     REPO / "web" / "src" / "content" / "pt.ts",
@@ -30,6 +31,14 @@ P07_COPY_FILES = [
 P07_BANNED_OVERCLAIMS = [
     "elite dora",
     "proves production reliability",
+]
+P09_DOC_FILES = [
+    REPO / "README.md",
+    P09_README,
+]
+P09_BANNED_OVERCLAIMS = [
+    "proves local slm is always cheaper",
+    "beats cloud at all volumes",
 ]
 PUBLIC_COPY = [
     *COPY_FILES,
@@ -264,4 +273,38 @@ def test_p07_copy_has_no_banned_overclaims(path: Path) -> None:
     for phrase in P07_BANNED_OVERCLAIMS:
         assert phrase not in text_lower, (
             f"{path.relative_to(REPO)} contains banned p07 overclaim {phrase!r}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Project 09 — Edge SLM Viability & Risk Decision Study
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "path",
+    P09_DOC_FILES,
+    ids=lambda p: str(p.relative_to(REPO)),
+)
+def test_p09_mandatory_caveats_are_preserved(path: Path) -> None:
+    text_lower = _text(path).lower()
+    for caveat in ("GTX 1050 Ti", "VarejoSul", "llm-research-bench"):
+        assert caveat.lower() in text_lower, (
+            f"{path.relative_to(REPO)} dropped mandatory p09 caveat {caveat!r}"
+        )
+    assert "unmeasured" in text_lower or "ready" in text_lower, (
+        f"{path.relative_to(REPO)} dropped defensive-track unmeasured/ready caveat"
+    )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [*P09_DOC_FILES, METRICS],
+    ids=lambda p: str(p.relative_to(REPO)),
+)
+def test_p09_docs_have_no_banned_overclaims(path: Path) -> None:
+    text_lower = _text(path).lower()
+    for phrase in P09_BANNED_OVERCLAIMS:
+        assert phrase not in text_lower, (
+            f"{path.relative_to(REPO)} contains banned p09 overclaim {phrase!r}"
         )

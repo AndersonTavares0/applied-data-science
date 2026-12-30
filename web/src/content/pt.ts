@@ -9,7 +9,7 @@ export const pt: SiteContent = {
     projects: 'Estudos',
     collection: 'Coleção Olist',
     collectionTested: 'Afirmações testadas',
-    collectionReliability: 'Confiabilidade e reprodutibilidade',
+    collectionReliability: 'Confiabilidade e sistemas ML',
     about: 'Sobre',
     allProjects: 'Todos os estudos',
     menu: 'Menu',
@@ -38,7 +38,7 @@ export const pt: SiteContent = {
     builtWith: 'Feito com React, TypeScript, Tailwind e Recharts',
     contact: 'Contato',
     notFoundTitle: 'Esta página não existe.',
-    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os sete estudos distribuídos em três coleções continuam aqui.',
+    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Os oito estudos distribuídos em três coleções continuam aqui.',
     notFoundCta: 'Ir para a página inicial',
   },
   collections: {
@@ -76,7 +76,7 @@ export const pt: SiteContent = {
         'Os CSVs brutos são baixados de uma revisão fixada e carregados como texto. Conversões, renomeações e tratamento de células vazias acontecem só no staging do dbt.',
         'Cada mart tem descrição e chaves testadas. O dbt build roda 91 testes de dados, incluindo retenção no mês zero e concordância entre o flag de atraso e os dias de atraso.',
         'O Python lê os marts testados para o modelo e para a análise de reclamações. O site consome exportações JSON versionadas, então o frontend nunca consulta um banco.',
-        'Um único task runner reconstrói o pipeline. 226 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas, a análise de texto e a verificação de backup/restore sem rede nem banco.',
+        'Um único task runner reconstrói o pipeline. 275 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas, a análise de texto e a verificação de backup/restore sem rede nem banco.',
       ],
       note:
         'O conjunto tem cerca de 126 MB e não é versionado. O código é MIT; os dados são CC BY-NC-SA 4.0 e permanecem com a Olist.',
@@ -156,56 +156,56 @@ export const pt: SiteContent = {
       },
     },
     reliability: {
-      metaTitle: 'Confiabilidade e Reprodutibilidade — Applied Data Science',
+      metaTitle: 'Confiabilidade e Sistemas de ML — Applied Data Science',
       metaDescription:
-        'Um estudo de caso pré-especificado em CI medindo reprodutibilidade de reconstrução em checkout limpo (10/10, mediana 31,1 s, 1 SHA-256) e detecção/recuperação de falhas controladas (15/15) no pipeline de verificação deste repositório.',
-      eyebrow: 'Coleção 03 · Confiabilidade e reprodutibilidade',
-      title: 'Confiabilidade e reprodutibilidade',
+        'Dois estudos de engenharia pré-especificados: confiabilidade de pipeline em CI (10/10 reconstruções, 15/15 drills de falha) e estudo de decisão de viabilidade, TCO, multi-agente e chatbot para SLMs em 4 GB de VRAM.',
+      eyebrow: 'Coleção 03 · Confiabilidade e sistemas de ML',
+      title: 'Confiabilidade e sistemas de ML',
       subtitle: 'Estudos Reproduzíveis em Ciência de Dados',
       lead:
-        'O pipeline de verificação deste repositório se reconstrói de forma determinística a partir de um checkout limpo, e com que confiabilidade suas proteções detectam e se recuperam de falhas controladas? Um estudo de caso descritivo pré-especificado em runners ubuntu-24.04 do GitHub Actions sem cache.',
+        'Dois estudos de engenharia pré-especificados que testam afirmações operacionais diretamente em vez de presumi-las: se o pipeline de CI deste repositório se reconstrói de forma determinística e captura falhas controladas (Estudo 07), e quando um SLM local de 4 GB realmente supera APIs econômicas em nuvem após precificar operação, fila e segurança (Estudo 09).',
       stats: [
-        { value: '10/10', label: 'reconstruções em checkout limpo', note: 'IC 95% exato de Clopper–Pearson: 69,2%–100% (n = 10)' },
-        { value: '31,1 s', label: 'tempo mediano de reconstrução', note: 'IIQ 12,9 s (28,3–41,2 s), faixa 27,5–43,8 s' },
-        { value: '1 SHA-256', label: 'impressão digital única', note: '10/10 idênticas (9ee0c0353787...) entre runners limpos' },
-        { value: '15/15', label: 'falhas detectadas e recuperadas', note: '5/5 por cenário (IC 95%: 47,8%–100%); efeito teto' },
+        { value: '10/10', label: 'reconstruções limpas', note: 'Estudo 07 · IC 95% exato 69,2%–100%, 1 SHA-256 (n = 10)' },
+        { value: '15/15', label: 'falhas detectadas', note: 'Estudo 07 · 5/5 por cenário (IC 95% 47,8%–100%)' },
+        { value: '$3,30 vs $84,39', label: 'nuvem vs borda 4 GB / mês', note: 'Estudo 09 · VarejoSul 21,75M tok/mês; MC P(Borda vence) = 0,0%' },
+        { value: '34,3 pal/s', label: 'joelho Pareto em PT-BR', note: 'Estudo 09 · Gemma-4:E2B (1.510 MiB) + 394,2 MiB margem q95' },
       ],
       scope: {
-        heading: 'O pipeline e seu escopo',
+        heading: 'Sistemas operacionais e seu escopo',
         paragraphs: [
-          'Esta coleção volta as afirmações de reprodutibilidade do repositório para dentro. Em vez de medir um marketplace ou uma série de dados públicos, o Estudo 07 mede o pipeline de verificação de referência deste próprio repositório: instalação de dependências, lint com ruff, pytest, contrato de dados offline, dbt build com amostra sintética em postgres:18, drill de backup/restore e impressão digital SHA-256 canônica.',
-          'Cada fronteira, tamanho de amostra (n = 10 execuções em checkout limpo; n = 5 execuções por cenário de falha em 3 cenários) e regra de análise foi registrada na ADR 0016 antes de qualquer medição — uma pré-especificação interna registrada no git. Trata-se de um estudo de caso de CI de um único repositório em amostras sintéticas, não um benchmark de produção nem uma avaliação causal.',
-          'Um desvio de protocolo é registrado abertamente: a execução inicial (#52747211762) teve 5 testes S1 inválidos porque o Docker gravou dump.pg como root durante o preparo da falha. O erro foi corrigido no PR #91 (--user uid:gid), e o estudo completo de 25 execuções foi reexecutado de forma limpa no commit c75d0bb (execução #52748210516).',
+          'Esta coleção aplica a mesma disciplina pré-especificada a decisões de engenharia e sistemas de ML. O Estudo 07 volta a verificação para dentro, medindo o pipeline de CI de 7 etapas deste próprio repositório em 25 runners limpos ubuntu-24.04 sem cache (ADR 0016).',
+          'O Estudo 09 conecta telemetria de hardware fixada do repositório irmão AndersonTavares0/llm-research-bench (NVIDIA GTX 1050 Ti 4096 MiB GDDR5, licença MIT) a um motor de decisão pré-especificado de TCO, filas, multi-agente e LGPD/ANPD (ADR 0017). Fatos medidos em hardware, pilotos parciais, trilhas defensivas não medidas e modelos econômicos de cenário permanecem estritamente separados.',
+          'Nenhum dos dois estudos reivindica transferência universal para produção. Ambos são benchmarks de engenharia de ambiente único com limites explícitos de amostra, desvios documentados e premissas transparentes.',
         ],
       },
-      studiesHeading: 'Um estudo de CI pré-especificado',
+      studiesHeading: 'Dois estudos de engenharia pré-especificados',
       studiesIntro:
-        'O estudo declara suas fronteiras de medição, intervalos exatos de Clopper–Pearson, observações brutas por execução, desvio de protocolo e limitações de instrumentação.',
+        'Cada estudo vem de seu próprio ambiente de medição — runners de CI no GitHub Actions (07) e um testbed dedicado de GPU de 4 GB na borda somado a um simulador econômico (09). Leia qualquer um de forma independente.',
       method: {
-        heading: 'Fronteiras pré-especificadas, runners limpos',
+        heading: 'Fronteiras pré-especificadas, artefatos auditáveis',
         intro:
-          'Cada execução roda em um runner isolado ubuntu-24.04 do GitHub Actions em um único commit SHA fixado, com caches de dependências desativados.',
+          'Ambos os estudos registram regras de decisão, fronteiras de amostra e telemetria bruta antes de computar os vereditos principais.',
         steps: [
-          'RQ1 executa 10 testes em checkout limpo seguindo o pipeline fixo de 7 etapas e calcula um SHA-256 canônico sobre as tabelas ordenadas de analytics_marts sintéticas e os JSONs versionados em web/src/data/*.json.',
-          'RQ2 executa 5 testes em runners limpos para cada uma de 3 falhas controladas: S1 (dump pg_dump truncado em 50%), S2 (review_score=9 injetado na amostra de CI) e S3 (survey_date do Focus recuada em 21 dias, acima do SLO de 14 dias).',
-          'Intervalos de confiança exatos de Clopper–Pearson de 95% acompanham cada taxa, junto de medianas, IIQs, faixas e todas as 25 observações brutas.',
-          'Infraestrutura de apoio — um módulo AWS em Terraform validado com mock_provider e uma pilha efêmera local de Prometheus/Grafana — é documentada como instrumentação de engenharia, não como evidência do estudo.',
+          'O Estudo 07 executa 10 reconstruções em checkout limpo e 15 simulações controladas de falha em runners limpos ubuntu-24.04 (commit c75d0bb, execução #52748210516), reportando intervalos exatos de Clopper–Pearson de 95% e impressões digitais SHA-256 canônicas.',
+          'O Estudo 09 ingere o JSON de hardware upstream fixado (SHA-256 verificado) em marts dbt, calcula a fronteira de Pareto em 3 objetivos, roda simulações Monte Carlo de TCO com 10.000 sorteios (semente 42) e ajusta estimadores Ridge LOO sem vazamento para VRAM e velocidade.',
+          'Toda fronteira operacional ou de segurança ainda não medida — como apply real na AWS no Estudo 07 ou as três suítes defensivas com status ready no Estudo 09 — é tratada explicitamente como fronteira No-Go não verificada.',
+          'Todos os artefatos agregados ficam versionados em web/src/data/p07.json e web/src/data/p09.json e verificados offline no CI.',
         ],
         note:
-          'Todos os registros das execuções e o resumo agregado estão versionados em projects/07-pipeline-reliability/reports/. O código é MIT.',
+          'O código é MIT. O Estudo 07 usa amostras sintéticas de CI; a telemetria de hardware do Estudo 09 é MIT de AndersonTavares0/llm-research-bench.',
       },
       limitations: {
         heading: 'O que esta coleção não estabelece',
         intro:
-          'Um estudo de caso limpo em CI sobre amostras sintéticas é evidência sobre as proteções deste repositório, não sobre operações em produção.',
+          'Benchmarks de engenharia em um único harness de CI ou em uma única GPU delimitam decisões operacionais específicas; não estabelecem leis universais.',
         items: [
-          'Estudo de caso em CI de um único repositório com amostras sintéticas. Tempos e taxas de sucesso não se transferem para um notebook, outro provedor de CI ou um serviço em produção.',
-          'Amostras pequenas geram intervalos largos. n = 10 produz IC 95% de 69,2%–100% e n = 5 produz 47,8%–100%. Resultados perfeitos de 10/10 e 5/5 são efeitos teto em simulações determinísticas, não prova de risco zero.',
-          'Falhas simuladas e recuperação scriptada. Truncar um dump, alterar um valor da amostra e atrasar uma data são drills determinísticos; incidentes reais são mais difíceis de detectar e mais lentos para remediar.',
-          'Ferramental de engenharia não é prova em nuvem real. O módulo AWS em Terraform é validado via mock_provider sem credenciais AWS e sem apply real; Prometheus e Grafana rodam apenas de forma efêmera em CI/local.',
+          'Ambientes de teste únicos. O Estudo 07 mede um repositório em amostras sintéticas no ubuntu-24.04; os números de hardware do Estudo 09 vêm de uma única GTX 1050 Ti (Pascal, sem Tensor Cores) e não se transferem diretamente a GPUs mais recentes.',
+          'Amostras pequenas e margens largas. O Estudo 07 tem intervalos exatos para n = 10 / n = 5 (69,2%–100% / 47,8%–100%); o estimador preditivo do Estudo 09 tem n = 7 modelos com margem de segurança OOM q95 de 394,2 MiB.',
+          'Economia de cenário não é log de produção. VarejoSul Ops (21,75M tok/mês) é um caso empresarial hipotético com tarifas datadas de 30/12/2026 sujeitas a sensibilidade de ±50% em API e ±30% em energia.',
+          'Trilhas não medidas continuam No-Go. Os módulos AWS em Terraform são validados apenas com mock (07), e as suítes defensivas CWE/CVE/chatbot seguem não medidas (09).',
         ],
       },
-      studiesRange: '07',
+      studiesRange: '07, 09',
       cta: {
         primary: 'Ler o estudo de confiabilidade',
         secondary: 'Ler sobre o método',
@@ -216,9 +216,9 @@ export const pt: SiteContent = {
     dashboard: {
       heading: 'Estudos de dados que você pode conferir, rodar de novo e questionar.',
       lead:
-        'Cada estudo traz a pergunta, os números, o pipeline por trás deles e o que os dados não dizem. Três coleções até agora: um marketplace (Olist), afirmações testadas sobre dados públicos brasileiros e confiabilidade de pipeline em checkouts limpos de CI.',
+        'Cada estudo traz a pergunta, os números, o pipeline por trás deles e o que os dados não dizem. Três coleções até agora: um marketplace (Olist), afirmações testadas sobre dados públicos brasileiros e confiabilidade e sistemas de ML (reprodutibilidade em CI e viabilidade de SLMs em 4 GB).',
       kpis: {
-        studies: { label: 'Estudos publicados', note: 'Três coleções: Olist, afirmações testadas e confiabilidade' },
+        studies: { label: 'Estudos publicados', note: 'Três coleções: Olist, afirmações testadas e confiabilidade e ML' },
         orders: { label: 'Pedidos analisados', note: 'Set 2016 a out 2018, nove tabelas' },
         lane: { label: 'Atraso de São Paulo → Rio', note: 'contra {value}% de São Paulo → São Paulo', window: 'Concentrado no 4º tri de 2017 e 1º de 2018: +21,4 pp dentro dessa janela, +0,7 pp fora dela (estudo 04).' },
         recall: { label: 'Atrasos nos 10% de maior risco', note: '{value}× a taxa de base. Veredito: não está pronto para produção' },
@@ -263,9 +263,9 @@ export const pt: SiteContent = {
     lead:
       'Eu medi isso em 99.441 pedidos da Olist. Depois fiz as duas perguntas que vêm a seguir: um modelo consegue ver o risco no checkout, e o que os clientes realmente escrevem quando o pacote dá errado?',
     thesis:
-      'O site reúne sete estudos reproduzíveis em três coleções. A primeira (Olist) traz um conjunto de dados e quatro perguntas encadeadas: quais fatores estão associados à satisfação e à recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes e se a primeira resposta se sustenta entre vendedores e um episódio definido a posteriori. A segunda testa duas afirmações pré-especificadas em dados públicos brasileiros. A terceira mede a reprodutibilidade em checkout limpo e a recuperação de falhas controladas no pipeline de CI deste próprio repositório.',
+      'O site reúne oito estudos reproduzíveis em três coleções. A primeira (Olist) traz um conjunto de dados e quatro perguntas encadeadas: quais fatores estão associados à satisfação e à recompra, é possível ordenar atrasos com honestidade, do que falam as reclamações nas palavras dos próprios clientes e se a primeira resposta se sustenta entre vendedores e um episódio definido a posteriori. A segunda testa duas afirmações pré-especificadas em dados públicos brasileiros. A terceira cobre confiabilidade e sistemas de ML: reprodutibilidade em CI (07) e um estudo de decisão de viabilidade, TCO e risco de SLMs em borda de 4 GB (09).',
     primaryCta: 'Ler a análise de operações',
-    secondaryCta: 'Ver os sete estudos',
+    secondaryCta: 'Ver os oito estudos',
     collectionCard: {
       eyebrow: 'Primeira coleção · Operações de e-commerce Olist',
       title: 'Operações de E-commerce e Experiência do Cliente',
@@ -283,7 +283,7 @@ export const pt: SiteContent = {
       footnote:
         'Nota média da avaliação. 6.535 de 96.476 entregas — 6,77% — chegaram depois da data prometida. É uma associação, não um efeito causal.',
     },
-    projectsHeading: 'Sete estudos, três coleções',
+    projectsHeading: 'Oito estudos, três coleções',
     projectsIntro:
       'Cada estudo de caso declara a pergunta, o escopo, o método, o resultado e o que os dados não sustentam. As limitações fazem parte do argumento, não são uma nota de rodapé.',
     projects: [
@@ -378,6 +378,19 @@ export const pt: SiteContent = {
         tags: ['pré-especificado', 'CI/CD', 'reprodutibilidade', 'falhas controladas'],
         cta: 'Ler o estudo',
       },
+      {
+        slug: 'slm-viability',
+        number: '09',
+        kind: 'Decidido',
+        title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
+        question: 'Quando um SLM local em 4 GB realmente vence APIs econômicas em nuvem, quando multi-agente falha e precisamos mesmo de um chatbot?',
+        headline: 'A nuvem vence salvo air-gap ou alto volume: $3,30/mês vs $84,39/mês em 21,75M tok/mês (P(Borda vence) = 0,0%).',
+        headlineNote:
+          'Telemetria de uma GTX 1050 Ti (4096 MiB) do llm-research-bench + cenário hipotético VarejoSul Ops. Gemma-4:E2B lidera com 34,3 palavras PT-BR/s; multi-agente e chatbots para 5 usuários são No-Go; trilhas defensivas seguem não medidas.',
+        method: 'dbt · Pareto · Monte Carlo · Ridge LOO · Simulador interativo',
+        tags: ['pré-especificado', 'SLM', 'TCO', 'LGPD', 'multi-agente'],
+        cta: 'Ler o estudo de decisão',
+      },
     ],
     work: {
       heading: 'Como eu trabalho',
@@ -413,7 +426,7 @@ export const pt: SiteContent = {
       { value: '99.441', label: 'pedidos analisados' },
       { value: 'PostgreSQL + dbt', label: 'pipeline testado' },
       { value: '91', label: 'testes de dados no dbt' },
-      { value: '226', label: 'testes em Python' },
+      { value: '275', label: 'testes em Python' },
       { value: 'EN / PT', label: 'todas as páginas traduzidas' },
     ],
     closing: {
@@ -1438,6 +1451,164 @@ export const pt: SiteContent = {
         },
       },
     },
+    'slm-viability': {
+      metaTitle: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda — Anderson Tavares',
+      metaDescription:
+        'Estudo de decisão de engenharia pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $84,39 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente, LGPD/ANPD e simulador interativo.',
+      kicker: 'Projeto 09 · Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
+      shortTitle: 'Viabilidade de SLMs na borda',
+      title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
+      deck:
+        'Rodar Small Language Models (0,5B–4B) localmente em hardware de borda de 4 GB é frequentemente vendido como mais barato e seguro do que APIs em nuvem. Conectar telemetria fixada de GTX 1050 Ti do llm-research-bench a um modelo pré-especificado de TCO, fila e risco mostra o oposto para cargas típicas de PMEs: a nuvem vence com folga, salvo restrição estrita de air-gap/LGPD ou volume sustentado em lote acima do equilíbrio.',
+      heroStats: [
+        {
+          value: '$3,30 vs $84,39',
+          label: 'nuvem vs borda 4 GB / mês',
+          note: 'VarejoSul Ops (21,75M tok/mês): Gemini 2.5 Flash-Lite ($3,30) e GPT-4o-mini ($4,95) vs borda com 4h/mês de operação ($84,39; $14,39 com 0h). Monte Carlo P(Borda vence) = 0,0%.',
+        },
+        {
+          value: '34,3 pal/s',
+          label: 'joelho Pareto em PT-BR',
+          note: 'Gemma-4:E2B (IQ4_XS + MTP): pico de 1.510 MiB VRAM, qualidade composta 0,520, taxa extra de tokens PT-BR de +22,7% contra +111,8% no SmolLM2:1.7B.',
+        },
+        {
+          value: '30/30 vs 18/30',
+          label: 'JSON Schema estrito vs object',
+          note: 'McNemar exato p = 0,000488 em ~7k ctx. Margem OOM q95 via Ridge LOO: Δ_OOM = 394,2 MiB (R² = 0,87, n = 7 modelos).',
+        },
+      ],
+      sectionLabels: {
+        question: 'A pergunta',
+        why: 'Por que importa',
+        data: 'Dados e escopo',
+        method: 'Método',
+        findings: 'O que a análise mostra',
+        implications: 'Regras de decisão',
+        limitations: 'Limitações',
+        reproduction: 'Reproduzir',
+      },
+      tocTitle: 'Nesta página',
+      question: [
+        'Para uma carga operacional real de uma PME, rodar um Small Language Model de 0,5B–4B localmente em hardware commodity de 4 GB (teto seguro ≤ 3.840 MiB de VRAM) realmente compensa contra APIs econômicas em nuvem quando CapEx, energia, manutenção de engenharia e fila são precificados?',
+        'Quando uma orquestração multi-agente de 3 etapas perde para uma única chamada com schema estrito, quando uma cascata de 2 níveis supera especialistas co-residentes e quando o time deve pular ML customizado em favor de n8n + regras determinísticas + API em nuvem com Zero Data Retention (ZDR)?',
+      ],
+      why: [
+        'Benchmarks brutos de hardware — tokens por segundo em um único prompt — não respondem à decisão de construir ou comprar de um gestor de engenharia. Impostos de tokenização em português de até +111,8%, abismos de KV-cache e 4 horas/mês de manutenção de GPU invertem um nó local aparentemente barato.',
+        'Ao mesmo tempo, equipes brasileiras enfrentam obrigações reais de transferência internacional na LGPD (Resolução ANPD nº 19/2024) e armadilhas sutis de API: endpoints padrão em nuvem podem oferecer Zero Data Retention (ZDR) sob DPA, enquanto APIs Batch com desconto frequentemente retêm payloads de forma assíncrona e violam políticas rígidas de dados pessoais.',
+      ],
+      data: [
+        'Telemetria medida de hardware (licença MIT): fixada do repositório irmão https://github.com/AndersonTavares0/llm-research-bench no commit d4fbafa0 (researchData.json com SHA-256 verificado) em uma NVIDIA GeForce GTX 1050 Ti (4096 MiB GDDR5, 112 GB/s, 75 W TDP, Proxmox VE CT 108, llama.cpp b12024).',
+        'Separação estrita de evidências conforme ADR 0017: 7 SLMs avaliados (0,5B–4,0B), 5 benchmarks medidos (teto de geração, gramática JSON Schema, tool calling nativo vs JSON, precisão de KV-cache/needle, offload de camadas) e 21 linhas de sweep são [MEASURED]; slots de concorrência (n = 3) e piloto HotpotQA (n = 15) são [PARTIAL]; trilhas defensivas de cibersegurança (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) são [UNMEASURED / READY] e tratadas como fronteira de segurança não verificada.',
+        'Cenário empresarial trabalhado [SCENARIO / ECONOMIC MODEL]: VarejoSul Ops é uma operadora brasileira hipotética de e-commerce/logística com 15.000 chamados/mês (1.200 tokens de entrada + 250 de saída = 21,75M tokens/mês, pico de 3×), varrida de 5M a 500M tokens/mês contra tarifas datadas de 30/12/2026 (Gemini 2.5 Flash-Lite, Claude Haiku 5.5, GPT-4o-mini, GPT-5.4-mini) e energia comercial brasileira (estimativa tributada de $0,19/kWh).',
+      ],
+      method: {
+        intro: [
+          'O contrato de proveniência, o cenário empresarial, os limites econômicos, o protocolo de ML sem vazamento e a rubrica Go / Condicional / No-Go de 7 cenários foram fixados na ADR 0017 antes de rodar o motor de decisão.',
+        ],
+        steps: [
+          'Pipeline de marts dbt: as tabelas brutas de SLM permanecem em TEXT, são tipadas no staging com macros seguras (incluindo safe_boolean) e constroem mart_slm_pareto_frontier, mart_slm_sweep_envelope e mart_slm_tco_baseline com chaves testadas e asserções singulares de teto físico.',
+          'Fronteira de Pareto em 3 objetivos: maximizar qualidade composta (ARC, HellaSwag, GSM8K, IFEval), velocidade efetiva em português (generation_tok_s / pt_br_fertility) e folga de VRAM dentro do teto seguro de 3.840 MiB (reserva de 256 MiB para SO/driver).',
+          'TCO determinístico e Monte Carlo (N = 10.000, semente 42): precifica hardware recondicionado de $270 em 36 meses ($7,50/mês), energia de 40 W ocioso / 135 W sob carga (piso ocioso de $5,47/mês) e 0–8 h/mês de operação ($17,50/h base), variando tarifas de API em ±50% e energia em ±30%.',
+          'ML preditivo sem vazamento: regressão Ridge Leave-One-Out prevendo pico de VRAM e log(velocidade de decodificação) estritamente a partir de atributos estáticos pré-execução (parâmetros, bits de quantização, contexto, bits de KV, MTP), extraindo o quantil superior empírico de 95% (Δ_OOM = 394,2 MiB) para orçamento seguro de VRAM.',
+        ],
+      },
+      findings: {
+        intro: [
+          'Em 10.000 simulações Monte Carlo no volume da VarejoSul Ops (21,75M tok/mês), APIs econômicas em nuvem vencem com 100% de certeza contra um nó local de 4 GB com manutenção precificada: Gemini 2.5 Flash-Lite custa $3,30/mês e GPT-4o-mini custa $4,95/mês, contra $84,39/mês na borda com 4 h/mês de operação (e $14,39/mês mesmo com 0 h/mês — P(Borda vence) = 0,0%).',
+        ],
+        bullets: [
+          'Fronteira de Pareto e imposto de tokenização em português: 4 dos 7 modelos são ótimos de Pareto (Gemma-4:E2B MTP, Qwen2.5:0.5B, SmolLM2:1.7B, Qwen3.5:4B). O Gemma-4:E2B (MTP) é o ponto de joelho em 34,3 palavras PT-BR/s efetivas (46,3 tok/s, fertilidade 1,35, imposto de +22,7%) e pico de 1.510 MiB. O SmolLM2:1.7B decodifica mais tokens brutos (52,1 tok/s), mas sofre imposto PT-BR de +111,8% (fertilidade 2,33), caindo para 22,4 palavras PT-BR/s.',
+          'Equilíbrio econômico vs capacidade de GPU única: com 4 h/mês de operação, a borda local empata em 62,3M tok/mês contra GPT-5.4-mini, 510,3M contra GPT-4o-mini e 956,5M contra Gemini 2.5 Flash-Lite. Porém, uma GTX 1050 Ti com Gemma-4:E2B atinge o teto em 330,4M tok/mês (70% daemon 24/7) e 90,9M em horário comercial — ou seja, uma placa de 4 GB satura antes de vencer o Flash-Lite econômico.',
+          'Confiabilidade de gramática e ferramentas derruba cadeias multi-agente ingênuas: JSON Schema estrito atingiu 30/30 saídas válidas contra 18/30 no json_object irrestrito (McNemar exato p = 0,000488), e o teto de 512 tokens curou todos os 6 truncamentos (24/30 → 30/30). Tool calling nativo acertou 18/18 contra 2–8/18 via JSON. Encadear 3 etapas irrestritas multiplica tokens em ~3,5× e derruba a confiabilidade para 21,6% (p³) ou 0,14%–8,8% com ferramentas JSON, enquanto 3 especialistas de 2B co-residentes exigem ~4.530 MiB (OOM).',
+          'Chatbots interativos multiusuário são No-Go em borda de 4 GB: com 5 usuários simultâneos, a saturação dos 112 GB/s da GDDR5 eleva a latência do Gemma-4:E2B para ~39,8 s (quase 10× um SLA de 4 s), e as três suítes defensivas (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) seguem não medidas (status = ready).',
+          'Orçamento OOM em amostra pequena: Ridge LOO atinge R² = 0,872 (MAE 224,9 MiB) para pico de VRAM e R² = 0,569 (MAE 11,4 tok/s) para velocidade em n = 7 modelos, fornecendo margem conservadora Δ_OOM = 394,2 MiB. Gemma-4:E2B (1.510 + 394,2 = 1.904,2 MiB) opera com folga abaixo de 3.840 MiB.',
+        ],
+        outro: [
+          'Use o simulador interativo abaixo para testar como volume, usuários simultâneos, horas de operação e restrições de air-gap/LGPD alteram o veredito entre n8n + API em Nuvem, Cascata em 2 Níveis, SLM Local na Borda e No-Go Chatbot.',
+        ],
+      },
+      implications: {
+        intro: [
+          'A matriz de 7 cenários traduz a telemetria de hardware em quatro regras concretas de engenharia.',
+        ],
+        items: [
+          {
+            title: 'Adote n8n + regras determinísticas + API ZDR abaixo do ponto de equilíbrio',
+            body: 'Sem proibição de saída de dados e abaixo de ~60M–150M tok/mês, orquestração low-code chamando Gemini 2.5 Flash-Lite ou GPT-4o-mini em endpoint Zero Data Retention (ZDR) com DPA aderente à Resolução ANPD 19/2024 vence a operação de GPU local em custo, latência e prazo. Evite Batch APIs sem ZDR para dados pessoais.',
+          },
+          {
+            title: 'Implante Gemma-4:E2B localmente apenas sob air-gap/LGPD ou escala sustentada em lote',
+            body: 'Quando saída zero de dados é obrigatória, um daemon single-slot de Gemma-4:E2B (IQ4_XS + MTP) com gramática JSON Schema estrita e teto ≥ 512 é GO dentro de 3.840 MiB de VRAM (incluindo a margem q95 de 394,2 MiB).',
+          },
+          {
+            title: 'Troque cadeias multi-agente de 3 etapas por 1 chamada estruturada ou cascata em 2 níveis',
+            body: 'Co-residir três especialistas de 2B gera OOM (4.530 MiB > 4.096 MiB). Se roteamento for necessário, combine um nível determinístico/0,5B (621 MiB) com um modelo residente de 2B (2.131 MiB no total) ou escale a cauda difícil de 20% para nuvem — auditando o recall do roteador antes de ir para produção.',
+          },
+          {
+            title: 'Não coloque um chatbot aberto em borda de 4 GB',
+            body: 'Use um roteador determinístico de intenções / máquina de estados para os 80%+ de consultas rotineiras e restrinja geração LLM a caminhos de fallback protegidos até que suítes defensivas contra prompt injection sejam medidas.',
+          },
+        ],
+      },
+      limitations: [
+        'GPU física única no testbed. Toda a telemetria [MEASURED] vem de uma única NVIDIA GTX 1050 Ti (Pascal, 4096 MiB GDDR5, 112 GB/s, sem Tensor Cores). Os números não se transferem diretamente para RTX série 30/40, Apple Silicon ou GPUs de datacenter.',
+        'Caso empresarial trabalhado é hipotético. VarejoSul Ops (15.000 chamados/mês, 21,75M tok/mês) é um cenário transparente de decisão, não um log de produção real. A potência total do sistema (40 W ocioso / 135 W sob carga) é estimativa de engenharia, não medição em wattímetro.',
+        'Estimador de ML com amostra pequena (n = 7 modelos, n = 6 pontos de sweep ctx/KV). Ridge LOO ilustra validação sem vazamento e calibração empírica da margem OOM (394,2 MiB), não uma lei universal de hardware para arquiteturas inéditas.',
+        'Trilhas defensivas de cibersegurança não medidas. bm-defensive-cwe, bm-defensive-cve e bm-defensive-chatbot estão prontas em especificação (measured = false) no llm-research-bench; implantações críticas em segurança e chatbots abertos permanecem NO-GO até medição em GPU.',
+        'Fronteiras de evidência parcial. Slots de concorrência (n = 3 leases, contexto não equivalente) e HotpotQA (n = 15 itens) são pilotos direcionais; o replay de roteamento entre modelos da cascata (RQ-B3) segue não medido.',
+        'Tarifas voláteis. Preços de APIs em nuvem e tributos de energia no Brasil mudam com frequência; tarifas datadas de 30/12/2026 e faixas Monte Carlo de ±50% / ±30% mitigam deriva pontual, mas não a eliminam.',
+      ],
+      reproduction: {
+        intro:
+          'Carregue a telemetria fixada do llm-research-bench, construa e teste os marts dbt de SLM, rode o motor de decisão em Python e exporte p09.json.',
+        commands: [
+          'uv run python tasks.py slm-load',
+          'uv run python tasks.py dbt-build --select stg_slm_models+',
+          'uv run python tasks.py slm-analyze',
+          'uv run python tasks.py web-export --project p09',
+          'uv run pytest projects/09-slm-viability/tests',
+        ],
+        note:
+          'Telemetria upstream fixada de https://github.com/AndersonTavares0/llm-research-bench (commit d4fbafa, MIT). O relatório completo está versionado em projects/09-slm-viability/reports/slm_viability.json e exportado para web/src/data/p09.json.',
+      },
+      charts: {
+        pareto: {
+          title: 'Fronteira de Pareto em 4 GB de VRAM: qualidade vs velocidade efetiva em português',
+          subtitle: 'Palavras PT-BR efetivas por segundo (descontando fertilidade do tokenizador) contra qualidade composta em 4 benchmarks; área da bolha = pico de VRAM',
+          note: 'p09.json · llm-research-bench commit d4fbafa (GTX 1050 Ti, 4096 MiB). Todos os 7 modelos ficam dentro do teto seguro de 3.840 MiB; 4 são ótimos de Pareto.',
+          description:
+            'Gráfico de dispersão de 7 SLMs mostrando palavras PT-BR efetivas por segundo no eixo X e qualidade composta no eixo Y, com tamanho proporcional ao pico de VRAM. Quatro modelos formam a fronteira de Pareto: Qwen2.5:0.5B (56,0 pal/s, 0,305), SmolLM2:1.7B (22,4 pal/s, 0,398), Gemma-4:E2B MTP (34,3 pal/s, 0,520 — ponto de joelho) e Qwen3.5:4B (13,4 pal/s, 0,540).',
+        },
+        tco: {
+          title: 'Sensibilidade de TCO mensal entre 5M e 500M tokens/mês',
+          subtitle: 'Borda local 4 GB (4h de operação, 0h hobby e faixa Monte Carlo P10–P90 em 10.000 simulações) vs APIs econômicas em nuvem',
+          note: 'p09.json · Tarifas ADR 0017 em 30/12/2026 (82,8% entrada / 17,2% saída). Linha vertical tracejada marca VarejoSul Ops (21,75M tok/mês).',
+          description:
+            'Gráfico de linhas com faixa sombreada comparando custo mensal em USD de 5M a 500M tokens. Borda Local 4h fica entre $83,30 e $95,97 com faixa Monte Carlo P10–P90 de $33–$153. Em 21,75M tokens, Gemini 2.5 Flash-Lite custa $3,30 e GPT-4o-mini $4,95. GPT-5.4-mini cruza Borda Local 4h em 62,3M tokens.',
+        },
+        simulator: {
+          title: 'Simulador interativo: A Nuvem Vence Salvo…',
+          subtitle: 'Ajuste volume mensal de tokens, usuários simultâneos, horas de operação e regras de air-gap/LGPD para ver qual restrição ativa muda o veredito.',
+          note: 'Modelo determinístico em TypeScript espelhando as constantes da ADR 0017 / p09.json ($7,50 CapEx, $5,47 energia ociosa, $17,50/h operação, teto daemon 70% de 330,4M tok/mês em 1 GPU).',
+          description:
+            'Simulador interativo de decisão com cenários prontos VarejoSul Ops (21,75M), Air-Gap LGPD (30M) e Lote em Escala (200M), quatro controles e painel de veredito ao vivo.',
+        },
+        architectures: {
+          title: 'Comparação de arquiteturas em 4096 MiB de VRAM',
+          subtitle: 'Cinco padrões de implantação avaliados em amplificação de tokens, residência em 4 GB de VRAM, postura OWASP/LGPD e veredito operacional',
+          note: 'p09.json · Baseado nas pegadas de Gemma-4:E2B (1.510 MiB) e Qwen2.5:0.5B (621 MiB) e na confiabilidade medida de gramática/ferramentas.',
+          description:
+            'Tabela comparando Single-Pass Structured, Multi-Agent 3-Step (No-Go, 4.530 MiB OOM), 2-Tier Cascade (Condicional, 2.131 MiB), n8n + Cloud API (Go padrão abaixo do equilíbrio) e Open Chatbot (No-Go, segurança não medida e colapso de SLA).',
+        },
+        scenarios: {
+          title: 'Matriz pré-especificada de 7 cenários Go / Condicional / No-Go',
+          subtitle: 'Vereditos avaliados estritamente contra a rubrica de decisão da ADR 0017 antes da publicação dos resultados',
+          note: 'p09.json · Formas geométricas (● Go, ▲ Condicional, ◆ No-Go) codificam os vereditos sem depender apenas de cor.',
+          description:
+            'Tabela de 7 cenários: VarejoSul SaaS padrão (No-Go), Extração JSON Air-Gap LGPD (Go), Triagem em Lote Alto Volume (Condicional), Multi-Agente 3 Etapas (No-Go), Chatbot Interativo Multiusuário (No-Go), Multi-Especialista vs Cascata em 2 Níveis (Condicional) e SLM Customizado vs n8n + API em Nuvem (Condicional).',
+        },
+      },
+    },
   },
   about: {
     metaTitle: 'Sobre — Anderson Tavares',
@@ -1446,7 +1617,7 @@ export const pt: SiteContent = {
     title: 'Anderson Tavares',
     intro: [
       'Estudante de ciência de dados com foco em infraestrutura, cloud, DevOps e pipelines de dados reproduzíveis. Trabalho com PostgreSQL, Docker, dbt, Python e GitHub Actions para que cada tabela, modelo e gráfico possa ser reconstruído, testado e verificado do zero.',
-      'Este portfólio publica sete estudos em três coleções: quatro sobre um conjunto de dados do marketplace Olist (medição, previsão, texto de reclamações e checagem de um episódio definido a posteriori), dois testes pré-especificados em dados públicos brasileiros (Banco Central, IBGE e CVM) e um estudo pré-especificado de confiabilidade sobre o pipeline de CI deste próprio repositório.',
+      'Este portfólio publica oito estudos em três coleções: quatro sobre um conjunto de dados do marketplace Olist (medição, previsão, texto de reclamações e checagem de um episódio definido a posteriori), dois testes pré-especificados em dados públicos brasileiros (Banco Central, IBGE e CVM) e dois estudos pré-especificados de confiabilidade e sistemas de ML (reprodutibilidade em CI e viabilidade de SLMs em borda de 4 GB).',
     ],
     lookingFor: 'Em busca de vagas júnior em infraestrutura, cloud e DevOps.',
     toolsHeading: 'Com o que eu trabalho',
@@ -1487,7 +1658,7 @@ export const pt: SiteContent = {
       'O código é MIT. O conjunto Olist é CC BY-NC-SA 4.0, não comercial, e não é redistribuído aqui. Todos os números publicados são agregados dos marts testados; nenhum texto bruto de avaliação é reproduzido.',
   },
   footer: {
-    line: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados. Três coleções: operações de e-commerce Olist, afirmações testadas sobre dados públicos brasileiros e confiabilidade de pipeline.',
+    line: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados. Três coleções: operações de e-commerce Olist, afirmações testadas sobre dados públicos brasileiros e confiabilidade e sistemas de ML.',
     source: 'Fonte e reprodução',
     licence: 'Código MIT · Dados CC BY-NC-SA 4.0',
     note: 'Site estático. Sem rastreamento, sem cookies, sem analytics.',

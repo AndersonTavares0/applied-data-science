@@ -647,3 +647,115 @@ runner startup or environment/prep fails *before* fault injection or measured
 verification begins; valid failures are kept as data. Invalid trials and
 protocol deviations (including run `#52747211762`'s `root`-owned `dump.pg` prep
 error fixed in PR `#91`) are reported alongside the clean run (`#52748210516`).
+
+---
+
+## Edge SLM viability & risk decision study (Project 09)
+
+**Scope and provenance.** Pre-specified in
+[decision 0017](decisions/0017-slm-viability-study.md). Physical hardware
+telemetry is snapshotted from the MIT-licensed repository
+`AndersonTavares0/llm-research-bench` (pinned commit
+`d4fbafa025654a6822870e6da178a2d5ce38b504`, NVIDIA GeForce GTX 1050 Ti,
+4096 MiB GDDR5, 112 GB/s, `llama.cpp b12024`) and SHA-256 verified on every
+load. Every published number carries an explicit evidence tier:
+
+- **`[MEASURED]`** — 7 evaluated SLMs (`0.5B–4.0B`), 5 Track A/C benchmarks
+  (`bm-completion-cap`, `bm-constraint-format`, `bm-tool-calling`,
+  `bm-kv-needle`, `bm-offload-layers`), and 21 physical sweep rows recorded on
+  the single GTX 1050 Ti testbed.
+- **`[PARTIAL]`** — `bm-concurrency-slots` (`n = 3` repeated leases, non-equal
+  per-slot context), `bm-hotpotqa-pilot` (`n = 15` items, 3/20 batches), and
+  exploratory `quant-cascade-oracle-v1`. Used only as bounded directional
+  evidence with explicit caveats.
+- **`[UNMEASURED]` (`ready`)** — `bm-defensive-cwe` (24 cases),
+  `bm-defensive-cve` (20 cases), and `bm-defensive-chatbot` (18 scenarios).
+  Evaluator suites exist, but **no model has been measured on them**; they are
+  never cited as safety scores and keep open-ended customer chatbots `NO-GO`.
+- **`[SCENARIO]`** — Cloud API tariffs (dated `2026-12-30`), electricity
+  tariffs, hardware CapEx/power envelope, Brazilian MLOps labor, queueing
+  projections, and the hypothetical *VarejoSul Ops* workload (`15,000`
+  tickets/month = `21.75 M` tokens/month).
+
+**Portuguese tokenizer fertility tax (`pt_br_token_tax_pct`).**
+
+- **Definition.** `(pt_br_fertility / en_us_fertility − 1) × 100`, measuring
+  percentage token expansion for Brazilian Portuguese relative to US English
+  (`en_us_fertility = 1.10` baseline).
+- **Measured range.** `+22.73%` (`Gemma-4:E2B`, `1.35` tok/word) to `+111.82%`
+  (`SmolLM2:1.7B`, `2.33` tok/word).
+
+**Effective Portuguese throughput (`effective_pt_words_s`).**
+
+- **Definition.** `generation_tok_s / pt_br_fertility` (Brazilian Portuguese
+  words decoded per second).
+- **Why not raw `tok/s`.** A tokenizer that splits Portuguese words into twice
+  as many subwords inflates raw `tok/s` without delivering more readable words
+  per second; `effective_pt_words_s` puts models on a common language-output
+  unit.
+
+**Pareto dominance under the `3840 MiB` safe ceiling.**
+
+- **Feasibility constraint.** `vram_peak_mib <= 3840.0 MiB` on a 4096 MiB GPU,
+  reserving `256 MiB` for OS and CUDA driver headroom (`vram_headroom_mib =
+  4096 − vram_peak_mib`).
+- **Dominance rule.** Exact Pareto rank peeling (`pareto_rank = 1` for
+  non-dominated models) over three maximized objectives: `composite_quality`
+  (unweighted mean of ARC-Challenge, HellaSwag, GSM8K-flex, and IFEval-strict),
+  `effective_pt_words_s`, and `vram_headroom_mib`.
+- **Utopia knee.** The feasible frontier model minimizing normalized Euclidean
+  distance (`utopia_distance`) to the ideal point across the three objectives
+  (`Gemma-4:E2B (MTP)`, `utopia_distance = 0.632`).
+
+**M/G/1 queueing ceiling at 70% utilization.**
+
+- **Service time.** `E[S] = input_tokens / prompt_eval_tok_s + output_tokens /
+  generation_tok_s` (`1,200` input + `250` output tokens for *VarejoSul Ops*).
+- **70% utilization cap.** Sustainable single-GPU throughput is capped at
+  `ρ = 0.70` (`sustainable_req_per_hour_70pct = 0.70 × 3600 / E[S]`), scaled to
+  monthly capacity over `720 h/mo` (24/7 daemon) and `198 h/mo` (business
+  hours). For `Gemma-4:E2B (MTP)`, the 70% daemon ceiling is `330.4 M` tok/mo
+  (`227,865` tickets/mo).
+- **Queueing wait and KV slots.** Expected wait at `ρ = 0.70` uses the
+  Pollaczek–Khinchine M/G/1 formula `W_q = (ρ / (1 − ρ)) × ((1 + C_s²) / 2) ×
+  E[S]`. Concurrent KV-cache slot limits use the measured GTX 1050 Ti memory
+  slopes (`113.0 KiB/tok` for `f16` vs `60.3 KiB/tok` for `q8_0`).
+
+**TCO Monte Carlo break-even $M^*$ and LGPD / ANPD Res. 19/2024 rules.**
+
+- **Monthly edge TCO.** `CapEx_mo ($7.50) + IdlePower_mo ($5.47) +
+  ActivePower_mo + h_eng × r_eng`, using `$0.19/kWh` taxed Brazil commercial
+  electricity as base. Engineering labor uses Brazil CLT loaded rate
+  `r_eng = $17.50/hr` (`R$ 100/hr` base), reported for both `0 h/mo`
+  (sunk/hobby ops, `$12.97/mo` fixed floor) and `4 h/mo` (burdened enterprise
+  ops, `$82.97/mo` fixed floor).
+- **Break-even $M^*$.** Closed-form monthly token volume (millions of tokens,
+  `82.76%` input / `17.24%` output split) at which local edge monthly TCO
+  equals blended cloud API spend (`956.51 M` tok/mo vs `gemini-2.5-flash-lite`
+  at 4h/mo ops; `149.54 M` at 0h/mo ops).
+- **Monte Carlo sensitivity (`N = 10,000`, `seed = 42`).** Jointly samples API
+  pricing, electricity tariff, utilization, and ops maintenance hours/rates to
+  estimate `P(Edge wins)` at each volume checkpoint (`0.0%` at `21.75 M` tok/mo
+  vs `gemini-2.5-flash-lite`, `claude-haiku-5-5`, and `gpt-4o-mini`).
+- **LGPD & ANPD Res. 19/2024 compliance rule.** Cloud API paths handling
+  Brazilian PII require a Data Processing Agreement (DPA), Zero Data Retention
+  (ZDR) endpoints, and international transfer mechanisms under ANPD Resolution
+  CD/ANPD No. 19/2024; asynchronous non-ZDR Batch APIs are disallowed for PII
+  workloads and excluded from ZDR cloud baselines.
+
+**Leakage-free LOGO-CV / LOO-CV + `delta_oom_mib (q95)`.**
+
+- **Static allow-list.** `src/slm_viability/predict.py` predicts
+  `vram_peak_mib` and `log(generation_tok_s)` (back-transformed with Duan's
+  smearing estimator) strictly from pre-run static features (`parameters_b`,
+  `quant_bits`, `context_length`, `kv_bits`, `is_mtp`); no post-run telemetry
+  is allowed as an input.
+- **Validation.** Leave-One-Out / Leave-One-Group-Out cross-validation comparing
+  regularized `Ridge` against a naive out-of-fold mean baseline (`vram_peak_mib`
+  OOF `MAE = 224.91 MiB`, `R² = 0.8721` vs naive `MAE = 629.53 MiB`).
+- **`delta_oom_mib (q95)`.** Empirical 95th percentile of positive out-of-fold
+  VRAM under-prediction residuals (`394.24 MiB` across `n = 7` models;
+  `220.15 MiB` across `n = 6` `ctxkv2` sweep rows), added to peak/predicted
+  VRAM as a conservative OOM safety buffer. Explicitly reported as a
+  small-sample engineering estimator on one GTX 1050 Ti, not a universal
+  hardware law.
