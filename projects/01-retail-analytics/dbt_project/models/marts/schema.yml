@@ -610,3 +610,165 @@ models:
         data_tests: [not_null]
       - name: payer_value_residual_pct
         description: "Percentage residual of municipal payer value vs national value."
+
+  - name: mart_slm_pareto_frontier
+    description: >
+      Pareto frontier of evaluated edge Small Language Models on a 4096 MiB GPU
+      (GTX 1050 Ti) after reserving 256 MiB for OS/driver headroom (`<= 3840 MiB`
+      safe ceiling, decision 0017). Evaluates non-dominance among feasible models
+      across composite quality, effective Portuguese words/second, and VRAM headroom.
+    columns:
+      - name: model_id
+        description: "Primary key: evaluated SLM configuration identifier."
+        data_tests: [unique, not_null]
+      - name: model_name
+        description: "Human-readable model name."
+        data_tests: [not_null]
+      - name: model_family
+        description: "Model family."
+      - name: parameters_b
+        description: "Parameter count in billions."
+      - name: quantization
+        description: "GGUF quantization scheme."
+      - name: decoding_mode
+        description: "Decoding configuration."
+      - name: vram_static_mib
+        description: "Static VRAM footprint in MiB."
+      - name: vram_peak_mib
+        description: "Peak observed VRAM usage in MiB."
+      - name: prompt_eval_tok_s
+        description: "Prompt-evaluation throughput in tokens per second."
+      - name: generation_tok_s
+        description: "Token-generation throughput in tokens per second."
+      - name: ttft_ms
+        description: "Time to first token in milliseconds."
+      - name: pt_br_fertility
+        description: "Portuguese (PT-BR) tokenizer fertility in tokens per word."
+      - name: en_us_fertility
+        description: "English (EN-US) tokenizer fertility in tokens per word."
+      - name: arc_challenge
+        description: "ARC-Challenge benchmark score."
+      - name: hellaswag
+        description: "HellaSwag benchmark score."
+      - name: gsm8k_flex
+        description: "GSM8K flexible-extract benchmark score."
+      - name: ifeval_strict
+        description: "IFEval strict accuracy score."
+      - name: evidence_status
+        description: "Evidence classification (`measured`, `partial`, `ready`)."
+        data_tests: [not_null]
+      - name: provenance_sha256
+        description: "64-character lowercase hex SHA-256 provenance digest."
+        data_tests: [not_null]
+      - name: composite_quality_score
+        description: "Arithmetic mean of available quality benchmarks (ARC-Challenge, HellaSwag, GSM8K, IFEval)."
+      - name: vram_headroom_mib
+        description: "Remaining physical VRAM headroom below 4096 MiB (`4096 - vram_peak_mib`)."
+      - name: is_within_safe_ceiling
+        description: "True when vram_peak_mib is non-null and <= 3840 MiB (256 MiB OS/driver reserve)."
+        data_tests: [not_null]
+      - name: effective_pt_words_s
+        description: "Effective Portuguese generation speed in words per second (`generation_tok_s / pt_br_fertility`)."
+      - name: pt_br_token_tax_pct
+        description: "Percentage extra tokens required for PT-BR relative to EN-US (`100 * (pt_br_fertility - en_us_fertility) / en_us_fertility`)."
+      - name: is_pareto_optimal
+        description: "True when the model is feasible (`is_within_safe_ceiling`) and not dominated by any other feasible model on composite_quality_score, effective_pt_words_s, and vram_headroom_mib."
+        data_tests: [not_null]
+
+  - name: mart_slm_sweep_envelope
+    description: >
+      Physical VRAM headroom and OOM risk envelope across context-length,
+      KV-cache precision, and offload sweeps on the 4096 MiB GTX 1050 Ti testbed
+      (decision 0017). Grain: one row per sweep_row_key.
+    columns:
+      - name: sweep_row_key
+        description: "Primary key: unique sweep observation key."
+        data_tests: [unique, not_null]
+      - name: sweep_group
+        description: "Sweep group identifier."
+      - name: campaign
+        description: "Experimental campaign name."
+      - name: ctx_tokens
+        description: "Configured context window length in tokens."
+      - name: kv_precision
+        description: "KV-cache precision setting."
+      - name: status
+        description: "Execution status reported by the sweep harness."
+      - name: duration_s
+        description: "Wall-clock duration of the sweep run in seconds."
+      - name: peak_vram_mib
+        description: "Peak observed VRAM in MiB."
+      - name: has_error
+        description: "True when the sweep run failed or raised an error."
+      - name: provenance_sha256
+        description: "64-character lowercase hex SHA-256 provenance digest."
+        data_tests: [not_null]
+      - name: vram_headroom_mib
+        description: "Remaining physical VRAM headroom below 4096 MiB (`4096 - peak_vram_mib`)."
+      - name: is_within_safe_ceiling
+        description: "True when peak_vram_mib is non-null and <= 3840 MiB."
+        data_tests: [not_null]
+      - name: is_oom_risk
+        description: "True when peak_vram_mib > 3840 MiB or has_error is true."
+        data_tests: [not_null]
+
+  - name: mart_slm_tco_baseline
+    description: >
+      Deterministic monthly TCO baseline at the VarejoSul Ops workload
+      (18.0 M input + 3.75 M output = 21.75 M tokens/month) comparing dated
+      budget cloud LLM APIs against the refurbished 4 GB edge node baseline
+      (decision 0017). Grain: one row per tariff_id.
+    columns:
+      - name: tariff_id
+        description: "Primary key: unique tariff identifier."
+        data_tests: [unique, not_null]
+      - name: provider_or_region
+        description: "Cloud API provider or electricity tariff region."
+        data_tests: [not_null]
+      - name: deployment_mode
+        description: "Deployment mode (e.g. cloud_api, edge_local)."
+        data_tests: [not_null]
+      - name: tier_name
+        description: "Model tier or hardware/tariff tier name."
+        data_tests: [not_null]
+      - name: input_usd_per_1m
+        description: "Cloud API input token price in USD per 1M tokens."
+      - name: output_usd_per_1m
+        description: "Cloud API output token price in USD per 1M tokens."
+      - name: supports_zdr_caching
+        description: "True when provider supports zero-data-retention prompt caching."
+      - name: supports_zdr_batch
+        description: "True when provider supports zero-data-retention batch pricing."
+      - name: kwh_usd
+        description: "Commercial electricity tariff in USD per kWh."
+      - name: hardware_capex_usd
+        description: "Upfront edge hardware acquisition cost in USD."
+      - name: amortization_months
+        description: "Straight-line hardware amortization horizon in months."
+      - name: effective_date
+        description: "Reference date when the tariff was recorded."
+        data_tests: [not_null]
+      - name: baseline_input_m_tokens
+        description: "VarejoSul Ops baseline monthly input volume in millions of tokens (18.00)."
+        data_tests: [not_null]
+      - name: baseline_output_m_tokens
+        description: "VarejoSul Ops baseline monthly output volume in millions of tokens (3.75)."
+        data_tests: [not_null]
+      - name: baseline_total_m_tokens
+        description: "VarejoSul Ops baseline total monthly volume in millions of tokens (21.75)."
+        data_tests: [not_null]
+      - name: monthly_api_cost_usd
+        description: "Monthly cloud API token cost in USD at the VarejoSul Ops baseline."
+        data_tests: [not_null]
+      - name: monthly_capex_usd
+        description: "Monthly straight-line edge hardware CapEx amortization in USD."
+        data_tests: [not_null]
+      - name: monthly_energy_cost_usd
+        description: "Monthly edge electricity cost in USD (43.07 kWh/mo at 59 W average draw)."
+        data_tests: [not_null]
+      - name: monthly_total_cost_usd
+        description: "Total deterministic monthly cost in USD (API + CapEx + energy, excluding ops labor)."
+        data_tests: [not_null]
+      - name: cost_per_1m_tokens_usd
+        description: "Effective deterministic USD cost per 1M tokens at the 21.75 M token/month baseline."
+        data_tests: [not_null]

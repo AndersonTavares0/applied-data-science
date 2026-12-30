@@ -29,3 +29,14 @@
 {% macro safe_numeric(column, precision=12, scale=2) %}
     cast(nullif(trim({{ column }}), '') as numeric({{ precision }}, {{ scale }}))
 {% endmacro %}
+
+
+-- Safe boolean cast for raw TEXT flags ('true'/'t'/'1'/'yes' -> true,
+-- 'false'/'f'/'0'/'no' -> false, empty or unrecognised -> NULL).
+{% macro safe_boolean(column) %}
+    case
+        when lower(nullif(trim({{ column }}), '')) in ('true', 't', '1', 'yes') then true
+        when lower(nullif(trim({{ column }}), '')) in ('false', 'f', '0', 'no') then false
+        else null
+    end
+{% endmacro %}

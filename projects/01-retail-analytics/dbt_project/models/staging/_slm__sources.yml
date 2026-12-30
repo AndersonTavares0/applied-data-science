@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: slm_raw
+    description: >
+      Hardware telemetry, benchmark summaries, KV-cache/context sweep rows, and
+      dated economic tariff tables for Project 09 (Edge SLM Viability & Risk
+      Decision Study), loaded verbatim into PostgreSQL `raw` as TEXT columns
+      (decision 0001). Hardware evidence is pinned to
+      `AndersonTavares0/llm-research-bench` (MIT licence, commit
+      `d4fbafa025654a6822870e6da178a2d5ce38b504`); see decision 0017.
+    schema: raw
+    tables:
+      - name: slm_models
+        description: >
+          Evaluated edge Small Language Models (0.5B–4B) measured on NVIDIA
+          GeForce GTX 1050 Ti (4096 MiB VRAM, llama.cpp b12024), including VRAM
+          footprint, throughput, TTFT, tokenizer fertility, and quality scores.
+      - name: slm_benchmarks
+        description: >
+          Track-level benchmark metadata and evidence status (`measured`,
+          `partial`, `ready`) separating verified GPU measurements from partial
+          pilots and unmeasured defensive safety tracks.
+      - name: slm_sweeps
+        description: >
+          Physical context-length, KV-cache precision, and layer-offload sweep
+          observations recording runtime, peak VRAM, and error status.
+      - name: slm_cost_tariffs
+        description: >
+          Dated reference pricing for budget cloud LLM APIs, commercial
+          electricity tariffs, and refurbished edge hardware CapEx/amortization
+          assumptions (decision 0017).

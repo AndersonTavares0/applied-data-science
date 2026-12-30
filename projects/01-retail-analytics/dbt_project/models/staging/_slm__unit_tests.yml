@@ -1,0 +1,40 @@
+version: 2
+
+# Unit tests run on mocked rows, so they need neither a populated raw schema nor GPU telemetry downloads.
+unit_tests:
+  - name: stg_slm_models_handles_empty_strings_and_trims
+    description: >
+      Empty string numeric and text cells become NULL rather than crashing casts,
+      while whitespace-padded numeric and identifier strings cast cleanly through
+      macros/safe_cast.sql.
+    model: stg_slm_models
+    given:
+      - input: source('slm_raw', 'slm_models')
+        rows:
+          - {model_id: " qwen2.5-1.5b-q4km ", model_name: " Qwen2.5 1.5B ", model_family: "Qwen", parameters_b: " 1.50 ", quantization: " Q4_K_M ", decoding_mode: "greedy", vram_static_mib: " 1100.25 ", vram_peak_mib: " 1450.50 ", prompt_eval_tok_s: " 420.10 ", generation_tok_s: " 52.40 ", ttft_ms: " 120.00 ", pt_br_fertility: " 1.5000 ", en_us_fertility: " 1.2500 ", arc_challenge: " 0.5200 ", hellaswag: " 0.6800 ", gsm8k_flex: " 0.6000 ", ifeval_strict: " 0.4000 ", evidence_status: " measured ", provenance_sha256: "90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a28af3a83"}
+          - {model_id: "empty-test", model_name: "", model_family: "", parameters_b: "", quantization: "", decoding_mode: "", vram_static_mib: "", vram_peak_mib: "", prompt_eval_tok_s: "", generation_tok_s: "", ttft_ms: "", pt_br_fertility: "", en_us_fertility: "", arc_challenge: "", hellaswag: "", gsm8k_flex: "", ifeval_strict: "", evidence_status: "", provenance_sha256: ""}
+    expect:
+      rows:
+        - {model_id: "qwen2.5-1.5b-q4km", model_name: "Qwen2.5 1.5B", parameters_b: "1.50", quantization: "Q4_K_M", vram_peak_mib: "1450.50", generation_tok_s: "52.40", evidence_status: "measured"}
+        - {model_id: "empty-test", model_name: null, parameters_b: null, quantization: null, vram_peak_mib: null, generation_tok_s: null, evidence_status: null}
+
+  - name: mart_slm_pareto_frontier_dominance_and_safe_ceiling_guard
+    description: >
+      Non-dominated feasible models (<= 3840 MiB) are flagged is_pareto_optimal = true,
+      strictly dominated feasible models are flagged false, and models exceeding the
+      3840 MiB safe ceiling are flagged infeasible (is_within_safe_ceiling = false,
+      is_pareto_optimal = false) and never dominate feasible candidates.
+    model: mart_slm_pareto_frontier
+    given:
+      - input: ref('stg_slm_models')
+        rows:
+          - {model_id: "model-fast", model_name: "Fast SLM", model_family: "Test", parameters_b: 1.50, quantization: "Q4_K_M", decoding_mode: "greedy", vram_static_mib: 1500.00, vram_peak_mib: 1800.00, prompt_eval_tok_s: 400.00, generation_tok_s: 60.00, ttft_ms: 100.00, pt_br_fertility: 1.5000, en_us_fertility: 1.2000, arc_challenge: 0.6000, hellaswag: 0.6000, gsm8k_flex: 0.6000, ifeval_strict: 0.6000, evidence_status: "measured", provenance_sha256: "90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a28af3a83"}
+          - {model_id: "model-dominated", model_name: "Dominated SLM", model_family: "Test", parameters_b: 2.00, quantization: "Q4_K_M", decoding_mode: "greedy", vram_static_mib: 1900.00, vram_peak_mib: 2200.00, prompt_eval_tok_s: 300.00, generation_tok_s: 45.00, ttft_ms: 150.00, pt_br_fertility: 1.5000, en_us_fertility: 1.2000, arc_challenge: 0.5000, hellaswag: 0.5000, gsm8k_flex: 0.5000, ifeval_strict: 0.5000, evidence_status: "measured", provenance_sha256: "90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a28af3a83"}
+          - {model_id: "model-quality", model_name: "Quality SLM", model_family: "Test", parameters_b: 3.00, quantization: "Q4_K_M", decoding_mode: "greedy", vram_static_mib: 2800.00, vram_peak_mib: 3200.00, prompt_eval_tok_s: 200.00, generation_tok_s: 30.00, ttft_ms: 220.00, pt_br_fertility: 1.5000, en_us_fertility: 1.2000, arc_challenge: 0.8000, hellaswag: 0.8000, gsm8k_flex: 0.8000, ifeval_strict: 0.8000, evidence_status: "measured", provenance_sha256: "90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a28af3a83"}
+          - {model_id: "model-over-ceiling", model_name: "Over Ceiling SLM", model_family: "Test", parameters_b: 4.00, quantization: "Q4_K_M", decoding_mode: "greedy", vram_static_mib: 3600.00, vram_peak_mib: 3950.00, prompt_eval_tok_s: 500.00, generation_tok_s: 90.00, ttft_ms: 90.00, pt_br_fertility: 1.5000, en_us_fertility: 1.2000, arc_challenge: 0.9500, hellaswag: 0.9500, gsm8k_flex: 0.9500, ifeval_strict: 0.9500, evidence_status: "measured", provenance_sha256: "90f3a9f559a3a91c19b2dd3e52f667eac69674e74668a282d351132a28af3a83"}
+    expect:
+      rows:
+        - {model_id: "model-fast", composite_quality_score: "0.6000", vram_headroom_mib: "2296.00", is_within_safe_ceiling: true, effective_pt_words_s: "40.00", pt_br_token_tax_pct: "25.00", is_pareto_optimal: true}
+        - {model_id: "model-dominated", composite_quality_score: "0.5000", vram_headroom_mib: "1896.00", is_within_safe_ceiling: true, effective_pt_words_s: "30.00", pt_br_token_tax_pct: "25.00", is_pareto_optimal: false}
+        - {model_id: "model-quality", composite_quality_score: "0.8000", vram_headroom_mib: "896.00", is_within_safe_ceiling: true, effective_pt_words_s: "20.00", pt_br_token_tax_pct: "25.00", is_pareto_optimal: true}
+        - {model_id: "model-over-ceiling", composite_quality_score: "0.9500", vram_headroom_mib: "146.00", is_within_safe_ceiling: false, effective_pt_words_s: "60.00", pt_br_token_tax_pct: "25.00", is_pareto_optimal: false}

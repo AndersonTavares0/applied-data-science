@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "as_of_date": "2026-12-30",
+  "evidence_status": "scenario",
+  "fx_rate_brl_per_usd": 5.67,
+  "fx_source": "BCB PTAX reference (Dec 2026: R$ 5.6691/USD, rounded to R$ 5.67/USD)",
+  "cloud_apis": {
+    "gemini-2.5-flash-lite": {
+      "provider": "Google",
+      "model": "gemini-2.5-flash-lite",
+      "input_usd_per_1m": 0.10,
+      "output_usd_per_1m": 0.40,
+      "zdr_prompt_caching_discount": 0.90,
+      "batch_discount": 0.50,
+      "batch_zdr": false,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "notes": "Zero Data Retention (ZDR) prompt caching eligible at 90% off cached input tokens."
+    },
+    "claude-haiku-5-5": {
+      "provider": "Anthropic",
+      "model": "claude-haiku-5-5",
+      "input_usd_per_1m": 0.10,
+      "output_usd_per_1m": 0.50,
+      "zdr_prompt_caching_discount": 0.90,
+      "batch_discount": 0.50,
+      "batch_zdr": false,
+      "source": "https://www.anthropic.com/pricing",
+      "notes": "Tier <=100K context; ZDR prompt caching 90% off; Batch API (-50%) is NOT ZDR."
+    },
+    "gpt-4o-mini": {
+      "provider": "OpenAI",
+      "model": "gpt-4o-mini",
+      "input_usd_per_1m": 0.15,
+      "output_usd_per_1m": 0.60,
+      "zdr_prompt_caching_discount": 0.50,
+      "batch_discount": 0.50,
+      "batch_zdr": false,
+      "source": "https://openai.com/api/pricing",
+      "notes": "Batch API (-50%) is NOT ZDR."
+    },
+    "gpt-5.4-mini": {
+      "provider": "OpenAI",
+      "model": "gpt-5.4-mini",
+      "input_usd_per_1m": 0.75,
+      "output_usd_per_1m": 4.50,
+      "zdr_prompt_caching_discount": 0.50,
+      "batch_discount": 0.50,
+      "batch_zdr": false,
+      "source": "https://platform.openai.com/docs/pricing",
+      "notes": "Higher mini-tier reference point for sensitivity comparison."
+    }
+  },
+  "electricity": {
+    "brazil_commercial_pure": {
+      "label": "Brazil Commercial Pure Tariff",
+      "brl_per_kwh": 0.815,
+      "usd_per_kwh": 0.144,
+      "source": "ANEEL / Ipeadata ELETRO12_CEETCOM12 (at R$ 5.67/USD)"
+    },
+    "brazil_commercial_taxed_est": {
+      "label": "Brazil Commercial All-In Taxed Estimate",
+      "brl_per_kwh": 1.0773,
+      "usd_per_kwh": 0.19,
+      "range_usd_per_kwh": [0.18, 0.21],
+      "source": "All-in Brazilian commercial invoice estimate including ICMS, PIS/COFINS, and tariff flags"
+    },
+    "us_commercial": {
+      "label": "US Commercial Reference",
+      "brl_per_kwh": 0.7972,
+      "usd_per_kwh": 0.1406,
+      "source": "US EIA Electric Power Monthly Table 5.3 (Oct 2026 prelim.)"
+    }
+  },
+  "edge_hardware": {
+    "name": "Refurbished Host + Used NVIDIA GeForce GTX 1050 Ti (4096 MiB)",
+    "capex_usd": 270.0,
+    "capex_range_usd": [220.0, 320.0],
+    "amortization_months": 36,
+    "monthly_amortization_usd": 7.50,
+    "idle_watts": 40.0,
+    "load_watts": 135.0,
+    "gpu_tdp_watts": 75.0,
+    "vram_total_mib": 4096.0,
+    "vram_os_reserve_mib": 256.0,
+    "vram_safe_ceiling_mib": 3840.0,
+    "source": "Engineering estimate for full-system draw (not wall-meter measured); GPU TDP from NVIDIA spec"
+  },
+  "labor": {
+    "role": "Mid-level Brazilian MLOps Engineer (Lucro Presumido/Real 1.62x-1.75x CLT)",
+    "r_eng_base_usd_per_hr": 17.50,
+    "r_eng_base_brl_per_hr": 100.0,
+    "r_eng_range_usd_per_hr": [14.0, 21.0],
+    "ops_hours_per_month_base": 4.0,
+    "ops_hours_per_month_hobby": 0.0,
+    "ops_hours_per_month_range": [0.0, 8.0],
+    "source": "Brazilian CLT loaded labor multiplier (1.62x-1.75x) converted at R$ 5.67/USD"
+  },
+  "business_case": {
+    "name": "VarejoSul Ops",
+    "description": "Hypothetical mid-size Brazilian e-commerce/logistics support triage workload",
+    "tickets_per_month": 15000,
+    "input_tokens_per_ticket": 1200,
+    "output_tokens_per_ticket": 250,
+    "total_tokens_per_ticket": 1450,
+    "monthly_input_tokens_m": 18.0,
+    "monthly_output_tokens_m": 3.75,
+    "monthly_total_tokens_m": 21.75,
+    "peak_burst_multiplier": 3.0,
+    "human_sac_cost_brl_per_ticket": 10.0,
+    "human_sac_cost_usd_per_ticket": 1.7637,
+    "source": "Pre-specified worked scenario in ADR 0017 (not a real production log)"
+  }
+}
