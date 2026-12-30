@@ -54,17 +54,23 @@ def test_month_range_rejects_invalid_inputs(start_ym: int, end_ym: int) -> None:
         collect.month_range(start_ym, end_ym)
 
 
-def test_olinda_url_uses_percent20_and_unquoted_integer_anomes() -> None:
-    url = collect.olinda_url("EstatisticasTransacoesPix", anomes=202401, top=500, skip=1000)
-    assert url.startswith(f"{collect.BASE_URL}/EstatisticasTransacoesPix?")
-    assert "$filter=AnoMes%20eq%20202401" in url
-    assert "$top=500" in url
-    assert "$skip=1000" in url
-    assert "$format=json" in url
-    assert "+" not in url
-    assert "%27202401%27" not in url
-    assert "'202401'" not in url
-    assert "Database=@d" not in url
+def test_olinda_url_uses_function_param_percent20_and_unquoted_integer_anomes() -> None:
+    nat_url = collect.olinda_url("EstatisticasTransacoesPix", anomes=202401, top=500, skip=1000)
+    assert nat_url.startswith(
+        f"{collect.BASE_URL}/EstatisticasTransacoesPix(Database=@Database)?@Database='202401'&"
+    )
+    assert "$filter=AnoMes%20eq%20202401" in nat_url
+    assert "$top=500" in nat_url
+    assert "$skip=1000" in nat_url
+    assert "$format=json" in nat_url
+    assert "+" not in nat_url
+    assert "%27202401%27" not in nat_url
+
+    muni_url = collect.olinda_url("TransacoesPixPorMunicipio", anomes=202401, top=500, skip=0)
+    assert muni_url.startswith(
+        f"{collect.BASE_URL}/TransacoesPixPorMunicipio(DataBase=@DataBase)?@DataBase='202401'&"
+    )
+    assert "$filter=AnoMes%20eq%20202401" in muni_url
 
 
 def test_olinda_rows_pages_until_short_page() -> None:

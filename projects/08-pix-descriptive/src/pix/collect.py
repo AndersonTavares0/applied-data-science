@@ -9,6 +9,7 @@ parameters, never from free-form input.
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -20,13 +21,22 @@ TIMEOUT_SECONDS = 60
 MAX_RESPONSE_BYTES = 64 * 1024 * 1024
 PAGE_SIZE = 10_000
 MAX_PAGES = 200
+MAX_RETRIES = 2
+RETRYABLE_STATUS_CODES = frozenset({429, 502, 503, 504})
 
 BASE_URL = "https://olinda.bcb.gov.br/olinda/servico/Pix_DadosAbertos/versao/v1/odata"
 
-# Table name -> Olinda OData entity set name.
+# Table name -> Olinda OData FunctionImport name.
 OLINDA_RESOURCES: dict[str, str] = {
     "pix_national": "EstatisticasTransacoesPix",
     "pix_municipality": "TransacoesPixPorMunicipio",
+}
+
+# Exact FunctionImport parameter names verified from live `$metadata` XML.
+# Note the casing difference between `Database` (national) and `DataBase` (municipal).
+OLINDA_FUNCTION_PARAMS: dict[str, str] = {
+    "EstatisticasTransacoesPix": "Database",
+    "TransacoesPixPorMunicipio": "DataBase",
 }
 
 Fetch = Callable[[str], object]
@@ -58,11 +68,26 @@ def _fetch_bytes(url: str, *, accept: str) -> bytes:
         },
     )
     opener = urllib.request.build_opener(_NoRedirect)
-    try:
-        with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
-            body = response.read(MAX_RESPONSE_BYTES + 1)
-    except (urllib.error.URLError, TimeoutError) as error:
-        raise CollectError(f"request failed for {url}: {error}") from error
+    last_error: Exception | None = None
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+                body = response.read(MAX_RESPONSE_BYTES + 1)
+            break
+        except urllib.error.HTTPError as error:
+            last_error = error
+            if error.code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
+                time.sleep(2**attempt)
+                continue
+            raise CollectError(f"request failed for {url}: {error}") from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            last_error = error
+            if attempt < MAX_RETRIES:
+                time.sleep(2**attempt)
+                continue
+            raise CollectError(f"request failed for {url}: {error}") from error
+    else:  # pragma: no cover - loop always breaks or raises
+        raise CollectError(f"request failed for {url}: {last_error}") from last_error
     if len(body) > MAX_RESPONSE_BYTES:
         raise CollectError(f"response from {url} exceeds {MAX_RESPONSE_BYTES} bytes")
     return body
@@ -126,16 +151,26 @@ def olinda_url(
     if skip < 0:
         raise ValueError(f"skip must be non-negative, got {skip!r}")
 
-    # Olinda decodes %20 but rejects '+' and rejects quoted AnoMes strings.
-    # Avoid the BCB `Database=@d` parameter quirk by filtering on AnoMes directly.
-    query = {
-        "$filter": f"AnoMes eq {int(anomes)}",
-        "$top": str(int(top)),
-        "$skip": str(int(skip)),
-        "$format": "json",
-    }
-    encoded = "&".join(f"{quote(k, safe='$')}={quote(v, safe=',')}" for k, v in query.items())
-    return f"{BASE_URL}/{quote(resource, safe='')}?{encoded}"
+    # Olinda OData V4 FunctionImports require `(Database=@Database)?@Database='YYYYMM'`
+    # (or `DataBase` for municipal) to avoid HTTP 400, while `$filter=AnoMes eq YYYYMM`
+    # enforces month subsetting because the BCB function parameter alone returns all months.
+    # Olinda decodes %20 but rejects '+' and rejects quoted AnoMes strings in $filter.
+    param = OLINDA_FUNCTION_PARAMS.get(resource)
+    query: dict[str, str] = {}
+    if param is not None:
+        resource_path = f"{quote(resource, safe='')}({param}=@{param})"
+        query[f"@{param}"] = f"'{int(anomes)}'"
+    else:
+        resource_path = quote(resource, safe="")
+    query["$filter"] = f"AnoMes eq {int(anomes)}"
+    query["$top"] = str(int(top))
+    query["$skip"] = str(int(skip))
+    query["$format"] = "json"
+    safe_value = ",'"
+    encoded = "&".join(
+        f"{quote(k, safe='$@')}={quote(v, safe=safe_value)}" for k, v in query.items()
+    )
+    return f"{BASE_URL}/{resource_path}?{encoded}"
 
 
 def olinda_rows(
