@@ -94,6 +94,23 @@ jobs:
               raise SystemExit("CVM telemetry check failed: fct_company_year is empty")
           EOF
 
+      - name: Export CVM input and analyse
+        run: |
+          uv run python projects/06-cvm-leverage/scripts/export_input.py cvm-input.json
+          uv run python projects/06-cvm-leverage/scripts/analyse.py cvm-input.json projects/06-cvm-leverage/reports/cvm_leverage.json
+          uv run python web/scripts/export_data.py --project p06
+
+      - name: Upload CVM report artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cvm-study-report
+          path: |
+            projects/06-cvm-leverage/reports/cvm_leverage.json
+            web/src/data/p06.json
+            cvm-input.json
+          if-no-files-found: ignore
+
       - name: Upload refresh telemetry
         if: always()
         uses: actions/upload-artifact@v7

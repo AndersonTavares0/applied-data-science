@@ -382,9 +382,27 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Only export/check artifact-backed files (p02, p03, p04, p06); skip PostgreSQL.",
     )
+    parser.add_argument(
+        "--project",
+        action="append",
+        choices=("p05", "p06"),
+        dest="projects",
+        help="Export/check only the named project export (repeatable).",
+    )
     args = parser.parse_args(argv)
 
     ok = True
+    if args.projects:
+        for project in args.projects:
+            if project == "p05":
+                settings = get_settings()
+                engine = build_engine(settings)
+                with engine.connect() as conn:
+                    ok = write("p05.json", p05(conn), check=args.check) and ok
+            else:
+                ok = write("p06.json", p06(), check=args.check) and ok
+        return 0 if ok else 1
+
     if not args.offline:
         settings = get_settings()
         engine = build_engine(settings)

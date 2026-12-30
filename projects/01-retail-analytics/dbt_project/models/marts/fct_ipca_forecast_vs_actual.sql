@@ -45,7 +45,11 @@ joined as (
         prev.reference_month        as bench_prev_year_ref_month,
         prev_year.realised_pct      as bench_prev_year_pct,
         prev.release_date           as bench_prev_year_release_date,
-        prev.release_is_approximate as bench_prev_year_release_approx
+        prev.release_is_approximate as bench_prev_year_release_approx,
+        last12_approx.reference_month as bench_last12m_approx_ref_month,
+        last12_approx.ipca_12m_pct    as bench_last12m_approx_pct,
+        prev_approx.reference_month   as bench_prev_year_approx_ref_month,
+        prev_year_approx.realised_pct as bench_prev_year_approx_pct
     from forecast as fc
     inner join realised as r on r.target_year = fc.target_year
     left join lateral (
@@ -63,6 +67,24 @@ joined as (
     left join realised as prev_year
         on prev_year.target_year = fc.target_year - 1
        and prev.reference_month is not null
+    -- Sensitivity fixed in decision 0010: approximate every release as day 10 of the
+    -- following month, ignoring the IBGE calendar where it exists. Same no-lookahead rule.
+    left join lateral (
+        select d.*
+        from {{ ref('dim_ipca_release') }} as d
+        where cast(d.reference_month + interval '1 month' + interval '9 days' as date)
+              < fc.origin_date
+          and d.ipca_12m_pct is not null
+        order by d.reference_month desc
+        limit 1
+    ) as last12_approx on true
+    left join {{ ref('dim_ipca_release') }} as prev_approx
+        on prev_approx.reference_month = make_date(fc.target_year - 1, 12, 1)
+       and cast(prev_approx.reference_month + interval '1 month' + interval '9 days' as date)
+           < fc.origin_date
+    left join realised as prev_year_approx
+        on prev_year_approx.target_year = fc.target_year - 1
+       and prev_approx.reference_month is not null
 )
 
 select
@@ -81,6 +103,10 @@ select
     bench_prev_year_ref_month,
     bench_prev_year_release_date,
     bench_prev_year_release_approx,
+    bench_last12m_approx_ref_month,
+    bench_last12m_approx_pct,
+    bench_prev_year_approx_ref_month,
+    bench_prev_year_approx_pct,
     median_pct - realised_pct                                   as focus_error,
     bench_last12m_pct - realised_pct                            as bench_last12m_error,
     bench_prev_year_pct - realised_pct                          as bench_prev_year_error,

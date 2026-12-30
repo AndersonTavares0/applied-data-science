@@ -419,7 +419,15 @@ models:
       - name: bench_prev_year_release_date
         description: "Release date of that December figure."
       - name: bench_prev_year_release_approx
-        description: "True when that release date is approximated."
+        description: "True when that December release date is approximated."
+      - name: bench_last12m_approx_ref_month
+        description: "IPCA month used by the all-years-approximated last-12-month benchmark."
+      - name: bench_last12m_approx_pct
+        description: "12-month IPCA using day-10-of-next-month release dates in every year (decision 0010 sensitivity)."
+      - name: bench_prev_year_approx_ref_month
+        description: "December reference month used by the all-years-approximated previous-year benchmark."
+      - name: bench_prev_year_approx_pct
+        description: "Previous calendar year's IPCA using day-10-of-next-month release dates in every year (decision 0010 sensitivity)."
       - name: focus_error
         description: "Focus median minus realised, in percentage points."
       - name: bench_last12m_error
