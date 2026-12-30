@@ -9,6 +9,7 @@ superlative claim, fails CI here.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -20,10 +21,25 @@ P09 = REPO / "web" / "src" / "data" / "p09.json"
 METRICS = REPO / "docs" / "metrics.md"
 P07_README = REPO / "projects" / "07-pipeline-reliability" / "README.md"
 P09_README = REPO / "projects" / "09-slm-viability" / "README.md"
-COPY_FILES = [
-    REPO / "web" / "src" / "content" / "en.ts",
-    REPO / "web" / "src" / "content" / "pt.ts",
+EN_COPY = REPO / "web" / "src" / "content" / "en.ts"
+PT_COPY = REPO / "web" / "src" / "content" / "pt.ts"
+CHART_TEXT = REPO / "web" / "src" / "content" / "chartText.ts"
+LABELS = REPO / "web" / "src" / "content" / "labels.ts"
+SPA_FALLBACK = REPO / "web" / "scripts" / "spa-fallback.mjs"
+INDEX_HTML = REPO / "web" / "index.html"
+PROJECT_READMES = [
+    REPO / "projects" / name / "README.md"
+    for name in (
+        "01-retail-analytics",
+        "02-late-delivery",
+        "03-voice-of-customer",
+        "04-route-or-period",
+        "05-focus-vs-naive",
+        "06-cvm-leverage",
+        "08-pix-descriptive",
+    )
 ]
+COPY_FILES = [EN_COPY, PT_COPY]
 P07_COPY_FILES = [
     *COPY_FILES,
     REPO / "README.md",
@@ -43,14 +59,19 @@ P09_BANNED_OVERCLAIMS = [
 ]
 PUBLIC_COPY = [
     *COPY_FILES,
+    CHART_TEXT,
+    LABELS,
     REPO / "README.md",
     REPO / "AGENTS.md",
-    REPO / "projects" / "01-retail-analytics" / "README.md",
-    REPO / "web" / "scripts" / "spa-fallback.mjs",
+    *PROJECT_READMES,
+    P07_README,
+    P09_README,
+    SPA_FALLBACK,
+    INDEX_HTML,
 ]
 ROUTE_COPY = [
     *COPY_FILES,
-    REPO / "web" / "scripts" / "spa-fallback.mjs",
+    SPA_FALLBACK,
 ]
 BANNED_CLAIMS = [
     "strongest signal of customer",
@@ -98,24 +119,66 @@ def test_copy_quotes_53_percent_and_not_the_old_63(path: Path) -> None:
     assert "53%" in text
 
 
-@pytest.mark.parametrize("path", PUBLIC_COPY, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", PUBLIC_COPY, ids=lambda p: str(p.relative_to(REPO)))
 def test_public_copy_does_not_reintroduce_banned_claims(path: Path) -> None:
-    text = _text(path)
+    text_casefold = _text(path).casefold()
     for phrase in BANNED_CLAIMS:
-        assert phrase not in text, f"{phrase!r} is not supported by the analysis"
+        assert phrase.casefold() not in text_casefold, (
+            f"{phrase!r} is not supported by the analysis"
+        )
 
 
 @pytest.mark.parametrize(
     "path",
-    [*COPY_FILES, PUBLIC_COPY[-1], P09_README, METRICS],
-    ids=lambda p: p.name,
+    [*COPY_FILES, CHART_TEXT, LABELS, SPA_FALLBACK, P09_README, METRICS],
+    ids=lambda p: str(p.relative_to(REPO)),
 )
 def test_internal_pre_specification_is_not_called_preregistered(path: Path) -> None:
-    text_lower = _text(path).lower()
+    text_casefold = _text(path).casefold()
     for phrase in BANNED_IN_COPY:
-        assert phrase.lower() not in text_lower, (
+        assert phrase.casefold() not in text_casefold, (
             f"{phrase!r} overstates the git-only pre-specification in {path.name}"
         )
+
+
+def _html_metadata_values(path: Path) -> list[str]:
+    text = _text(path)
+    values = re.findall(r"<title>(.*?)</title>", text, flags=re.DOTALL)
+    values += re.findall(
+        r'<meta\s+(?:name|property)="[^"]+"\s+content="([^"]*)"',
+        text,
+        flags=re.DOTALL,
+    )
+    return values
+
+
+def _spa_metadata_values(path: Path) -> list[str]:
+    text = _text(path)
+    values = re.findall(
+        r"^\s*(?:title|description):\s*\n\s*'([^']*)'",
+        text,
+        flags=re.MULTILINE,
+    )
+    values += re.findall(r"^\s*(?:title|description):\s*'([^']*)'", text, flags=re.MULTILINE)
+    return values
+
+
+def test_public_metadata_does_not_reintroduce_banned_claims() -> None:
+    html_metadata = _html_metadata_values(INDEX_HTML)
+    spa_metadata = _spa_metadata_values(SPA_FALLBACK)
+    assert html_metadata, "index.html metadata must be discoverable"
+    assert spa_metadata, "spa-fallback.mjs route metadata must be discoverable"
+    for value in [*html_metadata, *spa_metadata]:
+        folded = value.casefold()
+        for phrase in [
+            *BANNED_CLAIMS,
+            *BANNED_IN_COPY,
+            *P07_BANNED_OVERCLAIMS,
+            *P09_BANNED_OVERCLAIMS,
+        ]:
+            assert phrase.casefold() not in folded, (
+                f"public metadata reintroduced unsupported claim {phrase!r}: {value!r}"
+            )
 
 
 @pytest.mark.parametrize(
@@ -540,3 +603,60 @@ def test_p05_sensitivity_and_p06_placebo_are_in_public_copy() -> None:
     assert "234 de 235" in pt_text
     assert "A–M" in en_text and "N–Z" in en_text
     assert "A–M" in pt_text and "N–Z" in pt_text
+
+
+def test_p09_scenario_verdicts_and_wilson_intervals_match_artifact() -> None:
+    payload = json.loads(P09.read_text(encoding="utf-8"))
+    scenarios = {row["scenario_id"]: row for row in payload["scenarios"]}
+    expected_verdicts = {
+        "varejosul_standard_saas": "NO-GO",
+        "air_gapped_lgpd_json": "GO",
+        "high_volume_batch_triage": "CONDITIONAL",
+        "multi_agent_3_step": "NO-GO",
+        "interactive_chatbot": "NO-GO",
+        "multi_specialist_vs_cascade": "CONDITIONAL",
+        "custom_ml_vs_n8n": "GO",
+    }
+    assert {key: scenarios[key]["verdict"] for key in expected_verdicts} == expected_verdicts
+
+    schema_metrics = scenarios["air_gapped_lgpd_json"]["key_metrics"]
+    benchmark = payload["reliability"]["benchmarks"]["bm-constraint-format"]
+    assert schema_metrics["schema_successes"] == benchmark["json_schema"]["successes"] == 30
+    assert schema_metrics["schema_n"] == benchmark["json_schema"]["n"] == 30
+    assert abs(schema_metrics["schema_pass_ci95_low"] - benchmark["json_schema"]["ci95_low"]) < 1e-9
+    assert benchmark["json_object"]["successes"] == 18
+    assert benchmark["json_object"]["n"] == 30
+
+    schema_low = f"{benchmark['json_schema']['ci95_low'] * 100:.1f}"
+    object_low = f"{benchmark['json_object']['ci95_low'] * 100:.1f}"
+    object_high = f"{benchmark['json_object']['ci95_high'] * 100:.1f}"
+
+    for path in COPY_FILES:
+        text = _text(path)
+        is_pt = path.name == "pt.ts"
+        assert "Wilson" in text
+        if is_pt:
+            assert "cenário 7" in text and "é GO" in text
+            assert "cenário 2" in text and "é GO" in text
+            assert schema_low.replace(".", ",") + "–100%" in text
+            assert object_low.replace(".", ",") + "–" + object_high.replace(".", ",") + "%" in text
+            assert "30/30" in text and "18/30" in text
+            assert "0,000488" in text
+        else:
+            assert "scenario 7" in text and "is GO" in text
+            assert "scenario 2" in text and "is GO" in text
+            assert schema_low + "–100%" in text
+            assert object_low + "–" + object_high + "%" in text
+            assert "30/30" in text and "18/30" in text
+            assert "0.000488" in text
+        if is_pt:
+            assert "CONDICIONA" in text, "missing conditional verdict"
+        else:
+            assert "CONDITIONAL" in text, "missing conditional verdict"
+        assert "GO" in text and "NO-GO" in text
+
+    readme = _text(REPO / "README.md")
+    assert "Wilson" in readme
+    assert schema_low + "–100%" in readme
+    assert object_low + "–" + object_high + "%" in readme
+    assert "30/30" in readme and "18/30" in readme

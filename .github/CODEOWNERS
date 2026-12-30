@@ -1,0 +1,7 @@
+# Default owner for every path in the repository.
+* @AndersonTavares0
+
+# Workflows, deployment configuration and dependency update policy are
+# security-sensitive and require the maintainer's review when branch
+# protection enables code-owner review.
+/.github/ @AndersonTavares0

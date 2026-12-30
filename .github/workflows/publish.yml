@@ -1,7 +1,10 @@
 name: Publish website
 
-# Builds the React site in `web/` and publishes `web/dist` to the `gh-pages`
-# branch, which GitHub Pages serves at /applied-data-science/.
+# Publishes `web/dist` to the `gh-pages` branch, which GitHub Pages serves at
+# /applied-data-science/. Publishing is triggered only after the CI workflow
+# completes successfully for a push to main, and the same commit is checked out
+# and re-verified as the current tip of main before deploying. There is no
+# unrestricted manual dispatch: re-run the CI run (or this workflow run) instead.
 #
 # The Quarto sources under `site/` are kept as an archive and are no longer
 # deployed. They remain the prose of record for the analysis and are useful for
@@ -13,23 +16,41 @@ name: Publish website
 #   2. GitHub Pages then deploys from `gh-pages` / `/` automatically. No
 #      Settings -> Pages change is required for a project site; confirm with
 #      `gh api repos/<owner>/<repo>/pages`.
+#   3. The `github-pages` environment already exists and allows deployments from
+#      `main` and `gh-pages`; this workflow uses it to record the deployment and
+#      keep the branch policy in front of the write-scoped job.
 
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
+
+# Read-only by default; only the publish job needs to push to gh-pages.
+permissions:
+  contents: read
 
 concurrency:
-  group: publish-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  contents: write
+  group: publish-main
+  # Serialize deployments so two runs never push gh-pages concurrently; a stale
+  # run still aborts at the current-main check before it can deploy.
+  cancel-in-progress: false
 
 jobs:
-  build-deploy:
+  publish:
     name: build + publish
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Environment exists in this repository; its branch policy allows main.
+    environment:
+      name: github-pages
+      url: https://AndersonTavares0.github.io/applied-data-science/
+    permissions:
+      contents: write
     # An empty throwaway database: `dbt docs generate` needs a connection to compile,
     # but with --empty-catalog it reads no data. It only draws the lineage.
     services:
@@ -50,10 +71,13 @@ jobs:
       POSTGRES_PASSWORD: portfolio
       POSTGRES_DB: docs_ci
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -70,7 +94,7 @@ jobs:
       # The dbt documentation (model descriptions, tests and lineage of all projects) is
       # served beside the site at /applied-data-science/dbt-docs/. No data, only metadata.
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: true
 
@@ -84,11 +108,38 @@ jobs:
             --target-path "$PWD/dbt-docs-out"
           mkdir -p web/dist/dbt-docs
           cp dbt-docs-out/index.html dbt-docs-out/manifest.json dbt-docs-out/catalog.json web/dist/dbt-docs/
+          test -s web/dist/dbt-docs/index.html
+          test -s web/dist/dbt-docs/manifest.json
+          test -s web/dist/dbt-docs/catalog.json
 
-      # The build copies index.html to 404.html so BrowserRouter deep links work
+      - name: Verify dist (SEO shells, sitemap, robots, links)
+        working-directory: web
+        run: node scripts/verify_dist.mjs
+
+      - name: Verify this is the current main commit
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "publish: refusing to publish from ${GITHUB_REF}; expected refs/heads/main" >&2
+            exit 1
+          fi
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+            echo "publish: checked-out commit ${ACTUAL_SHA} does not match CI commit ${EXPECTED_SHA}" >&2
+            exit 1
+          fi
+          REMOTE_MAIN="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
+          if [ "$REMOTE_MAIN" != "$EXPECTED_SHA" ]; then
+            echo "publish: refusing to publish ${EXPECTED_SHA}; main is now ${REMOTE_MAIN}" >&2
+            exit 1
+          fi
+
+      # The build emits route shells and 404.html so BrowserRouter deep links work
       # on GitHub Pages. `publish_dir` is the Vite output, not the repo root.
       - name: Publish to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./web/dist

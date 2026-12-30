@@ -37,10 +37,10 @@ jobs:
       POSTGRES_PASSWORD: portfolio
       POSTGRES_DB: olist
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: true
       - run: uv python install
@@ -110,7 +110,7 @@ jobs:
 
       - name: Upload Focus report artifacts
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: focus-study-report
           path: |
@@ -120,7 +120,7 @@ jobs:
 
       - name: Upload refresh telemetry
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: refresh-focus-telemetry
           path: refresh-focus-summary.json

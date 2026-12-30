@@ -47,14 +47,14 @@ jobs:
       POSTGRES_PASSWORD: portfolio
       POSTGRES_DB: olist_ci
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       # Dependency caches are disabled on purpose per ADR 0016 so Stage 1
       # measures dependency installation on a fresh runner for a verification-pipeline rebuild.
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: false
 
@@ -62,12 +62,12 @@ jobs:
         run: uv python install
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
 
       - name: Set up Terraform (for recorded tool versions)
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: "1.10.5"
           terraform_wrapper: false
@@ -87,11 +87,11 @@ jobs:
 
       - name: Upload RQ1 trial outputs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: study-rq1-trial-${{ matrix.trial }}
           path: trial-out/
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   rq2:
     name: RQ2 ${{ matrix.scenario }} (trial ${{ matrix.trial }})
@@ -122,12 +122,12 @@ jobs:
       POSTGRES_PASSWORD: portfolio
       POSTGRES_DB: olist_ci
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: false
 
@@ -153,25 +153,31 @@ jobs:
 
       - name: Upload RQ2 trial outputs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: study-rq2-${{ matrix.scenario }}-trial-${{ matrix.trial }}
           path: trial-out/
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   aggregate:
     name: Aggregate study results
     needs: [rq1, rq2]
-    if: always() && (needs.rq1.result == 'success' || needs.rq2.result == 'success')
+    # Run when at least one matrix was requested and every requested matrix
+    # succeeded: a partial failure must not produce a green aggregate.
+    if: >-
+      always() && !cancelled() &&
+      (inputs.run_rq1 || inputs.run_rq2) &&
+      (inputs.run_rq1 == false || needs.rq1.result == 'success') &&
+      (inputs.run_rq2 == false || needs.rq2.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           enable-cache: true
 
@@ -182,21 +188,29 @@ jobs:
         run: uv sync --locked
 
       - name: Download trial artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: study-rq*
           path: collected-trials
           merge-multiple: true
 
       - name: Aggregate trial results
+        env:
+          RUN_RQ1: ${{ inputs.run_rq1 }}
+          RUN_RQ2: ${{ inputs.run_rq2 }}
         run: |
           mkdir -p study-out
+          STRICT_FLAG=""
+          if [ "$RUN_RQ1" = "true" ] && [ "$RUN_RQ2" = "true" ]; then
+            STRICT_FLAG="--strict"
+          fi
           PYTHONPATH="projects/07-pipeline-reliability/src" \
             uv run python projects/07-pipeline-reliability/scripts/analyze_trials.py \
               --input-dir collected-trials \
               --out-json study-out/reliability_summary.json \
               --out-csv study-out/reliability_trials.csv \
-              --summary-md "$GITHUB_STEP_SUMMARY"
+              --summary-md "$GITHUB_STEP_SUMMARY" \
+              $STRICT_FLAG
 
       - name: Ephemeral observability smoke check
         run: |
@@ -215,10 +229,10 @@ jobs:
 
       - name: Upload study reliability results
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: study-reliability-results
           path: |
             study-out/
             collected-trials/
-          if-no-files-found: ignore
+          if-no-files-found: error

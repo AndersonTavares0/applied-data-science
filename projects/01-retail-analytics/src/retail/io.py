@@ -15,6 +15,7 @@ becomes the integer `1001`.
 from __future__ import annotations
 
 import csv
+import hashlib
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -79,10 +80,17 @@ class FileStatus:
     present: bool
     actual_size: int | None
     rows: int | None
+    actual_sha256: str | None = None
 
     @property
     def size_ok(self) -> bool:
         return self.actual_size == self.spec.size_bytes
+
+    @property
+    def sha256_ok(self) -> bool:
+        if self.spec.sha256 is None:
+            return True
+        return self.actual_sha256 == self.spec.sha256
 
     @property
     def rows_ok(self) -> bool:
@@ -90,7 +98,16 @@ class FileStatus:
 
     @property
     def ok(self) -> bool:
-        return self.present and self.size_ok and self.rows_ok
+        return self.present and self.size_ok and self.sha256_ok and self.rows_ok
+
+
+def sha256_file(path: Path, *, chunk_size: int = 1 << 20) -> str:
+    """Return a file's SHA-256 hex digest without loading it into memory."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -124,8 +141,10 @@ def download_file(
     destination = dest_dir / spec.filename
 
     if not force and destination.exists() and destination.stat().st_size == spec.size_bytes:
-        print(f"  skip  {spec.filename:<42} already complete")
-        return destination
+        checksum_ok = spec.sha256 is None or sha256_file(destination) == spec.sha256
+        if checksum_ok:
+            print(f"  skip  {spec.filename:<42} already complete")
+            return destination
 
     url = resolve_url(spec.filename, revision)
     print(f"  get   {spec.filename:<42} {human_bytes(spec.size_bytes)}")
@@ -144,6 +163,11 @@ def download_file(
         partial.unlink(missing_ok=True)
         raise DownloadError(f"could not download {spec.filename} from {url}: {error}") from error
 
+    if spec.sha256 is not None and sha256_file(partial) != spec.sha256:
+        partial.unlink(missing_ok=True)
+        raise DownloadError(
+            f"downloaded {spec.filename} failed SHA-256 verification (expected {spec.sha256})"
+        )
     partial.replace(destination)
     return destination
 
@@ -212,11 +236,21 @@ def inspect_file(spec: OlistFile, data_dir: Path) -> FileStatus:
 
     size = path.stat().st_size
     rows = None
+    actual_sha256 = None
     if size == spec.size_bytes:
-        # Only count rows when the size already matches; otherwise the file is
-        # known-bad and reading it wastes time.
+        # Only count rows and hash when the size already matches; otherwise the
+        # file is known-bad and reading it wastes time.
         rows = count_rows(path)
-    return FileStatus(spec, path, present=True, actual_size=size, rows=rows)
+        if spec.sha256 is not None:
+            actual_sha256 = sha256_file(path)
+    return FileStatus(
+        spec,
+        path,
+        present=True,
+        actual_size=size,
+        rows=rows,
+        actual_sha256=actual_sha256,
+    )
 
 
 def format_report(statuses: Sequence[FileStatus]) -> str:
@@ -233,6 +267,8 @@ def format_report(statuses: Sequence[FileStatus]) -> str:
             verdict = "MISSING"
         elif not status.size_ok:
             verdict = f"WRONG SIZE (expected {human_bytes(status.spec.size_bytes)})"
+        elif not status.sha256_ok:
+            verdict = "WRONG SHA-256"
         else:
             verdict = f"TOO FEW ROWS (expected >= {status.spec.min_rows:,})"
         lines.append(f"{status.spec.filename:<44}{size:>12}{rows:>12}   {verdict}")
