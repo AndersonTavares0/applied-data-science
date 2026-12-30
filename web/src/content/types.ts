@@ -1,8 +1,15 @@
 export type Lang = 'en' | 'pt'
 
-export type Slug = 'retail-analytics' | 'late-delivery' | 'voice-of-customer' | 'route-or-period' | 'focus-vs-naive' | 'cvm-leverage'
+export type Slug =
+  | 'retail-analytics'
+  | 'late-delivery'
+  | 'voice-of-customer'
+  | 'route-or-period'
+  | 'focus-vs-naive'
+  | 'cvm-leverage'
+  | 'pipeline-reliability'
 
-export type CollectionSlug = 'olist' | 'tested-claims'
+export type CollectionSlug = 'olist' | 'tested-claims' | 'reliability'
 
 export type SectionId =
   | 'question'
@@ -164,6 +171,7 @@ export interface NavContent {
   projects: string
   collection: string
   collectionTested: string
+  collectionReliability: string
   about: string
   allProjects: string
   menu: string

@@ -86,6 +86,13 @@ REQUIRED_KEYS: dict[str, tuple[str, ...]] = {
         "n_middle_unused",
         "scenarios",
     ),
+    "p07.json": (
+        "protocol_version",
+        "run_id",
+        "commit_sha",
+        "rq1",
+        "rq2",
+    ),
 }
 
 CRITICAL_NUMBER_PAIRS: list[tuple[str, str]] = [
@@ -129,6 +136,7 @@ def test_committed_json_has_required_non_empty_keys(filename: str, keys: tuple[s
         ("p03.json", "p03"),
         ("p04.json", "p04"),
         ("p06.json", "p06"),
+        ("p07.json", "p07"),
     ],
 )
 def test_offline_exports_match_committed_json(filename: str, builder_name: str) -> None:

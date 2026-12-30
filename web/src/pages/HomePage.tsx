@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Clock3, Database, FileWarning, GitBranch, Sigma } from 'lucide-react'
 import { formatDecimal, formatNumber, formatPp, p04 } from '../data'
-import type { Lang } from '../content/types'
+import type { CollectionSlug, Lang } from '../content/types'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Button } from '../components/ui/button'
@@ -396,9 +396,9 @@ function ReadingPaths({ lang }: { lang: Lang }) {
 
   const paths = isPt
     ? {
-        heading: 'Dois percursos de leitura — não agregados',
+        heading: 'Três percursos de leitura — não agregados',
         intro:
-          'As duas coleções usam domínios, unidades e amostras diferentes. Elas não compartilham população nem um KPI combinado.',
+          'As três coleções usam domínios, unidades e amostras diferentes. Elas não compartilham população nem um KPI combinado.',
         olist: {
           eyebrow: 'Coleção 01 · Olist (Estudos 01–04)',
           title: 'Operações de E-commerce e Experiência do Cliente',
@@ -417,11 +417,20 @@ function ReadingPaths({ lang }: { lang: Lang }) {
           body: 'Regras, grupos e testes escritos antes do resultado. Ambos terminaram sem evidência de diferença, com baixo poder estatístico — e permanecem separados, nunca agregados em um único indicador.',
           cta: 'Explorar afirmações testadas',
         },
+        reliability: {
+          eyebrow: 'Coleção 03 · Confiabilidade (Estudo 07)',
+          title: 'Confiabilidade e reprodutibilidade do pipeline',
+          lensLabel: 'Lente',
+          lens: 'Checkout limpo · Falhas controladas',
+          scope: '25 execuções em runners limpos (ubuntu-24.04)',
+          body: 'Um estudo de caso pré-especificado sobre o pipeline de verificação deste repositório: 10 reconstruções limpas e 15 simulações de falhas em amostras sintéticas — com intervalos largos e desvios declarados.',
+          cta: 'Explorar confiabilidade',
+        },
       }
     : {
-        heading: 'Two reading paths — explicitly not pooled',
+        heading: 'Three reading paths — explicitly not pooled',
         intro:
-          'The two collections differ in domain, unit and sample. They do not share a population or a combined KPI.',
+          'The three collections differ in domain, unit and sample. They do not share a population or a combined KPI.',
         olist: {
           eyebrow: 'Collection 01 · Olist (Studies 01–04)',
           title: 'E-commerce Operations & Customer Experience',
@@ -439,6 +448,15 @@ function ReadingPaths({ lang }: { lang: Lang }) {
           scope: '2 independent public datasets (Focus/IPCA & CVM)',
           body: 'Rules, groups and tests written before any result. Both ended in no evidence of a difference with low statistical power — and are kept separate, never pooled into a single metric.',
           cta: 'Explore tested claims',
+        },
+        reliability: {
+          eyebrow: 'Collection 03 · Reliability (Study 07)',
+          title: 'Pipeline Reliability & Reproducibility',
+          lensLabel: 'Lens',
+          lens: 'Clean checkout · Controlled faults',
+          scope: '25 fresh-runner CI trials (ubuntu-24.04)',
+          body: 'A pre-specified case study on this repository’s own verification pipeline: 10 clean rebuilds and 15 controlled fault drills on synthetic fixtures — with wide exact intervals and protocol deviations stated.',
+          cta: 'Explore reliability collection',
         },
       }
 
@@ -458,7 +476,7 @@ function ReadingPaths({ lang }: { lang: Lang }) {
         <p className="mt-1 max-w-[68ch] text-sm text-muted">{paths.intro}</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         <Link
           to={path('/collections/olist')}
           className="lift group flex flex-col rounded-xl border border-rule bg-surface p-6 text-ink no-underline"
@@ -504,6 +522,29 @@ function ReadingPaths({ lang }: { lang: Lang }) {
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </Link>
+
+        <Link
+          to={path('/collections/reliability')}
+          className="lift group flex flex-col rounded-xl border border-rule bg-surface p-6 text-ink no-underline"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-brand">
+            {paths.reliability.eyebrow}
+          </p>
+          <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-ink">
+            {paths.reliability.title}
+          </h3>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-md border border-rule bg-surface-2 px-2 py-0.5 font-mono text-ink-soft">
+              {paths.reliability.lensLabel}: {paths.reliability.lens}
+            </span>
+            <span className="font-mono text-muted tabular-nums">{paths.reliability.scope}</span>
+          </div>
+          <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{paths.reliability.body}</p>
+          <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand group-hover:underline">
+            {paths.reliability.cta}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </Link>
       </div>
     </section>
   )
@@ -513,7 +554,7 @@ function StudiesIndex({ lang }: { lang: Lang }) {
   const { t, project } = useLang()
   const d = t.home.dashboard
   const isPt = lang === 'pt'
-  const [collection, setCollection] = useState<'all' | 'olist' | 'tested-claims'>('all')
+  const [collection, setCollection] = useState<'all' | CollectionSlug>('all')
   const [query, setQuery] = useState('')
 
   const needle = query.trim().toLowerCase()
@@ -530,10 +571,11 @@ function StudiesIndex({ lang }: { lang: Lang }) {
     return matchesCollection && matchesQuery
   })
 
-  const filters: { key: 'all' | 'olist' | 'tested-claims'; label: string }[] = [
+  const filters: { key: 'all' | CollectionSlug; label: string }[] = [
     { key: 'all', label: d.studies.all },
     { key: 'olist', label: 'Olist (01–04)' },
     { key: 'tested-claims', label: isPt ? 'Afirmações (05–06)' : 'Tested Claims (05–06)' },
+    { key: 'reliability', label: isPt ? 'Confiabilidade (07)' : 'Reliability (07)' },
   ]
 
   const labels = isPt

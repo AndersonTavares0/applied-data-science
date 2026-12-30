@@ -25,7 +25,7 @@ const order: SectionId[] = [
   'reproduction',
 ]
 
-const collectionOrder: CollectionSlug[] = ['olist', 'tested-claims']
+const collectionOrder: CollectionSlug[] = ['olist', 'tested-claims', 'reliability']
 
 const projectLabels: Record<
   Lang,
@@ -45,10 +45,12 @@ const projectLabels: Record<
     backToCollection: {
       olist: 'Back to Olist collection',
       'tested-claims': 'Back to Tested claims',
+      reliability: 'Back to Reliability & reproducibility',
     },
     collectionHeading: {
       olist: 'Collection 01 · Olist (01–04)',
       'tested-claims': 'Collection 02 · Tested Claims (05–06)',
+      reliability: 'Collection 03 · Reliability (07)',
     },
     questionLabel: 'Question',
     verdictLabel: 'Verdict',
@@ -62,10 +64,12 @@ const projectLabels: Record<
     backToCollection: {
       olist: 'Voltar para a coleção Olist',
       'tested-claims': 'Voltar para Afirmações testadas',
+      reliability: 'Voltar para Confiabilidade e reprodutibilidade',
     },
     collectionHeading: {
       olist: 'Coleção 01 · Olist (01–04)',
       'tested-claims': 'Coleção 02 · Afirmações testadas (05–06)',
+      reliability: 'Coleção 03 · Confiabilidade (07)',
     },
     questionLabel: 'Pergunta',
     verdictLabel: 'Veredito',
@@ -115,6 +119,7 @@ import VoiceCharts from '../components/charts/bundles/VoiceBundle'
 import RouteCharts from '../components/charts/bundles/RouteBundle'
 import FocusCharts from '../components/charts/bundles/FocusBundle'
 import CvmCharts from '../components/charts/bundles/CvmBundle'
+import ReliabilityCharts from '../components/charts/bundles/ReliabilityBundle'
 
 const bundles: Record<Slug, typeof RetailCharts> = {
   'retail-analytics': RetailCharts,
@@ -123,6 +128,7 @@ const bundles: Record<Slug, typeof RetailCharts> = {
   'route-or-period': RouteCharts,
   'focus-vs-naive': FocusCharts,
   'cvm-leverage': CvmCharts,
+  'pipeline-reliability': ReliabilityCharts,
 }
 
 function ChartGrid({
@@ -188,10 +194,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
   const index = projectOrder.indexOf(key)
   const previous = index > 0 ? projectOrder[index - 1] : null
   const next = index < projectOrder.length - 1 ? projectOrder[index + 1] : null
-  const collectionHref =
-    provenance.collection === 'olist'
-      ? path('/collections/olist')
-      : path('/collections/tested-claims')
+  const collectionHref = path(`/collections/${provenance.collection}`)
 
   return (
     <div className="mx-auto max-w-site px-4 pb-10 pt-8 sm:px-6 sm:pt-10 lg:px-8">

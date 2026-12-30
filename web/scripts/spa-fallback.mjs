@@ -14,14 +14,14 @@ const routes = [
     path: '',
     title: 'Applied Data Science — Reproducible Studies in Data Science',
     description:
-      'Applied Data Science: six reproducible studies across two collections — Olist e-commerce operations on 99,441 orders, and tested claims on Brazilian public data. Bilingual EN/PT case studies with limitations and decision records stated.',
+      'Applied Data Science: seven reproducible studies across three collections — Olist e-commerce operations on 99,441 orders, tested claims on Brazilian public data, and pipeline reliability on clean CI checkouts. Bilingual EN/PT case studies with limitations and decision records stated.',
     lang: 'en',
   },
   {
     path: 'pt',
     title: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados',
     description:
-      'Applied Data Science: seis estudos reproduzíveis em duas coleções — operações de e-commerce da Olist em 99.441 pedidos e afirmações testadas em dados públicos brasileiros. Estudos bilíngues EN/PT com limitações e registros de decisão declarados.',
+      'Applied Data Science: sete estudos reproduzíveis em três coleções — operações de e-commerce da Olist em 99.441 pedidos, afirmações testadas em dados públicos brasileiros e confiabilidade de pipeline em checkouts limpos de CI. Estudos bilíngues EN/PT com limitações e registros de decisão declarados.',
     lang: 'pt-BR',
   },
   {
@@ -50,6 +50,20 @@ const routes = [
     title: 'Afirmações testadas — Applied Data Science',
     description:
       'Duas afirmações plausíveis sobre dados públicos brasileiros, cada uma testada com regras, grupos e testes escritos antes de qualquer resultado. Ambas terminaram sem evidência de diferença e são publicadas assim.',
+    lang: 'pt-BR',
+  },
+  {
+    path: 'collections/reliability',
+    title: 'Reliability & Reproducibility — Applied Data Science',
+    description:
+      'A pre-specified CI case study measuring clean-checkout rebuild reproducibility (10/10, median 31.1 s, 1 SHA-256) and controlled fault detection/recovery (15/15) on this repository’s verification pipeline.',
+    lang: 'en',
+  },
+  {
+    path: 'pt/collections/reliability',
+    title: 'Confiabilidade e Reprodutibilidade — Applied Data Science',
+    description:
+      'Um estudo de caso pré-especificado em CI medindo reprodutibilidade de reconstrução em checkout limpo (10/10, mediana 31,1 s, 1 SHA-256) e detecção/recuperação de falhas controladas (15/15) no pipeline de verificação deste repositório.',
     lang: 'pt-BR',
   },
   {
@@ -137,17 +151,31 @@ const routes = [
     lang: 'pt-BR',
   },
   {
+    path: 'projects/pipeline-reliability',
+    title: 'Pipeline Reliability & Reproducibility — Anderson Tavares',
+    description:
+      'Pre-specified CI case study on ubuntu-24.04 with caches disabled: 10/10 clean-checkout rebuilds (median 31.1 s, 1 SHA-256) and 15/15 controlled fault detections and recoveries across three synthetic-fixture scenarios.',
+    lang: 'en',
+  },
+  {
+    path: 'pt/projects/pipeline-reliability',
+    title: 'Confiabilidade e Reprodutibilidade do Pipeline — Anderson Tavares',
+    description:
+      'Estudo de caso pré-especificado em CI no ubuntu-24.04 sem cache: 10/10 reconstruções em checkout limpo (mediana 31,1 s, 1 SHA-256) e 15/15 detecções e recuperações em três cenários controlados de falha.',
+    lang: 'pt-BR',
+  },
+  {
     path: 'about',
     title: 'About Anderson Tavares — Applied Data Science',
     description:
-      'Anderson Tavares works on junior infrastructure, cloud, DevOps and reproducible data pipelines. How the six reproducible studies across two collections — Olist e-commerce operations and Brazilian public data — were built, with explicit limits.',
+      'Anderson Tavares works on junior infrastructure, cloud, DevOps and reproducible data pipelines. How the seven reproducible studies across three collections — Olist e-commerce operations, Brazilian public data, and pipeline reliability — were built, with explicit limits.',
     lang: 'en',
   },
   {
     path: 'pt/about',
     title: 'Sobre Anderson Tavares — Applied Data Science',
     description:
-      'Anderson Tavares atua em infraestrutura júnior, nuvem, DevOps e pipelines de dados reproduzíveis. Como os seis estudos reproduzíveis em duas coleções — operações da Olist e dados públicos brasileiros — foram construídos, com limites explícitos.',
+      'Anderson Tavares atua em infraestrutura júnior, nuvem, DevOps e pipelines de dados reproduzíveis. Como os sete estudos reproduzíveis em três coleções — operações da Olist, dados públicos brasileiros e confiabilidade de pipeline — foram construídos, com limites explícitos.',
     lang: 'pt-BR',
   },
 ]

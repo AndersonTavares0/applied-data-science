@@ -42,6 +42,7 @@ export function CommandPalette({
       { id: 'home', group: 'pages', label: t.nav.home, run: go(path('/')) },
       { id: 'collection', group: 'pages', label: t.nav.collection, run: go(path('/collections/olist')) },
       { id: 'collection-tested', group: 'pages', label: t.nav.collectionTested, run: go(path('/collections/tested-claims')) },
+      { id: 'collection-reliability', group: 'pages', label: t.nav.collectionReliability, run: go(path('/collections/reliability')) },
       ...projectOrder.map((slug) => ({
         id: slug,
         group: 'pages' as const,

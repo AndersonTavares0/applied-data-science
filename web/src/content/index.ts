@@ -31,10 +31,12 @@ export const projectOrder: Slug[] = [
   'route-or-period',
   'focus-vs-naive',
   'cvm-leverage',
+  'pipeline-reliability',
 ]
 
 /** Which studies a collection lists, and which one its main button opens. */
 export const collectionConfig: Record<CollectionSlug, { studies: Slug[]; primary: Slug }> = {
   olist: { studies: ['retail-analytics', 'late-delivery', 'voice-of-customer', 'route-or-period'], primary: 'retail-analytics' },
   'tested-claims': { studies: ['focus-vs-naive', 'cvm-leverage'], primary: 'focus-vs-naive' },
+  reliability: { studies: ['pipeline-reliability'], primary: 'pipeline-reliability' },
 }

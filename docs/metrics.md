@@ -588,3 +588,62 @@ group by 1;
 An earlier version used 49.36%, which is the rate of the "late: up to 7 days" bucket only, and
 reported 377. The bucket rate understates the all-late rate, so the figure was corrected. It is a
 cumulative association over the 25-month snapshot, not a causal or annual figure.
+
+---
+
+## Pipeline reliability & reproducibility (Project 07)
+
+**Scope and protocol.** Fixed before measurement in
+[decision 0016](decisions/0016-pipeline-reliability-study.md). Every observation
+is one independent GitHub-hosted `ubuntu-24.04` runner job (one trial) executing
+against this repository's synthetic-fixture verification pipeline with
+`postgres:18` and dependency caches disabled.
+
+**These are operational case-study measurements, not DORA metrics.** The study
+is descriptive, pre-specified, and non-causal. No null-hypothesis significance
+tests, p-values, or "elite DORA" labels are reported. Primary timings come from
+monotonic clock timestamps inside `projects/07-pipeline-reliability/src/reliability/harness.py`,
+not from scrape-resolution Prometheus samples.
+
+**RQ1 — Reproducibility (`n = 10` clean-checkout trials):**
+
+- **`rebuild_success`** — boolean; TRUE when all 7 reference pipeline stages
+  (`deps_install`, `lint`, `pytest`, `offline_contract`, `dbt_ci`,
+  `backup_verify`, `fingerprint`) exit 0 and expected outputs exist.
+- **`rebuild_seconds`** — wall time in seconds from immediately after checkout
+  completes to immediately after the artifact fingerprint is written. Runner
+  queue, provisioning, checkout, and post-job cleanup are excluded. Summarised
+  nonparametrically by median, interquartile range (IQR), minimum, and maximum;
+  per-stage durations are reported alongside the total.
+- **`artifact_fingerprint`** — SHA-256 hex digest over a canonical serialisation
+  of every base table in `analytics_marts` built from the synthetic fixture
+  (table names, column names, and deterministically sorted rows) together with
+  the committed `web/src/data/*.json` files. Timestamps, paths, run IDs, and
+  other non-deterministic metadata are excluded by construction. Reported with
+  `fingerprint_unique_count` and exact hash equality across trials.
+
+**RQ2 — Controlled fault injection (`n = 5` trials per scenario × 3 scenarios):**
+
+- **`detected`** — boolean; TRUE when the target verification command exits
+  non-zero due to the injected fault (`S1_backup_integrity`,
+  `S2_fixture_schema`, or `S3_freshness_slo`).
+- **`detection_seconds`** — wall time in seconds from fault activation / state
+  preparation completion to the failing verification command exiting non-zero.
+  Fixture setup and fault preparation are excluded.
+- **`recovered`** — boolean; TRUE when the recovery/restore command returns the
+  system to a verified good state (exit 0).
+- **`recovery_seconds`** — wall time in seconds from detection to the recovery
+  command exiting 0 in a verified good state.
+
+**Uncertainty (exact Clopper–Pearson 95% CI).** Success proportions
+(`rebuild_success`, `detected`, `recovered`) are reported with exact
+Clopper–Pearson 95% binomial confidence intervals. Because `n = 10` (RQ1) and
+`n = 5` per scenario (RQ2) are small, even 10/10 (`69.2%–100%`) and 5/5
+(`47.8%–100%`) produce wide intervals; these are ceiling-effect observations on
+deterministic synthetic drills, not proof of production reliability.
+
+**Invalid trials and deviations.** Per decision 0016, a trial is invalid only if
+runner startup or environment/prep fails *before* fault injection or measured
+verification begins; valid failures are kept as data. Invalid trials and
+protocol deviations (including run `#52747211762`'s `root`-owned `dump.pg` prep
+error fixed in PR `#91`) are reported alongside the clean run (`#52748210516`).
