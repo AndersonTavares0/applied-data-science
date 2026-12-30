@@ -44,6 +44,7 @@ anything older than the last change.
 | [0013](0013-observational-copy-and-scenario-assumptions.md) | Copy states observations and scenario assumptions, not stronger claims | Accepted |
 | [0014](0014-cvm-attrition-groups.md) | Assign CVM attrition using baseline leverage cutpoints | Accepted |
 | [0015](0015-pix-descriptive-design.md) | Pix descriptive study is specified before any numbers are computed | Proposed |
+| [0016](0016-pipeline-reliability-study.md) | Pipeline reliability and reproducibility study is specified before measurements | Accepted |
 
 ## Format
 
