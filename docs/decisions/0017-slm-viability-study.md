@@ -1,6 +1,7 @@
 # 0017. Edge SLM viability, TCO, multi-agent, and chatbot decision study is pre-specified
 
 **Status:** Accepted  
+**Updated by:** [0020](0020-two-anchor-cases-and-an-archive.md) for the site grouping only (“Collection 03” is now Case 2).  
 **Date:** 2026-12-30
 
 ## The situation

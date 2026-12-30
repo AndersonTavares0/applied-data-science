@@ -67,15 +67,7 @@ export function ArchivePage() {
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-ink-soft">{study.question}</p>
                 </div>
-                <div className="flex flex-col items-start gap-2 sm:items-end">
-                  <EvidenceBadge slug={study.slug} lang={lang} />
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft">
-                    <span aria-hidden="true" style={{ color: 'var(--chart-null)' }}>
-                      ○
-                    </span>
-                    {archive.badgeLabel}
-                  </span>
-                </div>
+                <EvidenceBadge slug={study.slug} lang={lang} />
               </div>
 
               <dl className="mt-5 grid gap-x-8 gap-y-5 md:grid-cols-2">

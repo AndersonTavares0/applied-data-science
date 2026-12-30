@@ -77,6 +77,7 @@ export const studyProvenance: Record<Slug, StudyProvenance> = {
     dataFile: 'web/src/data/p09.json',
     decisions: [
       { id: '0017', label: 'ADR 0017', path: `${REPO_BLOB}/docs/decisions/0017-slm-viability-study.md` },
+      { id: '0018', label: 'ADR 0018', path: `${REPO_BLOB}/docs/decisions/0018-p09-critical-review-corrections.md` },
     ],
   },
 }

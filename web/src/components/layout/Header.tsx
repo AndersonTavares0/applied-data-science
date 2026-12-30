@@ -170,7 +170,7 @@ function NavList({ collapsed = false }: { collapsed?: boolean }) {
 const iconButton =
   'inline-flex h-11 w-11 items-center justify-center rounded-md border border-rule text-ink-soft transition-colors hover:border-brand hover:text-brand'
 
-/** Desktop: a fixed-height column that scrolls on its own and folds to an icon rail. */
+/** Desktop: a fixed-height column whose links scroll on their own; folds to an icon rail. */
 export function Sidebar({
   collapsed,
   onCollapse,
@@ -190,13 +190,13 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        'hidden border-r border-rule bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:py-5',
+        'hidden border-r border-rule bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:py-5',
         collapsed ? 'lg:items-center lg:px-2' : 'lg:px-3',
       )}
     >
       <Link
         to={path('/')}
-        className={cn('mb-5 block min-h-11 no-underline', collapsed ? 'text-center' : 'px-3')}
+        className={cn('mb-5 block min-h-11 shrink-0 no-underline', collapsed ? 'text-center' : 'px-3')}
         aria-label={collapsed ? 'ADS, Applied Data Science' : undefined}
       >
         {collapsed ? (
@@ -218,7 +218,7 @@ export function Sidebar({
         aria-label={collapsed ? t.nav.search : undefined}
         title={t.nav.search}
         className={cn(
-          'mb-4 flex h-11 items-center rounded-lg border border-rule text-sm text-muted transition-colors hover:border-brand hover:text-ink',
+          'mb-4 flex h-11 shrink-0 items-center rounded-lg border border-rule text-sm text-muted transition-colors hover:border-brand hover:text-ink',
           collapsed ? 'w-11 justify-center' : 'w-full gap-2 px-3',
         )}
       >
@@ -230,8 +230,11 @@ export function Sidebar({
           </>
         )}
       </button>
-      <NavList collapsed={collapsed} />
-      <div className={cn('mt-auto flex flex-col gap-3 pt-6', collapsed ? 'items-center' : 'px-1')}>
+      {/* Only the links scroll, so language and theme stay in view on short screens. */}
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
+        <NavList collapsed={collapsed} />
+      </div>
+      <div className={cn('flex shrink-0 flex-col gap-3 border-t border-rule pt-4', collapsed ? 'items-center' : 'px-1')}>
         {collapsed ? null : (
           <p className="flex items-start gap-2 px-2 text-xs leading-snug text-muted">
             <span

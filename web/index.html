@@ -77,6 +77,11 @@
       }
     </script>
 
+    <!-- The three faces every page paints first; Vite rewrites these to the hashed files. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2" />
+
     <!-- Apply the stored theme before first paint so dark mode does not flash. -->
     <script>
       ;(() => {

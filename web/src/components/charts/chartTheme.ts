@@ -3,6 +3,7 @@ export const chartColors = {
   late: 'var(--chart-late)',
   nonDelivery: 'var(--chart-non-delivery)',
   alt: 'var(--chart-alt)',
+  ref: 'var(--chart-ref)',
   accentMark: 'var(--chart-accent)',
   brand: 'var(--brand)',
   accent: 'var(--accent)',
@@ -11,6 +12,15 @@ export const chartColors = {
   muted: 'var(--muted)',
   surface: 'var(--surface)',
   ink: 'var(--ink)',
+}
+
+/**
+ * One colour per lane on every page: São Paulo to Rio is the lane the lateness sits on,
+ * São Paulo to São Paulo is its baseline. The label always names the lane as well.
+ */
+export const laneColors = {
+  spRj: chartColors.late,
+  spSp: chartColors.onTime,
 }
 
 export const tooltipStyle = {

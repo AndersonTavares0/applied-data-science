@@ -51,9 +51,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
         const response = await page.goto(path)
         expect(response?.status()).toBe(200)
 
-        // ProjectPage is a lazy chunk: the h1 marks the route as rendered.
         await expect(page.locator('h1')).toHaveCount(1)
         await page.waitForLoadState('networkidle')
+        // The charts of a study are a lazy chunk; until it lands the page holds their space.
+        await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0)
         await page.evaluate(() => document.fonts.ready)
         await expect(page.locator('html')).toHaveAttribute('lang', lang)
         // The in-app not-found page also has an h1; it is the noindex one.
@@ -62,6 +63,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
         // Collapsed content (data tables, filters) is part of the page.
         await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+        const studyToggle = page.locator('[aria-controls~="study-list"]')
+        if (await studyToggle.isVisible()) await studyToggle.click()
         await expectNoOverflow(page, 'initial')
         await expectNoViolations(page, 'initial')
         // Inactive tab panels are hidden, which axe skips: open each in turn.
@@ -104,6 +107,29 @@ test('command palette: keyboard', async ({ page }) => {
   await opener.focus()
   await page.keyboard.press('Control+k')
   await expectTrapAndRestore(page, page.getByRole('dialog'), opener)
+})
+
+test('command palette: finds studies by question, headline and tags', async ({ page }) => {
+  await page.goto('')
+  await page.keyboard.press('Control+k')
+  const options = page.getByRole('option')
+  for (const [query, expected] of [
+    ['AUC', /Late-Delivery Risk/],
+    ['chatbot', /SLM|Edge/],
+    ['method', /^Method/],
+    ['archive', /^Archive/],
+  ] as const) {
+    await page.getByRole('combobox').fill(query)
+    await expect(options.filter({ hasText: expected }).first(), query).toBeVisible()
+  }
+})
+
+test('/projects lands on the study list', async ({ page }) => {
+  // Not a built route: the server answers with the 404 shell and the router redirects.
+  await page.goto('projects')
+  await expect(page).toHaveURL(/#projects$/)
+  await expect(page.locator('#projects')).toBeInViewport()
+  await expect(page.locator('#study-list a').first()).toBeVisible()
 })
 
 test('mobile menu: keyboard', async ({ page }, { project }) => {

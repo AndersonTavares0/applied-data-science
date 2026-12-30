@@ -1,3 +1,23 @@
+/* Metric-matched stand-ins for the web fonts: until the real files arrive, text takes
+   the same width and height, so the swap does not re-wrap paragraphs and push the page.
+   size-adjust is the measured mean advance of the site's own copy, web font over local. */
+@font-face {
+  font-family: 'Source Serif 4 Fallback';
+  src: local('Times New Roman'), local('Liberation Serif'), local('Tinos');
+  size-adjust: 119%;
+  ascent-override: 87%;
+  descent-override: 28.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 101.3%;
+  ascent-override: 99.2%;
+  descent-override: 29.1%;
+  line-gap-override: 0%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -132,11 +152,6 @@
     outline: 2px solid var(--brand);
     outline-offset: 3px;
     border-radius: 2px;
-  }
-
-  /* Tables scroll on narrow screens rather than widening the page. */
-  .table-scroll {
-    @apply -mx-1 overflow-x-auto px-1;
   }
 
   .data-table {

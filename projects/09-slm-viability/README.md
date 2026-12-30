@@ -78,6 +78,40 @@ All outputs preserve strict evidence labels:
 .venv/bin/ruff format --check projects/09-slm-viability
 ```
 
+## Detailed Results
+
+All values come from `reports/slm_viability.json`.
+
+- **Cost at *VarejoSul Ops* volume (`21.75 M` tok/mo, 15,000 tickets).**
+  `gemini-2.5-flash-lite` costs `$3.30/mo`. The local node costs `$83.57/mo` with
+  4 h/mo of ops and `$13.57/mo` with 0 h. Cloud won all 10,000 baseline Monte
+  Carlo draws (`seed = 42`; local cost P10–P90 `$27.87–$140.76`).
+- **Break-even and capacity.** With 4 h/mo of ops, the single-node break-even
+  against `gemini-2.5-flash-lite` is `668.1 M` tok/mo. That is above the
+  `330.4 M` ceiling of one GTX 1050 Ti at 70% daemon use. At `500 M` the scenario
+  uses 2 nodes: `$144.71/mo` local, `$75.86/mo` Gemini, `$113.79/mo` GPT-4o-mini.
+  See [ADR 0018](../../docs/decisions/0018-p09-critical-review-corrections.md).
+- **`pt-BR` token cost.** Portuguese needs `+111.8%` more tokens on
+  `SmolLM2:1.7B` (`2.33` against `1.10` tok/word) and `+22.7%` on `Gemma-4:E2B`
+  (`1.35`). Under the `3840 MiB` safe VRAM ceiling, `Gemma-4:E2B (MTP)` is the
+  Pareto knee (`1510 MiB` peak, `34.3` effective PT words/s).
+- **Structured output.** Strict JSON Schema gave `30/30` valid outputs and
+  `json_object` `18/30` (exact McNemar `p = 0.000488`; Wilson 95% CIs 88.6–100%
+  and 42.3–75.4%). Raising the completion cap to 512 tokens moved valid outputs
+  from `24/30` to `30/30`. Schema validity does not show that the content is right.
+- **Three-agent chains: `NO-GO`.** The scenario assumes ~3.5x the tokens. Point
+  reliability is 21.6% for `json_object` (95% interval 7.5–43.6%). The
+  JSON-tool intervals are 0.0014–2.9% (low) and 1.3–29.2% (high). Three 2B models
+  in memory need `4530 MiB`, more than the 4096 MiB card.
+- **Multi-user chatbot: `NO-GO`.** The estimate for 5 users is ~39.8 s
+  (~41.65 s with the empirical trials). No p95 was measured.
+- **Scenario 7, build or orchestrate.** `n8n` + deterministic rules + a zero-data-retention
+  cloud API is `GO` below break-even without an air-gap ban. A custom local SLM is
+  conditional: it needs an air gap or LGPD zero egress, CI-audited routing, or
+  batch volume above break-even.
+- **Memory margin.** The recommended out-of-memory margin is `495.22 MiB`, the
+  largest positive out-of-fold residual across the 7 models.
+
 ## Documented Limitations
 
 - **Single physical GPU**: all `[MEASURED]` numbers come from one GTX 1050 Ti
@@ -101,5 +135,7 @@ All outputs preserve strict evidence labels:
 - **Multi-node TCO is a scenario extrapolation**: above the single-node `330.4 M`
   tok/mo daemon ceiling, TCO scales CapEx/idle power linearly and ops hours by
   `1 + 0.5 x (nodes - 1)`; it has not been benchmarked on a real two-node cluster.
+- **Exploratory cascade oracle**: it ran on a separate RTX 3060 Ti, not the GTX
+  1050 Ti, and is an upper bound with hindsight, not a router measurement.
 - **Unmeasured security tracks**: defensive CWE/CVE/AppSec suites are `ready`,
   keeping open-ended customer chatbots `NO-GO` on 4 GB edge.

@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, ExternalLink } from 'lucide-react'
-import { formatDecimal, formatNumber, formatPct, formatPp, p04 } from '../data'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowRight, ChevronDown, ExternalLink } from 'lucide-react'
+import { formatDecimal, formatNumber, formatPct, formatPp, pctOf } from '../data/format'
+import { p04 } from '../data/p04'
 import type { CollectionSlug, Lang } from '../content/types'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
+import { laneColors } from '../components/charts/chartTheme'
 import { Button } from '../components/ui/button'
+import { ScrollTable } from '../components/ui/ScrollTable'
 import {
   EvidenceBadge,
   dataArtifactUrl,
@@ -52,10 +55,10 @@ function buildQuarterSeries(lang: Lang): QuarterPoint[] {
     return {
       key,
       label: quarterLabel(key, lang),
-      rjPct: rj?.late_pct ?? 0,
+      rjPct: rj ? pctOf(rj.late_orders, rj.delivered_orders) : 0,
       rjLate: rj?.late_orders ?? 0,
       rjOrders: rj?.delivered_orders ?? 0,
-      spPct: sp?.late_pct ?? 0,
+      spPct: sp ? pctOf(sp.late_orders, sp.delivered_orders) : 0,
       spLate: sp?.late_orders ?? 0,
       spOrders: sp?.delivered_orders ?? 0,
       isEpisode: episodeSet.has(key),
@@ -69,7 +72,6 @@ function BarRow({
   maxPct,
   lang,
   color,
-  muted = false,
   strong = false,
 }: {
   label: string
@@ -77,7 +79,6 @@ function BarRow({
   maxPct: number
   lang: Lang
   color: string
-  muted?: boolean
   strong?: boolean
 }) {
   const width = value > 0 ? Math.max(1.5, Math.min(100, (value / maxPct) * 100)) : 0
@@ -87,7 +88,7 @@ function BarRow({
       <span className="h-3 min-w-0 flex-1 overflow-hidden rounded-sm bg-surface-2" aria-hidden="true">
         <span
           className="block h-full rounded-sm"
-          style={{ width: `${width}%`, background: color, opacity: muted ? 0.62 : 1 }}
+          style={{ width: `${width}%`, background: color }}
         />
       </span>
       <span
@@ -102,7 +103,7 @@ function BarRow({
 }
 
 function SpotlightFigure({ lang }: { lang: Lang }) {
-  const { t, path, project } = useLang()
+  const { t, project } = useLang()
   const copy = t.home.figure
   const isPt = lang === 'pt'
   const series = buildQuarterSeries(lang)
@@ -203,23 +204,15 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
         <span className="inline-flex items-center gap-1.5">
           <span
             className="h-2.5 w-2.5 rounded-[2px]"
-            style={{ background: 'var(--chart-late)' }}
+            style={{ background: laneColors.spRj }}
             aria-hidden="true"
           />
-          {copy.legendRjEpisode}
+          SP → RJ
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
             className="h-2.5 w-2.5 rounded-[2px]"
-            style={{ background: 'var(--chart-on-time)' }}
-            aria-hidden="true"
-          />
-          {copy.legendRjOther}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="h-2.5 w-2.5 rounded-[2px]"
-            style={{ background: 'var(--chart-non-delivery)', opacity: 0.62 }}
+            style={{ background: laneColors.spSp }}
             aria-hidden="true"
           />
           {copy.legendSp}
@@ -261,7 +254,7 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
                 value={d.rjPct}
                 maxPct={maxPct}
                 lang={lang}
-                color={d.isEpisode ? 'var(--chart-late)' : 'var(--chart-on-time)'}
+                color={laneColors.spRj}
                 strong={d.isEpisode}
               />
               <BarRow
@@ -269,8 +262,7 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
                 value={d.spPct}
                 maxPct={maxPct}
                 lang={lang}
-                color="var(--chart-non-delivery)"
-                muted
+                color={laneColors.spSp}
               />
             </div>
           </div>
@@ -287,10 +279,10 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
       </div>
 
       <details className="mt-4 border-t border-rule pt-3">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs uppercase tracking-[0.08em] text-muted">
+        <summary className="min-h-11 cursor-pointer py-3.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
           {copy.tableSummary}
         </summary>
-        <div className="table-scroll mt-2" tabIndex={0} role="region" aria-label={copy.tableSummary}>
+        <ScrollTable className="mt-2" label={copy.tableSummary}>
           <table className="data-table">
             <caption className="sr-only">{copy.tableSummary}</caption>
             <thead>
@@ -317,11 +309,11 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollTable>
       </details>
 
       <figcaption className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-3 text-xs text-muted">
-        <span className="font-mono">{copy.sourceLabel}</span>
+        <span className="font-mono">{t.common.sourceLabel}</span>
         <a
           href={dataHref}
           target="_blank"
@@ -348,12 +340,6 @@ function SpotlightFigure({ lang }: { lang: Lang }) {
         >
           {copy.cta}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
-        <Link
-          to={path('/archive')}
-          className="inline-flex min-h-11 items-center gap-1 text-muted no-underline hover:text-brand hover:underline"
-        >
-          {t.nav.archive}
         </Link>
       </figcaption>
     </figure>
@@ -528,11 +514,21 @@ function EngineeringProof() {
   )
 }
 
+const indexToggle = {
+  en: { show: (n: number) => `Show all ${n} studies`, hide: 'Hide the study list' },
+  pt: { show: (n: number) => `Mostrar os ${n} estudos`, hide: 'Ocultar a lista de estudos' },
+}
+
 function StudiesIndex({ lang }: { lang: Lang }) {
   const { t, project } = useLang()
   const d = t.home.studies
   const [collection, setCollection] = useState<'all' | CollectionSlug>('all')
   const [query, setQuery] = useState('')
+  // Phones only: eight stacked studies are a quarter of the page. A link to #projects
+  // asked for the list, so it arrives open.
+  const { hash } = useLocation()
+  const [toggled, setToggled] = useState<boolean | null>(null)
+  const open = toggled ?? hash === '#projects'
 
   const needle = query.trim().toLowerCase()
   const rows = t.home.projects.filter((item) => {
@@ -579,125 +575,143 @@ function StudiesIndex({ lang }: { lang: Lang }) {
           <p className="mt-1.5 text-sm leading-relaxed text-muted">{d.intro}</p>
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <input
-              type="search"
-              name="study-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={d.search}
-              aria-label={d.search}
-              className="h-11 w-full rounded-lg border border-rule bg-paper px-3 text-sm text-ink placeholder:text-muted focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-56"
-            />
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label={d.heading}>
-              {filters.map((filter) => (
-                <button
-                  key={filter.key}
-                  type="button"
-                  aria-pressed={collection === filter.key}
-                  onClick={() => setCollection(filter.key)}
-                  className={`min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors sm:text-sm ${
-                    collection === filter.key
-                      ? 'border-rule bg-surface-2 text-ink'
-                      : 'border-transparent text-muted hover:text-ink'
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              ))}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="study-filters study-list"
+          onClick={() => setToggled(!open)}
+          className="mt-4 flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-rule px-4 text-sm font-semibold text-brand transition-colors hover:border-brand md:hidden"
+        >
+          {open ? indexToggle[lang].hide : indexToggle[lang].show(t.home.projects.length)}
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <div id="study-filters" className={open ? '' : 'hidden md:block'}>
+          <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <input
+                type="search"
+                name="study-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={d.search}
+                aria-label={d.search}
+                className="h-11 w-full rounded-lg border border-rule bg-paper px-3 text-sm text-ink placeholder:text-muted focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-56"
+              />
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label={d.heading}>
+                {filters.map((filter) => (
+                  <button
+                    key={filter.key}
+                    type="button"
+                    aria-pressed={collection === filter.key}
+                    onClick={() => setCollection(filter.key)}
+                    className={`min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors sm:text-sm ${
+                      collection === filter.key
+                        ? 'border-rule bg-surface-2 text-ink'
+                        : 'border-transparent text-muted hover:text-ink'
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <p
-            role="status"
-            aria-live="polite"
-            className="font-mono text-xs text-muted tabular-nums"
-          >
-            {rows.length} {d.countLabel}
-          </p>
-        </div>
-
-        <details className="mt-3">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs uppercase tracking-[0.08em] text-muted">
-            {d.legendSummary}
-          </summary>
-          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-            {usedStatuses.map((status) => {
-              const meta = evidenceStatusMeta[status]
-              return (
-                <li key={status} className="flex gap-2 text-xs leading-relaxed text-ink-soft">
-                  <span aria-hidden="true" style={{ color: meta.colorVar }}>
-                    {meta.shape}
-                  </span>
-                  <span>
-                    <strong className="font-semibold text-ink">{meta.label[lang]}</strong> —{' '}
-                    {t.home.evidenceLegend[status]}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </details>
-      </div>
-
-      <div className="hidden grid-cols-[minmax(0,2.2fr)_14.5rem_minmax(0,1.6fr)_1.5rem] gap-4 px-6 py-2.5 font-mono text-xs uppercase tracking-[0.1em] text-muted md:grid">
-        <span>{d.columns.question}</span>
-        <span>{d.columns.evidence}</span>
-        <span>{d.columns.verdict}</span>
-        <span className="sr-only">{t.common.readCase}</span>
-      </div>
-
-      {rows.length === 0 ? (
-        <div className="border-t border-rule px-6 py-10 text-center">
-          <p className="text-sm text-muted">{d.empty}</p>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="mt-3 inline-flex min-h-11 items-center rounded-md border border-brand px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-paper"
-          >
-            {d.clear}
-          </button>
-        </div>
-      ) : (
-        <div className="divide-y divide-rule border-t border-rule">
-          {rows.map((item) => (
-            <Link
-              key={item.slug}
-              to={project(item.slug)}
-              className="group block px-5 py-4 text-ink no-underline transition-colors hover:bg-surface-2 md:grid md:grid-cols-[minmax(0,2.2fr)_14.5rem_minmax(0,1.6fr)_1.5rem] md:items-center md:gap-4 md:px-6"
+            <p
+              role="status"
+              aria-live="polite"
+              className="font-mono text-xs text-muted tabular-nums"
             >
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-brand tabular-nums">
-                    {item.number}
-                  </span>
-                  <span className="text-xs text-muted">{item.title}</span>
-                </div>
-                <p className="mt-1 text-[1rem] font-medium leading-snug text-ink">
-                  {item.question}
-                </p>
-              </div>
+              {rows.length} {d.countLabel}
+            </p>
+          </div>
 
-              <div className="mt-2.5 md:mt-0">
-                <EvidenceBadge slug={item.slug} lang={lang} />
-              </div>
-
-              <p className="mt-2 text-sm leading-snug text-ink-soft md:mt-0">{item.headline}</p>
-
-              <span
-                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand md:mt-0 md:justify-end"
-                aria-hidden="true"
-              >
-                <span className="md:hidden">{t.common.readCase}</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-          ))}
+          <details className="mt-3">
+            <summary className="min-h-11 cursor-pointer py-3.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+              {d.legendSummary}
+            </summary>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              {usedStatuses.map((status) => {
+                const meta = evidenceStatusMeta[status]
+                return (
+                  <li key={status} className="flex gap-2 text-xs leading-relaxed text-ink-soft">
+                    <span aria-hidden="true" style={{ color: meta.colorVar }}>
+                      {meta.shape}
+                    </span>
+                    <span>
+                      <strong className="font-semibold text-ink">{meta.label[lang]}</strong> —{' '}
+                      {t.home.evidenceLegend[status]}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </details>
         </div>
-      )}
-      <p className="border-t border-rule px-5 py-3 text-xs leading-relaxed text-muted sm:px-6">
-        {d.pixNote}
-      </p>
+      </div>
+
+      <div id="study-list" className={open ? '' : 'hidden md:block'}>
+        <div className="hidden grid-cols-[minmax(0,2.2fr)_14.5rem_minmax(0,1.6fr)_1.5rem] gap-4 px-6 py-2.5 font-mono text-xs uppercase tracking-[0.1em] text-muted md:grid">
+          <span>{d.columns.question}</span>
+          <span>{d.columns.evidence}</span>
+          <span>{d.columns.verdict}</span>
+          <span className="sr-only">{t.common.readCase}</span>
+        </div>
+
+        {rows.length === 0 ? (
+          <div className="border-t border-rule px-6 py-10 text-center">
+            <p className="text-sm text-muted">{d.empty}</p>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-3 inline-flex min-h-11 items-center rounded-md border border-brand px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-paper"
+            >
+              {d.clear}
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-rule border-t border-rule">
+            {rows.map((item) => (
+              <Link
+                key={item.slug}
+                to={project(item.slug)}
+                className="group block px-5 py-4 text-ink no-underline transition-colors hover:bg-surface-2 md:grid md:grid-cols-[minmax(0,2.2fr)_14.5rem_minmax(0,1.6fr)_1.5rem] md:items-center md:gap-4 md:px-6"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-brand tabular-nums">
+                      {item.number}
+                    </span>
+                    <span className="text-xs text-muted">{item.title}</span>
+                  </div>
+                  <p className="mt-1 text-[1rem] font-medium leading-snug text-ink">
+                    {item.question}
+                  </p>
+                </div>
+
+                <div className="mt-2.5 md:mt-0">
+                  <EvidenceBadge slug={item.slug} lang={lang} />
+                </div>
+
+                <p className="mt-2 text-sm leading-snug text-ink-soft md:mt-0">{item.headline}</p>
+
+                <span
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand md:mt-0 md:justify-end"
+                  aria-hidden="true"
+                >
+                  <span className="md:hidden">{t.common.readCase}</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+        <p className="border-t border-rule px-5 py-3 text-xs leading-relaxed text-muted sm:px-6">
+          {d.pixNote}
+        </p>
+      </div>
     </section>
   )
 }

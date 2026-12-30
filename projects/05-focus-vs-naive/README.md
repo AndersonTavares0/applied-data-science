@@ -10,8 +10,10 @@ eight-cell family contains seven distinct tests; Holm is still applied to the
 pre-specified eight-cell family. One pre-specified sensitivity (without 2015 and
 2021) crosses at Holm 0.049 and is reported beside the headline, not as the
 headline. The effective sample varies by sensitivity: for
-example, the 2000–2025 sensitivity has 25 observed targets, and
-`baseCalculo = 1` has only 12. `baseCalculo` is undocumented by the source
+example, the 2000–2025 sensitivity has 25 scored targets, not 26, and
+`baseCalculo = 1` has only 12. The missing year is 2000. The loaded IPCA series
+starts in January 2000 (`start_year` in `src/focus/collect.py`), so both
+benchmarks are empty at all four 2000 origins and the scorer skips them. `baseCalculo` is undocumented by the source
 service, so neither value is assigned an interpretation.
 
 The specification is in [decision 0010](../../docs/decisions/0010-focus-scorecard-design.md),

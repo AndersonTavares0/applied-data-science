@@ -113,8 +113,6 @@ export interface HomeFigureCopy {
   outsideLabel: string
   overallLabel: string
   episodeTag: string
-  legendRjEpisode: string
-  legendRjOther: string
   legendSp: string
   ciLabel: string
   sellersLabel: string

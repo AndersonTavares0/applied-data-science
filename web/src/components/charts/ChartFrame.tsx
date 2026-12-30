@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ChartCopy } from '../../content/types'
 import { cn } from '../../lib/utils'
+import { ScrollTable } from '../ui/ScrollTable'
 
 interface ChartFrameProps {
   copy: ChartCopy
@@ -58,14 +59,9 @@ export function ChartFrame({
           <summary className="min-h-11 cursor-pointer py-2 text-xs font-semibold text-brand">
             {fallbackLabel ?? copy.title}
           </summary>
-          <div
-            className="mt-2 overflow-x-auto pb-2"
-            tabIndex={0}
-            role="region"
-            aria-label={copy.title}
-          >
+          <ScrollTable className="mt-2" label={copy.title}>
             {fallback}
-          </div>
+          </ScrollTable>
         </details>
       ) : null}
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">

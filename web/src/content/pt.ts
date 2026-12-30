@@ -118,7 +118,7 @@ export const pt: SiteContent = {
         'Dois módulos independentes sob uma tese: sistemas devem provar suas promessas sob restrição. O Estudo 07 volta a verificação para dentro do pipeline de CI deste repositório. O Estudo 09 usa essa disciplina para decidir quando um SLM local de 4 GB na borda vence APIs econômicas em nuvem — e quando não vence.',
       takeawayLabel: 'Aprendizado principal',
       takeaway:
-        'A verificação conquista o direito de decidir. O Estudo 07 mede 10/10 reconstruções do pipeline de verificação em amostra sintética com uma impressão SHA-256 e 15/15 falhas controladas detectadas e recuperadas; o Estudo 09 então encontra que em 21,75M tok/mês a nuvem custa $3,30/mês contra $83,57/mês para um nó de borda de 4 GB com operação, com air-gap/LGPD sem saída de dados como exceção GO.',
+        'O Estudo 07 mede 10/10 reconstruções do pipeline de verificação em amostra sintética com uma impressão SHA-256 e 15/15 falhas controladas detectadas e recuperadas; o Estudo 09 mostra que, em um volume hipotético de 21,75M tok/mês, a nuvem custa $3,30/mês contra $83,57/mês para um nó de borda de 4 GB com operação, com air-gap/LGPD sem saída de dados como exceção GO.',
       caveatLabel: 'Ressalva principal',
       caveat:
         'Os dois módulos compartilham uma disciplina, não um KPI. O Estudo 07 é um repositório em amostras sintéticas com n pequeno; o Estudo 09 é um testbed de uma GTX 1050 Ti mais um cenário hipotético VarejoSul e tarifas datadas. Telemetria medida, pilotos parciais, trilhas defensivas não medidas e economia de cenário permanecem separados.',
@@ -141,7 +141,7 @@ export const pt: SiteContent = {
           heading: 'A decisão sobre SLM na borda',
           body: [
             'O Estudo 09 precifica um SLM local de 4 GB na borda contra APIs econômicas em nuvem usando telemetria de GTX 1050 Ti fixada por SHA-256 do llm-research-bench e a rubrica pré-especificada da ADR 0017. No volume VarejoSul Ops (21,75M tok/mês), a nuvem vence todos os 10.000 sorteios Monte Carlo da linha de base: Gemini 2.5 Flash-Lite $3,30/mês e GPT-4o-mini $4,95/mês contra $83,57/mês na borda com 4 h/mês de operação ($13,57 com 0 h).',
-            'A matriz de 7 cenários não é um veredito único: o cenário SaaS padrão (1) é NO-GO, o de extração JSON air-gap/LGPD (2) é GO, lote em alto volume e a cascata em 2 níveis são CONDICIONAIS, multi-agente em 3 etapas e chatbots abertos são NO-GO, e o cenário 7 — SLM customizado contra n8n + API em nuvem — é GO para orquestrar abaixo do equilíbrio. JSON Schema estrito atinge 30/30 saídas válidas contra 18/30 no json_object irrestrito; as suítes defensivas seguem não medidas e No-Go.',
+            'A matriz de 7 cenários não é um veredito único: o cenário SaaS padrão (1) é NO-GO, o de extração JSON air-gap/LGPD (2) é GO, lote em alto volume e a cascata em 2 níveis são CONDICIONAIS, e multi-agente em 3 etapas e chatbots abertos são NO-GO. No cenário 7, n8n + regras determinísticas + API em nuvem é GO abaixo do ponto de equilíbrio; um SLM customizado é apenas condicional e exige air-gap, roteamento auditado ou volume acima do equilíbrio. JSON Schema estrito atinge 30/30 saídas válidas contra 18/30 no json_object irrestrito; as suítes defensivas seguem não medidas e No-Go.',
           ],
           studySlug: 'slm-viability',
           linkLabel: 'Ler Estudo 09: viabilidade de SLM na borda',
@@ -189,9 +189,9 @@ export const pt: SiteContent = {
         effectiveN:
           '24 metas anuais (2002–2025), quatro origens por ano, duas referências: oito células principais mas sete testes distintos. Datas vizinhas de pesquisa são quase duplicatas e não são tratadas como independentes.',
         sensitivity:
-          'Quatro sensibilidades pré-especificadas: sem 2015 e 2021, 2000–2025, baseCalculo = 1 e datas de divulgação aproximadas. Sem 2015 e 2021, outubro contra o ano anterior chega a Holm 0,049; é uma sensibilidade, não o resultado principal.',
+          'Quatro sensibilidades pré-especificadas: sem 2015 e 2021, 2000–2025 (25 alvos, porque 2000 não tem referência), baseCalculo = 1 e datas de divulgação aproximadas. Sem 2015 e 2021, outubro contra o ano anterior chega a Holm 0,049; é uma sensibilidade, não o resultado principal.',
         attrition:
-          'Sem atrito de painel: as metas anuais são avaliadas onde há dado. 2000 e 2001 aparecem apenas na sensibilidade mais ampla.',
+          'Sem atrito de painel: as metas anuais são avaliadas onde há dado. A sensibilidade mais ampla acrescenta só 2001: 2000 não tem referência, porque a série do IPCA carregada começa em janeiro de 2000.',
         wouldChange:
           'Uma célula principal que sobrevivesse a Holm com RMSE relativo abaixo de 1 autorizaria “o Focus é melhor”. Uma direção oposta significativa autorizaria “o Focus é pior”. Nenhuma ocorreu.',
         cta: 'Ler Estudo 05',
@@ -374,7 +374,7 @@ export const pt: SiteContent = {
     ],
     adrHeading: 'Registros de decisão por estudo',
     adrIntro:
-      'Cada estudo aponta para a ADR que fixa seu protocolo e para seu artefato de dados versionado.',
+      'Cada estudo aponta para os registros de decisão (ADRs) que fixaram ou depois corrigiram seu protocolo e para seu artefato de dados versionado.',
     pixHeading: 'Status do Estudo 08: Pix pausado',
     pixBody: [
       'O Estudo 08 (análise descritiva do Pix) está pausado upstream e não publicado. O coletor, os modelos dbt e os testes offline estão integrados, mas não existem relatório, artefato web nem números publicados.',
@@ -385,9 +385,9 @@ export const pt: SiteContent = {
     metaTitle: 'Applied Data Science — Anderson Tavares',
     metaDescription:
       'Dois casos orientados a evidência e um arquivo metodológico: operações Olist em 99.441 pedidos e Confiabilidade & ML (verificação em CI e decisão de SLM na borda), cada um com artefatos e limites explícitos.',
-    title: 'Construo sistemas de dados/ML cujas afirmações podem ser checadas — e mostro onde elas param.',
+    title: 'Pedidos atrasados têm nota duas estrelas menor. Em baixo volume, IA local custa mais que a nuvem.',
     lead:
-      'Dois casos orientados a evidência: operações Olist, onde uma promessa atrasada, uma reclamação e um episódio de dois trimestres se encontram; e Confiabilidade & ML, onde a verificação em CI conquista o direito de decidir uma questão de SLM na borda. Cada resultado vem com seu artefato, seu nível de evidência e seu limite.',
+      'Caso 1: em 99.441 pedidos da Olist, entregas atrasadas têm média de 2,27 estrelas contra 4,29 no prazo. É uma associação, não uma causa comprovada. Caso 2: em uma carga hipotética de 21,75M tok/mês, uma API em nuvem custa $3,30/mês e uma GPU local de 4 GB, $83,57/mês, com 4 horas de operação. Cada resultado traz o link dos dados e declara seus limites.',
     byline: {
       name: 'Anderson Tavares',
       role: 'Estudante de ciência de dados focado em engenharia de dados/ML e confiabilidade, com base em infraestrutura, cloud e DevOps.',
@@ -403,8 +403,6 @@ export const pt: SiteContent = {
       outsideLabel: 'Fora do episódio',
       overallLabel: 'Todos os trimestres',
       episodeTag: 'Episódio post hoc',
-      legendRjEpisode: 'SP → RJ (episódio)',
-      legendRjOther: 'SP → RJ (fora do episódio)',
       legendSp: 'SP → SP (referência)',
       ciLabel: 'IC 95%',
       sellersLabel: 'vendedores',
@@ -431,7 +429,7 @@ export const pt: SiteContent = {
       intro:
         'Eles compartilham uma disciplina — decisão primeiro, evidência ao lado de cada afirmação — não uma população nem um KPI combinado. Abra o que combina com a vaga.',
       olist: {
-        label: 'Caso 01 · Operações Olist (Estudos 01–04)',
+        label: 'Caso 1 · Operações Olist (Estudos 01–04)',
         title: 'Uma promessa atrasada, uma reclamação e um episódio',
         thesis:
           'Um marketplace, 99.441 pedidos. Quatro estudos encadeados seguem o problema da insatisfação até a reclamação escrita, depois testam se o padrão é rota ou período, e o que um modelo pode acrescentar com honestidade.',
@@ -444,14 +442,14 @@ export const pt: SiteContent = {
         cta: 'Abrir o caso Olist',
       },
       reliability: {
-        label: 'Caso 02 · Confiabilidade & ML (Estudos 07, 09)',
-        title: 'A verificação conquista o direito de decidir',
+        label: 'Caso 2 · Confiabilidade & ML (Estudos 07, 09)',
+        title: 'O pipeline se reconstrói. O modelo local custa mais.',
         thesis:
           'Dois módulos independentes sob uma tese: sistemas devem provar suas promessas sob restrição. Primeiro verifique que o pipeline reconstrói e captura falhas; depois use essa disciplina para decidir quando um SLM de 4 GB na borda vence APIs em nuvem.',
         points: [
           '10/10 reconstruções do pipeline de verificação em amostra sintética (1 SHA-256, mediana 31,1 s) e 15/15 falhas controladas detectadas e recuperadas.',
           'Em 21,75M tok/mês, a nuvem custa $3,30/mês contra $83,57/mês para um nó de borda de 4 GB com operação; a nuvem venceu 10.000/10.000 sorteios Monte Carlo da linha de base.',
-          'A matriz de 7 cenários é condicional: o cenário 2 (air-gap/LGPD) e o cenário 7 (SLM customizado vs n8n + API em nuvem) são GO; SaaS padrão, multi-agente e chatbots abertos são NO-GO.',
+          'O veredito depende do cenário. Abaixo do ponto de equilíbrio, n8n + API em nuvem é GO e um SLM customizado é apenas condicional (cenário 7). Extração local em air-gap é GO (cenário 2). SLM local para SaaS padrão, cadeias multi-agente e chatbots abertos são NO-GO.',
         ],
         cta: 'Abrir Confiabilidade & ML',
       },
@@ -605,7 +603,7 @@ export const pt: SiteContent = {
         kind: 'Decidido',
         title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
         question: 'Quando um SLM local em 4 GB realmente vence APIs econômicas em nuvem, quando multi-agente falha e precisamos mesmo de um chatbot?',
-        headline: 'Em 21,75M tok/mês, nuvem custa $3,30/mês vs $83,57/mês na borda local; exceções de alto volume e air-gap seguem condicionais.',
+        headline: 'Em 21,75M tok/mês, nuvem custa $3,30/mês vs $83,57/mês na borda local; o local é GO para extração em air-gap e condicional em alto volume.',
         headlineNote:
           'Telemetria de uma GTX 1050 Ti (4096 MiB) do llm-research-bench + cenário hipotético VarejoSul Ops. Gemma-4:E2B lidera com 34,3 palavras PT-BR/s; multi-agente e chatbots para 5 usuários são No-Go; trilhas defensivas seguem não medidas.',
         method: 'dbt · Pareto · Monte Carlo · Ridge LOO/LOGO · Simulador interativo',
@@ -1243,7 +1241,7 @@ export const pt: SiteContent = {
       deck:
         'O Banco Central do Brasil publica a pesquisa Focus, uma mediana das previsões de analistas de mercado para a inflação anual. Este estudo avalia essa mediana, ano a ano, contra duas regras que não precisam de pesquisa. As regras de avaliação foram fixadas no repositório antes de qualquer erro ser calculado.',
       heroStats: [
-        { value: '24', label: 'anos-calendário avaliados', note: 'IPCA de 2002 a 2025, composto a partir da série mensal. 2000 e 2001 são uma análise de sensibilidade.' },
+        { value: '24', label: 'anos-calendário avaliados', note: 'IPCA de 2002 a 2025, composto a partir da série mensal. Uma sensibilidade acrescenta 2001; 2000 não tem referência.' },
         { value: '4', label: 'origens por ano', note: 'A mediana do Focus na primeira pesquisa em ou após 15 de janeiro, abril, julho e outubro.' },
         { value: '8 células', label: 'testes, Holm a 0,05', note: 'Diebold-Mariano com correção para amostra pequena, por origem e referência: 8 células, mas 7 testes distintos, porque as duas referências de janeiro coincidem. Nenhum rejeita no resultado principal; uma sensibilidade cruza em 0,049.' },
       ],
@@ -1319,7 +1317,7 @@ export const pt: SiteContent = {
       },
       limitations: [
         'Baixo poder e dependência serial. São 24 alvos anuais e quatro origens, formando oito células de teste (sete distintas, porque as duas referências de janeiro coincidem) com correção de Holm. Choques inflacionários persistentes podem correlacionar anos consecutivos, então a variância HAC (2 defasagens) é cautela conservadora, não cura para uma série curta. Um resultado de nenhuma diferença é provável e legítimo, e é publicado como tal.',
-        'O início em 2002 é herdado de uma nota exploratória, não de uma hipótese fixada de antemão. O resultado principal diz isso, e 2000 a 2025 é reportado como sensibilidade.',
+        'O início em 2002 é herdado de uma nota exploratória, não de uma hipótese fixada de antemão. O resultado principal diz isso, e 2000 a 2025 é reportado como sensibilidade. Essa sensibilidade avalia 25 alvos, não 26. A série do IPCA carregada começa em janeiro de 2000, então as duas referências faltam nas quatro origens de 2000 e esse ano sai da conta.',
         'O resultado principal usa baseCalculo = 0. O serviço não documenta o que este campo significa, então essa escolha não está verificada. baseCalculo = 1 é reportado ao lado.',
         'As datas de divulgação anteriores a 2017 são aproximadas como o dia 10 do mês seguinte. Um erro ali pode deslocar uma referência em no máximo uma observação. A quarta sensibilidade pré-especificada, que aproxima datas de divulgação em todos os anos, reporta as mesmas oito células ao lado das outras sensibilidades.',
         'O Focus não é independente da política monetária. Suas expectativas alimentam as decisões do Banco Central, então superar uma regra ingênua não diz nada sobre racionalidade ou eficiência.',
@@ -1351,7 +1349,7 @@ export const pt: SiteContent = {
         sensitivities: {
           title: 'Sensibilidades fixadas de antemão',
           subtitle: 'A mesma família de oito células sob quatro escolhas alternativas. Ficam ao lado do resultado principal e não o substituem.',
-          note: 'Uma das 32 células nos quatro cenários passa da linha de Holm (sem 2015–2021, outubro contra o ano anterior, Holm 0,049); nenhuma célula do resultado principal passa.',
+          note: 'Uma das 32 células nos quatro cenários passa da linha de Holm (sem 2015 e 2021, outubro contra o ano anterior, Holm 0,049); nenhuma célula do resultado principal passa. “2000 a 2025” tem 25 alvos porque 2000 não tem referência: a série do IPCA carregada começa em janeiro de 2000.',
           description:
             'Tabela com uma linha por cenário: número de alvos, faixa do RMSE relativo, quantos das oito células o Focus é melhor, e o menor p de Holm com a sua origem e referência.',
         },
@@ -1463,11 +1461,12 @@ export const pt: SiteContent = {
         commands: [
           'uv run python tasks.py cvm',
           'uv run python tasks.py dbt-build',
-          'uv run python projects/06-cvm-leverage/scripts/analyse.py INPUT.csv',
+          'uv run python projects/06-cvm-leverage/scripts/export_input.py data/cvm/cvm_input.json',
+          'uv run python projects/06-cvm-leverage/scripts/analyse.py data/cvm/cvm_input.json',
           'uv run python tasks.py web-export',
         ],
         note:
-          'As colunas de entrada estão documentadas no módulo cvm_leverage.estimate. O relatório está versionado em projects/06-cvm-leverage/reports/cvm_leverage.json. Os dados da CVM são abertos (ODbL), exigem atribuição e não são versionados.',
+          'export_input.py lê o mart testado no contrato de entrada; as colunas estão documentadas no módulo cvm_leverage.estimate. O relatório está versionado em projects/06-cvm-leverage/reports/cvm_leverage.json. Os dados da CVM são abertos (ODbL), exigem atribuição e não são versionados.',
       },
       charts: {
         results: {
@@ -1793,7 +1792,7 @@ export const pt: SiteContent = {
           subtitle: 'Vereditos avaliados estritamente contra a rubrica de decisão da ADR 0017, com correções pós-revisão na ADR 0018',
           note: 'p09.json · Formas geométricas (● Go, ▲ Condicional, ◆ No-Go) codificam os vereditos sem depender apenas de cor.',
           description:
-            'Tabela de 7 cenários: VarejoSul SaaS padrão (No-Go), Extração JSON Air-Gap LGPD (Go), Triagem em Lote Alto Volume (Condicional), Multi-Agente 3 Etapas (No-Go), Chatbot Interativo Multiusuário (No-Go), Multi-Especialista vs Cascata em 2 Níveis (Condicional) e SLM Customizado vs n8n + API em Nuvem (Go).',
+            'Tabela de 7 cenários: VarejoSul SaaS padrão (No-Go), Extração JSON Air-Gap LGPD (Go), Triagem em Lote Alto Volume (Condicional), Multi-Agente 3 Etapas (No-Go), Chatbot Interativo Multiusuário (No-Go), Multi-Especialista vs Cascata em 2 Níveis (Condicional) e SLM Customizado vs n8n + API em Nuvem (Go para n8n + API em Nuvem; condicional para o SLM customizado).',
         },
       },
     },

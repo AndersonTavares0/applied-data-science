@@ -4,6 +4,10 @@
 **Scope:** Visual system, color/typography tokens, WCAG verification, desktop/mobile wireframes, bilingual content examples, and chart grammar for `web/`.  
 **Does not cover:** React implementation changes or data exports (those land in subsequent PRs).
 
+**Naming note (2026-12-30):** this specification predates [decision 0020](decisions/0020-two-anchor-cases-and-an-archive.md).
+“Collection 01” is now Case 1, “Collection 02 · Tested Claims” is the Archive, and
+Case 2 (studies 07 and 09) was added later. The wireframes below keep the old names as a record.
+
 ---
 
 ## 1. Concept: Operational Evidence Atlas (*Atlas de evidências operacionais*)

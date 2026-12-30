@@ -1,6 +1,8 @@
 import { chartText } from '../../content/chartText'
 import type { ChartCopy, Lang } from '../../content/types'
-import { formatNumber, p06 } from '../../data'
+import { formatNumber } from '../../data/format'
+import { p06 } from '../../data/p06'
+import { ScrollTable } from '../ui/ScrollTable'
 import { ChartFrame } from './ChartFrame'
 import { chartColors } from './chartTheme'
 
@@ -26,7 +28,7 @@ export function CvmResultsTable({ lang, copy, sourceLabel }: Props) {
         <h3 className="font-sans text-lg font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-xl">{copy.title}</h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 overflow-x-auto overscroll-contain" tabIndex={0} role="region" aria-label={copy.title}>
+      <ScrollTable className="mt-5" label={copy.title}>
         <table className="w-full min-w-[32rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -63,10 +65,10 @@ export function CvmResultsTable({ lang, copy, sourceLabel }: Props) {
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <div className="mt-6 border-t border-rule pt-5">
         <h4 className="font-sans text-sm font-semibold text-ink">{ui.attritionTitle}</h4>
-        <div className="mt-3 overflow-x-auto overscroll-contain" tabIndex={0} role="region" aria-label={ui.attritionTitle}>
+        <ScrollTable className="mt-3" label={ui.attritionTitle}>
           <table className="w-full min-w-[36rem] border-collapse text-xs" aria-label={ui.attritionTitle}>
             <thead className="border-b border-rule">
               <tr>
@@ -94,7 +96,7 @@ export function CvmResultsTable({ lang, copy, sourceLabel }: Props) {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollTable>
       </div>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
         <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
@@ -155,7 +157,7 @@ export function CvmSensitivityTable({ lang, copy, sourceLabel }: Props) {
         <h3 className="font-sans text-lg font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-xl">{copy.title}</h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 overflow-x-auto overscroll-contain" tabIndex={0} role="region" aria-label={copy.title}>
+      <ScrollTable className="mt-5" label={copy.title}>
         <table className="w-full min-w-[44rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -183,7 +185,7 @@ export function CvmSensitivityTable({ lang, copy, sourceLabel }: Props) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
         <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}

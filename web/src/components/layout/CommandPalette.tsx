@@ -17,7 +17,38 @@ interface Entry {
   id: string
   group: 'pages' | 'actions'
   label: string
+  /** More text the search reads; the part that matched is shown under the label. */
+  text?: string[]
   run: () => void
+}
+
+/** Lower case without accents, so "metodo" finds "Método". */
+const fold = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+/** Entries containing every typed word, label matches first. */
+function search(entries: Entry[], query: string): { entry: Entry; match?: string }[] {
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return entries.map((entry) => ({ entry }))
+  const inLabel: { entry: Entry }[] = []
+  const inText: { entry: Entry; match?: string }[] = []
+  for (const entry of entries) {
+    const label = fold(entry.label)
+    if (words.every((word) => label.includes(word))) {
+      inLabel.push({ entry })
+      continue
+    }
+    const text = entry.text ?? []
+    const all = [label, ...text.map(fold)].join(' ')
+    if (words.every((word) => all.includes(word))) {
+      const missing = words.filter((word) => !label.includes(word))
+      inText.push({ entry, match: text.find((part) => missing.some((word) => fold(part).includes(word))) })
+    }
+  }
+  return [...inLabel, ...inText]
 }
 
 /** Ctrl/⌘ K: jump to any page or flip a preference without leaving the keyboard. */
@@ -45,14 +76,19 @@ export function CommandPalette({
     return [
       { id: 'home', group: 'pages', label: t.nav.home, run: go(path('/')) },
       { id: 'collection', group: 'pages', label: t.nav.collection, run: go(path('/collections/olist')) },
-      { id: 'collection-tested', group: 'pages', label: t.nav.collectionTested, run: go(path('/collections/tested-claims')) },
       { id: 'collection-reliability', group: 'pages', label: t.nav.collectionReliability, run: go(path('/collections/reliability')) },
-      ...projectOrder.map((slug) => ({
-        id: slug,
-        group: 'pages' as const,
-        label: t.projects[slug].title,
-        run: go(project(slug)),
-      })),
+      { id: 'archive', group: 'pages', label: t.nav.archive, text: [t.archive.title, t.archive.lead], run: go(path('/archive')) },
+      { id: 'method', group: 'pages', label: t.nav.method, run: go(path('/method')) },
+      ...projectOrder.map((slug) => {
+        const study = t.home.projects.find((item) => item.slug === slug)
+        return {
+          id: slug,
+          group: 'pages' as const,
+          label: t.projects[slug].title,
+          text: study && [study.question, study.headline, study.tags.join(' · '), study.method],
+          run: go(project(slug)),
+        }
+      }),
       { id: 'about', group: 'pages', label: t.nav.about, run: go(path('/about')) },
       {
         id: 'theme',
@@ -76,8 +112,8 @@ export function CommandPalette({
     ]
   }, [t, path, project, switchTo, navigate, theme, toggle, actions])
 
-  const shown = entries.filter((entry) => entry.label.toLowerCase().includes(query.trim().toLowerCase()))
-  const activeEntry = shown[index]
+  const shown = search(entries, query)
+  const activeEntry = shown[index]?.entry
   const activeOptionId = activeEntry ? `${base}-option-${activeEntry.id}` : undefined
 
   useEffect(() => {
@@ -207,7 +243,7 @@ export function CommandPalette({
               {t.nav.searchEmpty}
             </li>
           ) : null}
-          {shown.map((entry, i) => (
+          {shown.map(({ entry, match }, i) => (
             <li
               key={entry.id}
               id={`${base}-option-${entry.id}`}
@@ -221,7 +257,12 @@ export function CommandPalette({
                 i === index ? 'bg-surface-2 text-ink' : 'text-ink-soft',
               )}
             >
-              <span>{entry.label}</span>
+              <span className="min-w-0">
+                {entry.label}
+                {match ? (
+                  <span className="mt-0.5 block text-xs leading-snug text-muted">{match}</span>
+                ) : null}
+              </span>
               <span className="flex shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted">
                 {entry.group === 'pages' ? t.nav.groupPages : t.nav.groupActions}
                 {i === index ? <CornerDownLeft className="h-3 w-3" aria-hidden="true" /> : null}

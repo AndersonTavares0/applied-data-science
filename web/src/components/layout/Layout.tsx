@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { content, getLang } from '../../content'
 import { useLang } from '../../lib/useLang'
@@ -12,6 +12,7 @@ export function Layout() {
   const { lang, t } = useLang()
   const [collapsed, setCollapsed] = usePref('ads:sidebar-collapsed')
   const [compact, setCompact] = usePref('ads:compact')
+  const arrivedAt = useRef<string | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const actions = useMemo(
     () => ({ compact, setCompact, collapsed, setCollapsed }),
@@ -38,7 +39,14 @@ export function Layout() {
   }, [lang])
 
   useEffect(() => {
-    if (hash) return
+    const arrived = arrivedAt.current !== pathname
+    arrivedAt.current = pathname
+    if (hash) {
+      // Arriving on a page with a hash (/projects -> /#projects): the router changes the
+      // URL without moving the page. Links within a page are left to the browser.
+      if (arrived) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+      return
+    }
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [pathname, hash])
 

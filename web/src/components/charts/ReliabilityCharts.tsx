@@ -11,8 +11,10 @@ import {
 } from 'recharts'
 import { chartText } from '../../content/chartText'
 import type { ChartCopy, Lang } from '../../content/types'
-import { formatNumber, formatPct, p07 } from '../../data'
+import { formatNumber, formatPct } from '../../data/format'
+import { p07 } from '../../data/p07'
 import { useNarrow } from '../../lib/useNarrow'
+import { ScrollTable } from '../ui/ScrollTable'
 import { ChartDataTable, ChartFrame } from './ChartFrame'
 import {
   axisTick,
@@ -155,12 +157,7 @@ export function FaultDrillsTable({ lang, copy, sourceLabel }: Props) {
         </h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div
-        className="mt-5 overflow-x-auto overscroll-contain"
-        tabIndex={0}
-        role="region"
-        aria-label={copy.title}
-      >
+      <ScrollTable className="mt-5" label={copy.title}>
         <table className="w-full min-w-[46rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -205,7 +202,7 @@ export function FaultDrillsTable({ lang, copy, sourceLabel }: Props) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
         <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
