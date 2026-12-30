@@ -16,7 +16,7 @@ import { groupLabels, topicShortLabels } from '../../content/labels'
 import type { ChartCopy, Lang } from '../../content/types'
 import { formatNumber, formatPct, formatPp, p03 } from '../../data'
 import { useNarrow } from '../../lib/useNarrow'
-import { ChartFrame } from './ChartFrame'
+import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
 interface Props {
@@ -39,7 +39,28 @@ export function ComplaintGroupsPlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Grupo' : 'Group',
+            ui.late,
+            ui.onTime,
+            ui.difference,
+          ]}
+          rows={data.map((row) => [
+            row.name,
+            row.lateLabel,
+            row.onTimeLabel,
+            `${row.diff} (${row.interval})`,
+          ])}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ background: chartColors.late }} />
@@ -88,10 +109,10 @@ export function ComplaintGroupsPlate({ lang, copy, sourceLabel }: Props) {
               ]}
             />
             <Bar isAnimationActive={false} dataKey="late" fill={chartColors.late} radius={[0, 2, 2, 0]} maxBarSize={18}>
-              <LabelList dataKey="lateLabel" position="right" fill="var(--muted)" fontSize={10} />
+              <LabelList dataKey="lateLabel" position="right" fill="var(--muted)" fontSize={11} />
             </Bar>
             <Bar isAnimationActive={false} dataKey="onTime" fill={chartColors.onTime} radius={[0, 2, 2, 0]} maxBarSize={18}>
-              <LabelList dataKey="onTimeLabel" position="right" fill="var(--muted)" fontSize={10} />
+              <LabelList dataKey="onTimeLabel" position="right" fill="var(--muted)" fontSize={11} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -99,7 +120,7 @@ export function ComplaintGroupsPlate({ lang, copy, sourceLabel }: Props) {
       <div className="mt-3 grid gap-2 border-t border-rule pt-3 sm:grid-cols-3">
         {data.map((row) => (
           <div key={row.name} className="text-xs leading-relaxed text-muted">
-            <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-soft">
+            <span className="block font-mono text-xs uppercase tracking-[0.08em] text-ink-soft">
               {row.name}
             </span>
             {ui.difference} {row.diff}{' '}
@@ -133,7 +154,30 @@ export function TopicDumbbellPlate({ lang, copy, sourceLabel }: Props) {
   const max = 40
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Tópico' : 'Topic',
+            ui.late,
+            ui.onTime,
+            ui.difference,
+            ui.ci95,
+          ]}
+          rows={rows.map((row) => [
+            `${row.label} (n=${formatNumber(row.n, lang)})`,
+            formatPct(row.late, lang, 1),
+            formatPct(row.onTime, lang, 1),
+            formatPp(row.diff, lang, 1),
+            `${formatNumber(row.low, lang, 1)}–${formatNumber(row.high, lang, 1)}`,
+          ])}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: chartColors.late }} />
@@ -148,7 +192,7 @@ export function TopicDumbbellPlate({ lang, copy, sourceLabel }: Props) {
         </span>
       </div>
       <div className="space-y-3">
-        <div className="grid grid-cols-[6.5rem_1fr_6rem] gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted sm:grid-cols-[10.5rem_1fr_9rem]">
+        <div className="grid grid-cols-[6.5rem_1fr_6.5rem] gap-2 font-mono text-xs uppercase tracking-[0.06em] text-muted sm:grid-cols-[10.5rem_1fr_9rem]">
           <span />
           <span className="relative block h-4">
             {ticks.map((tick) => (
@@ -174,15 +218,15 @@ export function TopicDumbbellPlate({ lang, copy, sourceLabel }: Props) {
         {rows.map((row) => (
           <div
             key={row.topic}
-            className="grid grid-cols-[6.5rem_1fr_6rem] items-center gap-2 sm:grid-cols-[10.5rem_1fr_9rem] sm:gap-3"
+            className="grid grid-cols-[6.5rem_1fr_6.5rem] items-center gap-2 sm:grid-cols-[10.5rem_1fr_9rem] sm:gap-3"
           >
-            <span className="text-[11px] leading-tight text-ink-soft">
+            <span className="text-xs leading-tight text-ink-soft">
               {row.label}
-              <span className="mt-0.5 block font-mono text-[9px] text-muted">
+              <span className="mt-0.5 block font-mono text-xs text-muted">
                 n={formatNumber(row.n, lang)}
               </span>
             </span>
-            <div className="relative h-7">
+            <div className="relative h-7" aria-hidden="true">
               <div className="absolute inset-x-0 top-1/2 h-px bg-rule" />
               <div
                 className="absolute top-1/2 h-[2px] -translate-y-1/2 bg-rule"
@@ -208,10 +252,10 @@ export function TopicDumbbellPlate({ lang, copy, sourceLabel }: Props) {
                 title={`${ui.onTime}: ${formatPct(row.onTime, lang, 1)}`}
               />
             </div>
-            <span className="text-right font-mono text-[10px] leading-tight text-muted">
+            <span className="text-right font-mono text-xs leading-tight text-muted">
               {formatPct(row.late, lang, 1)} / {formatPct(row.onTime, lang, 1)}
               <span className="block text-ink-soft">{formatPp(row.diff, lang, 1)}</span>
-              <span className="block text-[9px] text-muted">
+              <span className="block text-xs text-muted">
                 {formatNumber(row.low, lang, 1)}–{formatNumber(row.high, lang, 1)}
               </span>
             </span>
@@ -232,7 +276,22 @@ export function CoherencePlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[ui.topics, ui.seed0, ui.seedMean]}
+          rows={data.map((row) => [
+            row.k,
+            formatNumber(row.seed0, lang, 3),
+            formatNumber(row.mean, lang, 3),
+          ])}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
@@ -257,7 +316,7 @@ export function CoherencePlate({ lang, copy, sourceLabel }: Props) {
                 position: 'insideBottom',
                 offset: -2,
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <YAxis
@@ -287,7 +346,7 @@ export function CoherencePlate({ lang, copy, sourceLabel }: Props) {
                 value: 'k=6',
                 position: 'insideTop',
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <Line
@@ -344,8 +403,8 @@ export function MixedDocumentsPlate({ lang, copy, sourceLabel }: Props) {
         {rows.map((row) => (
           <div key={row.label} className="grid grid-cols-[1fr_3.2rem] items-center gap-3">
             <div>
-              <div className="mb-1 text-[11px] text-ink-soft">{row.label}</div>
-              <div className="h-2 overflow-hidden rounded-full bg-surface-2">
+              <div className="mb-1 text-xs text-ink-soft">{row.label}</div>
+              <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
                 <div
                   className="h-full rounded-full"
                   style={{ width: `${row.value}%`, background: chartColors.late }}
@@ -361,8 +420,8 @@ export function MixedDocumentsPlate({ lang, copy, sourceLabel }: Props) {
       {/* Entropy is a 0–1 index, not a share of documents, so it gets no bar. */}
       <div className="mt-4 flex items-end justify-between gap-3 border-t border-rule pt-3">
         <div>
-          <div className="text-[11px] text-ink-soft">{ui.meanEntropy}</div>
-          <div className="font-mono text-[10px] text-muted">
+          <div className="text-xs text-ink-soft">{ui.meanEntropy}</div>
+          <div className="font-mono text-xs text-muted">
             {lang === 'pt' ? 'escala 0–1' : '0–1 scale'}
           </div>
         </div>

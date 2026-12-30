@@ -11,6 +11,14 @@ export type Slug =
   | 'slm-viability'
 
 export type CollectionSlug = 'olist' | 'tested-claims' | 'reliability'
+export type CaseSlug = 'olist' | 'reliability'
+export type EvidenceStatus =
+  | 'descriptive'
+  | 'predictive'
+  | 'post-hoc'
+  | 'pre-specified-null'
+  | 'pre-specified-descriptive'
+  | 'decision-study'
 
 export type SectionId =
   | 'question'
@@ -71,83 +79,114 @@ export interface ProjectContent {
   charts: Record<string, ChartCopy>
 }
 
-export interface CollectionContent {
-  metaTitle: string
-  metaDescription: string
-  eyebrow: string
-  title: string
-  subtitle: string
-  lead: string
-  stats: Metric[]
-  scope: { heading: string; paragraphs: string[] }
-  studiesHeading: string
-  studiesIntro: string
-  method: { heading: string; intro: string; steps: string[]; note: string }
-  limitations: { heading: string; intro: string; items: string[] }
-  /** Badge next to the studies heading, e.g. '01–03'. */
-  studiesRange: string
-  cta: { primary: string; secondary: string }
+export interface CaseBlock {
+  id: string
+  heading: string
+  body: string[]
+  studySlug: Slug
+  linkLabel: string
+  takeaway?: string
+  caveat?: string
 }
 
-export interface DashboardContent {
-  heading: string
+export interface CaseContent {
+  metaTitle: string
+  metaDescription: string
+  title: string
   lead: string
-  kpis: {
-    studies: { label: string; note: string }
-    orders: { label: string; note: string }
-    lane: { label: string; note: string; window: string }
-    recall: { label: string; note: string }
-  }
-  chart: { title: string; subtitle: string; question: string; source: string }
-  pipeline: { title: string; body: string; steps: string[] }
-  engineering: { title: string; body: string; steps: string[]; docs: string; repo: string }
-  limitation: { label: string; body: string }
-  studies: {
-    title: string
-    all: string
-    search: string
-    empty: string
-    awaiting: string
-    columns: { study: string; method: string; result: string; status: string }
-  }
+  takeawayLabel: string
+  takeaway: string
+  caveatLabel: string
+  caveat: string
+  primaryCta: string
+  blocks: CaseBlock[]
+  methodHeading: string
+  methodSummary: string
+  limitsSummary: string
+  methodLinkLabel: string
+}
+
+export interface HomeFigureCopy {
+  subtitle: string
+  withinSellerLabel: string
+  inEpisodeLabel: string
+  outsideLabel: string
+  overallLabel: string
+  episodeTag: string
+  legendRjEpisode: string
+  legendRjOther: string
+  legendSp: string
+  ciLabel: string
+  sellersLabel: string
+  nRjLabel: string
+  nSpLabel: string
+  limitLabel: string
+  limitBody: string
+  sourceLabel: string
+  dataLinkLabel: string
+  adrLinkLabel: string
+  cta: string
+  tableSummary: string
+  tableQuarter: string
+  tableRj: string
+  tableSp: string
+  tableNRj: string
+  tableNSp: string
+  ariaIntro: string
+}
+
+export interface HomeDossier {
+  label: string
+  title: string
+  thesis: string
+  points: string[]
+  cta: string
 }
 
 export interface HomeContent {
   metaTitle: string
   metaDescription: string
-  dashboard: DashboardContent
-  eyebrow: string
-  subtitle: string
   title: string
   lead: string
-  thesis: string
+  byline: { name: string; role: string; linkLabel: string }
   primaryCta: string
   secondaryCta: string
-  collectionCard: {
-    eyebrow: string
-    title: string
-    subtitle: string
+  figure: HomeFigureCopy
+  dossiers: {
+    heading: string
+    intro: string
+    olist: HomeDossier
+    reliability: HomeDossier
+  }
+  archiveStrip: { heading: string; body: string; cta: string }
+  engineering: {
+    heading: string
     body: string
-    cta: string
+    steps: string[]
+    methodCta: string
+    docs: string
+    repo: string
   }
-  heroPlate: {
-    label: string
-    lateLabel: string
-    lateValue: string
-    onTimeLabel: string
-    onTimeValue: string
-    footnote: string
+  studies: {
+    heading: string
+    intro: string
+    search: string
+    all: string
+    filterOlist: string
+    filterArchive: string
+    filterReliability: string
+    empty: string
+    clear: string
+    countLabel: string
+    legendSummary: string
+    columns: { question: string; evidence: string; verdict: string }
+    pixNote: string
   }
+  evidenceLegend: Record<EvidenceStatus, string>
+  closing: { heading: string; body: string; cta: string }
   projectsHeading: string
   projectsIntro: string
   projects: ProjectSummary[]
-  work: {
-    heading: string
-    intro: string
-    items: { icon: string; title: string; body: string }[]
-  }
-  credibility: { value: string; label: string }[]
-  closing: { heading: string; body: string; cta: string }
 }
 
 export interface AboutContent {
@@ -158,12 +197,79 @@ export interface AboutContent {
   lookingFor: string
   toolsHeading: string
   tools: { area: string; items: string }[]
-  principlesHeading: string
-  principles: { title: string; body: string }[]
+  methodHeading: string
+  methodBody: string
+  methodCta: string
   contactHeading: string
   contactNote: string
   links: { label: string; value: string; href: string }[]
   note: string
+}
+
+export interface ArchiveStudy {
+  slug: Slug
+  number: string
+  title: string
+  question: string
+  estimand: string
+  baseline: string
+  decisionRule: string
+  effectiveN: string
+  sensitivity: string
+  attrition: string
+  wouldChange: string
+  cta: string
+}
+
+export interface ArchiveContent {
+  metaTitle: string
+  metaDescription: string
+  title: string
+  lead: string
+  badgeLabel: string
+  fields: {
+    estimand: string
+    baseline: string
+    decisionRule: string
+    effectiveN: string
+    sensitivity: string
+    attrition: string
+    wouldChange: string
+  }
+  studies: ArchiveStudy[]
+  lessonsHeading: string
+  lessonsIntro: string
+  lessons: { title: string; body: string }[]
+  provenanceHeading: string
+  provenanceNote: string
+  studyLinkLabel: string
+}
+
+export interface MethodContent {
+  metaTitle: string
+  metaDescription: string
+  title: string
+  lead: string
+  pipelineHeading: string
+  pipelineIntro: string
+  pipelineSteps: { step: string; body: string }[]
+  evidenceHeading: string
+  evidenceIntro: string
+  evidenceItems: { title: string; body: string }[]
+  limitsHeading: string
+  limitsIntro: string
+  limits: string[]
+  commandsHeading: string
+  commandsIntro: string
+  commands: { label: string; code: string[] }[]
+  commandsNote: string
+  provenanceHeading: string
+  provenanceIntro: string
+  provenanceItems: { title: string; body: string }[]
+  adrHeading: string
+  adrIntro: string
+  pixHeading: string
+  pixBody: string[]
 }
 
 export interface NavContent {
@@ -173,6 +279,8 @@ export interface NavContent {
   collection: string
   collectionTested: string
   collectionReliability: string
+  archive: string
+  method: string
   about: string
   allProjects: string
   menu: string
@@ -209,7 +317,9 @@ export interface SiteContent {
   lang: Lang
   htmlLang: string
   nav: NavContent
-  collections: Record<CollectionSlug, CollectionContent>
+  cases: Record<CaseSlug, CaseContent>
+  archive: ArchiveContent
+  method: MethodContent
   home: HomeContent
   projects: Record<Slug, ProjectContent>
   about: AboutContent

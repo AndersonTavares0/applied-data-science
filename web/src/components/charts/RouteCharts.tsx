@@ -14,7 +14,7 @@ import {
 import { chartText } from '../../content/chartText'
 import type { ChartCopy, Lang } from '../../content/types'
 import { formatNumber, formatPct, formatPp, p04 } from '../../data'
-import { ChartFrame } from './ChartFrame'
+import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
 interface Props {
@@ -30,6 +30,7 @@ const legendInk = (value: string) => <span style={{ color: 'var(--ink-soft)' }}>
 const quarterLabel = (iso: string) => `${iso.slice(0, 4)} Q${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1}`
 
 export function QuarterlyLanePlate({ lang, copy, sourceLabel }: Props) {
+  const ui = chartText[lang]
   // 2016 has a handful of orders per quarter; a rate on 18 orders is not a rate.
   const quarters = [...new Set(p04.quarterly.map((row) => row.purchase_quarter))]
     .filter((q) => q >= p04.reference_start)
@@ -45,7 +46,22 @@ export function QuarterlyLanePlate({ lang, copy, sourceLabel }: Props) {
   const [from, to] = p04.episode.map(quarterLabel)
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[ui.quarterAxis, 'SP → SP', 'SP → RJ']}
+          rows={data.map((row) => [
+            row.quarter,
+            row.sp === undefined ? '—' : formatPct(row.sp, lang, 2),
+            row.rj === undefined ? '—' : formatPct(row.rj, lang, 2),
+          ])}
+        />
+      }
+    >
       <div className="h-[320px] w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
           <LineChart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
@@ -98,7 +114,22 @@ export function DestinationEpisodePlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[lang === 'pt' ? 'Rota' : 'Lane', ui.reference, ui.episode]}
+          rows={data.map((row) => [
+            row.name,
+            formatPct(row.reference, lang, 2),
+            formatPct(row.episode, lang, 2),
+          ])}
+        />
+      }
+    >
       <div className="h-[360px] w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 340 }}>
           <BarChart data={data} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 6 }} barGap={3}>
@@ -152,7 +183,7 @@ export function SameSellerGapPlate({ lang, copy, sourceLabel }: Props) {
                 {row.sellers} {ui.sellers}
               </span>
             </div>
-            <div className="relative h-6">
+            <div className="relative h-6" aria-hidden="true">
               <div className="absolute inset-x-0 top-1/2 h-px bg-rule" />
               <div className="absolute top-0 h-6 w-px" style={{ left: at(0), background: chartColors.muted }} />
               <div

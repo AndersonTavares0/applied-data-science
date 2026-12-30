@@ -1,12 +1,6 @@
-import type { CollectionSlug, Lang, Slug } from '../../content/types'
+import type { CollectionSlug, EvidenceStatus, Lang, Slug } from '../../content/types'
 
-export type EvidenceStatus =
-  | 'descriptive'
-  | 'predictive'
-  | 'post-hoc'
-  | 'pre-specified-null'
-  | 'pre-specified-descriptive'
-  | 'decision-study'
+export type { EvidenceStatus }
 
 export interface StudyProvenance {
   status: EvidenceStatus
@@ -86,7 +80,7 @@ export const studyProvenance: Record<Slug, StudyProvenance> = {
   },
 }
 
-const statusMeta: Record<
+export const evidenceStatusMeta: Record<
   EvidenceStatus,
   { shape: string; colorVar: string; label: Record<Lang, string> }
 > = {
@@ -124,10 +118,10 @@ const statusMeta: Record<
 
 export function EvidenceBadge({ slug, lang }: { slug: Slug; lang: Lang }) {
   const { status } = studyProvenance[slug]
-  const meta = statusMeta[status]
+  const meta = evidenceStatusMeta[status]
   return (
     <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.02em] text-ink"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-surface px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.02em] text-ink"
     >
       <span aria-hidden="true" style={{ color: meta.colorVar }}>
         {meta.shape}

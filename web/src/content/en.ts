@@ -7,9 +7,11 @@ export const en: SiteContent = {
     skip: 'Skip to content',
     home: 'Home',
     projects: 'Studies',
-    collection: 'Olist collection',
-    collectionTested: 'Tested claims',
-    collectionReliability: 'Reliability & ML systems',
+    collection: 'Olist case',
+    collectionTested: 'Archive',
+    collectionReliability: 'Reliability & ML case',
+    archive: 'Archive',
+    method: 'Method',
     about: 'About',
     allProjects: 'All studies',
     menu: 'Menu',
@@ -38,252 +40,471 @@ export const en: SiteContent = {
     builtWith: 'Built with React, TypeScript, Tailwind and Recharts',
     contact: 'Contact',
     notFoundTitle: 'This page does not exist.',
-    notFoundBody: 'The link may be old, or the page may have moved. The eight studies across three collections are still here.',
+    notFoundBody: 'The link may be old, or the page may have moved. Two anchor cases, the methodological archive and all eight studies are still here.',
     notFoundCta: 'Go to the home page',
   },
-  collections: {
+  cases: {
     olist: {
-    metaTitle: 'E-commerce Operations & Customer Experience — Applied Data Science',
-    metaDescription:
-      'The first Applied Data Science collection: 99,441 Olist orders traced across four studies — measurement, prediction, complaint text and an exploratory episode check — each with its limits stated.',
-    eyebrow: 'Collection 01 · Olist e-commerce operations',
-    title: 'E-commerce Operations & Customer Experience',
-    subtitle: 'Reproducible Studies in Data Science',
-    lead:
-      'One Brazilian marketplace, 99,441 orders between September 2016 and October 2018, followed as a sequence of evidence: measure the gap (01), test whether checkout risk can be ranked (02), read the written complaints (03), and narrow the route pattern across sellers and a post hoc episode (04) — without turning association into cause.',
-    stats: [
-      { value: '99,441', label: 'orders analysed', note: 'September 2016 – October 2018' },
-      { value: 'R$ 16.0M', label: 'recorded payment value', note: 'Payment records, not realized revenue' },
-      { value: '6.77%', label: 'deliveries arrive late', note: '6,535 of 96,476 delivered orders' },
-      { value: '9,139', label: 'written complaints read', note: '1–2 star reviews from delivered orders' },
-    ],
-    scope: {
-      heading: 'The dataset and its scope',
-      paragraphs: [
-        'The collection is built on the Olist Brazilian e-commerce dataset: nine related tables covering orders, items, payments, reviews, products, sellers, customers, geolocation and category translation. Every published number comes from PostgreSQL and dbt models that are tested before anything reaches a chart.',
-        'The four studies form a sequence where each step narrows the interpretation and surfaces its limit. Study 01 measures recorded payment value, repeat purchase and delivery outcomes, surfacing a pooled São Paulo → Rio gap (without identifying a cause). Study 02 asks whether checkout-time data can rank late orders ahead of delivery and returns a modest ranking signal (no-go for deployment). Study 03 reads 9,139 selected low-star comments and shifts the view to two distinct complaint mixes (parcel vs product), limited by who writes. Study 04 checks whether the lane gap persists across sellers and time, finding it concentrated in a post hoc two-quarter episode — not a clean route-versus-period test.',
-        'The window closes on 17 October 2018, so the final two months are partial. There is no refund, cost, margin or carrier identifier. Review scores are near-census — 98,673 of 99,441 orders carry one — but written comments are selected: only 57.6% of late orders and 39.1% of on-time orders have a comment, and Study 03 models the 9,139 low-star comments. Those limits are repeated in each study rather than parked here.',
-      ],
-    },
-    studiesHeading: 'Four studies, one thread',
-    studiesIntro:
-      'Each study states its question, scope, method, result and what the data cannot support. Read them in order, or start with the question closest to your work.',
-    method: {
-      heading: 'Reproducible from the raw file',
-      intro:
-        'Nothing on this site is typed by hand from a notebook. The path from the pinned download to the number on the page is scripted and tested.',
-      steps: [
-        'Raw CSVs are downloaded from a pinned revision and loaded as text. Casting, renaming and empty-cell handling happen only in dbt staging.',
-        'Every mart carries a description and tested keys. dbt build runs 99 data tests, including retention at month zero and agreement between the late flag and days late.',
-        'Python reads the tested marts for the model and the complaint analysis. The site consumes committed JSON exports, so the frontend never queries a database.',
-        'One task runner rebuilds the pipeline. 344 Python tests cover the data contracts, temporal split, metrics, text analysis and backup/restore verification without a network or a database.',
-      ],
-      note:
-        'The dataset is about 126 MB and is not committed. Code is MIT; the data is CC BY-NC-SA 4.0 and stays with Olist.',
-    },
-    limitations: {
-      heading: 'What this collection does not establish',
-      intro:
-        'The collection localises a problem and measures it. It does not explain it, price it, or prove that changing one variable would change the outcome.',
-      items: [
-        'No causal claim about late delivery. In the pooled data the crossing between São Paulo and Rio is where lateness concentrates, and Project 04 shows most of it falls in two quarters. The data have no carrier, hand-off or route assignment. Seller behaviour is not ruled out.',
-        'No realized revenue. Recorded payment value is the gross amount in the payment table, including freight and cancelled orders that still carry a payment record.',
-        'No population of customers. The complaint corpus is selected by outcome and by who chose to write; positive reviews are not modelled.',
-        'No second marketplace or later period. The vocabulary, the promise and the delivery operation belong to Olist between September 2016 and October 2018.',
-        'No deployment recommendation. Study 02 is a case study in leakage and honest evaluation, not a production queue.',
-      ],
-    },
-    studiesRange: '01–04',
-    cta: {
-      primary: 'Start with the operations analysis',
-      secondary: 'Read about the method',
-    },
-    },
-    'tested-claims': {
-      metaTitle: 'Tested claims — Applied Data Science',
+      metaTitle: 'Olist operations case — Applied Data Science',
       metaDescription:
-        'Two plausible claims about Brazilian public data, each tested against rules, groups and tests written down before any result. Both ended in no evidence of a difference, and are published as such.',
-      eyebrow: 'Collection 02 · Tested claims',
-      title: 'Tested claims',
-      subtitle: 'Reproducible Studies in Data Science',
+        'One connected decision story across 99,441 Olist orders: late delivery and dissatisfaction, what complaints say, route versus period, and the limits of prediction.',
+      title: 'When the promise breaks, where does the problem live?',
       lead:
-        'Does a plausible claim survive a pre-specified test? Two studies on Brazilian public data: whether the median inflation forecast compiled in the Banco Central’s Focus survey beats a naive rule, and whether highly leveraged companies saw their interest coverage fall more. The rules, the groups and the tests were written into the repository before any result.',
-      stats: [
-        { value: '2', label: 'claims tested', note: 'Focus against naive rules, and leverage against interest coverage' },
-        { value: '24', label: 'annual inflation targets scored', note: 'IPCA from 2002 to 2025, Study 05' },
-        { value: '235', label: 'listed companies in the panel', note: 'Non-financial, with a filing in 2020 and 2025, Study 06' },
-        { value: '0', label: 'headline differences found', note: 'Both studies ended in no evidence of a difference' },
+        'One Brazilian marketplace, 99,441 orders between September 2016 and October 2018. Four studies follow one question from the review score to the written complaint, from the pooled route to the calendar, and finally to what a checkout model can and cannot support.',
+      takeawayLabel: 'Main takeaway',
+      takeaway:
+        'Late delivery is where the observed review-score gap concentrates — late orders average 2.27 stars against 4.29 on time — and lateness concentrates on the São Paulo → Rio crossing, mostly in 2017 Q4 to 2018 Q1, a window chosen after reading the series. Outside that episode the within-seller gap drops to +0.7 pp.',
+      caveatLabel: 'Main caveat',
+      caveat:
+        'This is an association, not a cause. The dataset has no carrier identifier, seller sets differ between splits, and the episode window is post hoc. The data localise the problem; they do not identify what happened.',
+      primaryCta: 'Start with Study 01',
+      blocks: [
+        {
+          id: 'promise',
+          heading: 'The promise and the dissatisfaction',
+          body: [
+            'Study 01 measures 96,476 deliveries: 6,535 arrive after the promised date, 6.77%. Late orders average 2.27 stars against 4.29 on time, and beyond a week late about 80% of reviewers give one or two stars against 9.27% of on-time reviewers. The promise is conservative on average — a parcel arrives 11.88 days early — but it is not calibrated lane by lane.',
+            'Almost every customer buys once: 96.9% of 96,096 customers placed one order in this 25-month window. Recorded payment value is R$ 16.0M, a payment total rather than realized revenue; freight is 14.1% of it.',
+          ],
+          studySlug: 'retail-analytics',
+          linkLabel: 'Read Study 01: fulfilment analytics',
+          takeaway:
+            'The review-score gap is observed in the records; it is not a benchmark against every other factor.',
+        },
+        {
+          id: 'complaints',
+          heading: 'What the complaints actually say',
+          body: [
+            'Study 03 reads 9,139 selected 1–2 star comments from delivered orders. The corpus is selected by outcome before any topic is fitted: 57.57% of late orders and 39.07% of on-time orders carry a written comment, and late orders are 6.8% of deliveries but 29.7% of the complaints.',
+            'On-time orders supply 70.3% of complaints; 68.9% of those are about the product. Late complaints point the other way: delivery and non-receipt are 65.7% against 18.5%, while product topics are 18.1% against 68.9%. That is two queues, not one low-satisfaction bucket.',
+          ],
+          studySlug: 'voice-of-customer',
+          linkLabel: 'Read Study 03: complaint topics',
+        },
+        {
+          id: 'route',
+          heading: 'Route or period?',
+          body: [
+            'Study 04 compares each São Paulo seller with itself across destinations. The within-seller gap is +9.4 pp across all quarters, +21.4 pp inside 2017 Q4 to 2018 Q1 and +0.7 pp outside it, with a 95% interval of −0.4 to 1.8. The episode window was chosen after reading the series (post hoc).',
+            'Other destinations also worsened in those quarters, Rio most. The data locate an episode and a corridor; they do not isolate route from period, rule out seller variation over time, or name a cause.',
+          ],
+          studySlug: 'route-or-period',
+          linkLabel: 'Read Study 04: route or period',
+        },
+        {
+          id: 'prediction',
+          heading: 'Prediction and its limits',
+          body: [
+            'Study 02 asks whether checkout-time data can rank late orders. On 32,150 temporal-holdout orders, logistic regression reaches ROC AUC 0.685; the riskiest 10% contains 19.7% of late orders, 1.97× the base rate, at 8.7% precision. The top 5% is less precise than the top 10%.',
+            'The verdict is no-go for deployment: the lift is modest, there is no cost model, and the model class is not settled. The study is useful as a case in leakage and honest evaluation — the earlier version looked better because its training rule dropped slow in-flight orders.',
+          ],
+          studySlug: 'late-delivery',
+          linkLabel: 'Read Study 02: late-delivery risk',
+        },
       ],
-      scope: {
-        heading: 'The data and its scope',
-        paragraphs: [
-          'The two studies come from different domains, units and samples — macroeconomic forecasts from the Banco Central do Brasil (Focus survey) and IBGE (IPCA series), and corporate filings from the CVM (DFP annual statements). They do not share a population or a combined KPI. They belong together because both follow the same protocol: test a public claim against an explicit baseline using open Brazilian data (ODbL, credited and not committed here).',
-          'In each study the rules, the groups and the tests were written into the repository before any result was computed (an internal pre-specification recorded in git, not an external registry entry), and the decision rule says in advance what each outcome would license. The result is then reported against that rule, not against what would have been a better story.',
-          'Both studies ended in no evidence of a difference with low statistical power, and are published as such. A null or inconclusive result here means the data, at this size and with this design, do not separate the claim from its absence. It does not show the claim is false.',
-        ],
-      },
-      studiesHeading: 'Two claims, one test each',
-      studiesIntro:
-        'Each study comes from its own domain and must not be pooled into a single KPI. Both state the question, pre-specified design, result and what the data cannot support.',
-      method: {
-        heading: 'Written down before the result',
-        intro:
-          'The order of work is the method. A claim that is only specified after the numbers are in can always be made to fit.',
-        steps: [
-          'The question, the groups, the benchmark and the test are written into the study design before any error or coverage figure is computed.',
-          'The decision rule states in advance what each outcome would license, including the outcome that nothing is found.',
-          'The public data are downloaded on demand and scored by committed code. The published report is a committed JSON file the site reads.',
-          'Departures from the design are listed as such. Sensitivities are reported beside the headline and do not replace it.',
-        ],
-        note:
-          'Code is MIT. The Banco Central and CVM data are open (ODbL), require attribution and are not redistributed here.',
-      },
-      limitations: {
-        heading: 'What this collection does not establish',
-        intro:
-          'Two studies are not a literature. They test two specific claims on specific samples, and a failure to find a difference is not a proof of equality.',
-        items: [
-          'No combined KPI or proof of no difference. Because the studies differ in domain, unit and sample (24 annual targets in Study 05; 235 companies in Study 06), their results are not aggregated; both tests have limited power, and each report says so.',
-          'No claim beyond the sample. Study 05 covers inflation from 2002 to 2025; Study 06 covers companies that filed in both 2020 and 2025, and the ones that dropped out are not observed.',
-          'No causal reading. Study 06 compares groups defined by 2020 leverage; it does not say that leverage caused any change in coverage.',
-          'No advice. Neither study tells anyone how to forecast inflation or what to do with a company’s capital structure.',
-        ],
-      },
-      studiesRange: '05–06',
-      cta: {
-        primary: 'Start with the Focus survey',
-        secondary: 'Read about the method',
-      },
+      methodHeading: 'Method and limits',
+      methodSummary:
+        'Every number comes from tested dbt marts and committed JSON exports. The full pipeline, evidence policy, shared limits and reproduction commands are on the Method page; each study keeps its own caveats beside the result.',
+      limitsSummary:
+        'No causal claim about late delivery, no carrier or event log, no realized revenue, no customer population beyond selected complainers, and no deployment recommendation for the risk score. The study is exploratory, not pre-specified.',
+      methodLinkLabel: 'Read the method and shared limits',
     },
     reliability: {
-      metaTitle: 'Reliability & ML Systems — Applied Data Science',
+      metaTitle: 'Reliability & ML systems case — Applied Data Science',
       metaDescription:
-        'Two pre-specified engineering studies: verification-pipeline rebuilds on the synthetic fixture (10/10 rebuilds, 15/15 fault drills) and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM.',
-      eyebrow: 'Collection 03 · Reliability & ML systems',
-      title: 'Reliability & ML systems',
-      subtitle: 'Reproducible Studies in Data Science',
+        'Two independent engineering modules under one thesis: verification that proves the pipeline rebuilds and catches faults (Study 07), and an edge-SLM decision study that prices cloud against a 4 GB GPU (Study 09).',
+      title: 'Verification first, then the decision',
       lead:
-        'Two pre-specified engineering studies that test operational claims directly instead of assuming them: whether this repository’s CI pipeline rebuilds deterministically and catches controlled faults (Study 07), and when a local 4 GB edge SLM actually beats budget cloud APIs once ops labor, queueing and security boundaries are priced (Study 09).',
-      stats: [
-        { value: '10/10', label: 'verification-pipeline rebuilds on synthetic fixture', note: 'Study 07 · Exact 95% CI 69.2%–100%, 1 SHA-256 (n = 10)' },
-        { value: '15/15', label: 'fault drills detected', note: 'Study 07 · 5/5 per scenario (95% CI 47.8%–100%)' },
-        { value: '$3.30 vs $83.57', label: 'cloud vs 4 GB edge / mo', note: 'Study 09 · VarejoSul 21.75M tok/mo; cloud won 10,000/10,000 baseline draws' },
-        { value: '34.3 w/s', label: 'Pareto knee PT-BR speed', note: 'Study 09 · Gemma-4:E2B (1,510 MiB) + 495.2 MiB conservative OOM margin' },
+        'Two independent modules under one thesis: systems should prove their promises under constraint. Study 07 turns verification inward on this repository’s CI pipeline. Study 09 uses that discipline to decide when a local 4 GB edge SLM beats budget cloud APIs — and when it does not.',
+      takeawayLabel: 'Main takeaway',
+      takeaway:
+        'Verification earns the right to decide. Study 07 measures 10/10 verification-pipeline rebuilds on the synthetic fixture with one SHA-256 fingerprint and 15/15 controlled faults detected and recovered; Study 09 then finds that at 21.75M tok/mo cloud costs $3.30/mo against $83.57/mo for a burdened 4 GB edge node, with air-gap/LGPD zero-egress as a GO exception.',
+      caveatLabel: 'Main caveat',
+      caveat:
+        'The two modules share a discipline, not a KPI. Study 07 is one repository on synthetic fixtures with small n; Study 09 is one GTX 1050 Ti testbed plus a hypothetical VarejoSul scenario and dated tariffs. Measured telemetry, partial pilots, unmeasured defensive tracks and scenario economics stay separate.',
+      primaryCta: 'Start with Study 07',
+      blocks: [
+        {
+          id: 'verification',
+          heading: 'Verification and CI',
+          body: [
+            'Study 07 runs the repository’s own verification pipeline on 25 fresh ubuntu-24.04 runners with caches disabled. All 10 rebuilds succeed (10/10, exact Clopper–Pearson 95% CI 69.2%–100%) and produce one SHA-256 artifact fingerprint; median rebuild time is 31.1 s. All 15 controlled fault drills are detected and recovered (15/15, 5/5 per scenario, 95% CI 47.8%–100%).',
+            'The scope is narrow on purpose: one repository, synthetic fixtures, ceiling effects on deterministic drills, and a documented protocol deviation in run #52747211762 fixed in PR #91. Terraform AWS modules are validated with mock_provider only; no live apply is claimed.',
+          ],
+          studySlug: 'pipeline-reliability',
+          linkLabel: 'Read Study 07: pipeline reliability',
+          takeaway:
+            'Reproducible rebuilds and recoverable faults are evidence for this harness, not a universal reliability law.',
+        },
+        {
+          id: 'decision',
+          heading: 'The edge SLM decision',
+          body: [
+            'Study 09 prices a local 4 GB edge SLM against budget cloud APIs using SHA-256-pinned GTX 1050 Ti telemetry from llm-research-bench and the pre-specified ADR 0017 rubric. At VarejoSul Ops volume (21.75M tok/mo), cloud wins every one of 10,000 baseline Monte Carlo draws: Gemini 2.5 Flash-Lite $3.30/mo and GPT-4o-mini $4.95/mo against $83.57/mo for edge with 4 h/mo ops ($13.57 at 0 h).',
+            'The 7-scenario matrix is not a single verdict: the standard SaaS scenario (1) is NO-GO, the air-gapped LGPD JSON extraction scenario (2) is GO, high-volume batch and the 2-tier cascade are CONDITIONAL, multi-agent 3-step and open chatbots are NO-GO, and scenario 7 — custom SLM versus n8n + cloud API — is GO for orchestrating below break-even. Strict JSON Schema reaches 30/30 valid outputs against 18/30 for unconstrained json_object; defensive cyber suites remain unmeasured and No-Go.',
+          ],
+          studySlug: 'slm-viability',
+          linkLabel: 'Read Study 09: edge SLM viability',
+          takeaway:
+            'The decision is conditional on volume, air-gap/LGPD rules and operations burden; it is not “local is cheaper”.',
+        },
       ],
-      scope: {
-        heading: 'Operational systems and their scope',
-        paragraphs: [
-          'This collection applies the same pre-specified discipline to engineering and ML systems decisions. Study 07 turns verification inward onto this repository’s own 7-stage CI pipeline across 25 fresh ubuntu-24.04 runners with caches disabled (ADR 0016).',
-          'Study 09 bridges pinned hardware telemetry from AndersonTavares0/llm-research-bench (NVIDIA GTX 1050 Ti 4096 MiB GDDR5, MIT licence) with a pre-specified economic, queueing, multi-agent and LGPD/ANPD decision engine (ADR 0017). Measured hardware facts, partial pilots, unmeasured defensive safety tracks and economic scenario models are kept strictly separated.',
-          'Neither study claims universal production transferability. Both are single-environment engineering benchmarks with explicit sample-size limits, documented deviations and transparent assumptions.',
-        ],
-      },
-      studiesHeading: 'Two pre-specified engineering studies',
-      studiesIntro:
-        'Each study comes from its own measurement environment — GitHub-hosted CI runners (07) and a dedicated 4 GB edge GPU testbed plus economic simulator (09). Read either independently.',
-      method: {
-        heading: 'Pre-specified boundaries, auditable artifacts',
-        intro:
-          'Both studies commit their decision rules, sample boundaries and raw telemetry before computing headline verdicts.',
-        steps: [
-          'Study 07 runs 10 verification-pipeline rebuilds on the synthetic fixture and 15 controlled fault drills on fresh ubuntu-24.04 runners (commit c75d0bb, run #52748210516), reporting exact Clopper–Pearson 95% intervals and canonical SHA-256 fingerprints.',
-          'Study 09 ingests pinned upstream hardware JSON (SHA-256 verified) into dbt marts, computes a 3-objective Pareto frontier, runs 10,000-draw Monte Carlo TCO simulations (seed 42, scaling nodes above the 330.4M tok/mo single-node ceiling) and fits leakage-free LOO and family-grouped LOGO Ridge VRAM/speed estimators.',
-          'Every security or operational boundary that has not been measured — such as live AWS applies in Study 07 or the three ready-status defensive cyber suites in Study 09 — is explicitly treated as an unverified No-Go boundary.',
-          'All aggregated artifacts are committed to web/src/data/p07.json and web/src/data/p09.json and verified offline in CI.',
-        ],
-        note:
-          'Code is MIT. Study 07 uses synthetic CI fixtures; Study 09 hardware telemetry is MIT from AndersonTavares0/llm-research-bench.',
-      },
-      limitations: {
-        heading: 'What this collection does not establish',
-        intro:
-          'Engineering benchmarks on one CI harness or one GPU testbed bound specific operational decisions; they do not establish universal laws.',
-        items: [
-          'Single-environment testbeds. Study 07 measures one repository on ubuntu-24.04 synthetic fixtures; Study 09 hardware numbers come from one GTX 1050 Ti (Pascal, no Tensor Cores) and do not transfer directly to newer GPUs.',
-          'Small samples and wide margins. Study 07 has n = 10 / n = 5 exact intervals (69.2%–100% / 47.8%–100%); Study 09’s predictive ML estimator has n = 7 models with a 495.2 MiB conservative OOM safety margin (LOO/LOGO max residual).',
-          'Scenario economics are not production logs. VarejoSul Ops (21.75M tok/mo) is a hypothetical worked business case with dated 2026-12-30 tariffs subject to ±50% API and ±30% power sensitivity.',
-          'Unmeasured tracks stay No-Go. Terraform AWS modules are mock-validated only (07), and defensive CWE/CVE/chatbot suites remain unmeasured (09).',
-        ],
-      },
-      studiesRange: '07, 09',
-      cta: {
-        primary: 'Read the reliability study',
-        secondary: 'Read about the method',
-      },
+      methodHeading: 'Method and limits',
+      methodSummary:
+        'Both modules write decision rules, sample boundaries and provenance before headline verdicts, and commit p07.json and p09.json for offline verification. The full pipeline, evidence tiers and reproduction commands are on the Method page.',
+      limitsSummary:
+        'Single-environment testbeds, small samples with wide intervals, scenario economics rather than production logs, unmeasured defensive security tracks, and no combined KPI across the two modules.',
+      methodLinkLabel: 'Read the method and shared limits',
     },
   },
-  home: {
-    dashboard: {
-      heading: 'Data studies you can check, rerun and question.',
-      lead:
-        'Each study is a question, the numbers, the pipeline behind them and what the data cannot say. Three collections so far: one marketplace (Olist), tested claims on Brazilian public data, and reliability & ML systems (CI reproducibility and 4 GB edge SLM viability).',
-      kpis: {
-        studies: { label: 'Studies published', note: 'Three collections: Olist, tested claims, and reliability & ML' },
-        orders: { label: 'Orders analysed', note: 'Sep 2016 to Oct 2018, nine tables' },
-        lane: { label: 'Late on São Paulo → Rio', note: 'against {value}% on São Paulo → São Paulo', window: 'Concentrated in 2017 Q4 to 2018 Q1: +21.4 pp inside that window, +0.7 pp outside it (Study 04).' },
-        recall: { label: 'Late orders in the riskiest 10%', note: '{value}× the base rate. Verdict: not deployment-ready' },
-      },
-      chart: {
-        title: 'Pooled over 25 months, one lane is late three times as often',
-        subtitle: 'Share of delivered orders that arrived late, by seller-to-customer lane',
-        question: 'The question it answers: where does fulfilment fail?',
-        source: 'Source: mart_late_delivery_by_lane',
-      },
-      pipeline: {
-        title: 'Behind every number',
-        body: 'Models and their tests build together. Charts link to the query that made them.',
-        steps: ['raw', 'dbt', 'tests', 'site'],
-      },
-      engineering: {
-        title: 'Built to be rerun',
-        body: 'Raw files are kept as text and typed only in dbt models. CI builds and tests those models on a synthetic fixture, and a scheduled refresh reruns the public-data studies.',
-        steps: ['raw text', 'tested dbt models', 'CI fixture', 'scheduled refresh'],
-        docs: 'dbt docs',
-        repo: 'GitHub repository',
-      },
-      limitation: {
-        label: 'Limitation, kept on purpose',
-        body: 'No carrier is identified, so the data locate the delay and do not name its cause.',
-      },
-      studies: {
-        title: 'Studies',
-        awaiting: 'Awaiting data',
-        all: 'All',
-        search: 'Filter studies',
-        empty: 'No study matches.',
-        columns: { study: 'Study', method: 'Method', result: 'Key result', status: 'Status' },
-      },
+  archive: {
+    metaTitle: 'Methodological archive — Applied Data Science',
+    metaDescription:
+      'Two pre-specified null tests on Brazilian public data: rules, baselines and decision rules fixed in git before any result, both ending in no evidence of a difference.',
+    title: 'Methodological archive',
+    lead:
+      'Two pre-specified null tests on Brazilian public data. Rules, groups, baselines and decision rules were written into the repository before any error or coverage figure was computed — an internal pre-specification recorded in git, not an external registry entry. Both tests ended in no evidence of a difference, and both are published as such.',
+    badgeLabel: 'Pre-specified · null',
+    fields: {
+      estimand: 'Estimand',
+      baseline: 'Baseline',
+      decisionRule: 'Decision rule',
+      effectiveN: 'Effective n',
+      sensitivity: 'Sensitivity',
+      attrition: 'Attrition',
+      wouldChange: 'What would change the conclusion',
     },
+    studies: [
+      {
+        slug: 'focus-vs-naive',
+        number: '05',
+        title: 'Does the Focus Survey Beat a Naive Rule?',
+        question:
+          'Does the Focus survey median compiled by the Banco Central beat a rule that needs no survey?',
+        estimand:
+          'Error of the Focus survey median for calendar-year IPCA inflation (2002–2025), by quarterly origin, against two zero-survey benchmarks.',
+        baseline: 'The last published 12-month IPCA and the previous calendar year’s IPCA.',
+        decisionRule:
+          'Focus is better only if relative RMSE is below 1 and the Holm-corrected Diebold-Mariano test rejects at 0.05 across the pre-specified eight-cell family (seven distinct tests; the two January rows coincide). Otherwise: no evidence of a difference.',
+        effectiveN:
+          '24 annual targets (2002–2025), four origins per year, two benchmarks: eight headline cells but seven distinct tests. Neighbouring survey dates are near-duplicates and are not treated as independent.',
+        sensitivity:
+          'Four pre-specified sensitivities: without 2015 and 2021, 2000–2025, baseCalculo = 1, and approximated release dates. Without 2015 and 2021, October against the previous year reaches Holm 0.049; it is a sensitivity, not the headline.',
+        attrition:
+          'No panel attrition: annual targets are scored where data exist. 2000 and 2001 appear only in the wider sensitivity.',
+        wouldChange:
+          'A headline cell surviving Holm with relative RMSE below 1 would license “Focus is better”. A significant opposite direction would license “Focus is worse”. Neither occurred.',
+        cta: 'Read Study 05',
+      },
+      {
+        slug: 'cvm-leverage',
+        number: '06',
+        title: 'Did Leverage Predict a Fall in Interest Coverage?',
+        question:
+          'Among listed non-financial companies, did interest coverage fall more at the highly leveraged ones between 2020 and 2025?',
+        estimand:
+          'Difference in median change in interest coverage (2020–2025) between high-leverage and low-leverage non-financial listed companies.',
+        baseline:
+          'The low-leverage group’s median change over the same period; the middle group is reported but not used in the headline comparison.',
+        decisionRule:
+          'A difference is reported only against the pre-specified confidence interval and permutation test. If the 95% interval includes zero, the report says no evidence of a difference, not that the groups are equal.',
+        effectiveN:
+          '235 companies with coverage defined in both years: 78 high-leverage and 79 low-leverage. The headline difference is +0.44 with 95% interval −0.63 to 1.46 and p = 0.106.',
+        sensitivity:
+          'Pre-specified sensitivities include quartiles, end year 2023, individual statements, a stratified baseline and a placebo split A–M against N–Z (with 2W ECOBANK S.A. excluded from the letter split). The point estimate changes sign across specifications; none overturns the headline verdict.',
+        attrition:
+          '139 of 374 non-financial companies leave the panel: 127 lack a filing in one of the two years and 12 have filings in both without coverage defined in both. Dropouts are not observed, so survivorship is a stated limit.',
+        wouldChange:
+          'A 95% interval excluding zero in the hypothesised direction would license “interest coverage fell more at highly leveraged companies”. The point estimate has the opposite sign, so the result is not even a weak confirmation.',
+        cta: 'Read Study 06',
+      },
+    ],
+    lessonsHeading: 'Lessons on power and selection',
+    lessonsIntro:
+      'A null result is a statement about the design, not a proof that nothing is there.',
+    lessons: [
+      {
+        title: 'Statistical power is part of the result',
+        body:
+          'With 24 annual targets or 235 companies split into two groups, an interval can include zero while a point estimate still points somewhere. Reporting the interval, the effective n and the sensitivity is more honest than turning “not significant” into “no effect”.',
+      },
+      {
+        title: 'Selection and attrition decide who is in the test',
+        body:
+          'Study 06 observes only companies with filings and defined coverage in both years; 139 of 374 leave the panel. Study 05 treats annual targets, not survey rows, as the unit. Who enters the denominator is a finding to state, not a footnote.',
+      },
+      {
+        title: 'Pre-specification is proof, not decoration',
+        body:
+          'The decision rule was fixed before the numbers, including the outcome where nothing is found. A sensitivity that crosses the line is reported beside the headline and does not replace it.',
+      },
+    ],
+    provenanceHeading: 'Provenance',
+    provenanceNote:
+      'Both studies use open Brazilian data (BCB, IBGE and CVM; ODbL, credited and not redistributed). Reports and scorecards are committed; code is MIT. The original tested-claims URL still works and leads here.',
+    studyLinkLabel: 'Read study',
+  },
+  method: {
+    metaTitle: 'Method and evidence — Applied Data Science',
+    metaDescription:
+      'The shared pipeline from raw files to tested marts and committed JSON exports, the evidence policy, shared limits, reproduction commands, licences, provenance and decision records.',
+    title: 'Method and evidence',
+    lead:
+      'The analysis is only as good as the path from the raw file to the number on the page. This page documents the shared pipeline, the evidence policy, the limits that travel with every claim, the commands that reproduce the artifacts, and the provenance behind them.',
+    pipelineHeading: 'From raw file to published page',
+    pipelineIntro:
+      'Nothing on this site is typed by hand from a notebook. Each step is scripted and tested, and the frontend reads committed JSON rather than querying a database.',
+    pipelineSteps: [
+      {
+        step: 'raw',
+        body:
+          'Raw CSVs or pinned upstream telemetry stay as text. Download and revision pinning are scripted; Olist is about 126 MB and never committed.',
+      },
+      {
+        step: 'dbt',
+        body:
+          'Staging casts through safe-cast macros that treat empty cells as NULL. Marts carry descriptions, tested keys and singular assertions for business rules.',
+      },
+      {
+        step: 'tests',
+        body:
+          'dbt build runs models and tests together (99 Olist data tests). Python tests cover data contracts, temporal splits, metrics, text analysis, backup/restore and offline artifact parity without network or database.',
+      },
+      {
+        step: 'export',
+        body:
+          'Python reads tested marts and writes committed JSON artifacts (web/src/data/p01–p09.json). Offline checks confirm the exports match the builders.',
+      },
+      {
+        step: 'site',
+        body:
+          'React + TypeScript + Vite reads the committed JSON. Charts and figures derive visible numbers from the artifacts, and the site builds without a database.',
+      },
+    ],
+    evidenceHeading: 'Evidence policy',
+    evidenceIntro:
+      'Every headline carries its scope and limitation, and evidence tiers stay separate.',
+    evidenceItems: [
+      {
+        title: 'Status travels with the claim',
+        body:
+          'Each study is labelled descriptive, predictive · no-go, exploratory · post hoc, pre-specified · null, pre-specified · descriptive or pre-specified · decision study. A badge never replaces the claim.',
+      },
+      {
+        title: 'Decision first, pre-specification as proof',
+        body:
+          'Studies 05, 06, 07 and 09 write the question, groups, baseline, decision rule and sample boundary into an ADR before the headline verdict. The pre-specification is internal to git, not an external registry entry, and the copy says so.',
+      },
+      {
+        title: 'Measured, partial and scenario evidence are not pooled',
+        body:
+          'Study 09 keeps SHA-256-pinned hardware telemetry, partial pilots, unmeasured defensive cyber suites and hypothetical scenario economics separate. Study 07 keeps CI trials, mock Terraform checks and observability checks distinct.',
+      },
+      {
+        title: 'No artificial combined KPI',
+        body:
+          'The two cases and the archive differ in domain, unit and sample. They share a discipline, not a population, so verdicts are never averaged into one score.',
+      },
+    ],
+    limitsHeading: 'Limits shared across the site',
+    limitsIntro: 'These limits are repeated where they matter, not parked here.',
+    limits: [
+      'No causal claims from observational data. Olist locates an episode and a corridor; it has no carrier, parcel-volume series or event log.',
+      'Snapshots and single testbeds. Olist ends on 17 October 2018; Study 07 is one repository on synthetic fixtures; Study 09 is one GTX 1050 Ti plus a hypothetical scenario.',
+      'Small samples and wide intervals. Study 07 reports n = 10 and n = 5 Clopper–Pearson intervals; Study 05 has 24 annual targets; Study 09’s ML estimator has n = 7 models.',
+      'Selection is stated before the result. Written Olist complaints are selected by outcome and by who chose to write; CVM attrition and survey-row duplication are explicit.',
+      'Scenario economics are not production logs. Tariffs and electricity are dated; multi-node scaling is an extrapolation, not a cluster benchmark.',
+      'Unmeasured tracks stay No-Go. Live AWS applies and defensive cybersecurity suites remain unverified.',
+    ],
+    commandsHeading: 'Reproduce the artifacts',
+    commandsIntro:
+      'The task runner loads .env and sets PYTHONPATH. These are the core commands; each study page lists its own reproduction steps.',
+    commands: [
+      {
+        label: 'Environment and data',
+        code: [
+          'uv run python tasks.py doctor',
+          'uv run python tasks.py db-up',
+          'uv run python tasks.py data',
+          'uv run python tasks.py load',
+        ],
+      },
+      {
+        label: 'Build and verify',
+        code: [
+          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py test',
+          'uv run python tasks.py pipeline',
+        ],
+      },
+      {
+        label: 'Export and site',
+        code: [
+          'uv run python tasks.py web-export',
+          'cd web && npm run typecheck && npm run build',
+          'uv run python web/scripts/export_data.py --check --offline',
+        ],
+      },
+    ],
+    commandsNote:
+      'The database host port is 5433, not 5432. dbt build, never dbt run. Raw columns stay text; casting happens in staging.',
+    provenanceHeading: 'Licences, provenance and decisions',
+    provenanceIntro:
+      'Code is MIT. Each dataset keeps its own licence and attribution, and decision records live in docs/decisions.',
+    provenanceItems: [
+      {
+        title: 'Olist dataset',
+        body:
+          'CC BY-NC-SA 4.0, non-commercial, not redistributed here. Aggregates come from tested marts; no raw review text is reproduced.',
+      },
+      {
+        title: 'Brazilian public data',
+        body:
+          'BCB Focus, IBGE IPCA and CVM filings are open (ODbL), credited and downloaded on demand rather than committed.',
+      },
+      {
+        title: 'Study 07 fixtures',
+        body: 'Synthetic CI fixtures and mock_provider Terraform validation; no live AWS apply.',
+      },
+      {
+        title: 'Study 09 telemetry',
+        body:
+          'SHA-256-pinned GTX 1050 Ti telemetry from AndersonTavares0/llm-research-bench (MIT, commit d4fbafa), separate from empirical trials and scenario economics.',
+      },
+    ],
+    adrHeading: 'Decision records by study',
+    adrIntro:
+      'Each study links to the ADR that fixes its protocol and to its committed data artifact.',
+    pixHeading: 'Study 08 status: Pix paused',
+    pixBody: [
+      'Study 08 (Pix descriptive analysis) is paused upstream and not published. The collector, dbt models and offline tests are merged, but no report, web artifact or published numbers exist.',
+      'The BCB Olinda transaction endpoints are returning upstream errors, so the manual refresh workflow is disabled and publication waits until a live run clears the four verification gates. Nothing from Study 08 appears as a finding or a number on this site.',
+    ],
+  },
+  home: {
     metaTitle: 'Applied Data Science — Anderson Tavares',
     metaDescription:
-      'Late delivery is where customer dissatisfaction concentrates in this marketplace: late orders average 2.27 stars against 4.29 on time. Measured across 99,441 orders, predicted honestly, and read through 9,139 written complaints.',
-    eyebrow: 'Applied Data Science · Anderson Tavares',
-    subtitle: 'Reproducible Studies in Data Science',
-    title: 'Late delivery is where customer dissatisfaction concentrates.',
+      'Two evidence-led cases and a methodological archive: Olist operations on 99,441 orders and Reliability & ML (CI verification and an edge-SLM decision), each with artifacts and explicit limits.',
+    title: 'I build data/ML systems whose claims can be checked — and I show where they stop.',
     lead:
-      'I measured it across 99,441 Olist orders. Then I asked the two questions that follow: can a model see the risk at checkout, and what do customers actually write when the parcel goes wrong?',
-    thesis:
-      'The site holds eight reproducible studies across three collections. The first (Olist) brings one dataset and four connected questions: which factors are associated with satisfaction and repeat purchase, can late orders be ranked honestly, what do the complaints say in the customers’ own words, and does the first answer hold across sellers and a post hoc episode? The second tests two pre-specified claims on Brazilian public data. The third covers reliability and ML systems: verification-pipeline reproducibility on the synthetic fixture (07) and a 4 GB edge SLM viability, TCO and risk decision study (09).',
-    primaryCta: 'Read the operations analysis',
-    secondaryCta: 'See all eight studies',
-    collectionCard: {
-      eyebrow: 'First collection · Olist e-commerce operations',
-      title: 'E-commerce Operations & Customer Experience',
-      subtitle: 'Reproducible Studies in Data Science',
+      'Two evidence-led cases: Olist operations, where a late promise, a complaint and a two-quarter episode meet; and Reliability & ML, where CI verification earns the right to decide an edge-SLM question. Every headline comes with its artifact, its evidence tier and its limit.',
+    byline: {
+      name: 'Anderson Tavares',
+      role: 'Data science student focused on data/ML engineering and reliability, with a base in infrastructure, cloud and DevOps.',
+      linkLabel: 'About',
+    },
+    primaryCta: 'Open the Olist case',
+    secondaryCta: 'Open Reliability & ML',
+    figure: {
+      subtitle:
+        'Share of delivered orders arriving late (%) by purchase quarter · São Paulo sellers.',
+      withinSellerLabel: 'Within-seller gap vs SP → SP baseline',
+      inEpisodeLabel: 'Inside episode',
+      outsideLabel: 'Outside episode',
+      overallLabel: 'All quarters',
+      episodeTag: 'Post hoc episode',
+      legendRjEpisode: 'SP → RJ (episode)',
+      legendRjOther: 'SP → RJ (outside episode)',
+      legendSp: 'SP → SP baseline',
+      ciLabel: '95% CI',
+      sellersLabel: 'sellers',
+      nRjLabel: 'n (RJ)',
+      nSpLabel: 'n (SP)',
+      limitLabel: 'Stated limit',
+      limitBody:
+        'The episode window was chosen after reading the series (post hoc). Seller sets differ between splits, and the dataset has no carrier identifier — so the data locate the episode but do not isolate route from period or name the cause.',
+      sourceLabel: 'Source: p04.json · ADR 0009',
+      dataLinkLabel: 'p04.json',
+      adrLinkLabel: 'ADR 0009',
+      cta: 'Read Study 04',
+      tableSummary: 'Quarterly data behind the figure',
+      tableQuarter: 'Purchase quarter',
+      tableRj: 'SP → RJ late %',
+      tableSp: 'SP → SP late %',
+      tableNRj: 'n (RJ)',
+      tableNSp: 'n (SP)',
+      ariaIntro:
+        'Horizontal bar chart by purchase quarter comparing late-delivery share for SP → RJ against the SP → SP baseline.',
+    },
+    dossiers: {
+      heading: 'Two anchor cases, two separate verdicts',
+      intro:
+        'They share a discipline — decisions first, evidence beside every claim — not a population or a combined KPI. Open the one that matches the role.',
+      olist: {
+        label: 'Case 01 · Olist operations (Studies 01–04)',
+        title: 'A late promise, a complaint, and an episode',
+        thesis:
+          'One marketplace, 99,441 orders. Four connected studies follow the problem from dissatisfaction to the written complaint, then test whether the pattern is a route or a period, and what a model can honestly add.',
+        points: [
+          'The promised date is conservative on average, yet 6.77% of deliveries arrive late; late orders average 2.27 stars against 4.29 on time.',
+          '9,139 low-star complaints split into two queues: late complaints are about the parcel (65.7% against 18.5%), on-time complaints about the product (68.9% against 18.1%).',
+          'The within-seller São Paulo → Rio gap is +21.4 pp in a post hoc two-quarter episode and drops to +0.7 pp outside it.',
+          'A checkout risk score reaches AUC 0.685 and 1.97× lift at the top 10% — a modest signal, no-go for deployment.',
+        ],
+        cta: 'Open the Olist case',
+      },
+      reliability: {
+        label: 'Case 02 · Reliability & ML (Studies 07, 09)',
+        title: 'Verification earns the right to decide',
+        thesis:
+          'Two independent modules under one thesis: systems should prove their promises under constraint. First verify that the pipeline rebuilds and catches faults; then use that discipline to decide when a 4 GB edge SLM beats cloud APIs.',
+        points: [
+          '10/10 verification-pipeline rebuilds on the synthetic fixture (1 SHA-256, median 31.1 s) and 15/15 controlled faults detected and recovered.',
+          'At 21.75M tok/mo, cloud costs $3.30/mo against $83.57/mo for a burdened 4 GB edge node; cloud won 10,000/10,000 baseline Monte Carlo draws.',
+          'The 7-scenario matrix is conditional: scenario 2 (air-gap/LGPD) and scenario 7 (custom SLM vs n8n + cloud API) are GO; standard SaaS, multi-agent and open chatbots are NO-GO.',
+        ],
+        cta: 'Open Reliability & ML',
+      },
+    },
+    archiveStrip: {
+      heading: 'Methodological archive: two pre-specified null tests',
       body:
-        'Applied Data Science collects reproducible studies built on real operational data. The first collection follows 99,441 Olist orders through measurement, prediction and the customers’ own words.',
-      cta: 'Explore the collection',
+        'Studies 05 and 06 asked public claims to survive rules written before the result. Both ended in no evidence of a difference with low statistical power — and are kept separate, never pooled.',
+      cta: 'Open the archive',
     },
-    heroPlate: {
-      label: 'The finding, in two numbers',
-      lateLabel: 'Late delivery',
-      lateValue: '2.27',
-      onTimeLabel: 'On time',
-      onTimeValue: '4.29',
-      footnote:
-        'Mean review score. 6,535 of 96,476 deliveries — 6.77% — arrived after the promised date. This is an association, not a causal effect.',
+    engineering: {
+      heading: 'Engineering proof, after the narrative',
+      body:
+        'The pipeline is scripted and tested end to end: raw text, tested dbt marts, offline parity checks, committed JSON exports and a static site that builds without a database.',
+      steps: ['raw', 'dbt', 'tests', 'export', 'site'],
+      methodCta: 'Method, evidence policy and commands',
+      docs: 'dbt docs',
+      repo: 'GitHub repository',
     },
-    projectsHeading: 'Eight studies, three collections',
+    studies: {
+      heading: 'All eight studies',
+      intro:
+        'The two anchor cases above are the main route. This index keeps every study searchable and shows its evidence status; limitations are part of each study.',
+      search: 'Filter studies',
+      all: 'All',
+      filterOlist: 'Olist (01–04)',
+      filterArchive: 'Archive (05–06)',
+      filterReliability: 'Reliability & ML (07, 09)',
+      empty: 'No study matches these filters.',
+      clear: 'Clear filters',
+      countLabel: 'studies shown',
+      legendSummary: 'Evidence status legend',
+      columns: { question: 'Question & study', evidence: 'Evidence', verdict: 'Verdict / result' },
+      pixNote:
+        'Study 08 (Pix) is paused upstream and not published; it appears only as a status note on the Method page and contributes no numbers here.',
+    },
+    evidenceLegend: {
+      descriptive: 'Measured or described from observed data; associational.',
+      predictive: 'A model evaluated honestly; no-go verdict where deployment is not justified.',
+      'post-hoc': 'Exploratory split chosen after reading the data.',
+      'pre-specified-null': 'Rules fixed before the result; no evidence of a difference.',
+      'pre-specified-descriptive':
+        'Protocol fixed before the run; descriptive engineering measurement.',
+      'decision-study':
+        'Pre-specified decision study; measured telemetry separated from scenarios.',
+    },
+    closing: {
+      heading: 'The measurement is the easy part. Deciding what it means is the work.',
+      body:
+        'If you are hiring for entry-level data/ML engineering or reliability roles — with a base in infrastructure, cloud and DevOps — the pipelines, CI checks, decision records and caveats are what I would most like to discuss.',
+      cta: 'About and contact',
+    },
+    projectsHeading: 'Studies',
     projectsIntro:
       'Each case study states its question, its scope, the method, the result, and what the data cannot support. The limitations are part of the argument, not a footnote.',
     projects: [
@@ -392,50 +613,8 @@ export const en: SiteContent = {
         cta: 'Read the decision study',
       },
     ],
-    work: {
-      heading: 'How I work',
-      intro: 'The analysis is only as good as the path from the raw file to the number on the page.',
-      items: [
-        {
-          icon: 'pipeline',
-          title: 'Reproducible by default',
-          body:
-            'Raw CSVs stay text, casts happen in dbt staging, and every mart is tested. One command rebuilds the analysis from a pinned download.',
-        },
-        {
-          icon: 'clock',
-          title: 'Temporal validation',
-          body:
-            'The model trains only on labels that had matured before the cutoff. The naive split removed in-flight orders with a much higher late rate; the committed metrics artefact does not store that count.',
-        },
-        {
-          icon: 'uncertainty',
-          title: 'Uncertainty on the number',
-          body:
-            'Bootstrap intervals, confidence intervals and seed refits come with the estimate. A single point is not a result.',
-        },
-        {
-          icon: 'limits',
-          title: 'Limitations before recommendations',
-          body:
-            'No carrier identifier, no cost model, a 25-month snapshot. Saying so is part of the finding, not a disclaimer at the end.',
-        },
-      ],
-    },
-    credibility: [
-      { value: '99,441', label: 'orders analysed' },
-      { value: 'PostgreSQL + dbt', label: 'tested pipeline' },
-      { value: '99', label: 'dbt data tests' },
-      { value: '344', label: 'Python tests' },
-      { value: 'EN / PT', label: 'every page translated' },
-    ],
-    closing: {
-      heading: 'The measurement is the easy part. Deciding what it means is the work.',
-      body:
-        'If you are hiring for junior infrastructure, cloud, DevOps or data engineering roles, the pipelines, the CI checks, the backup drill and the caveats are the part I would most like to discuss.',
-      cta: 'About and contact',
-    },
   },
+
   projects: {
     'retail-analytics': {
       metaTitle: 'E-commerce Performance & Fulfillment Analytics — Anderson Tavares',
@@ -1623,42 +1802,28 @@ export const en: SiteContent = {
   about: {
     metaTitle: 'About — Anderson Tavares',
     metaDescription:
-      'Data science student aiming at junior infrastructure, cloud and DevOps roles. PostgreSQL, Docker, dbt, Python and GitHub Actions CI, with reproducible pipelines and explicit limitations.',
+      'Data science student focused on data/ML engineering and reliability, with a base in infrastructure, cloud and DevOps. PostgreSQL, dbt, Python, Docker and GitHub Actions, with reproducible pipelines and explicit limits.',
     title: 'Anderson Tavares',
     intro: [
-      'Data science student focused on infrastructure, cloud, DevOps and reproducible data pipelines. I work with PostgreSQL, Docker, dbt, Python and GitHub Actions so every table, model and chart can be rebuilt, tested and verified from scratch.',
-      'This portfolio publishes eight studies across three collections: four on one Olist marketplace dataset (measurement, prediction, complaint text and a post hoc episode check), two pre-specified tests on Brazilian public data (Banco Central, IBGE and CVM), and two pre-specified engineering studies in reliability & ML systems (CI pipeline reproducibility and 4 GB edge SLM viability).',
+      'Data science student focused on data/ML engineering and reliability, with a base in infrastructure, cloud and DevOps. I work with PostgreSQL, Docker, dbt, Python and GitHub Actions so every table, model and figure can be rebuilt, tested and checked from scratch.',
+      'This portfolio is organised as two anchor cases and a methodological archive: Olist operations (Studies 01–04), Reliability & ML (Studies 07 and 09), and two pre-specified null tests on Brazilian public data (Studies 05 and 06). Study 08 (Pix) is paused upstream and not published.',
     ],
-    lookingFor: 'Looking for junior infrastructure, cloud and DevOps roles.',
+    lookingFor: 'Seeking entry-level data/ML engineering and reliability roles, with an infrastructure, cloud and DevOps base.',
     toolsHeading: 'What I work with',
     tools: [
       { area: 'Querying and modelling', items: 'PostgreSQL, dbt, advanced SQL (window functions, CTEs), dimensional modelling' },
       { area: 'Analysis', items: 'Python (pandas, scikit-learn, matplotlib, seaborn), statistical reasoning, topic modelling' },
-      { area: 'Engineering', items: 'Git, Docker, pytest, GitHub Actions, uv, React and TypeScript for the published site' },
+      { area: 'Engineering', items: 'Git, Docker, pytest, GitHub Actions, uv, Terraform (mock-validated), React and TypeScript for the published site' },
+      { area: 'Reliability', items: 'Reproducible CI checks, controlled fault drills, SHA-256 provenance, offline artifact parity' },
       { area: 'Communication', items: 'Technical writing, decision memos, bilingual documentation (EN/PT)' },
     ],
-    principlesHeading: 'How I work',
-    principles: [
-      {
-        title: 'Start from a decision',
-        body: 'Every analysis exists to answer a question someone would pay to have answered. If the answer would not change an action, it is a description, not an analysis.',
-      },
-      {
-        title: 'Test the data, not just the code',
-        body: 'If an assumption breaks, the build should fail loudly. The dbt project carries 99 data tests, including month-zero retention and the agreement between the late flag and days late.',
-      },
-      {
-        title: 'Write the limitations down',
-        body: 'A finding without its caveats is a liability. Every project states what the data cannot support before the recommendation, not after it.',
-      },
-      {
-        title: 'Prefer the honest number',
-        body: 'The earlier late-delivery model looked better because its training rule removed the slowest orders. Fixing that lowered the headline lift. The lower number is the one on this site.',
-      },
-    ],
+    methodHeading: 'Method and evidence',
+    methodBody:
+      'The shared pipeline, evidence tiers, limitations, reproduction commands, licences and decision records are documented once on the Method page and in the archive, so they are not repeated here.',
+    methodCta: 'Read the method',
     contactHeading: 'Contact',
     contactNote:
-      'The fastest way to reach me is email. I am happy to walk through the SQL, the evaluation design, or the parts that did not work.',
+      'The fastest way to reach me is email. I am happy to walk through the SQL, the evaluation design, the CI checks or the parts that did not work.',
     links: [
       { label: 'GitHub', value: 'AndersonTavares0', href: 'https://github.com/AndersonTavares0' },
       { label: 'LinkedIn', value: 'andersonlimatavares', href: 'https://www.linkedin.com/in/andersonlimatavares' },
@@ -1668,7 +1833,7 @@ export const en: SiteContent = {
       'Code is MIT. The Olist dataset is CC BY-NC-SA 4.0, non-commercial, and is not redistributed here. All published numbers are aggregates from the tested marts; no raw review text is reproduced.',
   },
   footer: {
-    line: 'Applied Data Science — Reproducible Studies in Data Science. Three collections: Olist e-commerce operations, tested claims on Brazilian public data, and reliability & ML systems.',
+    line: 'Applied Data Science — two evidence-led cases and a methodological archive.',
     source: 'Source and reproduction',
     licence: 'Code MIT · Data CC BY-NC-SA 4.0',
     note: 'Built as a static site. No tracking, no cookies, no analytics.',

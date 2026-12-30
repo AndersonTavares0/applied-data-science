@@ -4,52 +4,96 @@
 
 @layer base {
   :root {
+    /* Hex values remain the source for inline SVG/chart styles and color-mix.
+       The matching *-rgb channels let Tailwind opacity modifiers compile. */
     --paper: #f6f7f9;
+    --paper-rgb: 246 247 249;
     --surface: #ffffff;
+    --surface-rgb: 255 255 255;
     --surface-2: #eceff3;
+    --surface-2-rgb: 236 239 243;
     --ink: #14181d;
+    --ink-rgb: 20 24 29;
     --ink-soft: #3b4652;
+    --ink-soft-rgb: 59 70 82;
     --muted: #586471;
+    --muted-rgb: 88 100 113;
     --rule: #dde1e6;
+    --rule-rgb: 221 225 230;
     --brand: #4a55d6;
+    --brand-rgb: 74 85 214;
     --brand-strong: #3a44b8;
+    --brand-strong-rgb: 58 68 184;
     --accent: #a34a08;
+    --accent-rgb: 163 74 8;
     --late: #a34a08;
+    --late-rgb: 163 74 8;
     --danger: #a4261a;
+    --danger-rgb: 164 38 26;
     --ok: #006d5b;
+    --ok-rgb: 0 109 91;
     --grid: #e4e8ec;
+    --grid-rgb: 228 232 236;
     --chart-on-time: #0072b2;
+    --chart-on-time-rgb: 0 114 178;
     --chart-late: #b45309;
+    --chart-late-rgb: 180 83 9;
     --chart-non-delivery: #5c6b7a;
+    --chart-non-delivery-rgb: 92 107 122;
     --chart-null: #006d5b;
+    --chart-null-rgb: 0 109 91;
     --chart-alt: #3b4652;
+    --chart-alt-rgb: 59 70 82;
     --chart-accent: #a34a08;
+    --chart-accent-rgb: 163 74 8;
     --chart-ref: #6b7785;
+    --chart-ref-rgb: 107 119 133;
     color-scheme: light;
   }
 
   .dark {
     --paper: #0a0c0f;
+    --paper-rgb: 10 12 15;
     --surface: #0f1318;
+    --surface-rgb: 15 19 24;
     --surface-2: #151a20;
+    --surface-2-rgb: 21 26 32;
     --ink: #e6e9ed;
+    --ink-rgb: 230 233 237;
     --ink-soft: #c4ccd5;
+    --ink-soft-rgb: 196 204 213;
     --muted: #9aa5b1;
+    --muted-rgb: 154 165 177;
     --rule: #232b34;
+    --rule-rgb: 35 43 52;
     --brand: #9aa8ff;
+    --brand-rgb: 154 168 255;
     --brand-strong: #b9c2ff;
+    --brand-strong-rgb: 185 194 255;
     --accent: #ffb454;
+    --accent-rgb: 255 180 84;
     --late: #ffb454;
+    --late-rgb: 255 180 84;
     --danger: #f08a7d;
+    --danger-rgb: 240 138 125;
     --ok: #56b4e9;
+    --ok-rgb: 86 180 233;
     --grid: #1d242c;
+    --grid-rgb: 29 36 44;
     --chart-on-time: #56b4e9;
+    --chart-on-time-rgb: 86 180 233;
     --chart-late: #e69f00;
+    --chart-late-rgb: 230 159 0;
     --chart-non-delivery: #8e9aa8;
+    --chart-non-delivery-rgb: 142 154 168;
     --chart-null: #009e73;
+    --chart-null-rgb: 0 158 115;
     --chart-alt: #cdd5de;
+    --chart-alt-rgb: 205 213 222;
     --chart-accent: #e69f00;
+    --chart-accent-rgb: 230 159 0;
     --chart-ref: #7a8794;
+    --chart-ref-rgb: 122 135 148;
     color-scheme: dark;
   }
 
@@ -104,7 +148,7 @@
   }
 
   .data-table th {
-    @apply border-b border-rule px-3 py-2 align-bottom font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted;
+    @apply border-b border-rule px-3 py-2 align-bottom font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted;
   }
 
   .data-table td {
@@ -190,10 +234,6 @@
     fill: var(--muted);
   }
 
-  .recharts-tooltip-wrapper {
-    outline: none;
-  }
-
   .chart-tooltip {
     @apply rounded-lg border border-rule bg-surface px-3 py-2 text-xs shadow-plate;
   }
@@ -262,12 +302,19 @@
 @media print {
   :root {
     --paper: #ffffff;
+    --paper-rgb: 255 255 255;
     --surface: #ffffff;
+    --surface-rgb: 255 255 255;
     --surface-2: #ffffff;
+    --surface-2-rgb: 255 255 255;
     --ink: #111111;
+    --ink-rgb: 17 17 17;
     --ink-soft: #333333;
+    --ink-soft-rgb: 51 51 51;
     --muted: #555555;
+    --muted-rgb: 85 85 85;
     --rule: #cccccc;
+    --rule-rgb: 204 204 204;
   }
 
   header,

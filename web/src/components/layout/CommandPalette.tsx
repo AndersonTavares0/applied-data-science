@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CornerDownLeft, Search } from 'lucide-react'
 import { projectOrder } from '../../content'
 import { useLang } from '../../lib/useLang'
 import { useTheme } from '../../lib/theme'
+import { cn } from '../../lib/utils'
 
 export interface PaletteActions {
   compact: boolean
@@ -35,6 +36,9 @@ export function CommandPalette({
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
   const input = useRef<HTMLInputElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
+  const restoreFocus = useRef<HTMLElement | null>(null)
+  const base = useId().replace(/:/g, '')
 
   const entries = useMemo<Entry[]>(() => {
     const go = (to: string) => () => navigate(to)
@@ -73,14 +77,31 @@ export function CommandPalette({
   }, [t, path, project, switchTo, navigate, theme, toggle, actions])
 
   const shown = entries.filter((entry) => entry.label.toLowerCase().includes(query.trim().toLowerCase()))
+  const activeEntry = shown[index]
+  const activeOptionId = activeEntry ? `${base}-option-${activeEntry.id}` : undefined
 
   useEffect(() => {
-    if (open) {
-      setQuery('')
-      setIndex(0)
-      input.current?.focus()
+    if (!open) return
+    restoreFocus.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setQuery('')
+    setIndex(0)
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    input.current?.focus()
+    return () => {
+      document.body.style.overflow = previousOverflow
+      const target = restoreFocus.current
+      restoreFocus.current = null
+      if (target && document.contains(target)) target.focus({ preventScroll: true })
     }
   }, [open])
+
+  useEffect(() => {
+    if (!open || !activeOptionId) return
+    const active = document.getElementById(activeOptionId)
+    active?.scrollIntoView({ block: 'nearest' })
+  }, [activeOptionId, open])
 
   if (!open) return null
 
@@ -90,31 +111,72 @@ export function CommandPalette({
     entry.run()
   }
 
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') onClose()
-    else if (event.key === 'ArrowDown') {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+      return
+    }
+    if (event.key === 'Tab') {
+      const root = dialog.current
+      if (!root) return
+      const focusable = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0)
+      if (focusable.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const current = document.activeElement
+      if (event.shiftKey) {
+        if (current === first || !root.contains(current)) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (current === last || !root.contains(current)) {
+        event.preventDefault()
+        first.focus()
+      }
+      return
+    }
+    if (shown.length === 0) return
+    if (event.key === 'ArrowDown') {
       event.preventDefault()
       setIndex((value) => Math.min(value + 1, shown.length - 1))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       setIndex((value) => Math.max(value - 1, 0))
-    } else if (event.key === 'Enter') choose(shown[index])
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      setIndex(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      setIndex(shown.length - 1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      choose(activeEntry)
+    }
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[15vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[12vh] sm:pt-[15vh]"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={t.nav.search}
         onKeyDown={onKeyDown}
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-rule bg-surface shadow-xl"
+        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-rule bg-surface shadow-xl"
       >
-        <div className="flex items-center gap-3 border-b border-rule px-4">
-          <Search className="h-4 w-4 text-muted" aria-hidden="true" />
+        <div className="flex items-center gap-3 border-b border-rule px-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-brand">
+          <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           <input
             ref={input}
             value={query}
@@ -123,28 +185,47 @@ export function CommandPalette({
               setIndex(0)
             }}
             placeholder={t.nav.searchPlaceholder}
+            role="combobox"
             aria-label={t.nav.search}
-            className="h-12 w-full bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-muted"
+            aria-expanded="true"
+            aria-controls={`${base}-listbox`}
+            aria-autocomplete="list"
+            aria-activedescendant={activeOptionId}
+            autoComplete="off"
+            spellCheck={false}
+            className="h-12 w-full bg-transparent text-[0.95rem] text-ink focus-visible:outline-none placeholder:text-muted"
           />
         </div>
-        <ul role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
-          {shown.length === 0 ? <li className="px-3 py-6 text-center text-sm text-muted">{t.nav.searchEmpty}</li> : null}
+        <ul
+          id={`${base}-listbox`}
+          role="listbox"
+          aria-label={t.nav.search}
+          className="max-h-[50vh] overflow-y-auto overscroll-contain p-2"
+        >
+          {shown.length === 0 ? (
+            <li role="presentation" className="px-3 py-6 text-center text-sm text-muted">
+              {t.nav.searchEmpty}
+            </li>
+          ) : null}
           {shown.map((entry, i) => (
-            <li key={entry.id} role="option" aria-selected={i === index}>
-              <button
-                type="button"
-                onClick={() => choose(entry)}
-                onMouseMove={() => setIndex(i)}
-                className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm ${
-                  i === index ? 'bg-surface-2 text-ink' : 'text-ink-soft'
-                }`}
-              >
-                <span>{entry.label}</span>
-                <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                  {entry.group === 'pages' ? t.nav.groupPages : t.nav.groupActions}
-                  {i === index ? <CornerDownLeft className="h-3 w-3" aria-hidden="true" /> : null}
-                </span>
-              </button>
+            <li
+              key={entry.id}
+              id={`${base}-option-${entry.id}`}
+              role="option"
+              aria-selected={i === index}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => choose(entry)}
+              onMouseMove={() => setIndex(i)}
+              className={cn(
+                'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm',
+                i === index ? 'bg-surface-2 text-ink' : 'text-ink-soft',
+              )}
+            >
+              <span>{entry.label}</span>
+              <span className="flex shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted">
+                {entry.group === 'pages' ? t.nav.groupPages : t.nav.groupActions}
+                {i === index ? <CornerDownLeft className="h-3 w-3" aria-hidden="true" /> : null}
+              </span>
             </li>
           ))}
         </ul>

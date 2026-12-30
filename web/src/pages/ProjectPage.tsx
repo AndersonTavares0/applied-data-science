@@ -210,7 +210,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
 
       <header className="mt-6 border-b border-rule pb-9">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
             {data.kicker}
           </p>
           <EvidenceBadge slug={key} lang={lang} />
@@ -225,13 +225,13 @@ function ProjectView({ slug: key }: { slug: Slug }) {
           <div className="mt-7 rounded-xl border border-rule bg-surface p-5 sm:p-6">
             <div className="grid gap-5 md:grid-cols-2 md:gap-8">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
                   {labels.questionLabel}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{summary.question}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
                   {labels.verdictLabel}
                 </p>
                 <p className="mt-2 text-sm font-medium leading-relaxed text-ink">
@@ -240,7 +240,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
               </div>
             </div>
             <div className="mt-5 border-l-2 border-accent pl-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
                 {labels.caveatLabel}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-ink-soft">{summary.headlineNote}</p>
@@ -251,7 +251,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
         <dl className="mt-8 grid gap-5 border-t border-rule pt-6 sm:grid-cols-3 sm:gap-6">
           {data.heroStats.map((stat) => (
             <div key={stat.label}>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+              <dt className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
                 {stat.label}
               </dt>
               <dd className="mt-1.5 font-display text-[2rem] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
@@ -266,7 +266,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
       <section aria-labelledby="lead-figure-heading" className="mt-8 border-b border-rule pb-8">
         <p
           id="lead-figure-heading"
-          className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+          className="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-muted"
         >
           {labels.leadFigure}
         </p>
@@ -274,7 +274,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
       </section>
 
       <details className="mt-7 rounded-lg border border-rule bg-surface px-4 py-3 lg:hidden">
-        <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+        <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.1em] text-muted">
           {data.tocTitle}
         </summary>
         <nav aria-label={data.tocTitle} className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -298,7 +298,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
       <div className="mt-8 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
         <aside className="hidden lg:block" aria-label={data.tocTitle}>
           <div className="sticky top-24">
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+            <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted">
               <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
               {data.tocTitle}
             </p>
@@ -326,12 +326,12 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             </nav>
 
             <div className="mt-8 space-y-5 border-t border-rule pt-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
                 {t.nav.projectNav}
               </p>
               {collectionOrder.map((collectionSlug) => (
                 <div key={collectionSlug}>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                  <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">
                     {labels.collectionHeading[collectionSlug]}
                   </p>
                   <ul className="mt-2 space-y-1.5">
@@ -403,7 +403,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             <div className="mt-6 space-y-6">
               {data.implications.items.map((item, itemIndex) => (
                 <div key={item.title} className="border-l-2 border-brand pl-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                  <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
                     {String(itemIndex + 1).padStart(2, '0')}
                   </p>
                   <h3 className="mt-1 text-lg font-semibold text-ink">{item.title}</h3>
@@ -415,7 +415,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
 
           <Section id="limitations" title={data.sectionLabels.limitations}>
             <div className="rounded-xl border border-rule bg-surface-2 p-5 sm:p-6">
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <p className="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-muted">
                 {t.common.limitationLabel}
               </p>
               <ul className="space-y-2.5">
@@ -437,12 +437,12 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             <p className="mt-3 text-xs leading-relaxed text-muted">{data.reproduction.note}</p>
 
             <div className="mt-6 rounded-xl border border-rule bg-surface p-5 sm:p-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
                 {labels.provenanceTitle}
               </p>
               <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                  <dt className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
                     {labels.decisionsLabel}
                   </dt>
                   <dd className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1.5">
@@ -461,7 +461,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                  <dt className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
                     {labels.dataArtifactLabel}
                   </dt>
                   <dd className="mt-1.5">
@@ -515,7 +515,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                 to={project(previous)}
                 className="group rounded-lg border border-rule bg-surface p-4 no-underline transition-colors hover:border-brand"
               >
-                <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                <span className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                   <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                   {t.nav.previousProject}
                 </span>
@@ -531,7 +531,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                 to={project(next)}
                 className="group rounded-lg border border-rule bg-surface p-4 text-right no-underline transition-colors hover:border-brand"
               >
-                <span className="flex items-center justify-end gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                <span className="flex items-center justify-end gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                   {t.nav.nextProject}
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </span>

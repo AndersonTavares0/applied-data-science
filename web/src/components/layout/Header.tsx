@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   Activity,
+  Archive,
   BarChart3,
+  BookOpen,
   Boxes,
   CalendarClock,
   Cpu,
-  FlaskConical,
   Home,
   Menu,
   MessageSquareText,
@@ -36,7 +37,14 @@ function ThemeToggle() {
   const { t } = useLang()
   const label = theme === 'dark' ? t.nav.themeLight : t.nav.themeDark
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label={label} title={label}>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className="h-11 w-11"
+    >
       {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </Button>
   )
@@ -49,7 +57,7 @@ function LanguageSwitch({ lang }: { lang: Lang }) {
       to={switchTo}
       hrefLang={lang === 'en' ? 'pt-BR' : 'en'}
       aria-label={t.nav.switchLanguage}
-      className="inline-flex h-9 items-center rounded-md border border-rule px-2.5 font-mono text-[11px] font-medium tracking-[0.08em] text-ink-soft no-underline transition-colors hover:border-brand hover:text-brand"
+      className="inline-flex h-11 items-center rounded-md border border-rule px-3 font-mono text-xs font-medium tracking-[0.08em] text-ink-soft no-underline transition-colors hover:border-brand hover:text-brand"
     >
       {lang === 'en' ? 'PT' : 'EN'}
     </Link>
@@ -68,9 +76,15 @@ const projectIcons: Record<Slug, LucideIcon> = {
 }
 
 const groupLabels: Record<CollectionSlug, Record<Lang, string>> = {
-  olist: { en: 'Olist · 01–04', pt: 'Olist · 01–04' },
-  'tested-claims': { en: 'Tested claims · 05–06', pt: 'Afirmações testadas · 05–06' },
-  reliability: { en: 'Reliability & ML Systems · 07, 09', pt: 'Confiabilidade e Sistemas ML · 07, 09' },
+  olist: { en: 'Olist studies · 01–04', pt: 'Estudos Olist · 01–04' },
+  'tested-claims': {
+    en: 'Methodological archive · 05–06',
+    pt: 'Arquivo metodológico · 05–06',
+  },
+  reliability: {
+    en: 'Reliability & ML · 07, 09',
+    pt: 'Confiabilidade & ML · 07, 09',
+  },
 }
 
 const studyGroups: CollectionSlug[] = ['olist', 'tested-claims', 'reliability']
@@ -85,7 +99,12 @@ const itemClass = ({ isActive }: { isActive: boolean }) =>
 function NavList({ collapsed = false }: { collapsed?: boolean }) {
   const { lang, t, path, project } = useLang()
 
-  const entry = (to: string, label: string, Icon: LucideIcon, opts: { end?: boolean; extra?: string; tag?: string } = {}) => (
+  const entry = (
+    to: string,
+    label: string,
+    Icon: LucideIcon,
+    opts: { end?: boolean; extra?: string; tag?: string } = {},
+  ) => (
     <NavLink
       key={to}
       to={to}
@@ -97,11 +116,18 @@ function NavList({ collapsed = false }: { collapsed?: boolean }) {
       {({ isActive }) => (
         <>
           {collapsed ? (
-            <Icon className={cn('h-[18px] w-[18px]', isActive && 'text-brand')} aria-hidden="true" />
+            <Icon
+              className={cn('h-[18px] w-[18px]', isActive && 'text-brand')}
+              aria-hidden="true"
+            />
           ) : (
             <>
-              <span className={cn('h-4 w-[3px] rounded-full', isActive ? 'bg-brand' : 'bg-transparent')} />
-              {opts.tag ? <span className="font-mono text-[11px] text-muted">{opts.tag}</span> : null}
+              <span
+                className={cn('h-4 w-[3px] rounded-full', isActive ? 'bg-brand' : 'bg-transparent')}
+              />
+              {opts.tag ? (
+                <span className="font-mono text-xs text-muted">{opts.tag}</span>
+              ) : null}
               <span className="leading-snug">{label}</span>
             </>
           )}
@@ -114,14 +140,15 @@ function NavList({ collapsed = false }: { collapsed?: boolean }) {
     <nav aria-label={t.nav.menu} className="flex flex-col gap-1">
       {entry(path('/'), t.nav.home, Home, { end: true })}
       {entry(path('/collections/olist'), t.nav.collection, Boxes)}
-      {entry(path('/collections/tested-claims'), t.nav.collectionTested, FlaskConical)}
       {entry(path('/collections/reliability'), t.nav.collectionReliability, Server)}
+      {entry(path('/archive'), t.nav.archive, Archive)}
+      {entry(path('/method'), t.nav.method, BookOpen)}
       {studyGroups.map((group) => (
         <div key={group} className="flex flex-col gap-1">
           {collapsed ? (
             <hr className="my-2 border-rule" />
           ) : (
-            <p className="mt-5 px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+            <p className="mt-5 px-3 pb-1 font-mono text-xs uppercase tracking-[0.08em] text-muted">
               {groupLabels[group][lang]}
             </p>
           )}
@@ -140,7 +167,7 @@ function NavList({ collapsed = false }: { collapsed?: boolean }) {
 }
 
 const iconButton =
-  'inline-flex h-9 w-9 items-center justify-center rounded-md border border-rule text-ink-soft transition-colors hover:border-brand hover:text-brand'
+  'inline-flex h-11 w-11 items-center justify-center rounded-md border border-rule text-ink-soft transition-colors hover:border-brand hover:text-brand'
 
 /** Desktop: a fixed-height column that scrolls on its own and folds to an icon rail. */
 export function Sidebar({
@@ -166,7 +193,11 @@ export function Sidebar({
         collapsed ? 'lg:items-center lg:px-2' : 'lg:px-3',
       )}
     >
-      <Link to={path('/')} className={cn('mb-5 block no-underline', collapsed ? 'text-center' : 'px-3')} aria-label="Applied Data Science">
+      <Link
+        to={path('/')}
+        className={cn('mb-5 block min-h-11 no-underline', collapsed ? 'text-center' : 'px-3')}
+        aria-label="Applied Data Science"
+      >
         {collapsed ? (
           <span className="font-mono text-sm font-semibold text-ink">ADS</span>
         ) : (
@@ -174,7 +205,7 @@ export function Sidebar({
             <span className="block font-sans text-[1.05rem] font-semibold tracking-[-0.01em] text-ink">
               Applied Data Science
             </span>
-            <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+            <span className="mt-0.5 block font-mono text-xs uppercase tracking-[0.12em] text-muted">
               Anderson Tavares
             </span>
           </>
@@ -186,15 +217,15 @@ export function Sidebar({
         aria-label={t.nav.search}
         title={t.nav.search}
         className={cn(
-          'mb-4 flex h-9 items-center rounded-lg border border-rule text-sm text-muted transition-colors hover:border-brand hover:text-ink',
-          collapsed ? 'w-9 justify-center' : 'w-full gap-2 px-3',
+          'mb-4 flex h-11 items-center rounded-lg border border-rule text-sm text-muted transition-colors hover:border-brand hover:text-ink',
+          collapsed ? 'w-11 justify-center' : 'w-full gap-2 px-3',
         )}
       >
         <Search className="h-4 w-4" aria-hidden="true" />
         {collapsed ? null : (
           <>
             <span className="flex-1 text-left">{t.nav.search}</span>
-            <kbd className="rounded border border-rule px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+            <kbd className="rounded border border-rule px-1.5 font-mono text-xs">Ctrl K</kbd>
           </>
         )}
       </button>
@@ -202,18 +233,43 @@ export function Sidebar({
       <div className={cn('mt-auto flex flex-col gap-3 pt-6', collapsed ? 'items-center' : 'px-1')}>
         {collapsed ? null : (
           <p className="flex items-start gap-2 px-2 text-xs leading-snug text-muted">
-            <span className="anim-pulse mt-1 inline-block h-2 w-2 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+            <span
+              className="anim-pulse mt-1 inline-block h-2 w-2 shrink-0 rounded-full bg-brand"
+              aria-hidden="true"
+            />
             {t.nav.sourceNote}
           </p>
         )}
-        <div className={cn('flex gap-1.5', collapsed ? 'flex-col items-center' : 'flex-wrap items-center px-2')}>
+        <div
+          className={cn(
+            'flex gap-1.5',
+            collapsed ? 'flex-col items-center' : 'flex-wrap items-center px-2',
+          )}
+        >
           <LanguageSwitch lang={lang} />
           <ThemeToggle />
-          <button type="button" onClick={() => onCompact(!compact)} aria-pressed={compact} aria-label={densityLabel} title={densityLabel} className={cn(iconButton, compact && 'border-brand text-brand')}>
+          <button
+            type="button"
+            onClick={() => onCompact(!compact)}
+            aria-pressed={compact}
+            aria-label={densityLabel}
+            title={densityLabel}
+            className={cn(iconButton, compact && 'border-brand text-brand')}
+          >
             <Rows3 className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" onClick={() => onCollapse(!collapsed)} aria-label={collapseLabel} title={collapseLabel} className={iconButton}>
-            {collapsed ? <PanelLeftOpen className="h-4 w-4" aria-hidden="true" /> : <PanelLeftClose className="h-4 w-4" aria-hidden="true" />}
+          <button
+            type="button"
+            onClick={() => onCollapse(!collapsed)}
+            aria-label={collapseLabel}
+            title={collapseLabel}
+            className={iconButton}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -245,27 +301,76 @@ export function MobileBar({ onSearch }: { onSearch: () => void }) {
       return
     }
     wasOpenRef.current = true
-    const firstFocusable = dialogRef.current?.querySelector<HTMLElement>('a[href], button:not([disabled])')
-    firstFocusable?.focus()
-    const previous = document.body.style.overflow
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+
+    const background = [
+      document.getElementById('main'),
+      document.querySelector('footer'),
+      document.querySelector('aside'),
+      document.querySelector('header'),
+    ].filter((element): element is HTMLElement => element instanceof HTMLElement)
+    const previousInert = background.map((element) => element.hasAttribute('inert'))
+    for (const element of background) element.setAttribute('inert', '')
+
+    const focusable = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => !element.hasAttribute('hidden'))
+
+    focusable()[0]?.focus()
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const items = focusable()
+      if (items.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      if (!dialogRef.current?.contains(active)) {
+        event.preventDefault()
+        first.focus()
+        return
+      }
+      if (event.shiftKey && active === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
+
     document.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = previous
       document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+      background.forEach((element, index) => {
+        if (!previousInert[index]) element.removeAttribute('inert')
+      })
     }
   }, [open])
 
   return (
     <div className="lg:hidden">
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-rule bg-paper px-4">
-        <Link to={path('/')} className="font-sans text-base font-semibold tracking-[-0.01em] text-ink no-underline">
+        <Link
+          to={path('/')}
+          className="inline-flex min-h-11 items-center font-sans text-base font-semibold tracking-[-0.01em] text-ink no-underline"
+        >
           Applied Data Science
         </Link>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <LanguageSwitch lang={lang} />
           <ThemeToggle />
           <Button
@@ -274,6 +379,7 @@ export function MobileBar({ onSearch }: { onSearch: () => void }) {
             onClick={onSearch}
             aria-label={t.nav.search}
             title={t.nav.search}
+            className="h-11 w-11"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -281,6 +387,7 @@ export function MobileBar({ onSearch }: { onSearch: () => void }) {
             ref={toggleRef}
             variant="ghost"
             size="icon"
+            className="h-11 w-11"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? t.nav.close : t.nav.menu}
@@ -297,8 +404,21 @@ export function MobileBar({ onSearch }: { onSearch: () => void }) {
           role="dialog"
           aria-modal="true"
           aria-label={t.nav.menu}
-          className="fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto bg-paper px-4 pb-10 pt-5"
+          className="fixed inset-x-0 bottom-0 top-14 z-50 overflow-y-auto bg-paper px-4 pb-10 pt-4"
         >
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+              {t.nav.menu}
+            </p>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t.nav.close}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-rule text-ink-soft transition-colors hover:border-brand hover:text-brand"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
           <NavList />
         </div>
       ) : null}

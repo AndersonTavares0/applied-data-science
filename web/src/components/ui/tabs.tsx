@@ -39,7 +39,7 @@ export function Tabs({ tabs, label, className }: TabsProps) {
       <div
         role="tablist"
         aria-label={label}
-        className="mb-4 inline-flex gap-1 rounded-lg border border-rule bg-surface-2 p-1"
+        className="mb-4 flex max-w-full flex-wrap gap-1 rounded-lg border border-rule bg-surface-2 p-1"
       >
         {tabs.map((tab, index) => (
           <button
@@ -56,10 +56,10 @@ export function Tabs({ tabs, label, className }: TabsProps) {
             onClick={() => setActive(tab.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              'rounded-md px-3 py-1.5 text-xs font-semibold transition-colors',
+              'inline-flex min-h-11 items-center rounded-md px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper',
               active === tab.id
                 ? 'bg-surface text-ink shadow-sm'
-                : 'text-muted hover:text-ink',
+                : 'text-muted hover:bg-surface/60 hover:text-ink',
             )}
           >
             {tab.label}

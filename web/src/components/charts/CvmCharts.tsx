@@ -12,7 +12,7 @@ interface Props {
 
 const num = (value: number, lang: Lang) => formatNumber(value, lang, 2)
 const signed = (value: number, lang: Lang) => `${value > 0 ? '+' : ''}${num(value, lang)}`
-const head = 'py-2 pr-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-muted'
+const head = 'py-2 pr-3 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted'
 const cell = 'py-2.5 pr-3 font-mono tabular-nums text-ink'
 
 const headline = p06.scenarios[0]
@@ -26,7 +26,7 @@ export function CvmResultsTable({ lang, copy, sourceLabel }: Props) {
         <h3 className="font-sans text-lg font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-xl">{copy.title}</h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 overflow-x-auto">
+      <div className="mt-5 overflow-x-auto overscroll-contain" tabIndex={0} role="region" aria-label={copy.title}>
         <table className="w-full min-w-[32rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -66,7 +66,7 @@ export function CvmResultsTable({ lang, copy, sourceLabel }: Props) {
       </div>
       <div className="mt-6 border-t border-rule pt-5">
         <h4 className="font-sans text-sm font-semibold text-ink">{ui.attritionTitle}</h4>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto overscroll-contain" tabIndex={0} role="region" aria-label={ui.attritionTitle}>
           <table className="w-full min-w-[36rem] border-collapse text-xs" aria-label={ui.attritionTitle}>
             <thead className="border-b border-rule">
               <tr>
@@ -97,7 +97,7 @@ export function CvmResultsTable({ lang, copy, sourceLabel }: Props) {
         </div>
       </div>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
-        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
         </span>
         {copy.note}
@@ -124,7 +124,7 @@ export function CvmDifferencePlate({ lang, copy, sourceLabel }: Props) {
                 {signed(row.difference, lang)} · {signed(row.ci_low, lang)} … {signed(row.ci_high, lang)} · p {num(row.p_value, lang)}
               </span>
             </div>
-            <div className="relative h-6">
+            <div className="relative h-6" aria-hidden="true">
               <div className="absolute inset-x-0 top-1/2 h-px bg-rule" />
               <div className="absolute top-0 h-6 w-px" style={{ left: at(0), background: chartColors.muted }} />
               <div
@@ -155,7 +155,7 @@ export function CvmSensitivityTable({ lang, copy, sourceLabel }: Props) {
         <h3 className="font-sans text-lg font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-xl">{copy.title}</h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 overflow-x-auto">
+      <div className="mt-5 overflow-x-auto overscroll-contain" tabIndex={0} role="region" aria-label={copy.title}>
         <table className="w-full min-w-[44rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -185,7 +185,7 @@ export function CvmSensitivityTable({ lang, copy, sourceLabel }: Props) {
         </table>
       </div>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
-        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
         </span>
         {copy.note}

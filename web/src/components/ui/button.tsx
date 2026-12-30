@@ -4,7 +4,7 @@ import * as React from 'react'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-md font-sans text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 rounded-md font-sans text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-[3px] focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -15,10 +15,10 @@ const buttonVariants = cva(
         link: 'h-auto rounded-none p-0 text-brand underline decoration-brand underline-offset-4 hover:decoration-2',
       },
       size: {
-        sm: 'h-8 px-3 text-xs',
-        md: 'h-10 px-4',
-        lg: 'h-11 px-5 text-[0.95rem]',
-        icon: 'h-9 w-9',
+        sm: 'min-h-11 px-3 text-xs',
+        md: 'min-h-11 px-4',
+        lg: 'min-h-12 px-5 text-[0.95rem]',
+        icon: 'h-11 w-11 shrink-0 p-0',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
