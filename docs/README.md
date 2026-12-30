@@ -14,6 +14,7 @@ ways and both be confident about.
 | [CI fixture](ci-fixture.md) | What the synthetic dbt CI fixture covers, what it leaves out, and how to run it locally |
 | [Acknowledgements](acknowledgements.md) | Dataset provenance, licences (CC BY-NC-SA 4.0 and ODbL 1.0), and attribution |
 | [Research audit (2026-12)](research/2026-12-critical-review.md) | Critical review of `docs/research/`, shipped vs open items, and next in-repo priorities |
+| [Market and trend research (2026-12)](research/2026-12-market-trends.md) | What junior infrastructure, cloud and DevOps roles in Brazil ask for, and the evidence behind choosing Project 07 |
 | [Refresh failure runbook](runbooks/refresh-failure.md) | How to triage weekly Focus and CVM GitHub Actions refresh failures and freshness SLO breaches |
 
 ## Where to start
