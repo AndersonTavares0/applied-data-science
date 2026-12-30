@@ -9,9 +9,9 @@ harness.
 
 | Service | Image | Purpose |
 |---|---|---|
-| `metrics-exporter` | `python:3.12-slim` | Serves the mounted `METRICS_DIR` (containing `metrics.prom`) over HTTP on port `9108`. |
-| `prometheus` | `prom/prometheus:v3.2.1` | Scrapes `metrics-exporter:9108/metrics.prom` every 5 s and evaluates `prometheus/alerts.yml`. |
-| `grafana` | `grafana/grafana:11.5.2` | Auto-provisions the Prometheus datasource and `pipeline-reliability.json` dashboard on port `3000`. |
+| `metrics-exporter` | `python:3.15-slim` | Serves the mounted `METRICS_DIR` (containing `metrics.prom`) over HTTP on port `9108`. |
+| `prometheus` | `prom/prometheus:v3.17.0` | Scrapes `metrics-exporter:9108/metrics.prom` every 5 s and evaluates `prometheus/alerts.yml`. |
+| `grafana` | `grafana/grafana:13.4.1` | Auto-provisions the Prometheus datasource and `pipeline-reliability.json` dashboard on port `3000`. |
 
 ## Alert Rules
 
@@ -21,6 +21,11 @@ Defined in [alerts.yml](prometheus/alerts.yml):
 - `PipelineFingerprintDrift`: fires when `pipeline_fingerprint_unique_count > 1` or `pipeline_fingerprint_match == 0`.
 - `PipelineFaultUndetected`: fires when `pipeline_fault_detected == 0`.
 - `FocusFreshnessSLOBreach`: fires when `pipeline_focus_freshness_age_days > 14`.
+
+The harness does not emit `pipeline_fingerprint_unique_count`,
+`pipeline_fingerprint_match` or `pipeline_focus_freshness_age_days` yet. Until it
+does, `PipelineFingerprintDrift` and `FocusFreshnessSLOBreach` cannot fire and
+their dashboard panels show "No data".
 
 ## Ephemeral Local / CI Usage
 
