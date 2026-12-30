@@ -33,6 +33,7 @@ P06 = REPO / "projects" / "06-cvm-leverage" / "reports"
 P04 = REPO / "projects" / "04-route-or-period" / "reports"
 P05 = REPO / "projects" / "05-focus-vs-naive" / "reports"
 P07 = REPO / "projects" / "07-pipeline-reliability" / "reports"
+P09 = REPO / "projects" / "09-slm-viability" / "reports"
 
 
 def read(conn, sql: str) -> list[dict]:
@@ -467,6 +468,139 @@ def p07() -> dict:
     }
 
 
+def p09() -> dict:
+    """Edge SLM viability & risk decision study, reshaped for the page. File only: no DB needed."""
+    report = json.loads((P09 / "slm_viability.json").read_text(encoding="utf-8"))
+    prov = report["provenance"]
+    pareto = report["pareto"]
+    capacity = report["capacity"]
+    tco = report["tco"]
+    ml = report["predictive_ml"]
+
+    knee_id = pareto["knee_model_id"]
+    knee_cap = next(m for m in capacity["models"] if m["model_id"] == knee_id)
+
+    models = [
+        {
+            "model_id": m["model_id"],
+            "name": m["name"],
+            "parameters_b": m["parameters_b"],
+            "quantization": m["quantization"],
+            "vram_peak_mib": m["vram_peak_mib"],
+            "vram_headroom_mib": m["vram_headroom_mib"],
+            "generation_tok_s": m["generation_tok_s"],
+            "effective_pt_words_s": m["effective_pt_words_s"],
+            "pt_br_fertility": m["pt_br_fertility"],
+            "pt_br_token_tax_pct": m["pt_br_token_tax_pct"],
+            "ttft_ms": m["ttft_ms"],
+            "composite_quality": m["composite_quality"],
+            "is_within_safe_ceiling": m["is_within_safe_ceiling"],
+            "is_pareto_optimal": m["is_pareto_optimal"],
+            "pareto_rank": m["pareto_rank"],
+        }
+        for m in pareto["models"]
+    ]
+
+    vs = tco["varejosul_ops_21_75m"]
+    vs_cloud = vs["cloud_apis_usd"]
+    varejosul_ops = {
+        "tickets_per_month": capacity["workload"]["tickets_per_month"],
+        "volume_m_tokens": vs["volume_m_tokens"],
+        "local_edge_0h_usd": vs["local_edge_0h_usd"],
+        "local_edge_4h_usd": vs["local_edge_4h_usd"],
+        "cascade_2tier_4h_usd": vs["cascade_2tier_4h_usd"],
+        "gemini_flash_lite_usd": vs_cloud["gemini-2.5-flash-lite"],
+        "claude_haiku_55_usd": vs_cloud["claude-haiku-5-5"],
+        "gpt_4o_mini_usd": vs_cloud["gpt-4o-mini"],
+        "gpt_54_mini_usd": vs_cloud["gpt-5.4-mini"],
+        "daemon_ceiling_m_tokens": knee_cap["monthly_tokens_m_daemon_70pct"],
+        "business_ceiling_m_tokens": knee_cap["monthly_tokens_m_business_70pct"],
+    }
+
+    mc = tco["monte_carlo"]
+    mc_by_vol = {row["volume_m_tokens"]: row for row in mc["by_volume"]}
+    tco_curve = []
+    for row in tco["deterministic_curve"]:
+        vol = row["volume_m_tokens"]
+        mc_row = mc_by_vol[vol]
+        cloud = row["cloud_apis_usd"]
+        tco_curve.append(
+            {
+                "volume_m_tokens": vol,
+                "local_edge_0h_usd": row["local_edge_0h_usd"],
+                "local_edge_4h_usd": row["local_edge_4h_usd"],
+                "local_mc_p10_usd": mc_row["local_edge_p10_usd"],
+                "local_mc_p50_usd": mc_row["local_edge_p50_usd"],
+                "local_mc_p90_usd": mc_row["local_edge_p90_usd"],
+                "gemini_flash_lite_usd": cloud["gemini-2.5-flash-lite"],
+                "claude_haiku_55_usd": cloud["claude-haiku-5-5"],
+                "gpt_4o_mini_usd": cloud["gpt-4o-mini"],
+                "gpt_54_mini_usd": cloud["gpt-5.4-mini"],
+                "cascade_2tier_4h_usd": row["cascade_2tier_4h_usd"],
+            }
+        )
+
+    be = tco["breakeven_m_tokens"]
+    breakeven_m_tokens = {
+        "gemini_0h": be["gemini-2.5-flash-lite"]["breakeven_m_0h_ops"],
+        "gemini_4h": be["gemini-2.5-flash-lite"]["breakeven_m_4h_ops"],
+        "claude_0h": be["claude-haiku-5-5"]["breakeven_m_0h_ops"],
+        "claude_4h": be["claude-haiku-5-5"]["breakeven_m_4h_ops"],
+        "gpt4o_mini_0h": be["gpt-4o-mini"]["breakeven_m_0h_ops"],
+        "gpt4o_mini_4h": be["gpt-4o-mini"]["breakeven_m_4h_ops"],
+        "gpt54_mini_0h": be["gpt-5.4-mini"]["breakeven_m_0h_ops"],
+        "gpt54_mini_4h": be["gpt-5.4-mini"]["breakeven_m_4h_ops"],
+    }
+
+    mc_q = mc["local_edge_overall_quantiles_usd"]
+    mc_cp = mc["p_edge_wins_checkpoints"]
+    monte_carlo = {
+        "n_simulations": mc["n_simulations"],
+        "seed": mc["seed"],
+        "p10_usd": mc_q["p10"],
+        "p50_usd": mc_q["p50"],
+        "p90_usd": mc_q["p90"],
+        "p_edge_wins_21_75m_gemini": mc_cp["21.75"]["gemini-2.5-flash-lite"],
+        "p_edge_wins_21_75m_gpt4o_mini": mc_cp["21.75"]["gpt-4o-mini"],
+        "p_edge_wins_100m_gpt4o_mini": mc_cp["100.0"]["gpt-4o-mini"],
+        "p_edge_wins_250m_gpt4o_mini": mc_cp["250.0"]["gpt-4o-mini"],
+        "p_edge_wins_100m_gpt54_mini": mc_cp["100.0"]["gpt-5.4-mini"],
+        "p_edge_wins_250m_gpt54_mini": mc_cp["250.0"]["gpt-5.4-mini"],
+    }
+
+    vram_loo = ml["vram_peak_mib_loo"]
+    decode_loo = ml["generation_tok_s_log_loo"]
+    predictive_ml = {
+        "vram_r2": vram_loo["ridge_oof"]["r2"],
+        "vram_mae_mib": round(vram_loo["ridge_oof"]["mae"], 2),
+        "vram_delta_oom_q95_mib": vram_loo["delta_oom_mib_q95"],
+        "decode_r2": decode_loo["ridge_oof"]["r2"],
+        "decode_mae_tok_s": round(decode_loo["ridge_oof"]["mae"], 2),
+        "n_models": vram_loo["n_samples"],
+    }
+
+    return {
+        "provenance": {
+            "upstream_repo": prov["upstream_repo"],
+            "upstream_license": prov["upstream_license"],
+            "upstream_commit": prov["upstream_commit"],
+            "research_data_sha256": prov["research_data_sha256"],
+            "tariffs_as_of_date": prov["tariffs_as_of_date"],
+            "primary_hardware": prov["primary_hardware"],
+        },
+        "safe_ceiling_mib": int(pareto["safe_ceiling_mib"]),
+        "knee_model_id": knee_id,
+        "models": models,
+        "varejosul_ops": varejosul_ops,
+        "tco_curve": tco_curve,
+        "breakeven_m_tokens": breakeven_m_tokens,
+        "monte_carlo": monte_carlo,
+        "predictive_ml": predictive_ml,
+        "architectures": report["architectures"],
+        "scenarios": report["scenarios"],
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Export published aggregates for the React site.")
     parser.add_argument(
@@ -477,12 +611,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--offline",
         action="store_true",
-        help="Only export/check artifact-backed files (p02, p03, p04, p06, p07); skip PostgreSQL.",
+        help=(
+            "Only export/check artifact-backed files (p02, p03, p04, p06, p07, p09); "
+            "skip PostgreSQL."
+        ),
     )
     parser.add_argument(
         "--project",
         action="append",
-        choices=("p05", "p06", "p07"),
+        choices=("p05", "p06", "p07", "p09"),
         dest="projects",
         help="Export/check only the named project export (repeatable).",
     )
@@ -498,8 +635,10 @@ def main(argv: list[str] | None = None) -> int:
                     ok = write("p05.json", p05(conn), check=args.check) and ok
             elif project == "p06":
                 ok = write("p06.json", p06(), check=args.check) and ok
-            else:
+            elif project == "p07":
                 ok = write("p07.json", p07(), check=args.check) and ok
+            else:
+                ok = write("p09.json", p09(), check=args.check) and ok
         return 0 if ok else 1
 
     if not args.offline:
@@ -515,6 +654,7 @@ def main(argv: list[str] | None = None) -> int:
         ("p04.json", p04),
         ("p06.json", p06),
         ("p07.json", p07),
+        ("p09.json", p09),
     ):
         ok = write(name, builder(), check=args.check) and ok
 

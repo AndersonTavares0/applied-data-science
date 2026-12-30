@@ -16,11 +16,11 @@
 
 **Applied Data Science** is a portfolio of reproducible studies on real data. Each one has a written case study, committed figures, reproducible SQL, and an explicit account of what the data cannot support.
 
-**Three collections, seven studies**
+**Three collections, eight published studies**
 
 - **Olist e-commerce operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is where the observed review-score gap concentrates.* The studies measure the association, predict lateness, read the complaint text and test whether the gap survives sellers and time (a post hoc episode split).
 - **Tested claims** (studies 05 and 06): Brazilian public data (Banco Central, IBGE, CVM) where the rules, groups and tests were written into the repository **before** any result (an internal pre-specification recorded in git, not an external registry entry). Both ended in "no evidence of a difference", and both are published as such.
-- **Reliability & reproducibility** (study 07): a pre-specified descriptive case study measuring how reproducibly and recoverably this repository's own verification pipeline runs on fresh GitHub-hosted `ubuntu-24.04` runners, paired with mocked Terraform IaC checks and an ephemeral Prometheus/Grafana stack.
+- **Reliability & ML Systems** (studies 07 and 09; study 08 Pix is built in-repo and paused pending upstream BCB Olinda stability): study 07 is a pre-specified descriptive case study measuring how reproducibly and recoverably this repository's own verification pipeline runs on fresh GitHub-hosted `ubuntu-24.04` runners, paired with mocked Terraform IaC checks and an ephemeral Prometheus/Grafana stack; study 09 bridges SHA-256 verified physical GTX 1050 Ti telemetry from [`AndersonTavares0/llm-research-bench`](https://github.com/AndersonTavares0/llm-research-bench) into Pareto viability, M/G/1 queueing, TCO Monte Carlo, and `Go / Conditional / No-Go` edge SLM decisions.
 
 **What it shows**
 
@@ -60,11 +60,12 @@ A second collection, on Brazilian economic data, is not about Olist:
 | 05 | [Does the Focus Survey Beat a Naive Rule?](https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive) | Does the Focus survey median compiled by the Banco Central beat two rules that need no survey? | Lower RMSE at every origin (relative 0.48 to 0.96), but no test survives the Holm correction with 24 targets. Data: Banco Central do Brasil and IBGE, open (ODbL) |
 | 06 | [Did Leverage Predict a Fall in Interest Coverage?](https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage) | Among non-financial listed companies, did interest coverage fall more between 2020 and 2025 at those that were highly leveraged in 2020? | No evidence of a difference (n = 235): the point estimate is +0.44, the opposite direction, with a 95% interval of -0.63 to 1.46 (p 0.106) that includes zero. Data: CVM open data (ODbL) |
 
-A third collection examines the repository's own verification pipeline:
+A third collection examines operational reliability and ML systems engineering (Project 08 Pix is built in-repo and paused pending upstream BCB Olinda stability):
 
 | # | Study | Question | Headline |
 |---|---|---|---|
 | 07 | [Pipeline Reliability & Reproducibility](https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability) | How reproducible and recoverable is this repository's verification pipeline on fresh runners? | 10/10 clean-checkout rebuilds (median 31.07 s, 1 unique SHA-256); 5/5 detection and recovery across 3 fault scenarios (wide CIs; synthetic-fixture case study) |
+| 09 | [Edge SLM Viability & Risk Decision Study](https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability) | Does a 4 GB local SLM beat budget cloud APIs, and when do multi-agent chains or chatbots fail? | At *VarejoSul Ops* (`21.75 M` tok/mo), `gemini-2.5-flash-lite` (`$3.30/mo`) beats Local Edge 4h ops (`$84.39/mo`) with `P(Edge wins) = 0.0%` (10,000 draws); `pt-BR` fertility tax reaches `+111.8%` (`SmolLM2`) vs `+22.7%` (`Gemma-4:E2B`) |
 
 Every page is also available in Portuguese: [pt/](https://AndersonTavares0.github.io/applied-data-science/pt/).
 
@@ -114,6 +115,14 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 - **Controlled fault drills (RQ2, n = 5 × 3 scenarios).** All 3 fault scenarios — truncated backup dump (`S1`), fixture schema/value break (`S2`), and stale Focus survey date (`S3`) — were detected **5/5** and recovered **5/5** (95% CI **47.8%–100%** each; median detection **0.36 s**, **11.63 s**, **0.33 s**; median recovery **0.74 s**, **10.16 s**, **0.33 s**).
 - **Protocol deviation and scope.** Initial run `#52747211762` (`806252c`) hit `Permission denied` on `root`-owned `dump.pg` in all 5 `S1` trials during prep; fixed in PR `#91` (`--user uid:gid`) and re-run cleanly. These are descriptive synthetic-fixture case-study measurements, not DORA metrics; Terraform checks use `mock_provider` (no live AWS), and Prometheus/Grafana is ephemeral.
 
+### 09 — Edge SLM Viability & Risk Decision Study
+
+- **VarejoSul Ops TCO (`21.75 M` tok/mo, 15,000 tickets/mo).** Budget cloud (`gemini-2.5-flash-lite`) costs **$3.30/mo** versus **$84.39/mo** for Local Edge at 4h/mo ops (**$14.39/mo** even at 0h/mo sunk ops), yielding **`P(Edge wins) = 0.0%`** across 10,000 Monte Carlo draws (`seed = 42`). Burdened 4h break-even against `gemini-2.5-flash-lite` is **956.51 M tok/mo** — above a single `GTX 1050 Ti`'s 70% daemon capacity ceiling (**330.4 M tok/mo**).
+- **`pt-BR` tokenizer fertility tax.** Portuguese token inflation is **+111.8%** on `SmolLM2:1.7B` (`2.33` vs `1.10` tok/word) versus **+22.7%** on `Gemma-4:E2B` (`1.35` tok/word). Under the `3840 MiB` safe VRAM ceiling, `Gemma-4:E2B (MTP)` (`1510 MiB` peak, `34.3` effective PT words/s) sits at the Pareto knee.
+- **Single-pass strict JSON vs multi-agent compounding.** Strict JSON Schema grammar hits **30/30** (`json_object` **18/30**, exact McNemar `p = 0.000488`) and completion cap ≥ 512 cures truncation (**24/30 → 30/30**). Chaining 3 agents multiplies tokens ~3.5×, compounds unconstrained failure ($0.6^3 = 21.6\%$; JSON-mediated tools $0.14\%–8.8\%$), and OOMs if three 2B models co-reside (`4530 MiB > 4096 MiB`).
+- **`n8n` + Cloud API vs custom ML, and chatbot `NO-GO`.** Below break-even without an air-gap ban, **`n8n` + deterministic rules + ZDR cloud API** is `GO` (zero GPU ops); custom local SLM is justified only under air-gap/LGPD zero-egress or post-break-even batch volume. Interactive multi-user chatbots ($C \ge 5$) are `NO-GO` on 4 GB edge (~39.8 s latency) and all three defensive CWE/CVE/AppSec suites remain `ready` (unmeasured).
+- **Provenance and scope.** Physical telemetry is snapshotted and SHA-256 verified from the MIT-licensed [`AndersonTavares0/llm-research-bench`](https://github.com/AndersonTavares0/llm-research-bench) (commit `d4fbafa025654a6822870e6da178a2d5ce38b504`, single `GTX 1050 Ti` 4096 MiB GPU). *VarejoSul Ops* is a hypothetical decision scenario, and defensive security tracks are unmeasured (`ready`).
+
 ## Why the result is credible
 
 - **Leakage is treated as a design constraint.** Project 02 uses an explicit checkout-time feature allow-list; post-purchase fields are forbidden by contract and test.
@@ -143,6 +152,7 @@ cp .env.example .env
 uv run python tasks.py doctor      # toolchain and environment
 uv run python tasks.py setup       # dependencies, database, dataset
 uv run python tasks.py pipeline    # load -> dbt build -> charts -> train/topics -> tests
+uv run python tasks.py slm-analyze # regenerate Project 09 Edge SLM viability report
 uv run python tasks.py db-backup-verify  # dump, SHA-256, restore into throwaway DB, verify mart row counts
 ```
 
@@ -158,7 +168,7 @@ npm run preview
 
 Regenerate the site data after rebuilding all required marts and report artefacts with `uv run python tasks.py web-export`. `uv run python tasks.py web-build` builds from the repository root.
 
-The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 226 Python tests, a dbt parse, a synthetic-fixture `dbt build` + backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
+The dataset is about 126 MB and is not committed. CI needs neither the dataset nor a database: it runs ruff, 275 Python tests, a dbt parse, a synthetic-fixture `dbt build` + backup/restore drill, a `terraform` job (`mock_provider` + observability config validation), and the frontend typecheck/build from committed JSON. The 25-trial reliability study runs on demand via `.github/workflows/study-reliability.yml`.
 
 ## Repository map
 
@@ -189,6 +199,13 @@ projects/07-pipeline-reliability/  Pipeline reliability & reproducibility study
   infra/terraform/                 AWS IaC module + mock_provider tests
   observability/                   ephemeral Prometheus + Grafana stack
   reports/                         committed 25-trial summary JSON and raw CSV
+  tests/                           offline unit tests, no network or database
+
+projects/09-slm-viability/         Edge SLM viability & risk decision study (MIT bridge from llm-research-bench)
+  data_snapshot/                   SHA-256 verified upstream telemetry and dated 2026 tariff table
+  src/slm_viability/               ingest, Pareto, M/G/1 capacity, TCO Monte Carlo, LOO-CV ML, decision rubric
+  scripts/analyze.py               runs full decision engine and writes reports/slm_viability.json
+  reports/                         committed slm_viability.json report artifact
   tests/                           offline unit tests, no network or database
 
 web/                            published React site

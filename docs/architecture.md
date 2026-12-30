@@ -18,7 +18,8 @@ applied-data-science/
 │   ├── 04-route-or-period/       within-seller route/period analysis
 │   ├── 05-focus-vs-naive/        Focus survey forecast scorecard
 │   ├── 06-cvm-leverage/          leverage and interest-coverage study
-│   └── 07-pipeline-reliability/  reliability harness, mocked Terraform IaC, ephemeral observability, study reports
+│   ├── 07-pipeline-reliability/  reliability harness, mocked Terraform IaC, ephemeral observability, study reports
+│   └── 09-slm-viability/         edge SLM viability & risk study (SHA-256 verified MIT bridge from llm-research-bench)
 ├── web/                          the published React site (TypeScript + Tailwind)
 │   ├── src/data/                 committed JSON exports of the tested marts
 │   ├── src/content/              typed EN/PT copy
@@ -42,8 +43,9 @@ applied-data-science/
 
 The website is a React application rooted at `web/`. It is deliberately a
 separate build from the analysis: `web/scripts/export_data.py` reads the tested
-marts and the Project 02–06 report artifacts once and writes JSON into
-`web/src/data/`, so the site build never needs PostgreSQL or the 126 MB dataset.
+marts and the Project 02–09 report artifacts once and writes JSON into
+`web/src/data/` (including `p09.json`), so the site build never needs PostgreSQL
+or the 126 MB dataset.
 The committed JSON is the contract between the analysis and the presentation.
 `tasks.py web-export` refreshes it when all of its source marts and report
 artifacts are available; `tasks.py pipeline` covers the Olist analyses and does
@@ -90,7 +92,7 @@ anyone who wants to inspect the old build.
       React site (web/src) → web/dist → GitHub Pages
 ```
 
-Four CI and operational verification loops run alongside the main data flow:
+Four CI and operational verification loops run alongside the main data flow, plus an offline upstream-telemetry bridge for Project 09:
 
 1. **Synthetic CI fixture (`tasks.py dbt-ci`).** Every pull request loads a small, hand-written synthetic dataset into a throwaway PostgreSQL 18 container and runs `dbt build` plus `dbt docs generate` without the real CC BY-NC-SA CSVs (see [ci-fixture.md](ci-fixture.md)).
 2. **Backup/restore drill and offline export check.** `tasks.py db-backup-verify` runs `pg_dump`, records its SHA-256 checksum, restores into a throwaway PostgreSQL 18 database, and checks mart row counts against the source. In CI, `web/scripts/export_data.py --check --offline` validates the committed JSON contracts under `web/src/data/` without a database.
@@ -99,6 +101,10 @@ Four CI and operational verification loops run alongside the main data flow:
    - **Study workflow (`.github/workflows/study-reliability.yml`).** On-demand `workflow_dispatch` runner executing 10 clean-checkout RQ1 rebuild trials and 15 RQ2 fault-injection trials (5 each for `S1_backup_integrity`, `S2_fixture_schema`, and `S3_freshness_slo`) on fresh `ubuntu-24.04` runners with `postgres:18` and caches disabled, then aggregating raw trial JSONs into `reliability_summary.json` and `reliability_trials.csv` (see [decision 0016](decisions/0016-pipeline-reliability-study.md)).
    - **Terraform CI job (`terraform` in `.github/workflows/ci.yml`).** Runs `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate`, and `terraform test` against `projects/07-pipeline-reliability/infra/terraform/` using `mock_provider` (no AWS credentials and no `apply`), alongside static YAML/JSON validation of the observability configs.
    - **Ephemeral observability stack (`projects/07-pipeline-reliability/observability/`).** Local Docker Compose definition for Prometheus and Grafana paired with `.prom` textfile metrics emitted by `run_trial.py`. Validated in CI (`docker compose ... config` and non-empty `.prom` smoke check in `study-reliability.yml`); not a hosted monitoring service.
+5. **Edge SLM telemetry bridge & offline decision export (Project 09).**
+   - **SHA-256 verified MIT bridge (`projects/09-slm-viability/data_snapshot/`).** Snapshots `researchData.json` and `quant-cascade-oracle-v1.json` from `AndersonTavares0/llm-research-bench` (pinned commit `d4fbafa025654a6822870e6da178a2d5ce38b504`, MIT licence) alongside dated 2026 tariffs; `slm_viability.ingest` verifies exact SHA-256 digests on every load.
+   - **dbt models (`stg_slm_*` / `mart_slm_*`).** Raw `TEXT` tables (`raw.slm_*`) feed safe-cast staging views (`stg_slm_*`) and marts (`mart_slm_pareto_frontier`, `mart_slm_sweep_envelope`, `mart_slm_tco_baseline`) with primary-key, unit, and singular tests (excluded from the synthetic Olist `dbt-ci` fixture via `CI_EXCLUDE`).
+   - **Offline report & site contract (`p09.json`).** `tasks.py slm-analyze` writes `projects/09-slm-viability/reports/slm_viability.json`, which `web/scripts/export_data.py` exports to `web/src/data/p09.json` and validates offline in CI via `--check --offline`.
 
 ## Why it is separated this way
 
@@ -144,6 +150,7 @@ seen a CSV from Olist.
 | Open-data freshness | Weekly `refresh-focus.yml` and `refresh-cvm.yml` runs emit JSON telemetry and enforce a 14-day Focus freshness SLO ([runbooks/refresh-failure.md](runbooks/refresh-failure.md)) |
 | IaC and observability configs stay valid | `terraform` job in `ci.yml` runs `terraform fmt`/`validate`/`test` (`mock_provider`, no AWS credentials) and parses all YAML/JSON files under `projects/07-pipeline-reliability/observability/` |
 | Reproducibility and fault recovery are measurable | `.github/workflows/study-reliability.yml` runs the 25-trial Project 07 protocol (RQ1 deterministic SHA-256 fingerprint + RQ2 S1/S2/S3 fault drills) and smoke-checks the ephemeral observability compose config |
+| Upstream SLM telemetry and decision contract stay intact | `slm_viability.ingest` verifies SHA-256 digests on pinned `llm-research-bench` snapshots; `stg_slm_*` / `mart_slm_*` enforce dbt key and singular tests; `export_data.py --check --offline` validates `web/src/data/p09.json` |
 
 The organising principle throughout: **make the wrong thing loud.** A test that
 can only fail when something is genuinely broken is worth more than ten that

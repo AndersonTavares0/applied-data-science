@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Info } from 'lucide-react'
 import { collectionConfig } from '../content'
 import type { CollectionSlug, Lang, Slug } from '../content/types'
-import { formatNumber, formatPct, p01, p04, p05, p06, p07 } from '../data'
+import { formatNumber, formatPct, p01, p04, p05, p06, p07, p09 } from '../data'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Badge } from '../components/ui/badge'
@@ -579,55 +579,95 @@ function ReliabilityMiniVisual({ lang }: { lang: Lang }) {
   ]
 
   return (
-    <aside
-      aria-label={
-        lang === 'en'
-          ? 'Observed reliability signals from run 52748210516'
-          : 'Sinais observados de confiabilidade da execução 52748210516'
-      }
-      className="flex flex-col justify-between rounded-xl border border-rule bg-paper p-5 sm:p-6"
-    >
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-            {lang === 'en'
-              ? `Observed CI signals · Run #${p07.run_id}`
-              : `Sinais observados em CI · Execução #${p07.run_id}`}
-          </p>
-          <span className="font-mono text-[11px] text-muted tabular-nums">
-            {p07.commit_sha.slice(0, 7)}
-          </span>
-        </div>
-        <h3 className="mt-2 font-display text-[1.25rem] font-semibold leading-snug text-ink">
-          {lang === 'en'
-            ? 'Four measured signals across 25 fresh ubuntu-24.04 runners'
-            : 'Quatro sinais medidos em 25 runners limpos ubuntu-24.04'}
-        </h3>
-
-        <dl className="mt-5 grid grid-cols-2 gap-3.5">
-          {signals.map((item) => (
-            <div
-              key={item.label}
-              className="rounded-lg border border-rule bg-surface p-3.5"
-            >
-              <dt className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-                {item.label}
-              </dt>
-              <dd className="mt-1.5 font-display text-[1.5rem] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
-                {item.value}
-              </dd>
-              <p className="mt-2 text-[11px] leading-relaxed text-muted">{item.note}</p>
-            </div>
-          ))}
-        </dl>
+    <div className="mt-4 rounded-lg border border-rule bg-paper p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+        <span className="font-mono uppercase tracking-[0.06em]">
+          {lang === 'en' ? `CI Run #${p07.run_id}` : `Execução CI #${p07.run_id}`}
+        </span>
+        <span className="font-mono tabular-nums text-ink">{p07.commit_sha.slice(0, 7)}</span>
       </div>
+      <dl className="mt-2.5 grid grid-cols-2 gap-2.5">
+        {signals.map((item) => (
+          <div key={item.label} className="rounded-md border border-rule bg-surface p-2.5">
+            <dt className="font-mono text-[9.5px] uppercase tracking-[0.05em] text-muted">
+              {item.label}
+            </dt>
+            <dd className="mt-1 font-display text-lg font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
+              {item.value}
+            </dd>
+            <p className="mt-1 text-[10.5px] leading-snug text-muted">{item.note}</p>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
 
-      <p className="mt-5 border-t border-rule pt-3.5 text-[11px] leading-relaxed text-muted">
-        {lang === 'en'
-          ? 'Small samples (n = 10 in RQ1; n = 5 per fault drill in RQ2) produce wide exact Clopper–Pearson 95% confidence intervals. All drills run on synthetic CI fixtures with caches disabled.'
-          : 'Amostras pequenas (n = 10 em RQ1; n = 5 por drill de falha em RQ2) geram intervalos de confiança exatos de Clopper–Pearson de 95% largos. Todos os drills rodam sobre fixtures sintéticos de CI sem cache.'}
-      </p>
-    </aside>
+function SlmMiniVisual({ lang }: { lang: Lang }) {
+  const ops = p09.varejosul_ops
+  const mc = p09.monte_carlo
+  const knee = p09.models.find((m) => m.model_id === p09.knee_model_id) ?? p09.models[0]
+  const ml = p09.predictive_ml
+
+  const signals = [
+    {
+      label: lang === 'en' ? 'Cloud vs Local (21.75M)' : 'Nuvem vs Local (21,75M)',
+      value: `$${formatNumber(ops.gemini_flash_lite_usd, lang, 2)} vs $${formatNumber(ops.local_edge_4h_usd, lang, 2)}`,
+      note:
+        lang === 'en'
+          ? 'Gemini Flash-Lite vs 4h-ops 4 GB edge'
+          : 'Gemini Flash-Lite vs borda 4 GB (4h ops)',
+    },
+    {
+      label: lang === 'en' ? 'MC P(Edge wins)' : 'MC P(Borda vence)',
+      value: formatPct(mc.p_edge_wins_21_75m_gemini * 100, lang, 1),
+      note:
+        lang === 'en'
+          ? `${formatNumber(mc.n_simulations, lang, 0)} runs at VarejoSul volume`
+          : `${formatNumber(mc.n_simulations, lang, 0)} simulações no volume VarejoSul`,
+    },
+    {
+      label: lang === 'en' ? 'Knee model PT-BR' : 'Modelo joelho PT-BR',
+      value: `${formatNumber(knee.effective_pt_words_s, lang, 1)} w/s`,
+      note:
+        lang === 'en'
+          ? `${knee.name} · ${formatNumber(knee.vram_peak_mib, lang, 0)} MiB peak`
+          : `${knee.name} · pico ${formatNumber(knee.vram_peak_mib, lang, 0)} MiB`,
+    },
+    {
+      label: lang === 'en' ? 'OOM safety margin' : 'Margem OOM (q95)',
+      value: `${formatNumber(ml.vram_delta_oom_q95_mib, lang, 1)} MiB`,
+      note:
+        lang === 'en'
+          ? `LOO Ridge R² = ${formatNumber(ml.vram_r2, lang, 2)} (n = ${ml.n_models})`
+          : `Ridge LOO R² = ${formatNumber(ml.vram_r2, lang, 2)} (n = ${ml.n_models})`,
+    },
+  ]
+
+  return (
+    <div className="mt-4 rounded-lg border border-rule bg-paper p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+        <span className="font-mono uppercase tracking-[0.06em]">
+          {lang === 'en' ? 'GTX 1050 Ti · 4096 MiB' : 'GTX 1050 Ti · 4096 MiB'}
+        </span>
+        <span className="font-mono tabular-nums text-ink">
+          {p09.provenance.upstream_commit.slice(0, 7)}
+        </span>
+      </div>
+      <dl className="mt-2.5 grid grid-cols-2 gap-2.5">
+        {signals.map((item) => (
+          <div key={item.label} className="rounded-md border border-rule bg-surface p-2.5">
+            <dt className="font-mono text-[9.5px] uppercase tracking-[0.05em] text-muted">
+              {item.label}
+            </dt>
+            <dd className="mt-1 font-display text-lg font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
+              {item.value}
+            </dd>
+            <p className="mt-1 text-[10.5px] leading-snug text-muted">{item.note}</p>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
 
@@ -818,6 +858,12 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
                 {slug === 'tested-claims' && studySlug === 'cvm-leverage' && (
                   <CvmMiniVisual lang={lang} />
                 )}
+                {slug === 'reliability' && studySlug === 'pipeline-reliability' && (
+                  <ReliabilityMiniVisual lang={lang} />
+                )}
+                {slug === 'reliability' && studySlug === 'slm-viability' && (
+                  <SlmMiniVisual lang={lang} />
+                )}
 
                 <div className="mt-5 flex flex-1 flex-col justify-end gap-3 border-t border-rule pt-4">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted">
@@ -857,7 +903,6 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
               </article>
             )
           })}
-          {slug === 'reliability' && <ReliabilityMiniVisual lang={lang} />}
         </div>
       </section>
 

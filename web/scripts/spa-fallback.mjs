@@ -14,14 +14,14 @@ const routes = [
     path: '',
     title: 'Applied Data Science — Reproducible Studies in Data Science',
     description:
-      'Applied Data Science: seven reproducible studies across three collections — Olist e-commerce operations on 99,441 orders, tested claims on Brazilian public data, and pipeline reliability on clean CI checkouts. Bilingual EN/PT case studies with limitations and decision records stated.',
+      'Applied Data Science: eight reproducible studies across three collections — Olist e-commerce operations on 99,441 orders, tested claims on Brazilian public data, and reliability & ML systems (CI pipeline reproducibility and edge SLM viability). Bilingual EN/PT case studies with limitations and decision records stated.',
     lang: 'en',
   },
   {
     path: 'pt',
     title: 'Applied Data Science — Estudos Reproduzíveis em Ciência de Dados',
     description:
-      'Applied Data Science: sete estudos reproduzíveis em três coleções — operações de e-commerce da Olist em 99.441 pedidos, afirmações testadas em dados públicos brasileiros e confiabilidade de pipeline em checkouts limpos de CI. Estudos bilíngues EN/PT com limitações e registros de decisão declarados.',
+      'Applied Data Science: oito estudos reproduzíveis em três coleções — operações de e-commerce da Olist em 99.441 pedidos, afirmações testadas em dados públicos brasileiros e confiabilidade e sistemas de ML (reprodutibilidade em CI e viabilidade de SLMs na borda). Estudos bilíngues EN/PT com limitações e registros de decisão declarados.',
     lang: 'pt-BR',
   },
   {
@@ -54,16 +54,16 @@ const routes = [
   },
   {
     path: 'collections/reliability',
-    title: 'Reliability & Reproducibility — Applied Data Science',
+    title: 'Reliability & ML Systems — Applied Data Science',
     description:
-      'A pre-specified CI case study measuring clean-checkout rebuild reproducibility (10/10, median 31.1 s, 1 SHA-256) and controlled fault detection/recovery (15/15) on this repository’s verification pipeline.',
+      'Two pre-specified engineering studies: clean-checkout CI pipeline reliability (10/10 rebuilds, 15/15 fault drills) and an edge SLM viability, TCO, multi-agent and chatbot decision study on 4 GB VRAM.',
     lang: 'en',
   },
   {
     path: 'pt/collections/reliability',
-    title: 'Confiabilidade e Reprodutibilidade — Applied Data Science',
+    title: 'Confiabilidade e Sistemas de ML — Applied Data Science',
     description:
-      'Um estudo de caso pré-especificado em CI medindo reprodutibilidade de reconstrução em checkout limpo (10/10, mediana 31,1 s, 1 SHA-256) e detecção/recuperação de falhas controladas (15/15) no pipeline de verificação deste repositório.',
+      'Dois estudos de engenharia pré-especificados: confiabilidade de pipeline em CI (10/10 reconstruções, 15/15 drills de falha) e estudo de decisão de viabilidade, TCO, multi-agente e chatbot para SLMs em 4 GB de VRAM.',
     lang: 'pt-BR',
   },
   {
@@ -165,17 +165,31 @@ const routes = [
     lang: 'pt-BR',
   },
   {
+    path: 'projects/slm-viability',
+    title: 'Edge SLM Viability & Risk Decision Study — Anderson Tavares',
+    description:
+      'Pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $84.39 at 21.75M tok/mo, P(Edge wins) = 0.0%), multi-agent failure compounding, and interactive architecture simulator.',
+    lang: 'en',
+  },
+  {
+    path: 'pt/projects/slm-viability',
+    title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda — Anderson Tavares',
+    description:
+      'Estudo de decisão pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $84,39 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente e simulador interativo.',
+    lang: 'pt-BR',
+  },
+  {
     path: 'about',
     title: 'About Anderson Tavares — Applied Data Science',
     description:
-      'Anderson Tavares works on junior infrastructure, cloud, DevOps and reproducible data pipelines. How the seven reproducible studies across three collections — Olist e-commerce operations, Brazilian public data, and pipeline reliability — were built, with explicit limits.',
+      'Anderson Tavares works on junior infrastructure, cloud, DevOps and reproducible data pipelines. How the eight reproducible studies across three collections — Olist e-commerce operations, Brazilian public data, and reliability & ML systems — were built, with explicit limits.',
     lang: 'en',
   },
   {
     path: 'pt/about',
     title: 'Sobre Anderson Tavares — Applied Data Science',
     description:
-      'Anderson Tavares atua em infraestrutura júnior, nuvem, DevOps e pipelines de dados reproduzíveis. Como os sete estudos reproduzíveis em três coleções — operações da Olist, dados públicos brasileiros e confiabilidade de pipeline — foram construídos, com limites explícitos.',
+      'Anderson Tavares atua em infraestrutura júnior, nuvem, DevOps e pipelines de dados reproduzíveis. Como os oito estudos reproduzíveis em três coleções — operações da Olist, dados públicos brasileiros e confiabilidade e sistemas de ML — foram construídos, com limites explícitos.',
     lang: 'pt-BR',
   },
 ]

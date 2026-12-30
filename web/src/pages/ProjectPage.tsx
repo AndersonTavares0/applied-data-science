@@ -45,12 +45,12 @@ const projectLabels: Record<
     backToCollection: {
       olist: 'Back to Olist collection',
       'tested-claims': 'Back to Tested claims',
-      reliability: 'Back to Reliability & reproducibility',
+      reliability: 'Back to Reliability & ML systems',
     },
     collectionHeading: {
       olist: 'Collection 01 · Olist (01–04)',
       'tested-claims': 'Collection 02 · Tested Claims (05–06)',
-      reliability: 'Collection 03 · Reliability (07)',
+      reliability: 'Collection 03 · Reliability & ML (07, 09)',
     },
     questionLabel: 'Question',
     verdictLabel: 'Verdict',
@@ -64,12 +64,12 @@ const projectLabels: Record<
     backToCollection: {
       olist: 'Voltar para a coleção Olist',
       'tested-claims': 'Voltar para Afirmações testadas',
-      reliability: 'Voltar para Confiabilidade e reprodutibilidade',
+      reliability: 'Voltar para Confiabilidade e sistemas ML',
     },
     collectionHeading: {
       olist: 'Coleção 01 · Olist (01–04)',
       'tested-claims': 'Coleção 02 · Afirmações testadas (05–06)',
-      reliability: 'Coleção 03 · Confiabilidade (07)',
+      reliability: 'Coleção 03 · Confiabilidade e ML (07, 09)',
     },
     questionLabel: 'Pergunta',
     verdictLabel: 'Veredito',
@@ -120,6 +120,7 @@ import RouteCharts from '../components/charts/bundles/RouteBundle'
 import FocusCharts from '../components/charts/bundles/FocusBundle'
 import CvmCharts from '../components/charts/bundles/CvmBundle'
 import ReliabilityCharts from '../components/charts/bundles/ReliabilityBundle'
+import SlmViabilityCharts from '../components/charts/bundles/SlmViabilityBundle'
 
 const bundles: Record<Slug, typeof RetailCharts> = {
   'retail-analytics': RetailCharts,
@@ -129,6 +130,7 @@ const bundles: Record<Slug, typeof RetailCharts> = {
   'focus-vs-naive': FocusCharts,
   'cvm-leverage': CvmCharts,
   'pipeline-reliability': ReliabilityCharts,
+  'slm-viability': SlmViabilityCharts,
 }
 
 function ChartGrid({
@@ -486,15 +488,19 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                   </a>
                 </Button>
                 <Badge variant="muted">
-                  {provenance.collection === 'olist'
-                    ? t.footer.licence
-                    : provenance.collection === 'tested-claims'
-                      ? lang === 'en'
-                        ? 'Code MIT · Public data (BCB ODbL / CVM)'
-                        : 'Código MIT · Dados públicos (BCB ODbL / CVM)'
-                      : lang === 'en'
-                        ? 'Code MIT · Synthetic CI fixtures'
-                        : 'Código MIT · Fixtures sintéticos de CI'}
+                  {key === 'slm-viability'
+                    ? lang === 'en'
+                      ? 'Code MIT · Hardware data MIT (llm-research-bench)'
+                      : 'Código MIT · Dados de hardware MIT (llm-research-bench)'
+                    : provenance.collection === 'olist'
+                      ? t.footer.licence
+                      : provenance.collection === 'tested-claims'
+                        ? lang === 'en'
+                          ? 'Code MIT · Public data (BCB ODbL / CVM)'
+                          : 'Código MIT · Dados públicos (BCB ODbL / CVM)'
+                        : lang === 'en'
+                          ? 'Code MIT · Synthetic CI fixtures'
+                          : 'Código MIT · Fixtures sintéticos de CI'}
                 </Badge>
               </div>
             </div>
