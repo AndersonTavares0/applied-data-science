@@ -24,14 +24,14 @@ export const routes = [
   },
   {
     path: 'archive',
-    title: 'Methodological Archive — Tested Claims and Method Notes — Applied Data Science',
+    title: 'Methodological Archive — Two Pre-specified Null Tests — Applied Data Science',
     description:
       'The methodological archive of Applied Data Science: pre-specified tests on Brazilian public data — the Focus survey against naive benchmarks (2002–2025) and leverage versus interest-coverage change in CVM filings of 235 non-financial listed companies. Rules precede results; both report no evidence of a difference, with intervals and limitations stated.',
     lang: 'en',
   },
   {
     path: 'pt/archive',
-    title: 'Arquivo Metodológico — Afirmações Testadas e Notas de Método — Applied Data Science',
+    title: 'Arquivo Metodológico — Dois Testes Nulos Pré-especificados — Applied Data Science',
     description:
       'O arquivo metodológico do Applied Data Science: testes pré-especificados com dados públicos brasileiros — a pesquisa Focus contra referências ingênuas (2002–2025) e a alavancagem contra a variação da cobertura de juros em demonstrações da CVM de 235 empresas listadas não financeiras. As regras antecedem os resultados; ambos relatam ausência de evidência de diferença, com intervalos e limitações declarados.',
     lang: 'pt-BR',
@@ -80,14 +80,14 @@ export const routes = [
   },
   {
     path: 'collections/tested-claims',
-    title: 'Tested Claims — Methodological Archive — Applied Data Science',
+    title: 'Methodological Archive — Focus Survey and CVM Leverage — Applied Data Science',
     description:
       'Two plausible claims about Brazilian public data, each tested against rules, groups and tests written down before any result: the Focus survey versus naive benchmarks and leverage versus interest-coverage change in CVM filings. Both report no evidence of a difference, and are published as such.',
     lang: 'en',
   },
   {
     path: 'pt/collections/tested-claims',
-    title: 'Afirmações Testadas — Arquivo Metodológico — Applied Data Science',
+    title: 'Arquivo Metodológico — Pesquisa Focus e Alavancagem na CVM — Applied Data Science',
     description:
       'Duas afirmações plausíveis sobre dados públicos brasileiros, cada uma testada com regras, grupos e testes escritos antes de qualquer resultado: a pesquisa Focus contra referências ingênuas e a alavancagem contra a variação da cobertura de juros em demonstrações da CVM. Ambas relatam ausência de evidência de diferença e são publicadas assim.',
     lang: 'pt-BR',

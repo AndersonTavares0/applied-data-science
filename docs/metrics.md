@@ -204,7 +204,9 @@ the figure quoted in a press release, so every number reproduces from the source
 **One forecast per target and origin.** The origin is the first survey date on or after
 the 15th of January, April, July or October. Neighbouring survey dates for the same
 target are near duplicates, so using all of them would inflate the sample size without
-adding information. The effective sample is the number of scored years.
+adding information. The effective sample is the number of scored years. The 2000 to 2025
+sensitivity scores 25 years, not 26: the loaded IPCA series starts in January 2000, so both
+benchmarks are empty at every 2000 origin and that year is skipped.
 
 **A benchmark may use only what was published before the origin.** A monthly value counts
 as published on its IBGE release date. Before 2017 that date is approximated as the 10th
@@ -575,7 +577,9 @@ How the model (`fct_company_year`) applies these, where the decision left a gap:
 - For each company, scope (consolidated or individual) and year the latest period end wins
   (a few companies file a short transition period in the same year), then the highest `VERSAO`.
 - An account a filing repeats with different values is ambiguous and left NULL, not guessed.
-- Gross debt is NULL when neither `2.01.04` nor `2.02.01` is reported, not zero.
+- Gross debt is NULL when neither `2.01.04` nor `2.02.01` is reported, not zero. It is also NULL
+  when a filing repeats either account with different values. No filing does so today,
+  so the rule changes no published number.
 - Holdings are every registry sector starting `Emp. Adm. Part`, not only the plain
   `Emp. Adm. Participações`; the list is in `macros/cvm_sectors.sql`.
 

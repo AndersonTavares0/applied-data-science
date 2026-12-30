@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ExternalLink, ListTree } from 'lucide-react'
 import { collectionConfig, projectOrder } from '../content'
@@ -43,14 +43,14 @@ const projectLabels: Record<
 > = {
   en: {
     backToCollection: {
-      olist: 'Back to Olist collection',
-      'tested-claims': 'Back to Tested claims',
-      reliability: 'Back to Reliability & ML systems',
+      olist: 'Back to Case 1 · Olist',
+      'tested-claims': 'Back to the archive',
+      reliability: 'Back to Case 2 · Reliability & ML',
     },
     collectionHeading: {
-      olist: 'Collection 01 · Olist (01–04)',
-      'tested-claims': 'Collection 02 · Tested Claims (05–06)',
-      reliability: 'Collection 03 · Reliability & ML (07, 09)',
+      olist: 'Case 1 · Olist (01–04)',
+      'tested-claims': 'Archive (05–06)',
+      reliability: 'Case 2 · Reliability & ML (07, 09)',
     },
     questionLabel: 'Question',
     verdictLabel: 'Verdict',
@@ -62,14 +62,14 @@ const projectLabels: Record<
   },
   pt: {
     backToCollection: {
-      olist: 'Voltar para a coleção Olist',
-      'tested-claims': 'Voltar para Afirmações testadas',
-      reliability: 'Voltar para Confiabilidade e sistemas ML',
+      olist: 'Voltar para o Caso 1 · Olist',
+      'tested-claims': 'Voltar para o arquivo',
+      reliability: 'Voltar para o Caso 2 · Confiabilidade e ML',
     },
     collectionHeading: {
-      olist: 'Coleção 01 · Olist (01–04)',
-      'tested-claims': 'Coleção 02 · Afirmações testadas (05–06)',
-      reliability: 'Coleção 03 · Confiabilidade e ML (07, 09)',
+      olist: 'Caso 1 · Olist (01–04)',
+      'tested-claims': 'Arquivo (05–06)',
+      reliability: 'Caso 2 · Confiabilidade e ML (07, 09)',
     },
     questionLabel: 'Pergunta',
     verdictLabel: 'Veredito',
@@ -113,24 +113,33 @@ function Paragraphs({ items }: { items: string[] }) {
   )
 }
 
-import RetailCharts from '../components/charts/bundles/RetailBundle'
-import ModelCharts from '../components/charts/bundles/ModelBundle'
-import VoiceCharts from '../components/charts/bundles/VoiceBundle'
-import RouteCharts from '../components/charts/bundles/RouteBundle'
-import FocusCharts from '../components/charts/bundles/FocusBundle'
-import CvmCharts from '../components/charts/bundles/CvmBundle'
-import ReliabilityCharts from '../components/charts/bundles/ReliabilityBundle'
-import SlmViabilityCharts from '../components/charts/bundles/SlmViabilityBundle'
+// The page itself is text and ships with the site, so it paints at once and the footer
+// never jumps. Recharts and each study's data load per study, when that study is opened.
+const bundles = {
+  'retail-analytics': lazy(() => import('../components/charts/bundles/RetailBundle')),
+  'late-delivery': lazy(() => import('../components/charts/bundles/ModelBundle')),
+  'voice-of-customer': lazy(() => import('../components/charts/bundles/VoiceBundle')),
+  'route-or-period': lazy(() => import('../components/charts/bundles/RouteBundle')),
+  'focus-vs-naive': lazy(() => import('../components/charts/bundles/FocusBundle')),
+  'cvm-leverage': lazy(() => import('../components/charts/bundles/CvmBundle')),
+  'pipeline-reliability': lazy(() => import('../components/charts/bundles/ReliabilityBundle')),
+  'slm-viability': lazy(() => import('../components/charts/bundles/SlmViabilityBundle')),
+} satisfies Record<Slug, unknown>
 
-const bundles: Record<Slug, typeof RetailCharts> = {
-  'retail-analytics': RetailCharts,
-  'late-delivery': ModelCharts,
-  'voice-of-customer': VoiceCharts,
-  'route-or-period': RouteCharts,
-  'focus-vs-naive': FocusCharts,
-  'cvm-leverage': CvmCharts,
-  'pipeline-reliability': ReliabilityCharts,
-  'slm-viability': SlmViabilityCharts,
+/**
+ * Space held while the charts load, in px, as [phone, desktop] for each part. Rendered
+ * heights at 390 and 1280 px, rounded: being near is enough, since it only has to keep
+ * what follows from moving into view and back out.
+ */
+const chartHeights: Record<Slug, Record<1 | 2, [number, number]>> = {
+  'retail-analytics': { 1: [2200, 2100], 2: [3800, 3700] },
+  'late-delivery': { 1: [1450, 1350], 2: [1550, 1450] },
+  'voice-of-customer': { 1: [1650, 1400], 2: [1200, 1100] },
+  'route-or-period': { 1: [1350, 1100], 2: [750, 650] },
+  'focus-vs-naive': { 1: [1850, 1150], 2: [1100, 650] },
+  'cvm-leverage': { 1: [1900, 1450], 2: [950, 850] },
+  'pipeline-reliability': { 1: [1450, 1200], 2: [750, 650] },
+  'slm-viability': { 1: [900, 700], 2: [5600, 4700] },
 }
 
 function ChartGrid({
@@ -147,7 +156,22 @@ function ChartGrid({
   const { t } = useLang()
   const copy: Record<string, ChartCopy> = t.projects[slug].charts
   const Bundle = bundles[slug]
-  return <Bundle lang={lang} copy={copy} sourceLabel={sourceLabel} part={part} />
+  const [phone, desktop] = chartHeights[slug][part]
+  return (
+    <Suspense
+      fallback={
+        <div
+          aria-busy="true"
+          className="min-h-[var(--phone)] lg:min-h-[var(--desktop)]"
+          style={{ '--phone': `${phone}px`, '--desktop': `${desktop}px` } as CSSProperties}
+        />
+      }
+    >
+      <div data-charts={part}>
+        <Bundle lang={lang} copy={copy} sourceLabel={sourceLabel} part={part} />
+      </div>
+    </Suspense>
+  )
 }
 
 export function ProjectPage() {

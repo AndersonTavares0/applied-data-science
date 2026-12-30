@@ -21,9 +21,8 @@ import {
   formatMonthLong,
   formatNumber,
   formatPct,
-  p01,
-  p01Derived,
-} from '../../data'
+} from '../../data/format'
+import { p01, p01Derived } from '../../data/p01'
 import { useNarrow } from '../../lib/useNarrow'
 import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'

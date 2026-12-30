@@ -16,14 +16,8 @@ import {
 } from 'recharts'
 import { chartText } from '../../content/chartText'
 import type { ChartCopy, Lang } from '../../content/types'
-import {
-  formatNumber,
-  formatPct,
-  p09,
-  type P09Architecture,
-  type P09Data,
-  type P09Scenario,
-} from '../../data'
+import { formatNumber, formatPct } from '../../data/format'
+import { p09, type P09Architecture, type P09Data, type P09Scenario } from '../../data/p09'
 import {
   evaluateSlmDecision,
   SLM_CONSTANTS,
@@ -32,6 +26,7 @@ import {
   type DecisionVerdict,
   type SlmSimulatorInput,
 } from '../../lib/slmDecision'
+import { ScrollTable } from '../ui/ScrollTable'
 import { ChartFrame } from './ChartFrame'
 import {
   axisTickSmall,
@@ -293,12 +288,7 @@ export function ParetoFrontierChart({ lang, copy, sourceLabel }: Props) {
         <summary className="cursor-pointer font-semibold text-ink">
           {lang === 'en' ? 'Data table alternative' : 'Tabela alternativa de dados'}
         </summary>
-        <div
-          className="mt-2 overflow-x-auto"
-          tabIndex={0}
-          role="region"
-          aria-label={lang === 'en' ? 'Data table alternative' : 'Tabela alternativa de dados'}
-        >
+        <ScrollTable className="mt-2" label={lang === 'en' ? 'Data table alternative' : 'Tabela alternativa de dados'}>
           <table className="w-full min-w-[36rem] border-collapse text-left">
             <thead>
               <tr className="border-b border-rule">
@@ -347,7 +337,7 @@ export function ParetoFrontierChart({ lang, copy, sourceLabel }: Props) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollTable>
       </details>
     </ChartFrame>
   )
@@ -458,7 +448,8 @@ export function TcoSensitivityChart({ lang, copy, sourceLabel }: Props) {
               strokeDasharray="4 3"
               label={{
                 value: ui.slmVarejoSulRef,
-                position: 'insideTopRight',
+                // Right of the line: at phone width the left side is the axis.
+                position: 'insideTopLeft',
                 fill: 'var(--chart-late)',
                 fontSize: 11,
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -470,7 +461,8 @@ export function TcoSensitivityChart({ lang, copy, sourceLabel }: Props) {
               strokeDasharray="2 4"
               label={{
                 value: isPt ? '2º nó' : '2nd node',
-                position: 'insideTopLeft',
+                // Bottom: the curves meet the top of this line.
+                position: 'insideBottomLeft',
                 fill: chartColors.accent,
                 fontSize: 11,
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -607,12 +599,7 @@ export function TcoSensitivityChart({ lang, copy, sourceLabel }: Props) {
         <summary className="cursor-pointer font-semibold text-ink">
           {isPt ? 'Tabela alternativa de dados (TCO mensal em USD)' : 'Data table alternative (monthly TCO in USD)'}
         </summary>
-        <div
-          className="mt-2 overflow-x-auto"
-          tabIndex={0}
-          role="region"
-          aria-label={isPt ? 'Tabela alternativa de dados (TCO mensal em USD)' : 'Data table alternative (monthly TCO in USD)'}
-        >
+        <ScrollTable className="mt-2" label={isPt ? 'Tabela alternativa de dados (TCO mensal em USD)' : 'Data table alternative (monthly TCO in USD)'}>
           <table className="w-full min-w-[56rem] border-collapse text-left">
             <thead>
               <tr className="border-b border-rule">
@@ -647,7 +634,7 @@ export function TcoSensitivityChart({ lang, copy, sourceLabel }: Props) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollTable>
       </details>
     </ChartFrame>
   )
@@ -1239,7 +1226,7 @@ export function ArchitectureComparisonTable({ lang, copy, sourceLabel }: Props) 
         </h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={copy.title}>
+      <ScrollTable className="mt-5" label={copy.title}>
         <table className="w-full min-w-[48rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -1288,7 +1275,7 @@ export function ArchitectureComparisonTable({ lang, copy, sourceLabel }: Props) 
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
         <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
@@ -1313,7 +1300,7 @@ export function ScenarioMatrixTable({ lang, copy, sourceLabel }: Props) {
         </h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={copy.title}>
+      <ScrollTable className="mt-5" label={copy.title}>
         <table className="w-full min-w-[48rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -1347,7 +1334,7 @@ export function ScenarioMatrixTable({ lang, copy, sourceLabel }: Props) {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
         <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}

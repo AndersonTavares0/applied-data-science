@@ -16,13 +16,8 @@ import {
 import { chartText } from '../../content/chartText'
 import { featureLabels } from '../../content/labels'
 import type { ChartCopy, Lang } from '../../content/types'
-import {
-  formatCutoff,
-  formatMonthLong,
-  formatNumber,
-  formatPct,
-  p02,
-} from '../../data'
+import { formatCutoff, formatMonthLong, formatNumber, formatPct } from '../../data/format'
+import { p02 } from '../../data/p02'
 import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { Tabs } from '../ui/tabs'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'

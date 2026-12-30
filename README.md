@@ -16,11 +16,13 @@
 
 **Applied Data Science** is a portfolio of reproducible studies on real data. Each one has a written case study, committed figures, reproducible SQL, and an explicit account of what the data cannot support.
 
-**Three collections, eight published studies**
+**Two anchor cases, one archive, eight published studies**
 
-- **Olist e-commerce operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is where the observed review-score gap concentrates.* The studies measure the association, predict lateness, read the complaint text and test whether the gap survives sellers and time (a post hoc episode split).
-- **Tested claims** (studies 05 and 06): Brazilian public data (Banco Central, IBGE, CVM) where the rules, groups and tests were written into the repository **before** any result (an internal pre-specification recorded in git, not an external registry entry). Both ended in "no evidence of a difference", and both are published as such.
-- **Reliability & ML Systems** (studies 07 and 09; study 08 Pix is built in-repo and paused pending upstream BCB Olinda stability): study 07 is a pre-specified descriptive case study measuring how reproducibly and recoverably this repository's own verification pipeline runs on fresh GitHub-hosted `ubuntu-24.04` runners, paired with mocked Terraform IaC checks and an ephemeral Prometheus/Grafana stack; study 09 bridges SHA-256 verified physical GTX 1050 Ti telemetry from [`AndersonTavares0/llm-research-bench`](https://github.com/AndersonTavares0/llm-research-bench) into Pareto viability, M/G/1 queueing, TCO Monte Carlo, and `Go / Conditional / No-Go` edge SLM decisions.
+- **Case 1 · Olist operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is where the observed review-score gap concentrates.* The studies measure the association, predict lateness, read the complaint text and test whether the gap survives sellers and time (a post hoc episode split).
+- **Case 2 · Reliability & ML** (studies 07 and 09): two independent modules, with no combined score. Study 07 measures whether this repository's verification pipeline rebuilds and recovers from injected faults on fresh GitHub runners, using a synthetic fixture. Study 09 asks when a small language model on one 4 GB GPU is a better choice than a budget cloud API. Its hardware data are measured; its business workload is hypothetical.
+- **Archive** (studies 05 and 06): two tests on Brazilian public data (Banco Central, IBGE, CVM). The rules, groups and tests were written into the repository **before** any result. This is an internal pre-specification recorded in git, not an external registry entry. Both ended in "no evidence of a difference", and both are published as such.
+
+Study 08 (Pix) is built in the repository but not published. It is paused because the Banco Central's Olinda service is unstable.
 
 **What it shows**
 
@@ -37,14 +39,18 @@ The published site is a static React application in [`web/`](web/); the original
 
 | | |
 |---|---|
-| Dataset | Olist, 99,441 orders, Sep 2016–Oct 2018 |
+| Case 1 dataset | Olist, 99,441 orders, Sep 2016–Oct 2018 |
 | Recorded payment value | R$ 16.0M — payment records, **not** realized revenue after refunds |
 | Late deliveries | 6.77% (6,535 / 96,476 delivered orders) |
 | Prediction holdout | 32,150 orders; ROC AUC 0.723; average precision 0.109 |
 | Complaint corpus | 9,139 written 1–2★ complaints from delivered orders |
+| Case 2 · pipeline | 10/10 rebuilds and 15/15 injected faults recovered, on a synthetic fixture |
+| Case 2 · edge vs cloud | $83.57 a month local against $3.30 cloud, at a hypothetical 21.75M tokens a month |
 | Site | React 19 + TypeScript + Tailwind, EN/PT, light/dark, GitHub Pages |
 
 ## The studies
+
+### Case 1 · Olist operations
 
 | # | Study | Question | Headline |
 |---|---|---|---|
@@ -53,19 +59,19 @@ The published site is a static React application in [`web/`](web/); the original
 | 03 | [Customer Complaint Topic Modeling & Comparative Analysis](https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer) | What do late and on-time customers complain about? | Delivery timing and waiting: 57.3% of late vs 24.8% of on-time complaints |
 | 04 | [Is Late Delivery the Route or the Period?](https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period) | Does lateness travel with the São Paulo → Rio route, or with the calendar? | Same-seller gap +21.4 pp in 2017 Q4–2018 Q1, +0.7 pp outside it |
 
-A second collection, on Brazilian economic data, is not about Olist:
+### Case 2 · Reliability & ML
+
+| # | Study | Question | Headline |
+|---|---|---|---|
+| 07 | [Pipeline Reliability & Reproducibility](https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability) | How reproducible and recoverable is this repository's verification pipeline on fresh runners? | 10/10 verification-pipeline rebuilds on the synthetic fixture (median 31.07 s, 1 unique SHA-256); 5/5 detection and recovery across 3 fault scenarios (wide CIs; synthetic-fixture case study) |
+| 09 | [Edge SLM Viability & Risk Decision Study](https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability) | Does a 4 GB local SLM beat budget cloud APIs, and when do multi-agent chains or chatbots fail? | At a hypothetical 21.75M tokens a month, `gemini-2.5-flash-lite` costs $3.30 and a local node $83.57 (with 4 hours of upkeep). Cloud won all 10,000 simulated draws |
+
+### Archive · Pre-specified tests on Brazilian public data
 
 | # | Study | Question | Headline |
 |---|---|---|---|
 | 05 | [Does the Focus Survey Beat a Naive Rule?](https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive) | Does the Focus survey median compiled by the Banco Central beat two rules that need no survey? | Lower RMSE at every origin (relative 0.48 to 0.96), but no headline test cell survives the Holm correction with 24 targets (7 distinct tests in 8 cells); one pre-specified sensitivity crosses at 0.049. Data: Banco Central do Brasil and IBGE, open (ODbL) |
 | 06 | [Did Leverage Predict a Fall in Interest Coverage?](https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage) | Among non-financial listed companies, did interest coverage fall more between 2020 and 2025 at those that were highly leveraged in 2020? | No evidence of a difference (n = 235): the point estimate is +0.44, the opposite direction, with a 95% interval of -0.63 to 1.46 (p 0.106) that includes zero. Data: CVM open data (ODbL) |
-
-A third collection examines operational reliability and ML systems engineering (Project 08 Pix is built in-repo and paused pending upstream BCB Olinda stability):
-
-| # | Study | Question | Headline |
-|---|---|---|---|
-| 07 | [Pipeline Reliability & Reproducibility](https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability) | How reproducible and recoverable is this repository's verification pipeline on fresh runners? | 10/10 verification-pipeline rebuilds on the synthetic fixture (median 31.07 s, 1 unique SHA-256); 5/5 detection and recovery across 3 fault scenarios (wide CIs; synthetic-fixture case study) |
-| 09 | [Edge SLM Viability & Risk Decision Study](https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability) | Does a 4 GB local SLM beat budget cloud APIs, and when do multi-agent chains or chatbots fail? | At *VarejoSul Ops* (`21.75 M` tok/mo), `gemini-2.5-flash-lite` (`$3.30/mo`) beats Local Edge 4h ops (`$83.57/mo`) with `P(Edge wins) = 0.0%` (10,000 draws); `pt-BR` fertility tax reaches `+111.8%` (`SmolLM2`) vs `+22.7%` (`Gemma-4:E2B`) |
 
 Every page is also available in Portuguese: [pt/](https://AndersonTavares0.github.io/applied-data-science/pt/).
 
@@ -116,11 +122,10 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 
 ### 09 — Edge SLM Viability & Risk Decision Study
 
-- **VarejoSul Ops TCO (`21.75 M` tok/mo, 15,000 tickets/mo).** Budget cloud (`gemini-2.5-flash-lite`) costs **$3.30/mo** versus **$83.57/mo** for Local Edge at 4h/mo ops (**$13.57/mo** even at 0h/mo sunk ops); cloud won all **10,000 baseline Monte Carlo draws** (`P(Edge wins) = 0.0%`, `seed = 42`; MC P10–P90 `$27.87–$140.76` at VarejoSul volume). The burdened 4h single-node break-even against `gemini-2.5-flash-lite` is **668.10 M tok/mo** — above a single `GTX 1050 Ti`'s 70% daemon capacity ceiling (**330.4 M tok/mo**). Above that ceiling the scenario scales nodes: at `500 M` tok/mo it uses **2 nodes** (`$144.71/mo` edge 4h vs `$75.86/mo` Gemini and `$113.79/mo` GPT-4o-mini); the extrapolation is recorded in [decision 0018](docs/decisions/0018-p09-critical-review-corrections.md).
-- **`pt-BR` tokenizer fertility tax.** Portuguese token inflation is **+111.8%** on `SmolLM2:1.7B` (`2.33` vs `1.10` tok/word) versus **+22.7%** on `Gemma-4:E2B` (`1.35` tok/word). Under the `3840 MiB` safe VRAM ceiling, `Gemma-4:E2B (MTP)` (`1510 MiB` peak, `34.3` effective PT words/s) sits at the Pareto knee.
-- **Single-pass strict JSON vs multi-agent compounding.** Strict JSON Schema grammar hits **30/30** (`json_object` **18/30**, exact McNemar `p = 0.000488`; Wilson 95% CIs 88.6–100% vs 42.3–75.4%) and completion cap ≥ 512 cures truncation (**24/30 → 30/30**). Chaining 3 agents multiplies tokens ~3.5×; Beta-binomial Monte Carlo gives 21.6% point reliability (95% interval 7.5–43.6%) for `json_object` and 0.0014–2.9% / 1.3–29.2% for JSON-tool low/high, and OOMs if three 2B models co-reside (`4530 MiB > 4096 MiB`).
-- **`n8n` + Cloud API vs custom ML, and chatbot `NO-GO`.** Below break-even without an air-gap ban, **`n8n` + deterministic rules + ZDR cloud API** is `GO` (zero GPU ops); custom local SLM is justified only under air-gap/LGPD zero-egress or post-break-even batch volume. Interactive multi-user chatbots ($C \ge 5$) are `NO-GO` on 4 GB edge (~39.8 s deterministic service×5 estimate; ~41.65 s empirical concurrency sensitivity, no measured p95) and all three defensive CWE/CVE/AppSec suites remain `ready` (unmeasured). Quality rework, ZDR cache and batch discounts are separate labelled scenarios; multi-node break-even estimates are extrapolations, not cluster benchmarks.
-- **Provenance and scope.** Physical telemetry is snapshotted and SHA-256 verified with **six** pinned files from the MIT-licensed [`AndersonTavares0/llm-research-bench`](https://github.com/AndersonTavares0/llm-research-bench) (commit `d4fbafa025654a6822870e6da178a2d5ce38b504`, single `GTX 1050 Ti` 4096 MiB GPU). Primary `system_metrics.json` values (4 models, e.g. Gemma-4:E2B `1,510 MiB`) and the separate 10-trial empirical benchmark condition (`2,036.7 MiB`) are kept as distinct measured provenance, not conflated. *VarejoSul Ops* is a hypothetical decision scenario; LOO/LOGO Ridge (`n = 7`, constant `ctx_kv_mbit`) reports a conservative `495.22 MiB` OOM margin, the cascade oracle is exploratory on a separate RTX 3060 Ti, and defensive security tracks are unmeasured (`ready`).
+- **Cloud is cheaper at this volume.** The scenario is *VarejoSul Ops*, a hypothetical shop with 15,000 tickets and 21.75M tokens a month. `gemini-2.5-flash-lite` costs **$3.30/mo**. A local node costs **$83.57/mo** with 4 hours of upkeep and **$13.57/mo** with none. Cloud won all **10,000 Monte Carlo draws**. The local node would break even at 668.1M tokens a month, but one GTX 1050 Ti can serve only 330.4M.
+- **The verdict depends on the scenario.** Below break-even, `n8n` + deterministic rules + a cloud API is `GO`. A custom local SLM is only conditional: it needs an air gap, audited routing or volume above break-even. Local JSON extraction under an air gap is `GO`. Multi-agent chains and multi-user chatbots are `NO-GO` on 4 GB.
+- **A strict output schema helped, in a small test.** Strict JSON Schema gave **30/30** valid outputs against **18/30** for `json_object` (Wilson 95% CIs 88.6–100% and 42.3–75.4%). It was one fixed prompt and model family, and valid JSON is not the same as a correct answer.
+- **Limits.** One GPU, a hypothetical workload and tariffs dated 2026-12-30. The memory estimator has 7 models. Costs above one node are extrapolated. The three security suites are unmeasured (`ready`). Hardware data come from [`llm-research-bench`](https://github.com/AndersonTavares0/llm-research-bench), pinned by SHA-256. The [project README](projects/09-slm-viability/README.md#detailed-results) has the full results and caveats.
 
 ## Why the result is credible
 
@@ -221,7 +226,7 @@ web/                            published React site
   src/data/                     committed JSON exports of tested marts
   src/content/                  typed EN/PT copy
   src/components/charts/        Recharts data plates
-  src/pages/                    home, collection, case studies, about
+  src/pages/                    home, cases, archive, method, studies, about
   scripts/export_data.py        the only database step the site needs
 
 site/                           Quarto archive, retained but not deployed

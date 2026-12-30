@@ -604,6 +604,29 @@ def test_p05_sensitivity_and_p06_placebo_are_in_public_copy() -> None:
     assert "A–M" in pt_text and "N–Z" in pt_text
 
 
+def test_p05_wide_sensitivity_explains_the_missing_year() -> None:
+    p05 = json.loads((REPO / "web" / "src" / "data" / "p05.json").read_text(encoding="utf-8"))
+    wide = next(s for s in p05["sensitivities"] if s["name"] == "years_2000_2025")
+    assert wide["n_years"] == 25
+    assert "25 targets because 2000 has no benchmark" in _text(EN_COPY)
+    assert "25 alvos porque 2000 não tem referência" in _text(PT_COPY)
+
+
+def test_p06_reproduction_creates_the_analysis_input() -> None:
+    for path in (*COPY_FILES, REPO / "projects" / "06-cvm-leverage" / "README.md"):
+        text = _text(path)
+        assert "06-cvm-leverage/scripts/export_input.py data/cvm/cvm_input.json" in text
+        assert "INPUT.csv" not in text
+
+
+def test_p09_scenario_7_go_belongs_to_n8n_not_the_custom_slm() -> None:
+    en_text, pt_text = _text(EN_COPY), _text(PT_COPY)
+    assert "n8n + a cloud API is GO and a custom SLM is only conditional" in en_text
+    assert "n8n + API em nuvem é GO e um SLM customizado é apenas condicional" in pt_text
+    assert "custom SLM vs n8n + cloud API) are GO" not in en_text
+    assert "SLM customizado vs n8n + API em nuvem) são GO" not in pt_text
+
+
 def test_p09_scenario_verdicts_and_wilson_intervals_match_artifact() -> None:
     payload = json.loads(P09.read_text(encoding="utf-8"))
     scenarios = {row["scenario_id"]: row for row in payload["scenarios"]}

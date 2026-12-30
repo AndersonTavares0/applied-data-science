@@ -49,6 +49,10 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 3
+    ignore:
+      # Tailwind 4 replaces the PostCSS plugin and theme config: a migration, not a bump.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]

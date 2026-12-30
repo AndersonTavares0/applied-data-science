@@ -20,9 +20,14 @@ question, population, groups and tests are specified in
 uv run python tasks.py db-up
 uv run python tasks.py cvm          # download + load into the `raw` schema (needs network)
 uv run python tasks.py dbt-build    # stg_cvm_*, fct_company_year and their tests
-uv run python projects/06-cvm-leverage/scripts/analyse.py INPUT.csv
+uv run python projects/06-cvm-leverage/scripts/export_input.py data/cvm/cvm_input.json
+uv run python projects/06-cvm-leverage/scripts/analyse.py data/cvm/cvm_input.json
 uv run python tasks.py test
 ```
+
+`export_input.py` reads `fct_company_year` from the database into the input table `analyse.py`
+expects. `data/` is git-ignored, so the file is not committed. The report goes to
+`reports/cvm_leverage.json`.
 
 | Source | Raw table |
 |---|---|

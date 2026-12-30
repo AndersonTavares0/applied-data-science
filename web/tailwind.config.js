@@ -30,8 +30,8 @@ export default {
         'chart-ref': channel('chart-ref'),
       },
       fontFamily: {
-        display: ['"Source Serif 4 Variable"', '"Source Serif 4"', 'Georgia', 'serif'],
-        sans: ['"Geist Variable"', 'Geist', 'system-ui', 'sans-serif'],
+        display: ['"Source Serif 4 Variable"', '"Source Serif 4"', '"Source Serif 4 Fallback"', 'Georgia', 'serif'],
+        sans: ['"Geist Variable"', 'Geist', '"Geist Fallback"', 'system-ui', 'sans-serif'],
         mono: ['"Geist Mono Variable"', '"Geist Mono"', 'ui-monospace', 'monospace'],
       },
       maxWidth: {

@@ -13,9 +13,10 @@ import {
 } from 'recharts'
 import { chartText } from '../../content/chartText'
 import type { ChartCopy, Lang } from '../../content/types'
-import { formatNumber, formatPct, formatPp, p04 } from '../../data'
+import { formatNumber, formatPct, formatPp, pctOf } from '../../data/format'
+import { p04 } from '../../data/p04'
 import { ChartDataTable, ChartFrame } from './ChartFrame'
-import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
+import { axisTickSmall, chartColors, laneColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
 interface Props {
   lang: Lang
@@ -36,11 +37,14 @@ export function QuarterlyLanePlate({ lang, copy, sourceLabel }: Props) {
     .filter((q) => q >= p04.reference_start)
     .sort()
   const data = quarters.map((q) => {
-    const rows = p04.quarterly.filter((row) => row.purchase_quarter === q)
+    const latePct = (state: string) => {
+      const row = p04.quarterly.find((r) => r.purchase_quarter === q && r.customer_state === state)
+      return row && pctOf(row.late_orders, row.delivered_orders)
+    }
     return {
       quarter: quarterLabel(q),
-      sp: rows.find((row) => row.customer_state === 'SP')?.late_pct,
-      rj: rows.find((row) => row.customer_state === 'RJ')?.late_pct,
+      sp: latePct('SP'),
+      rj: latePct('RJ'),
     }
   })
   const [from, to] = p04.episode.map(quarterLabel)
@@ -86,7 +90,7 @@ export function QuarterlyLanePlate({ lang, copy, sourceLabel }: Props) {
               isAnimationActive={false}
               dataKey="sp"
               name="SP → SP"
-              stroke={chartColors.onTime}
+              stroke={laneColors.spSp}
               strokeWidth={2}
               dot={{ r: 3 }}
             />
@@ -94,7 +98,7 @@ export function QuarterlyLanePlate({ lang, copy, sourceLabel }: Props) {
               isAnimationActive={false}
               dataKey="rj"
               name="SP → RJ"
-              stroke={chartColors.late}
+              stroke={laneColors.spRj}
               strokeWidth={2.5}
               dot={{ r: 3.5 }}
             />
@@ -147,10 +151,12 @@ export function DestinationEpisodePlate({ lang, copy, sourceLabel }: Props) {
               contentStyle={tooltipStyle}
               itemStyle={tooltipItemStyle}
               labelStyle={tooltipLabelStyle}
-              formatter={(value) => formatPct(Number(value), lang, 1)}
+              // Two decimals, as exported: this mart has no late counts to round from.
+              formatter={(value) => formatPct(Number(value), lang, 2)}
             />
             <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendInk} />
-            <Bar isAnimationActive={false} dataKey="reference" name={ui.reference} fill={chartColors.onTime} maxBarSize={14} />
+            {/* Colour is the period here, so the reference bars stay off the lane colours. */}
+            <Bar isAnimationActive={false} dataKey="reference" name={ui.reference} fill={chartColors.ref} maxBarSize={14} />
             <Bar isAnimationActive={false} dataKey="episode" name={ui.episode} fill={chartColors.late} maxBarSize={14} />
           </BarChart>
         </ResponsiveContainer>

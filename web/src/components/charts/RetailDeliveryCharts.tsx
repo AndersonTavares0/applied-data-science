@@ -13,17 +13,11 @@ import {
 import { chartText } from '../../content/chartText'
 import { deliveryBucketLabels } from '../../content/labels'
 import type { ChartCopy, Lang } from '../../content/types'
-import {
-  formatCompactNumber,
-  formatDecimal,
-  formatNumber,
-  formatPct,
-  p01,
-  p01Derived,
-} from '../../data'
+import { formatCompactNumber, formatDecimal, formatNumber, formatPct, pctOf } from '../../data/format'
+import { p01, p01Derived } from '../../data/p01'
 import { useNarrow } from '../../lib/useNarrow'
 import { ChartDataTable, ChartFrame } from './ChartFrame'
-import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
+import { axisTickSmall, chartColors, laneColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
 interface Props {
   lang: Lang
@@ -155,13 +149,13 @@ export function LateByStatePlate({ lang, copy, sourceLabel }: Props) {
   const narrow = useNarrow()
   const data = p01.states.map((row) => ({
     name: row.customer_state,
-    late: row.late_pct,
+    late: pctOf(row.late_orders, row.delivered_orders),
     orders: row.delivered_orders,
     review: row.avg_review_score,
     days: row.avg_delivery_days,
     annotation: narrow
-      ? formatPct(row.late_pct, lang, 1)
-      : `${formatPct(row.late_pct, lang, 2)} · ${formatCompactNumber(row.delivered_orders, lang)}`,
+      ? formatPct(pctOf(row.late_orders, row.delivered_orders), lang, 1)
+      : `${formatPct(pctOf(row.late_orders, row.delivered_orders), lang, 2)} · ${formatCompactNumber(row.delivered_orders, lang)}`,
   }))
 
   return (
@@ -267,14 +261,15 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
   const narrow = useNarrow()
   const data = p01Derived.lanes.map((row) => ({
     name: row.lane,
-    late: row.late_pct,
+    late: pctOf(row.late_orders, row.delivered_orders),
     orders: row.delivered_orders,
+    isSpRj: row.seller_state === 'SP' && row.customer_state === 'RJ',
     intrastate: row.is_intrastate,
     transit: row.avg_transit_days,
     p90: row.p90_delivery_days,
     annotation: narrow
-      ? formatPct(row.late_pct, lang, 1)
-      : `${formatPct(row.late_pct, lang, 1)} · ${formatCompactNumber(row.delivered_orders, lang)}`,
+      ? formatPct(pctOf(row.late_orders, row.delivered_orders), lang, 1)
+      : `${formatPct(pctOf(row.late_orders, row.delivered_orders), lang, 1)} · ${formatCompactNumber(row.delivered_orders, lang)}`,
   }))
 
   return (
@@ -308,6 +303,10 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ background: chartColors.alt }} />
           {ui.interstate}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full" style={{ background: laneColors.spRj }} />
+          SP → RJ
         </span>
       </div>
       <div className="h-[560px] w-full sm:h-[600px]">
@@ -358,7 +357,13 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
               {data.map((row) => (
                 <Cell
                   key={row.name}
-                  fill={row.intrastate ? chartColors.onTime : chartColors.alt}
+                  fill={
+                    row.isSpRj
+                      ? laneColors.spRj
+                      : row.intrastate
+                        ? chartColors.onTime
+                        : chartColors.alt
+                  }
                 />
               ))}
               <LabelList

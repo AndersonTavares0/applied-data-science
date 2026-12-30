@@ -67,7 +67,7 @@ export const en: SiteContent = {
             'Almost every customer buys once: 96.9% of 96,096 customers placed one order in this 25-month window. Recorded payment value is R$ 16.0M, a payment total rather than realized revenue; freight is 14.1% of it.',
           ],
           studySlug: 'retail-analytics',
-          linkLabel: 'Read Study 01: fulfilment analytics',
+          linkLabel: 'Read Study 01: fulfillment analytics',
           takeaway:
             'The review-score gap is observed in the records; it is not a benchmark against every other factor.',
         },
@@ -118,7 +118,7 @@ export const en: SiteContent = {
         'Two independent modules under one thesis: systems should prove their promises under constraint. Study 07 turns verification inward on this repository’s CI pipeline. Study 09 uses that discipline to decide when a local 4 GB edge SLM beats budget cloud APIs — and when it does not.',
       takeawayLabel: 'Main takeaway',
       takeaway:
-        'Verification earns the right to decide. Study 07 measures 10/10 verification-pipeline rebuilds on the synthetic fixture with one SHA-256 fingerprint and 15/15 controlled faults detected and recovered; Study 09 then finds that at 21.75M tok/mo cloud costs $3.30/mo against $83.57/mo for a burdened 4 GB edge node, with air-gap/LGPD zero-egress as a GO exception.',
+        'Study 07 measures 10/10 verification-pipeline rebuilds on the synthetic fixture with one SHA-256 fingerprint and 15/15 controlled faults detected and recovered; Study 09 finds that at a hypothetical 21.75M tok/mo cloud costs $3.30/mo against $83.57/mo for a burdened 4 GB edge node, with air-gap/LGPD zero-egress as a GO exception.',
       caveatLabel: 'Main caveat',
       caveat:
         'The two modules share a discipline, not a KPI. Study 07 is one repository on synthetic fixtures with small n; Study 09 is one GTX 1050 Ti testbed plus a hypothetical VarejoSul scenario and dated tariffs. Measured telemetry, partial pilots, unmeasured defensive tracks and scenario economics stay separate.',
@@ -141,7 +141,7 @@ export const en: SiteContent = {
           heading: 'The edge SLM decision',
           body: [
             'Study 09 prices a local 4 GB edge SLM against budget cloud APIs using SHA-256-pinned GTX 1050 Ti telemetry from llm-research-bench and the pre-specified ADR 0017 rubric. At VarejoSul Ops volume (21.75M tok/mo), cloud wins every one of 10,000 baseline Monte Carlo draws: Gemini 2.5 Flash-Lite $3.30/mo and GPT-4o-mini $4.95/mo against $83.57/mo for edge with 4 h/mo ops ($13.57 at 0 h).',
-            'The 7-scenario matrix is not a single verdict: the standard SaaS scenario (1) is NO-GO, the air-gapped LGPD JSON extraction scenario (2) is GO, high-volume batch and the 2-tier cascade are CONDITIONAL, multi-agent 3-step and open chatbots are NO-GO, and scenario 7 — custom SLM versus n8n + cloud API — is GO for orchestrating below break-even. Strict JSON Schema reaches 30/30 valid outputs against 18/30 for unconstrained json_object; defensive cyber suites remain unmeasured and No-Go.',
+            'The 7-scenario matrix is not a single verdict: the standard SaaS scenario (1) is NO-GO, the air-gapped LGPD JSON extraction scenario (2) is GO, high-volume batch and the 2-tier cascade are CONDITIONAL, and multi-agent 3-step and open chatbots are NO-GO. In scenario 7, n8n + deterministic rules + a cloud API is GO below break-even; a custom SLM is only conditional, and needs an air gap, audited routing or volume above break-even. Strict JSON Schema reaches 30/30 valid outputs against 18/30 for unconstrained json_object; defensive cyber suites remain unmeasured and No-Go.',
           ],
           studySlug: 'slm-viability',
           linkLabel: 'Read Study 09: edge SLM viability',
@@ -189,9 +189,9 @@ export const en: SiteContent = {
         effectiveN:
           '24 annual targets (2002–2025), four origins per year, two benchmarks: eight headline cells but seven distinct tests. Neighbouring survey dates are near-duplicates and are not treated as independent.',
         sensitivity:
-          'Four pre-specified sensitivities: without 2015 and 2021, 2000–2025, baseCalculo = 1, and approximated release dates. Without 2015 and 2021, October against the previous year reaches Holm 0.049; it is a sensitivity, not the headline.',
+          'Four pre-specified sensitivities: without 2015 and 2021, 2000–2025 (25 targets, because 2000 has no benchmark), baseCalculo = 1, and approximated release dates. Without 2015 and 2021, October against the previous year reaches Holm 0.049; it is a sensitivity, not the headline.',
         attrition:
-          'No panel attrition: annual targets are scored where data exist. 2000 and 2001 appear only in the wider sensitivity.',
+          'No panel attrition: annual targets are scored where data exist. The wider sensitivity adds only 2001: 2000 has no benchmark, because the loaded IPCA series starts in January 2000.',
         wouldChange:
           'A headline cell surviving Holm with relative RMSE below 1 would license “Focus is better”. A significant opposite direction would license “Focus is worse”. Neither occurred.',
         cta: 'Read Study 05',
@@ -241,7 +241,7 @@ export const en: SiteContent = {
     ],
     provenanceHeading: 'Provenance',
     provenanceNote:
-      'Both studies use open Brazilian data (BCB, IBGE and CVM; ODbL, credited and not redistributed). Reports and scorecards are committed; code is MIT. The original tested-claims URL still works and leads here.',
+      'Both studies use open Brazilian data (BCB, IBGE and CVM; ODbL, credited and not redistributed). Reports and scorecards are committed; code is MIT. The old address, /collections/tested-claims, still leads here.',
     studyLinkLabel: 'Read study',
   },
   method: {
@@ -374,7 +374,7 @@ export const en: SiteContent = {
     ],
     adrHeading: 'Decision records by study',
     adrIntro:
-      'Each study links to the ADR that fixes its protocol and to its committed data artifact.',
+      'Each study links to the decision records (ADRs) that set or later corrected its protocol, and to its committed data artifact.',
     pixHeading: 'Study 08 status: Pix paused',
     pixBody: [
       'Study 08 (Pix descriptive analysis) is paused upstream and not published. The collector, dbt models and offline tests are merged, but no report, web artifact or published numbers exist.',
@@ -385,9 +385,9 @@ export const en: SiteContent = {
     metaTitle: 'Applied Data Science — Anderson Tavares',
     metaDescription:
       'Two evidence-led cases and a methodological archive: Olist operations on 99,441 orders and Reliability & ML (CI verification and an edge-SLM decision), each with artifacts and explicit limits.',
-    title: 'I build data/ML systems whose claims can be checked — and I show where they stop.',
+    title: 'Late orders score two stars lower. At low volume, a local AI model costs more than the cloud.',
     lead:
-      'Two evidence-led cases: Olist operations, where a late promise, a complaint and a two-quarter episode meet; and Reliability & ML, where CI verification earns the right to decide an edge-SLM question. Every headline comes with its artifact, its evidence tier and its limit.',
+      'Case 1: across 99,441 Olist orders, late deliveries average 2.27 stars against 4.29 on time. This is an association, not a proven cause. Case 2: in a hypothetical 21.75M tok/mo workload, a cloud API costs $3.30/mo and a local 4 GB GPU $83.57/mo, including 4 hours of upkeep. Every result links to its data and states its limits.',
     byline: {
       name: 'Anderson Tavares',
       role: 'Data science student focused on data/ML engineering and reliability, with a base in infrastructure, cloud and DevOps.',
@@ -403,8 +403,6 @@ export const en: SiteContent = {
       outsideLabel: 'Outside episode',
       overallLabel: 'All quarters',
       episodeTag: 'Post hoc episode',
-      legendRjEpisode: 'SP → RJ (episode)',
-      legendRjOther: 'SP → RJ (outside episode)',
       legendSp: 'SP → SP baseline',
       ciLabel: '95% CI',
       sellersLabel: 'sellers',
@@ -431,7 +429,7 @@ export const en: SiteContent = {
       intro:
         'They share a discipline — decisions first, evidence beside every claim — not a population or a combined KPI. Open the one that matches the role.',
       olist: {
-        label: 'Case 01 · Olist operations (Studies 01–04)',
+        label: 'Case 1 · Olist operations (Studies 01–04)',
         title: 'A late promise, a complaint, and an episode',
         thesis:
           'One marketplace, 99,441 orders. Four connected studies follow the problem from dissatisfaction to the written complaint, then test whether the pattern is a route or a period, and what a model can honestly add.',
@@ -444,14 +442,14 @@ export const en: SiteContent = {
         cta: 'Open the Olist case',
       },
       reliability: {
-        label: 'Case 02 · Reliability & ML (Studies 07, 09)',
-        title: 'Verification earns the right to decide',
+        label: 'Case 2 · Reliability & ML (Studies 07, 09)',
+        title: 'The pipeline rebuilds. The local model costs more.',
         thesis:
           'Two independent modules under one thesis: systems should prove their promises under constraint. First verify that the pipeline rebuilds and catches faults; then use that discipline to decide when a 4 GB edge SLM beats cloud APIs.',
         points: [
           '10/10 verification-pipeline rebuilds on the synthetic fixture (1 SHA-256, median 31.1 s) and 15/15 controlled faults detected and recovered.',
           'At 21.75M tok/mo, cloud costs $3.30/mo against $83.57/mo for a burdened 4 GB edge node; cloud won 10,000/10,000 baseline Monte Carlo draws.',
-          'The 7-scenario matrix is conditional: scenario 2 (air-gap/LGPD) and scenario 7 (custom SLM vs n8n + cloud API) are GO; standard SaaS, multi-agent and open chatbots are NO-GO.',
+          'Verdicts depend on the scenario. Below break-even, n8n + a cloud API is GO and a custom SLM is only conditional (scenario 7). Local extraction under an air gap is GO (scenario 2). A local SLM for standard SaaS, multi-agent chains and open chatbots are NO-GO.',
         ],
         cta: 'Open Reliability & ML',
       },
@@ -605,7 +603,7 @@ export const en: SiteContent = {
         kind: 'Decided',
         title: 'Edge SLM Viability & Risk Decision Study',
         question: 'When does a local 4 GB edge SLM actually beat budget cloud APIs, when does multi-agent fail, and do we even need a chatbot?',
-        headline: 'At 21.75M tok/mo, cloud costs $3.30/mo vs $83.57/mo local edge; high-volume and air-gap exceptions stay conditional.',
+        headline: 'At 21.75M tok/mo, cloud costs $3.30/mo vs $83.57/mo local edge; local is GO for air-gapped extraction and conditional at high volume.',
         headlineNote:
           'Single GTX 1050 Ti (4096 MiB) telemetry from llm-research-bench + hypothetical VarejoSul Ops scenario. Gemma-4:E2B leads at 34.3 PT-BR words/s; multi-agent and 5-user chatbots are No-Go; defensive cyber tracks remain unmeasured.',
         method: 'dbt · Pareto · Monte Carlo · LOO/LOGO Ridge · Interactive simulator',
@@ -621,7 +619,7 @@ export const en: SiteContent = {
       metaDescription:
         '99,441 Olist orders in PostgreSQL and dbt: R$ 16.0M in recorded payment value, a 3.12% repeat rate, and a late-delivery gap on the São Paulo → Rio crossing that falls mostly in two quarters.',
       kicker: 'Project 01 · E-commerce Performance & Fulfillment Analytics',
-      shortTitle: 'Fulfilment analytics',
+      shortTitle: 'Fulfillment analytics',
       title: 'E-commerce Performance & Fulfillment Analytics',
       deck:
         'A dbt and PostgreSQL analysis of 99,441 orders. In a 25-month window almost every customer bought once, and lateness concentrates on one crossing, mostly in two quarters. The data describe that association; they do not identify the cause or rule out seller variation over time.',
@@ -726,7 +724,7 @@ export const en: SiteContent = {
         'Lane figures cover 96,411 of 96,476 delivered orders. Multi-seller orders are common (1,285 orders contain items from more than one seller), but only 65 delivered orders have sellers in more than one state and therefore no single lane; multi-seller orders whose sellers share a state keep that lane.',
         'Where delivery timestamps are missing, 2,965 orders are excluded from delivery statistics rather than imputed, and kept as separate buckets where the customer experience is the subject.',
         'This study is exploratory: the repo shows no hypothesis fixed before the analysis. The lane finding came from drilling into the state gap (decision 0006), and its concentration in two quarters appeared later (decision 0009). Every finding is an association, not a cause.',
-        'External context: empirical marketplace research links fulfilment performance to customer ratings — e.g., Akturk, Ketzenberg and Yıldırım (2022, https://doi.org/10.1002/joom.1204) — as background only; it does not validate or explain the Olist estimates.',
+        'External context: empirical marketplace research links fulfillment performance to customer ratings — e.g., Akturk, Ketzenberg and Yıldırım (2022, https://doi.org/10.1002/joom.1204) — as background only; it does not validate or explain the Olist estimates.',
       ],
       reproduction: {
         intro:
@@ -1247,7 +1245,7 @@ export const en: SiteContent = {
       deck:
         'The Banco Central do Brasil publishes the Focus survey, a median of market analysts’ forecasts for annual inflation. This study scores that median, year by year, against two rules that need no survey. The scoring rules were fixed in the repository before any error was computed.',
       heroStats: [
-        { value: '24', label: 'calendar years scored', note: 'IPCA from 2002 to 2025, compounded from the monthly series. 2000 and 2001 are a sensitivity.' },
+        { value: '24', label: 'calendar years scored', note: 'IPCA from 2002 to 2025, compounded from the monthly series. A sensitivity adds 2001; 2000 has no benchmark.' },
         { value: '4', label: 'origins a year', note: 'The Focus median at the first survey on or after 15 January, April, July and October.' },
         { value: '8 cells', label: 'tests, Holm at 0.05', note: 'Diebold-Mariano with a small-sample correction, per origin and benchmark: 8 cells but 7 distinct tests, because the two January benchmarks coincide. None rejects in the headline; one sensitivity crosses at 0.049.' },
       ],
@@ -1323,7 +1321,7 @@ export const en: SiteContent = {
       },
       limitations: [
         'Low power and serial dependence. There are 24 annual targets and four origins, giving eight test cells (seven distinct, because the two January benchmarks coincide) with a Holm correction. Persistent inflation shocks can correlate consecutive years, so the HAC variance (2 lags) is conservative insurance rather than a cure for a short series. A no-difference result is a likely and legitimate outcome, and it is published as one.',
-        'The 2002 start is inherited from an exploratory note, not from a hypothesis fixed in advance. The headline says so, and 2000 to 2025 is reported as a sensitivity.',
+        'The 2002 start is inherited from an exploratory note, not from a hypothesis fixed in advance. The headline says so, and 2000 to 2025 is reported as a sensitivity. That sensitivity scores 25 targets, not 26. The loaded IPCA series starts in January 2000, so both benchmarks are missing at all four 2000 origins and that year drops out.',
         'The headline uses baseCalculo = 0. The service does not document what this field means, so that choice is not verified. baseCalculo = 1 is reported next to it.',
         'Release dates before 2017 are approximated as the tenth of the following month. A mistake there can move a benchmark by at most one observation. The fourth pre-specified sensitivity, approximating release dates for every year, reports the same eight cells beside the other sensitivities.',
         'Focus is not independent of policy. Its expectations feed the central bank’s decisions, so beating a naive rule says nothing about rationality or efficiency.',
@@ -1355,7 +1353,7 @@ export const en: SiteContent = {
         sensitivities: {
           title: 'Sensitivities fixed in advance',
           subtitle: 'The same eight-cell family under four alternative choices. They sit next to the headline and do not replace it.',
-          note: 'One of the 32 cells across the four scenarios crosses the Holm line (without 2015–2021, October vs previous year, Holm 0.049); no headline cell does.',
+          note: 'One of the 32 cells across the four scenarios crosses the Holm line (without 2015 and 2021, October vs previous year, Holm 0.049); no headline cell does. “2000 to 2025” has 25 targets because 2000 has no benchmark: the loaded IPCA series starts in January 2000.',
           description:
             'Table with one row per scenario: number of targets, range of relative RMSE, number of the eight cells where Focus is better, and the lowest Holm p-value with its origin and benchmark.',
         },
@@ -1467,11 +1465,12 @@ export const en: SiteContent = {
         commands: [
           'uv run python tasks.py cvm',
           'uv run python tasks.py dbt-build',
-          'uv run python projects/06-cvm-leverage/scripts/analyse.py INPUT.csv',
+          'uv run python projects/06-cvm-leverage/scripts/export_input.py data/cvm/cvm_input.json',
+          'uv run python projects/06-cvm-leverage/scripts/analyse.py data/cvm/cvm_input.json',
           'uv run python tasks.py web-export',
         ],
         note:
-          'The input columns are documented in the cvm_leverage.estimate module. The report is committed at projects/06-cvm-leverage/reports/cvm_leverage.json. The CVM data is open (ODbL), requires attribution, and is not committed.',
+          'export_input.py reads the tested mart into the input contract; the columns are documented in the cvm_leverage.estimate module. The report is committed at projects/06-cvm-leverage/reports/cvm_leverage.json. The CVM data is open (ODbL), requires attribution, and is not committed.',
       },
       charts: {
         results: {
@@ -1797,7 +1796,7 @@ export const en: SiteContent = {
           subtitle: 'Verdicts evaluated strictly against the ADR 0017 decision rubric, with post-review corrections in ADR 0018',
           note: 'p09.json · Geometric shapes (● Go, ▲ Conditional, ◆ No-Go) encode verdicts without relying on color alone.',
           description:
-            'Table of 7 scenarios: VarejoSul Standard SaaS (No-Go), Air-Gapped LGPD JSON Extraction (Go), High-Volume Batch Triage (Conditional), Multi-Agent 3-Step (No-Go), Interactive Multi-User Chatbot (No-Go), Multi-Specialist vs 2-Tier Cascade (Conditional), and Custom SLM vs n8n + Cloud API (Go).',
+            'Table of 7 scenarios: VarejoSul Standard SaaS (No-Go), Air-Gapped LGPD JSON Extraction (Go), High-Volume Batch Triage (Conditional), Multi-Agent 3-Step (No-Go), Interactive Multi-User Chatbot (No-Go), Multi-Specialist vs 2-Tier Cascade (Conditional), and Custom SLM vs n8n + Cloud API (Go for n8n + Cloud API; conditional for the custom SLM).',
         },
       },
     },

@@ -59,6 +59,8 @@ pivoted as (
         max(cnpj)                                                            as cnpj,
         max(versao)                                                          as source_versao,
         count(*) filter (where distinct_amounts > 1)                         as ambiguous_accounts,
+        count(*) filter (where distinct_amounts > 1
+                           and account_code in ('2.01.04', '2.02.01'))       as ambiguous_debt_accounts,
         max(amount) filter (where account_code = '1'       and distinct_amounts = 1) as total_assets,
         max(amount) filter (where account_code = '2'       and distinct_amounts = 1) as total_liabilities_and_equity,
         max(amount) filter (where account_code = '3.05'    and distinct_amounts = 1) as ebit,
@@ -84,11 +86,15 @@ select
     p.total_liabilities_and_equity,
     p.ebit,
     p.financial_expenses,
+    -- An ambiguous loan account is unknown, not zero, so the sum is unknown too. A loan account
+    -- the filing does not carry counts as zero when the other one is there.
     case
+        when p.ambiguous_debt_accounts > 0 then null
         when p.short_term_debt is null and p.long_term_debt is null then null
         else coalesce(p.short_term_debt, 0) + coalesce(p.long_term_debt, 0)
     end                                                                      as gross_debt,
     case
+        when p.ambiguous_debt_accounts > 0 then null
         when p.short_term_debt is null and p.long_term_debt is null then null
         else (coalesce(p.short_term_debt, 0) + coalesce(p.long_term_debt, 0))
              / nullif(p.total_assets, 0)
