@@ -140,13 +140,20 @@ def test_p09_breakeven_monte_carlo_and_ml_parity(report: dict, web_data: dict) -
 
     ml = report["predictive_ml"]
     vram = ml["vram_peak_mib_loo"]
+    vram_logo = ml["vram_peak_mib_logo"]
     decode = ml["generation_tok_s_log_loo"]
+    decode_logo = ml["generation_tok_s_log_logo"]
     assert web_data["predictive_ml"] == {
         "vram_r2": vram["ridge_oof"]["r2"],
         "vram_mae_mib": round(vram["ridge_oof"]["mae"], 2),
+        "vram_logo_r2": vram_logo["ridge_oof"]["r2"],
+        "vram_logo_mae_mib": round(vram_logo["ridge_oof"]["mae"], 2),
+        "vram_delta_oom_mib": ml["recommended_delta_oom_mib"],
         "vram_delta_oom_q95_mib": vram["delta_oom_mib_q95"],
         "decode_r2": decode["ridge_oof"]["r2"],
         "decode_mae_tok_s": round(decode["ridge_oof"]["mae"], 2),
+        "decode_logo_r2": decode_logo["ridge_oof"]["r2"],
+        "decode_logo_mae_tok_s": round(decode_logo["ridge_oof"]["mae"], 2),
         "n_models": vram["n_samples"],
     }
 
@@ -156,3 +163,24 @@ def test_p09_architectures_and_scenarios_parity(report: dict, web_data: dict) ->
     assert web_data["scenarios"] == report["scenarios"]
     assert len(web_data["architectures"]) == 5
     assert len(web_data["scenarios"]) == 7
+
+
+def _load_analyze_module():
+    import importlib.util
+
+    script = REPO / "projects" / "09-slm-viability" / "scripts" / "analyze.py"
+    spec = importlib.util.spec_from_file_location("slm_analyze_script", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_committed_report_matches_fresh_build(report: dict) -> None:
+    module = _load_analyze_module()
+    assert module.build_report() == report
+
+
+def test_analyze_check_flag_accepts_committed_report() -> None:
+    module = _load_analyze_module()
+    assert module.main(["--check"]) == 0

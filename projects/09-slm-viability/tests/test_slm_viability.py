@@ -135,3 +135,102 @@ def test_architectures_and_seven_scenario_rubric() -> None:
     assert verdicts["high_volume_batch_triage"] == "CONDITIONAL"
     assert verdicts["multi_specialist_vs_cascade"] == "CONDITIONAL"
     assert verdicts["custom_ml_vs_n8n"] == "CONDITIONAL"
+
+
+def test_raw_tables_match_dbt_contracts_exactly() -> None:
+    from slm_viability.ingest import (
+        RAW_SLM_BENCHMARKS_COLUMNS,
+        RAW_SLM_COST_TARIFFS_COLUMNS,
+        RAW_SLM_MODELS_COLUMNS,
+        RAW_SLM_SWEEPS_COLUMNS,
+    )
+    from slm_viability.load import to_frames
+
+    tables = to_raw_tables()
+    contracts = {
+        "slm_models": RAW_SLM_MODELS_COLUMNS,
+        "slm_benchmarks": RAW_SLM_BENCHMARKS_COLUMNS,
+        "slm_sweeps": RAW_SLM_SWEEPS_COLUMNS,
+        "slm_cost_tariffs": RAW_SLM_COST_TARIFFS_COLUMNS,
+    }
+    for table, columns in contracts.items():
+        rows = tables[table]
+        assert rows
+        for row in rows:
+            assert tuple(row.keys()) == columns
+            assert all(isinstance(value, str) for value in row.values())
+
+    # Raw rows carry the pinned researchData digest so the dbt provenance
+    # singular tests can validate every hardware-evidence table.
+    assert all(r["provenance_sha256"] == RESEARCH_DATA_SHA256 for r in tables["slm_models"])
+    assert all(r["provenance_sha256"] == RESEARCH_DATA_SHA256 for r in tables["slm_benchmarks"])
+    assert all(r["provenance_sha256"] == RESEARCH_DATA_SHA256 for r in tables["slm_sweeps"])
+
+    sweeps = {r["sweep_row_key"]: r for r in tables["slm_sweeps"]}
+    assert len(sweeps) == 21
+    assert sweeps["ctxkv2__gpu-lab-ctxkv-probe-ctx2048-kvf16"]["ctx_tokens"] == "2048"
+    assert all(r["has_error"] == "false" for r in tables["slm_sweeps"])
+
+    tariffs = {r["tariff_id"]: r for r in tables["slm_cost_tariffs"]}
+    assert len(tariffs) == 8
+    assert tariffs["cloud_api__gemini-2.5-flash-lite"]["deployment_mode"] == "cloud_api"
+    assert tariffs["cloud_api__gemini-2.5-flash-lite"]["supports_zdr_batch"] == "false"
+    edge = tariffs["edge_hardware__gtx1050ti_4gib"]
+    assert edge["deployment_mode"] == "edge_local"
+    assert edge["hardware_capex_usd"] == "270.0"
+    assert edge["amortization_months"] == "36"
+    assert edge["kwh_usd"] == "0.19"
+
+    frames = to_frames()
+    assert set(frames) == set(tables)
+    for table, frame in frames.items():
+        assert list(frame.columns) == list(contracts[table])
+        assert len(frame) == len(tables[table])
+
+
+def test_raw_tables_satisfy_dbt_singular_test_predicates() -> None:
+    """Offline mirror of the dbt singular tests on the real raw rows."""
+    import re
+
+    tables = to_raw_tables()
+    sha_re = re.compile(r"^[0-9a-f]{64}$")
+
+    for table in ("slm_models", "slm_benchmarks", "slm_sweeps"):
+        for row in tables[table]:
+            assert sha_re.match(row["provenance_sha256"])
+
+    for row in tables["slm_models"]:
+        assert row["evidence_status"] == "measured"
+        assert float(row["vram_peak_mib"]) > 0
+        assert float(row["vram_peak_mib"]) <= 4096
+        assert float(row["generation_tok_s"]) > 0
+        assert float(row["prompt_eval_tok_s"]) > 0
+        assert float(row["ttft_ms"]) > 0
+
+    for row in tables["slm_sweeps"]:
+        if row["has_error"] == "false":
+            assert 0 < float(row["peak_vram_mib"]) <= 4096
+
+
+def test_scenario_three_models_500m_as_two_nodes() -> None:
+    bundle = load_all_snapshots()
+    capacity = evaluate_capacity(bundle["models"], bundle["tariffs"])
+    gemma = next(m for m in capacity["models"] if m["model_id"] == "gemma4-e2b")
+    assert gemma["monthly_tokens_m_daemon_70pct"] == pytest.approx(330.4, abs=0.05)
+
+    pareto = compute_pareto_frontier(bundle["models"])
+    tco = run_tco_analysis(
+        bundle["tariffs"],
+        daemon_ceiling_m=gemma["monthly_tokens_m_daemon_70pct"],
+        n_simulations=1000,
+        seed=42,
+    )
+    row_500 = next(r for r in tco["deterministic_curve"] if r["volume_m_tokens"] == 500.0)
+    assert row_500["edge_nodes"] == 2
+    assert row_500["cascade_nodes"] == 2
+
+    predict = run_predictive_cv(bundle["models"], bundle["sweeps"])
+    scenarios = evaluate_scenarios(pareto, capacity, tco, predict, bundle["benchmarks"])
+    scenario3 = next(s for s in scenarios if s["scenario_id"] == "high_volume_batch_triage")
+    assert scenario3["key_metrics"]["edge_nodes_at_500m"] == 2
+    assert scenario3["key_metrics"]["breakeven_gpt4o_exceeds_single_node"] is True

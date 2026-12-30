@@ -1,4 +1,4 @@
-"""Architecture trade-off evaluator and pre-registered 7-scenario decision rubric.
+"""Architecture trade-off evaluator and pre-specified 7-scenario decision rubric.
 
 Why this module exists:
     Raw hardware numbers do not tell an engineering manager whether to ship a
@@ -167,7 +167,7 @@ def evaluate_scenarios(
     predict_result: dict[str, Any],
     benchmarks: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Evaluate all 7 pre-registered enterprise scenarios from ADR 0017."""
+    """Evaluate all 7 pre-specified enterprise scenarios from ADR 0017."""
     cap_by_id = {m["model_id"]: m for m in capacity_result["models"]}
     gemma_cap = cap_by_id["gemma4-e2b"]
     gemma_pareto = next(m for m in pareto_result["models"] if m["model_id"] == "gemma4-e2b")
@@ -194,7 +194,18 @@ def evaluate_scenarios(
     airgap_go = gemma_safe_vram_with_margin <= VRAM_SAFE_CEILING_MIB
 
     # Scenario 3 gate: high-volume batch (100M-500M) vs daemon 70% capacity ceiling.
-    daemon_cap_m = float(gemma_cap["monthly_tokens_m_daemon_70pct"])
+    gemma_daemon_cap_m = float(gemma_cap["monthly_tokens_m_daemon_70pct"])
+    curve_by_volume = {
+        float(row["volume_m_tokens"]): row for row in tco_result["deterministic_curve"]
+    }
+    row_500m = curve_by_volume[500.0]
+    edge_nodes_500m = int(row_500m["edge_nodes"])
+    edge_4h_500m = float(row_500m["local_edge_4h_usd"])
+    cloud_gemini_500m = float(row_500m["cloud_apis_usd"]["gemini-2.5-flash-lite"])
+    cloud_gpt4o_500m = float(row_500m["cloud_apis_usd"]["gpt-4o-mini"])
+    breakeven_gpt4o_exceeds_single = bool(
+        tco_result["breakeven_m_tokens"]["gpt-4o-mini"]["exceeds_single_node_ceiling"]
+    )
 
     # Scenario 5 gate: chatbot 5 users, 4K ctx, <= 4s SLA + defensive benchmark measured.
     defensive_ready = [
@@ -233,37 +244,48 @@ def evaluate_scenarios(
             "recommended_alternative": None,
             "key_metrics": {
                 "vram_peak_mib": float(gemma_pareto["vram_peak_mib"]),
-                "delta_oom_mib_q95": delta_oom,
+                "delta_oom_mib": delta_oom,
                 "vram_with_margin_mib": round(gemma_safe_vram_with_margin, 2),
                 "safe_ceiling_mib": VRAM_SAFE_CEILING_MIB,
                 "measured_schema_pass_rate": P_JSON_SCHEMA,
             },
             "rationale": (
                 f"Gemma-4:E2B peaks at {gemma_pareto['vram_peak_mib']:.1f} MiB "
-                f"(+{delta_oom:.1f} MiB q95 OOM margin = {gemma_safe_vram_with_margin:.1f} MiB "
-                f"<= {VRAM_SAFE_CEILING_MIB:.0f} MiB). Strict JSON Schema grammar hit 30/30 "
-                "and completion cap >= 512 cured 100% of length truncations (24/30 -> 30/30)."
+                f"(+{delta_oom:.1f} MiB conservative OOM margin = "
+                f"{gemma_safe_vram_with_margin:.1f} MiB <= {VRAM_SAFE_CEILING_MIB:.0f} MiB). "
+                "Strict JSON Schema grammar hit 30/30 and completion cap >= 512 cured 100% "
+                "of length truncations (24/30 -> 30/30)."
             ),
         },
         {
             "scenario_id": "high_volume_batch_triage",
-            "title": "3. High-Volume Internal Batch Triage (100 M-500 M tok/mo, single-slot)",
+            "title": "3. High-Volume Internal Batch Triage (100 M-500 M tok/mo)",
             "verdict": "CONDITIONAL",
-            "target_stack": "Single-slot Gemma-4:E2B daemon (720 h/mo)",
+            "target_stack": (
+                "Gemma-4:E2B daemon(s) (720 h/mo; 1 node <= 330.4 M, 2 nodes at 500 M)"
+            ),
             "recommended_alternative": "Multi-node edge or 2-Tier Cascade above capacity ceiling",
             "key_metrics": {
-                "gemma_daemon_70pct_ceiling_m": daemon_cap_m,
+                "gemma_daemon_70pct_ceiling_m": gemma_daemon_cap_m,
                 "breakeven_m_vs_gemini_4h": breakeven_gemini_4h,
                 "breakeven_m_vs_gpt4o_4h": breakeven_gpt4o_4h,
                 "breakeven_m_vs_gpt54_4h": breakeven_gpt54_4h,
+                "breakeven_gpt4o_exceeds_single_node": breakeven_gpt4o_exceeds_single,
+                "edge_nodes_at_500m": edge_nodes_500m,
+                "local_edge_4h_at_500m_usd": edge_4h_500m,
+                "cloud_gemini_at_500m_usd": cloud_gemini_500m,
+                "cloud_gpt4o_at_500m_usd": cloud_gpt4o_500m,
                 "p_edge_wins_250m_gemini": p_win_250m_gemini,
             },
             "rationale": (
                 f"Burdened 4 h/mo break-even is {breakeven_gpt54_4h} M tok/mo vs gpt-5.4-mini, "
                 f"{breakeven_gpt4o_4h} M vs gpt-4o-mini, and {breakeven_gemini_4h} M vs "
                 f"gemini-2.5-flash-lite. A single GTX 1050 Ti running Gemma-4:E2B caps at "
-                f"{daemon_cap_m:.1f} M tok/mo (70% daemon utilization), so 100-250 M works vs "
-                "mid-tier APIs, while 500 M exceeds single-GPU capacity."
+                f"{gemma_daemon_cap_m:.1f} M tok/mo (70% daemon utilization); the gpt-4o-mini "
+                f"break-even exceeds that ceiling. At 500 M tok/mo the model requires "
+                f"{edge_nodes_500m} nodes (${edge_4h_500m:.2f}/mo at 4 h/mo ops vs "
+                f"${cloud_gemini_500m:.2f}/mo Gemini and ${cloud_gpt4o_500m:.2f}/mo gpt-4o-mini), "
+                "so 500 M is not a single-node deployment."
             ),
         },
         {

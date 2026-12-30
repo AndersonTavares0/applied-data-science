@@ -149,7 +149,7 @@ sources and varied in Monte Carlo sensitivity (`N = 10,000`, fixed seed `42`):
     explicitly reported as a **small-sample engineering estimator with wide
     error margins**, never as a universal hardware law.
 
-### Pre-registered `Go / Conditional / No-Go` rubric (5 scenarios)
+### Pre-specified `Go / Conditional / No-Go` rubric (5 scenarios)
 
 1. **VarejoSul Ops — Standard SaaS Triage (15k tickets/mo, 21.75 M tok/mo):**
    Evaluate edge vs. cloud TCO, capacity, and ops burden.

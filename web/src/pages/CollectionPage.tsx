@@ -635,12 +635,12 @@ function SlmMiniVisual({ lang }: { lang: Lang }) {
           : `${knee.name} · pico ${formatNumber(knee.vram_peak_mib, lang, 0)} MiB`,
     },
     {
-      label: lang === 'en' ? 'OOM safety margin' : 'Margem OOM (q95)',
-      value: `${formatNumber(ml.vram_delta_oom_q95_mib, lang, 1)} MiB`,
+      label: lang === 'en' ? 'OOM margin (conservative)' : 'Margem OOM (conservadora)',
+      value: `${formatNumber(ml.vram_delta_oom_mib, lang, 1)} MiB`,
       note:
         lang === 'en'
-          ? `LOO Ridge R² = ${formatNumber(ml.vram_r2, lang, 2)} (n = ${ml.n_models})`
-          : `Ridge LOO R² = ${formatNumber(ml.vram_r2, lang, 2)} (n = ${ml.n_models})`,
+          ? `LOO R² = ${formatNumber(ml.vram_r2, lang, 2)} · LOGO R² = ${formatNumber(ml.vram_logo_r2, lang, 2)} (n = ${ml.n_models})`
+          : `R² LOO = ${formatNumber(ml.vram_r2, lang, 2)} · LOGO = ${formatNumber(ml.vram_logo_r2, lang, 2)} (n = ${ml.n_models})`,
     },
   ]
 

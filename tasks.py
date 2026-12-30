@@ -300,9 +300,14 @@ def task_render() -> None:
     print(f"copied {source.relative_to(SITE)} -> {destination.relative_to(SITE)}")
 
 
-def task_web_export() -> None:
+def task_web_export(extra_args: list[str] | None = None) -> None:
     """Export the tested marts and report artifacts to `web/src/data`."""
-    run([sys.executable, str(WEB / "scripts" / "export_data.py")])
+    cmd = [
+        sys.executable,
+        str(WEB / "scripts" / "export_data.py"),
+        *(extra_args or []),
+    ]
+    run(cmd)
 
 
 def task_web_dev() -> None:
@@ -385,8 +390,18 @@ def task_reliability_analyze(extra_args: list[str] | None = None) -> None:
     run(cmd)
 
 
+def task_slm_load(extra_args: list[str] | None = None) -> None:
+    """Load SHA-256-verified SLM snapshots into PostgreSQL `raw.slm_*` as TEXT."""
+    cmd = [
+        sys.executable,
+        str(SLM_PROJECT / "scripts" / "load_slm.py"),
+        *(extra_args or []),
+    ]
+    run(cmd)
+
+
 def task_slm_analyze(extra_args: list[str] | None = None) -> None:
-    """Run Project 09 Edge SLM viability & risk decision analysis."""
+    """Run Project 09 Edge SLM viability & risk analysis."""
     cmd = [
         sys.executable,
         str(SLM_PROJECT / "scripts" / "analyze.py"),
@@ -451,6 +466,10 @@ TASKS: dict[str, tuple[str, object]] = {
         "Aggregate Project 07 reliability study trials into summary artifacts",
         task_reliability_analyze,
     ),
+    "slm-load": (
+        "Load SHA-256-verified SLM snapshots into `raw.slm_*` as TEXT",
+        task_slm_load,
+    ),
     "slm-analyze": (
         "Run Project 09 Edge SLM viability & risk decision analysis",
         task_slm_analyze,
@@ -475,7 +494,14 @@ TASKS: dict[str, tuple[str, object]] = {
 }
 
 
-TASKS_ACCEPTING_EXTRA_ARGS = {"db-backup-verify", "pix", "reliability-analyze", "slm-analyze"}
+TASKS_ACCEPTING_EXTRA_ARGS = {
+    "db-backup-verify",
+    "pix",
+    "reliability-analyze",
+    "slm-load",
+    "slm-analyze",
+    "web-export",
+}
 
 
 def main(argv: list[str]) -> int:

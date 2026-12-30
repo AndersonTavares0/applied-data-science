@@ -653,7 +653,10 @@ error fixed in PR `#91`) are reported alongside the clean run (`#52748210516`).
 ## Edge SLM viability & risk decision study (Project 09)
 
 **Scope and provenance.** Pre-specified in
-[decision 0017](decisions/0017-slm-viability-study.md). Physical hardware
+[decision 0017](decisions/0017-slm-viability-study.md); post-review
+implementation corrections and the multi-node scenario assumption are recorded
+in [decision 0018](decisions/0018-p09-critical-review-corrections.md).
+Physical hardware
 telemetry is snapshotted from the MIT-licensed repository
 `AndersonTavares0/llm-research-bench` (pinned commit
 `d4fbafa025654a6822870e6da178a2d5ce38b504`, NVIDIA GeForce GTX 1050 Ti,
@@ -723,39 +726,64 @@ load. Every published number carries an explicit evidence tier:
 
 **TCO Monte Carlo break-even $M^*$ and LGPD / ANPD Res. 19/2024 rules.**
 
-- **Monthly edge TCO.** `CapEx_mo ($7.50) + IdlePower_mo ($5.47) +
-  ActivePower_mo + h_eng × r_eng`, using `$0.19/kWh` taxed Brazil commercial
-  electricity as base. Engineering labor uses Brazil CLT loaded rate
-  `r_eng = $17.50/hr` (`R$ 100/hr` base), reported for both `0 h/mo`
-  (sunk/hobby ops, `$12.97/mo` fixed floor) and `4 h/mo` (burdened enterprise
-  ops, `$82.97/mo` fixed floor).
-- **Break-even $M^*$.** Closed-form monthly token volume (millions of tokens,
-  `82.76%` input / `17.24%` output split) at which local edge monthly TCO
-  equals blended cloud API spend (`956.51 M` tok/mo vs `gemini-2.5-flash-lite`
-  at 4h/mo ops; `149.54 M` at 0h/mo ops).
+- **Monthly edge TCO.** `CapEx_mo + IdlePower_mo + ActivePower_mo + h_eng ×
+  r_eng`, using `$0.19/kWh` taxed Brazil commercial electricity and `720 h/mo`
+  as base. Engineering labor uses Brazil CLT loaded rate `r_eng = $17.50/hr`
+  (`R$ 100/hr` base), reported for both `0 h/mo` (sunk/hobby ops) and `4 h/mo`
+  (burdened enterprise ops). At the `21.75 M` tok/mo base, one node has
+  `$7.50` CapEx, `$5.47` idle power and about `$0.60` active power: totals are
+  `$13.57/mo` at 0 h/mo and `$83.57/mo` at 4 h/mo (fixed floors `$12.97` and
+  `$82.97` before active power).
+- **Utilization and multi-node scaling.** A single node's 100% physical
+  capacity is `472.0 M` tok/mo (`330.4 / 0.70`), so active utilization is
+  `(volume / nodes) / 472.0`. Above the measured `330.4 M` tok/mo 70% daemon
+  ceiling, the scenario scales `nodes = ceil(volume / 330.4)`; CapEx and idle
+  power scale linearly with `nodes`, and ops hours scale by
+  `1 + 0.5 × (nodes - 1)`. At `500 M` tok/mo the model uses `2` nodes
+  (`$144.71/mo` local 4 h/mo; `$157.13/mo` cascade 4 h/mo vs `$75.86/mo`
+  Gemini and `$113.79/mo` GPT-4o-mini). This is a scenario extrapolation, not
+  a benchmark on a two-node cluster.
+- **Break-even $M^*$.** Closed-form single-node monthly token volume (millions
+  of tokens, `82.76%` input / `17.24%` output split) at which local edge
+  monthly TCO equals blended cloud API spend. At 4 h/mo ops: `60.61 M` vs
+  `gpt-5.4-mini`, `414.75 M` vs `gpt-4o-mini`, `586.66 M` vs `claude-haiku-5-5`
+  and `668.10 M` vs `gemini-2.5-flash-lite`; at 0 h/mo: `9.48 M`, `64.84 M`,
+  `91.72 M` and `104.45 M` respectively. Every break-even except
+  `gpt-5.4-mini` exceeds the single-node ceiling and is flagged
+  `exceeds_single_node_ceiling = true`.
 - **Monte Carlo sensitivity (`N = 10,000`, `seed = 42`).** Jointly samples API
   pricing, electricity tariff, utilization, and ops maintenance hours/rates to
-  estimate `P(Edge wins)` at each volume checkpoint (`0.0%` at `21.75 M` tok/mo
-  vs `gemini-2.5-flash-lite`, `claude-haiku-5-5`, and `gpt-4o-mini`).
+  estimate `P(Edge wins)` at each volume checkpoint. Overall local-edge monthly
+  cost quantiles are `$32.88` (P10), `$88.05` (P50) and `$145.96` (P90) at the
+  base workload. At `21.75 M` tok/mo, `P(Edge wins)` is `0.0%` against
+  `gemini-2.5-flash-lite`, `claude-haiku-5-5` and `gpt-4o-mini` (`8.48%` vs
+  `gpt-5.4-mini`); at `250 M` it rises to `12.35%`, `15.50%`, `25.77%` and
+  `99.99%` respectively.
 - **LGPD & ANPD Res. 19/2024 compliance rule.** Cloud API paths handling
   Brazilian PII require a Data Processing Agreement (DPA), Zero Data Retention
   (ZDR) endpoints, and international transfer mechanisms under ANPD Resolution
   CD/ANPD No. 19/2024; asynchronous non-ZDR Batch APIs are disallowed for PII
   workloads and excluded from ZDR cloud baselines.
 
-**Leakage-free LOGO-CV / LOO-CV + `delta_oom_mib (q95)`.**
+**Leakage-free LOGO-CV / LOO-CV + conservative OOM margin.**
 
 - **Static allow-list.** `src/slm_viability/predict.py` predicts
   `vram_peak_mib` and `log(generation_tok_s)` (back-transformed with Duan's
   smearing estimator) strictly from pre-run static features (`parameters_b`,
-  `quant_bits`, `context_length`, `kv_bits`, `is_mtp`); no post-run telemetry
-  is allowed as an input.
-- **Validation.** Leave-One-Out / Leave-One-Group-Out cross-validation comparing
-  regularized `Ridge` against a naive out-of-fold mean baseline (`vram_peak_mib`
-  OOF `MAE = 224.91 MiB`, `R² = 0.8721` vs naive `MAE = 629.53 MiB`).
-- **`delta_oom_mib (q95)`.** Empirical 95th percentile of positive out-of-fold
-  VRAM under-prediction residuals (`394.24 MiB` across `n = 7` models;
-  `220.15 MiB` across `n = 6` `ctxkv2` sweep rows), added to peak/predicted
-  VRAM as a conservative OOM safety buffer. Explicitly reported as a
-  small-sample engineering estimator on one GTX 1050 Ti, not a universal
+  `quant_bits`, `context_length`, `kv_bits`, `ctx_kv_mbit = ctx × kv_bits /
+  1e6`, `is_mtp`); no post-run telemetry is allowed as an input. The
+  `ctxkv2` sweep uses the bilinear `ctx_kv_mbit` feature (`R² = 0.9950`).
+- **Validation.** Leave-One-Out and family-grouped Leave-One-Group-Out CV
+  (`4` model families) compare regularized `Ridge` against a naive
+  out-of-fold mean baseline. VRAM: LOO `MAE = 224.91 MiB`, `R² = 0.8721`;
+  LOGO `MAE = 228.22 MiB`, `R² = 0.8508` (vs naive `MAE = 555.21 MiB`).
+  Decode throughput: LOO `MAE = 11.39 tok/s`, `R² = 0.5687`; LOGO
+  `MAE = 9.53 tok/s`, `R² = 0.7352`.
+- **Conservative OOM margin.** The recommended buffer is the maximum positive
+  out-of-fold VRAM residual across LOO, LOGO and sweep CV (`495.22 MiB`; LOO
+  max `453.46 MiB`, LOGO max `495.22 MiB`, sweep max `31.85 MiB`). The q95
+  residuals remain reported as diagnostics (`394.24 MiB` LOO, `445.75 MiB`
+  LOGO, `24.99 MiB` sweep). Added to Gemma-4:E2B's `1,510 MiB` peak, the
+  conservative budget is `2,005.22 MiB <= 3,840 MiB`. Explicitly reported as
+  a small-sample engineering estimator on one GTX 1050 Ti, not a universal
   hardware law.

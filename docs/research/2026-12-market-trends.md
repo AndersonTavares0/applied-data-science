@@ -155,7 +155,7 @@ It makes sense with the repository name because:
 
 1. **Visible Infrastructure as Code:** a small Terraform/AWS module (artifact store + least-privilege IAM + log group) tested in CI with `mock_provider` and validation tests; no real cloud apply unless a sandbox account is explicitly provided, and the mock limitation documented.
 2. **Observability and SLO evidence:** instrument the study pipeline with structured metrics and an ephemeral local Prometheus/Grafana stack (or equivalent demonstrated in CI), keeping the focus freshness SLO and adding measured detection/recovery telemetry.
-3. **Failure-injection and recovery drills:** a harness covering the three existing verification loops (backup integrity, synthetic fixture schema/contract, freshness SLO breach) with pre-registered metrics and raw results committed as small reproducible artifacts (no Olist/CVM raw data, no credentials).
+3. **Failure-injection and recovery drills:** a harness covering the three existing verification loops (backup integrity, synthetic fixture schema/contract, freshness SLO breach) with pre-specified metrics and raw results committed as small reproducible artifacts (no Olist/CVM raw data, no credentials).
 
 ---
 

@@ -168,14 +168,14 @@ const routes = [
     path: 'projects/slm-viability',
     title: 'Edge SLM Viability & Risk Decision Study — Anderson Tavares',
     description:
-      'Pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $84.39 at 21.75M tok/mo, P(Edge wins) = 0.0%), multi-agent failure compounding, and interactive architecture simulator.',
+      'Pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $83.57 at 21.75M tok/mo, P(Edge wins) = 0.0%), multi-agent failure compounding, and interactive architecture simulator.',
     lang: 'en',
   },
   {
     path: 'pt/projects/slm-viability',
     title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda — Anderson Tavares',
     description:
-      'Estudo de decisão pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $84,39 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente e simulador interativo.',
+      'Estudo de decisão pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $83,57 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente e simulador interativo.',
     lang: 'pt-BR',
   },
   {

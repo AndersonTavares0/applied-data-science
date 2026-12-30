@@ -76,7 +76,7 @@ export const pt: SiteContent = {
         'Os CSVs brutos são baixados de uma revisão fixada e carregados como texto. Conversões, renomeações e tratamento de células vazias acontecem só no staging do dbt.',
         'Cada mart tem descrição e chaves testadas. O dbt build roda 91 testes de dados, incluindo retenção no mês zero e concordância entre o flag de atraso e os dias de atraso.',
         'O Python lê os marts testados para o modelo e para a análise de reclamações. O site consome exportações JSON versionadas, então o frontend nunca consulta um banco.',
-        'Um único task runner reconstrói o pipeline. 275 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas, a análise de texto e a verificação de backup/restore sem rede nem banco.',
+        'Um único task runner reconstrói o pipeline. 310 testes em Python cobrem os contratos de dados, a divisão temporal, as métricas, a análise de texto e a verificação de backup/restore sem rede nem banco.',
       ],
       note:
         'O conjunto tem cerca de 126 MB e não é versionado. O código é MIT; os dados são CC BY-NC-SA 4.0 e permanecem com a Olist.',
@@ -167,8 +167,8 @@ export const pt: SiteContent = {
       stats: [
         { value: '10/10', label: 'reconstruções limpas', note: 'Estudo 07 · IC 95% exato 69,2%–100%, 1 SHA-256 (n = 10)' },
         { value: '15/15', label: 'falhas detectadas', note: 'Estudo 07 · 5/5 por cenário (IC 95% 47,8%–100%)' },
-        { value: '$3,30 vs $84,39', label: 'nuvem vs borda 4 GB / mês', note: 'Estudo 09 · VarejoSul 21,75M tok/mês; MC P(Borda vence) = 0,0%' },
-        { value: '34,3 pal/s', label: 'joelho Pareto em PT-BR', note: 'Estudo 09 · Gemma-4:E2B (1.510 MiB) + 394,2 MiB margem q95' },
+        { value: '$3,30 vs $83,57', label: 'nuvem vs borda 4 GB / mês', note: 'Estudo 09 · VarejoSul 21,75M tok/mês; MC P(Borda vence) = 0,0%' },
+        { value: '34,3 pal/s', label: 'joelho Pareto em PT-BR', note: 'Estudo 09 · Gemma-4:E2B (1.510 MiB) + 495,2 MiB de margem OOM conservadora' },
       ],
       scope: {
         heading: 'Sistemas operacionais e seu escopo',
@@ -187,7 +187,7 @@ export const pt: SiteContent = {
           'Ambos os estudos registram regras de decisão, fronteiras de amostra e telemetria bruta antes de computar os vereditos principais.',
         steps: [
           'O Estudo 07 executa 10 reconstruções em checkout limpo e 15 simulações controladas de falha em runners limpos ubuntu-24.04 (commit c75d0bb, execução #52748210516), reportando intervalos exatos de Clopper–Pearson de 95% e impressões digitais SHA-256 canônicas.',
-          'O Estudo 09 ingere o JSON de hardware upstream fixado (SHA-256 verificado) em marts dbt, calcula a fronteira de Pareto em 3 objetivos, roda simulações Monte Carlo de TCO com 10.000 sorteios (semente 42) e ajusta estimadores Ridge LOO sem vazamento para VRAM e velocidade.',
+          'O Estudo 09 ingere o JSON de hardware upstream fixado (SHA-256 verificado) em marts dbt, calcula a fronteira de Pareto em 3 objetivos, roda simulações Monte Carlo de TCO com 10.000 sorteios (semente 42, escalando nós acima do teto de 330,4M tok/mês de um nó) e ajusta estimadores Ridge LOO e LOGO por família sem vazamento para VRAM e velocidade.',
           'Toda fronteira operacional ou de segurança ainda não medida — como apply real na AWS no Estudo 07 ou as três suítes defensivas com status ready no Estudo 09 — é tratada explicitamente como fronteira No-Go não verificada.',
           'Todos os artefatos agregados ficam versionados em web/src/data/p07.json e web/src/data/p09.json e verificados offline no CI.',
         ],
@@ -200,7 +200,7 @@ export const pt: SiteContent = {
           'Benchmarks de engenharia em um único harness de CI ou em uma única GPU delimitam decisões operacionais específicas; não estabelecem leis universais.',
         items: [
           'Ambientes de teste únicos. O Estudo 07 mede um repositório em amostras sintéticas no ubuntu-24.04; os números de hardware do Estudo 09 vêm de uma única GTX 1050 Ti (Pascal, sem Tensor Cores) e não se transferem diretamente a GPUs mais recentes.',
-          'Amostras pequenas e margens largas. O Estudo 07 tem intervalos exatos para n = 10 / n = 5 (69,2%–100% / 47,8%–100%); o estimador preditivo do Estudo 09 tem n = 7 modelos com margem de segurança OOM q95 de 394,2 MiB.',
+          'Amostras pequenas e margens largas. O Estudo 07 tem intervalos exatos para n = 10 / n = 5 (69,2%–100% / 47,8%–100%); o estimador preditivo do Estudo 09 tem n = 7 modelos com margem de segurança OOM conservadora de 495,2 MiB (máximo residual LOO/LOGO).',
           'Economia de cenário não é log de produção. VarejoSul Ops (21,75M tok/mês) é um caso empresarial hipotético com tarifas datadas de 30/12/2026 sujeitas a sensibilidade de ±50% em API e ±30% em energia.',
           'Trilhas não medidas continuam No-Go. Os módulos AWS em Terraform são validados apenas com mock (07), e as suítes defensivas CWE/CVE/chatbot seguem não medidas (09).',
         ],
@@ -384,10 +384,10 @@ export const pt: SiteContent = {
         kind: 'Decidido',
         title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
         question: 'Quando um SLM local em 4 GB realmente vence APIs econômicas em nuvem, quando multi-agente falha e precisamos mesmo de um chatbot?',
-        headline: 'A nuvem vence salvo air-gap ou alto volume: $3,30/mês vs $84,39/mês em 21,75M tok/mês (P(Borda vence) = 0,0%).',
+        headline: 'A nuvem vence salvo air-gap ou alto volume: $3,30/mês vs $83,57/mês em 21,75M tok/mês (P(Borda vence) = 0,0%).',
         headlineNote:
           'Telemetria de uma GTX 1050 Ti (4096 MiB) do llm-research-bench + cenário hipotético VarejoSul Ops. Gemma-4:E2B lidera com 34,3 palavras PT-BR/s; multi-agente e chatbots para 5 usuários são No-Go; trilhas defensivas seguem não medidas.',
-        method: 'dbt · Pareto · Monte Carlo · Ridge LOO · Simulador interativo',
+        method: 'dbt · Pareto · Monte Carlo · Ridge LOO/LOGO · Simulador interativo',
         tags: ['pré-especificado', 'SLM', 'TCO', 'LGPD', 'multi-agente'],
         cta: 'Ler o estudo de decisão',
       },
@@ -426,7 +426,7 @@ export const pt: SiteContent = {
       { value: '99.441', label: 'pedidos analisados' },
       { value: 'PostgreSQL + dbt', label: 'pipeline testado' },
       { value: '91', label: 'testes de dados no dbt' },
-      { value: '275', label: 'testes em Python' },
+      { value: '310', label: 'testes em Python' },
       { value: 'EN / PT', label: 'todas as páginas traduzidas' },
     ],
     closing: {
@@ -1454,7 +1454,7 @@ export const pt: SiteContent = {
     'slm-viability': {
       metaTitle: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda — Anderson Tavares',
       metaDescription:
-        'Estudo de decisão de engenharia pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $84,39 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente, LGPD/ANPD e simulador interativo.',
+        'Estudo de decisão de engenharia pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $83,57 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente, LGPD/ANPD e simulador interativo.',
       kicker: 'Projeto 09 · Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
       shortTitle: 'Viabilidade de SLMs na borda',
       title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
@@ -1462,9 +1462,9 @@ export const pt: SiteContent = {
         'Rodar Small Language Models (0,5B–4B) localmente em hardware de borda de 4 GB é frequentemente vendido como mais barato e seguro do que APIs em nuvem. Conectar telemetria fixada de GTX 1050 Ti do llm-research-bench a um modelo pré-especificado de TCO, fila e risco mostra o oposto para cargas típicas de PMEs: a nuvem vence com folga, salvo restrição estrita de air-gap/LGPD ou volume sustentado em lote acima do equilíbrio.',
       heroStats: [
         {
-          value: '$3,30 vs $84,39',
+          value: '$3,30 vs $83,57',
           label: 'nuvem vs borda 4 GB / mês',
-          note: 'VarejoSul Ops (21,75M tok/mês): Gemini 2.5 Flash-Lite ($3,30) e GPT-4o-mini ($4,95) vs borda com 4h/mês de operação ($84,39; $14,39 com 0h). Monte Carlo P(Borda vence) = 0,0%.',
+          note: 'VarejoSul Ops (21,75M tok/mês): Gemini 2.5 Flash-Lite ($3,30) e GPT-4o-mini ($4,95) vs borda com 4h/mês de operação ($83,57; $13,57 com 0h). Monte Carlo P(Borda vence) = 0,0%.',
         },
         {
           value: '34,3 pal/s',
@@ -1474,7 +1474,7 @@ export const pt: SiteContent = {
         {
           value: '30/30 vs 18/30',
           label: 'JSON Schema estrito vs object',
-          note: 'McNemar exato p = 0,000488 em ~7k ctx. Margem OOM q95 via Ridge LOO: Δ_OOM = 394,2 MiB (R² = 0,87, n = 7 modelos).',
+          note: 'McNemar exato p = 0,000488 em ~7k ctx. Margem OOM via Ridge LOO/LOGO: Δ_OOM = 495,2 MiB (R² LOO = 0,87, LOGO = 0,85, n = 7 modelos).',
         },
       ],
       sectionLabels: {
@@ -1503,25 +1503,25 @@ export const pt: SiteContent = {
       ],
       method: {
         intro: [
-          'O contrato de proveniência, o cenário empresarial, os limites econômicos, o protocolo de ML sem vazamento e a rubrica Go / Condicional / No-Go de 7 cenários foram fixados na ADR 0017 antes de rodar o motor de decisão.',
+          'O contrato de proveniência, o cenário empresarial, os limites econômicos, o protocolo de ML sem vazamento e a rubrica Go / Condicional / No-Go de 7 cenários foram fixados na ADR 0017 antes de rodar o motor de decisão; correções pós-revisão e a premissa de cenário multi-nó estão registradas na ADR 0018.',
         ],
         steps: [
           'Pipeline de marts dbt: as tabelas brutas de SLM permanecem em TEXT, são tipadas no staging com macros seguras (incluindo safe_boolean) e constroem mart_slm_pareto_frontier, mart_slm_sweep_envelope e mart_slm_tco_baseline com chaves testadas e asserções singulares de teto físico.',
           'Fronteira de Pareto em 3 objetivos: maximizar qualidade composta (ARC, HellaSwag, GSM8K, IFEval), velocidade efetiva em português (generation_tok_s / pt_br_fertility) e folga de VRAM dentro do teto seguro de 3.840 MiB (reserva de 256 MiB para SO/driver).',
-          'TCO determinístico e Monte Carlo (N = 10.000, semente 42): precifica hardware recondicionado de $270 em 36 meses ($7,50/mês), energia de 40 W ocioso / 135 W sob carga (piso ocioso de $5,47/mês) e 0–8 h/mês de operação ($17,50/h base), variando tarifas de API em ±50% e energia em ±30%.',
-          'ML preditivo sem vazamento: regressão Ridge Leave-One-Out prevendo pico de VRAM e log(velocidade de decodificação) estritamente a partir de atributos estáticos pré-execução (parâmetros, bits de quantização, contexto, bits de KV, MTP), extraindo o quantil superior empírico de 95% (Δ_OOM = 394,2 MiB) para orçamento seguro de VRAM.',
+          'TCO determinístico e Monte Carlo (N = 10.000, semente 42): precifica hardware recondicionado de $270 em 36 meses ($7,50/mês), energia de 40 W ocioso / 135 W sob carga em 720 h/mês e utilização 21,75/472, mais 0–8 h/mês de operação ($17,50/h base), variando tarifas de API em ±50% e energia em ±30%. Acima do teto de 330,4M tok/mês (70% do daemon de um nó), o cenário escala nós (CapEx/ocioso linearmente; operação 1 + 0,5 × (nós − 1)); 500M usa 2 nós.',
+          'ML preditivo sem vazamento: regressão Ridge Leave-One-Out e Leave-One-Group-Out por família prevendo pico de VRAM e log(velocidade de decodificação) estritamente a partir de atributos estáticos pré-execução (parâmetros, bits de quantização, contexto, bits de KV, MTP), incluindo a interação bilinear ctx×KV (ctx_kv_mbit). Os resíduos q95 permanecem diagnósticos; o Δ_OOM recomendado é o maior resíduo positivo fora da amostra (495,2 MiB) para orçamento conservador de VRAM.',
         ],
       },
       findings: {
         intro: [
-          'Em 10.000 simulações Monte Carlo no volume da VarejoSul Ops (21,75M tok/mês), APIs econômicas em nuvem vencem com 100% de certeza contra um nó local de 4 GB com manutenção precificada: Gemini 2.5 Flash-Lite custa $3,30/mês e GPT-4o-mini custa $4,95/mês, contra $84,39/mês na borda com 4 h/mês de operação (e $14,39/mês mesmo com 0 h/mês — P(Borda vence) = 0,0%).',
+          'Em 10.000 simulações Monte Carlo no volume da VarejoSul Ops (21,75M tok/mês), APIs econômicas em nuvem vencem com 100% de certeza contra um nó local de 4 GB com manutenção precificada: Gemini 2.5 Flash-Lite custa $3,30/mês e GPT-4o-mini custa $4,95/mês, contra $83,57/mês na borda com 4 h/mês de operação (e $13,57/mês mesmo com 0 h/mês — P(Borda vence) = 0,0%).',
         ],
         bullets: [
           'Fronteira de Pareto e imposto de tokenização em português: 4 dos 7 modelos são ótimos de Pareto (Gemma-4:E2B MTP, Qwen2.5:0.5B, SmolLM2:1.7B, Qwen3.5:4B). O Gemma-4:E2B (MTP) é o ponto de joelho em 34,3 palavras PT-BR/s efetivas (46,3 tok/s, fertilidade 1,35, imposto de +22,7%) e pico de 1.510 MiB. O SmolLM2:1.7B decodifica mais tokens brutos (52,1 tok/s), mas sofre imposto PT-BR de +111,8% (fertilidade 2,33), caindo para 22,4 palavras PT-BR/s.',
-          'Equilíbrio econômico vs capacidade de GPU única: com 4 h/mês de operação, a borda local empata em 62,3M tok/mês contra GPT-5.4-mini, 510,3M contra GPT-4o-mini e 956,5M contra Gemini 2.5 Flash-Lite. Porém, uma GTX 1050 Ti com Gemma-4:E2B atinge o teto em 330,4M tok/mês (70% daemon 24/7) e 90,9M em horário comercial — ou seja, uma placa de 4 GB satura antes de vencer o Flash-Lite econômico.',
+          'Equilíbrio econômico vs capacidade de GPU única: com 4 h/mês de operação, o equilíbrio fechado de nó único é 60,6M tok/mês contra GPT-5.4-mini, 414,8M contra GPT-4o-mini, 586,7M contra Claude Haiku 5.5 e 668,1M contra Gemini 2.5 Flash-Lite (0 h/mês: 9,5M, 64,8M, 91,7M e 104,5M). Uma GTX 1050 Ti com Gemma-4:E2B atinge o teto em 330,4M tok/mês (70% daemon 24/7) e 90,9M em horário comercial, então uma placa de 4 GB satura antes de vencer o Flash-Lite econômico. Acima desse teto o cenário escala nós: 500M usa 2 nós ($144,71/mês na borda com 4 h/mês vs $75,86/mês no Gemini e $113,79/mês no GPT-4o-mini).',
           'Confiabilidade de gramática e ferramentas derruba cadeias multi-agente ingênuas: JSON Schema estrito atingiu 30/30 saídas válidas contra 18/30 no json_object irrestrito (McNemar exato p = 0,000488), e o teto de 512 tokens curou todos os 6 truncamentos (24/30 → 30/30). Tool calling nativo acertou 18/18 contra 2–8/18 via JSON. Encadear 3 etapas irrestritas multiplica tokens em ~3,5× e derruba a confiabilidade para 21,6% (p³) ou 0,14%–8,8% com ferramentas JSON, enquanto 3 especialistas de 2B co-residentes exigem ~4.530 MiB (OOM).',
           'Chatbots interativos multiusuário são No-Go em borda de 4 GB: com 5 usuários simultâneos, a saturação dos 112 GB/s da GDDR5 eleva a latência do Gemma-4:E2B para ~39,8 s (quase 10× um SLA de 4 s), e as três suítes defensivas (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) seguem não medidas (status = ready).',
-          'Orçamento OOM em amostra pequena: Ridge LOO atinge R² = 0,872 (MAE 224,9 MiB) para pico de VRAM e R² = 0,569 (MAE 11,4 tok/s) para velocidade em n = 7 modelos, fornecendo margem conservadora Δ_OOM = 394,2 MiB. Gemma-4:E2B (1.510 + 394,2 = 1.904,2 MiB) opera com folga abaixo de 3.840 MiB.',
+          'Orçamento OOM em amostra pequena: Ridge LOO atinge R² = 0,872 (MAE 224,9 MiB) e LOGO por família R² = 0,851 (MAE 228,2 MiB) para pico de VRAM; a velocidade fica em R² = 0,569 (MAE 11,4 tok/s) no LOO e R² = 0,735 (MAE 9,5 tok/s) no LOGO em n = 7 modelos. A margem conservadora recomendada é Δ_OOM = 495,2 MiB (maior resíduo positivo fora da amostra; q95 LOO 394,2 MiB), colocando o Gemma-4:E2B em 1.510 + 495,2 = 2.005,2 MiB, ainda bem abaixo de 3.840 MiB.',
         ],
         outro: [
           'Use o simulador interativo abaixo para testar como volume, usuários simultâneos, horas de operação e restrições de air-gap/LGPD alteram o veredito entre n8n + API em Nuvem, Cascata em 2 Níveis, SLM Local na Borda e No-Go Chatbot.',
@@ -1538,7 +1538,7 @@ export const pt: SiteContent = {
           },
           {
             title: 'Implante Gemma-4:E2B localmente apenas sob air-gap/LGPD ou escala sustentada em lote',
-            body: 'Quando saída zero de dados é obrigatória, um daemon single-slot de Gemma-4:E2B (IQ4_XS + MTP) com gramática JSON Schema estrita e teto ≥ 512 é GO dentro de 3.840 MiB de VRAM (incluindo a margem q95 de 394,2 MiB).',
+            body: 'Quando saída zero de dados é obrigatória, um daemon single-slot de Gemma-4:E2B (IQ4_XS + MTP) com gramática JSON Schema estrita e teto ≥ 512 é GO dentro de 3.840 MiB de VRAM (incluindo a margem OOM conservadora de 495,2 MiB).',
           },
           {
             title: 'Troque cadeias multi-agente de 3 etapas por 1 chamada estruturada ou cascata em 2 níveis',
@@ -1553,7 +1553,8 @@ export const pt: SiteContent = {
       limitations: [
         'GPU física única no testbed. Toda a telemetria [MEASURED] vem de uma única NVIDIA GTX 1050 Ti (Pascal, 4096 MiB GDDR5, 112 GB/s, sem Tensor Cores). Os números não se transferem diretamente para RTX série 30/40, Apple Silicon ou GPUs de datacenter.',
         'Caso empresarial trabalhado é hipotético. VarejoSul Ops (15.000 chamados/mês, 21,75M tok/mês) é um cenário transparente de decisão, não um log de produção real. A potência total do sistema (40 W ocioso / 135 W sob carga) é estimativa de engenharia, não medição em wattímetro.',
-        'Estimador de ML com amostra pequena (n = 7 modelos, n = 6 pontos de sweep ctx/KV). Ridge LOO ilustra validação sem vazamento e calibração empírica da margem OOM (394,2 MiB), não uma lei universal de hardware para arquiteturas inéditas.',
+        'Estimador de ML com amostra pequena (n = 7 modelos em 4 famílias, n = 6 pontos de sweep ctx/KV). Ridge LOO/LOGO ilustra validação sem vazamento e calibração empírica da margem OOM conservadora (495,2 MiB de resíduo máximo; diagnósticos q95 394,2/445,8 MiB), não uma lei universal de hardware para arquiteturas inéditas.',
+        'O TCO multi-nó acima de 330,4M tok/mês é uma extrapolação de cenário. CapEx e energia ociosa escalam linearmente com os nós, e a operação por 1 + 0,5 × (nós − 1); não foi benchmarkado em um cluster real de dois nós.',
         'Trilhas defensivas de cibersegurança não medidas. bm-defensive-cwe, bm-defensive-cve e bm-defensive-chatbot estão prontas em especificação (measured = false) no llm-research-bench; implantações críticas em segurança e chatbots abertos permanecem NO-GO até medição em GPU.',
         'Fronteiras de evidência parcial. Slots de concorrência (n = 3 leases, contexto não equivalente) e HotpotQA (n = 15 itens) são pilotos direcionais; o replay de roteamento entre modelos da cascata (RQ-B3) segue não medido.',
         'Tarifas voláteis. Preços de APIs em nuvem e tributos de energia no Brasil mudam com frequência; tarifas datadas de 30/12/2026 e faixas Monte Carlo de ±50% / ±30% mitigam deriva pontual, mas não a eliminam.',
@@ -1584,12 +1585,12 @@ export const pt: SiteContent = {
           subtitle: 'Borda local 4 GB (4h de operação, 0h hobby e faixa Monte Carlo P10–P90 em 10.000 simulações) vs APIs econômicas em nuvem',
           note: 'p09.json · Tarifas ADR 0017 em 30/12/2026 (82,8% entrada / 17,2% saída). Linha vertical tracejada marca VarejoSul Ops (21,75M tok/mês).',
           description:
-            'Gráfico de linhas com faixa sombreada comparando custo mensal em USD de 5M a 500M tokens. Borda Local 4h fica entre $83,30 e $95,97 com faixa Monte Carlo P10–P90 de $33–$153. Em 21,75M tokens, Gemini 2.5 Flash-Lite custa $3,30 e GPT-4o-mini $4,95. GPT-5.4-mini cruza Borda Local 4h em 62,3M tokens.',
+            'Gráfico de linhas com faixa sombreada comparando custo mensal em USD de 5M a 500M tokens. Borda Local 4h varia de $83,11 a $144,71 entre 5M e 500M tokens (1 nó até 250M; 2 nós em 500M) com faixa Monte Carlo P10–P90 de $33–$146. Em 21,75M tokens, Gemini 2.5 Flash-Lite custa $3,30 e GPT-4o-mini $4,95. GPT-5.4-mini cruza Borda Local 4h em 60,6M tokens.',
         },
         simulator: {
           title: 'Simulador interativo: A Nuvem Vence Salvo…',
           subtitle: 'Ajuste volume mensal de tokens, usuários simultâneos, horas de operação e regras de air-gap/LGPD para ver qual restrição ativa muda o veredito.',
-          note: 'Modelo determinístico em TypeScript espelhando as constantes da ADR 0017 / p09.json ($7,50 CapEx, $5,47 energia ociosa, $17,50/h operação, teto daemon 70% de 330,4M tok/mês em 1 GPU).',
+          note: 'Modelo determinístico em TypeScript espelhando as fórmulas da ADR 0017 / p09.json e de tco.py ($7,50/mês de CapEx por nó, 40 W ociosos + 95 W ativos a $0,19/kWh em 720 h/mês, $17,50/h de operação; um nó cobre 330,4M tok/mês no teto de 70% do daemon sobre 472M de capacidade física, escalando nós acima de 330,4M com amortização de 0,5× de operação por nó extra).',
           description:
             'Simulador interativo de decisão com cenários prontos VarejoSul Ops (21,75M), Air-Gap LGPD (30M) e Lote em Escala (200M), quatro controles e painel de veredito ao vivo.',
         },
@@ -1602,7 +1603,7 @@ export const pt: SiteContent = {
         },
         scenarios: {
           title: 'Matriz pré-especificada de 7 cenários Go / Condicional / No-Go',
-          subtitle: 'Vereditos avaliados estritamente contra a rubrica de decisão da ADR 0017 antes da publicação dos resultados',
+          subtitle: 'Vereditos avaliados estritamente contra a rubrica de decisão da ADR 0017, com correções pós-revisão na ADR 0018',
           note: 'p09.json · Formas geométricas (● Go, ▲ Condicional, ◆ No-Go) codificam os vereditos sem depender apenas de cor.',
           description:
             'Tabela de 7 cenários: VarejoSul SaaS padrão (No-Go), Extração JSON Air-Gap LGPD (Go), Triagem em Lote Alto Volume (Condicional), Multi-Agente 3 Etapas (No-Go), Chatbot Interativo Multiusuário (No-Go), Multi-Especialista vs Cascata em 2 Níveis (Condicional) e SLM Customizado vs n8n + API em Nuvem (Condicional).',

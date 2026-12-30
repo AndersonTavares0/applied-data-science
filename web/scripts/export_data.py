@@ -569,13 +569,20 @@ def p09() -> dict:
     }
 
     vram_loo = ml["vram_peak_mib_loo"]
+    vram_logo = ml["vram_peak_mib_logo"]
     decode_loo = ml["generation_tok_s_log_loo"]
+    decode_logo = ml["generation_tok_s_log_logo"]
     predictive_ml = {
         "vram_r2": vram_loo["ridge_oof"]["r2"],
         "vram_mae_mib": round(vram_loo["ridge_oof"]["mae"], 2),
+        "vram_logo_r2": vram_logo["ridge_oof"]["r2"],
+        "vram_logo_mae_mib": round(vram_logo["ridge_oof"]["mae"], 2),
+        "vram_delta_oom_mib": ml["recommended_delta_oom_mib"],
         "vram_delta_oom_q95_mib": vram_loo["delta_oom_mib_q95"],
         "decode_r2": decode_loo["ridge_oof"]["r2"],
         "decode_mae_tok_s": round(decode_loo["ridge_oof"]["mae"], 2),
+        "decode_logo_r2": decode_logo["ridge_oof"]["r2"],
+        "decode_logo_mae_tok_s": round(decode_logo["ridge_oof"]["mae"], 2),
         "n_models": vram_loo["n_samples"],
     }
 
