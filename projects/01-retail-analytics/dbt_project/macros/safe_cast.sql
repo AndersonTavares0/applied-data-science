@@ -19,6 +19,13 @@
 {% endmacro %}
 
 
+-- 64-bit integer cast for high-volume counters (e.g. monthly national Pix
+-- transaction counts exceed the 32-bit signed integer ceiling of ~2.14B).
+{% macro safe_bigint(column) %}
+    cast(nullif(trim({{ column }}), '') as bigint)
+{% endmacro %}
+
+
 {% macro safe_numeric(column, precision=12, scale=2) %}
     cast(nullif(trim({{ column }}), '') as numeric({{ precision }}, {{ scale }}))
 {% endmacro %}

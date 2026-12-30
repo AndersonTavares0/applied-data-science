@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: pix_raw
+    description: >
+      Open data from the Banco Central do Brasil Olinda OData service
+      (`Pix_DadosAbertos`), loaded verbatim into PostgreSQL `raw`. Every column
+      is TEXT (decision 0001). Source data are ODbL; see decision 0012 and
+      decision 0015.
+    schema: raw
+    tables:
+      - name: pix_national
+        description: >
+          `EstatisticasTransacoesPix`: monthly national Pix transaction counts
+          (`quantidade`) and BRL values (`valor`) broken down by payer/receiver
+          type, region, age band, initiation form, flow nature (`natureza`),
+          and purpose (`finalidade`).
+      - name: pix_municipality
+        description: >
+          `TransacoesPixPorMunicipio`: monthly Pix transaction counts, BRL
+          values, and person/firm counters (`qt_pes_*`) by IBGE municipality,
+          including an unclassified (`N/D`) bucket with empty `municipio_ibge`.

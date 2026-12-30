@@ -48,6 +48,8 @@ CVM_PROJECT = ROOT / "projects" / "06-cvm-leverage"
 CVM_SRC = CVM_PROJECT / "src"
 RELIABILITY_PROJECT = ROOT / "projects" / "07-pipeline-reliability"
 RELIABILITY_SRC = RELIABILITY_PROJECT / "src"
+PIX_PROJECT = ROOT / "projects" / "08-pix-descriptive"
+PIX_SRC = PIX_PROJECT / "src"
 
 # The Quarto archive is its own project with its own root, so it can be rendered
 # without the rest of the repository in reach. Every Quarto command therefore
@@ -90,6 +92,7 @@ def child_env() -> dict[str, str]:
         str(FOCUS_SRC),
         str(CVM_SRC),
         str(RELIABILITY_SRC),
+        str(PIX_SRC),
     ]
     existing = env.get("PYTHONPATH")
     env["PYTHONPATH"] = os.pathsep.join(src_paths + ([existing] if existing else []))
@@ -218,8 +221,8 @@ def task_dbt_docs() -> None:
     )
 
 
-# Projects 05 and 06 read raw tables (Focus, SGS, IBGE, CVM) that the Olist fixture does not
-# provide, so the fixture build leaves them and everything downstream out, unit tests included
+# Projects 05, 06 and 08 read raw tables (Focus, SGS, IBGE, CVM, Pix) that the Olist fixture does
+# not provide, so the fixture build leaves them and everything downstream out, unit tests included
 # (dbt reads the columns of the real relations, which do not exist here). See docs/ci-fixture.md.
 CI_EXCLUDE = [
     f"{model}+"
@@ -230,6 +233,8 @@ CI_EXCLUDE = [
         "stg_focus_monthly",
         "stg_sgs_ipca",
         "stg_ibge_ipca_release",
+        "stg_pix_transactions",
+        "stg_pix_municipality",
     )
 ]
 CI_FIXTURE = PROJECT / "tests" / "fixtures" / "ci"
@@ -343,6 +348,19 @@ def task_cvm() -> None:
     run([sys.executable, str(CVM_PROJECT / "scripts" / "collect_and_load.py")])
 
 
+def task_pix(extra_args: list[str] | None = None) -> None:
+    """Collect BCB Pix OData statistics and load them into `raw` (Project 08).
+
+    Needs network and a running database. Run `dbt-build` afterwards.
+    """
+    cmd = [
+        sys.executable,
+        str(PIX_PROJECT / "scripts" / "collect_and_load.py"),
+        *(extra_args or []),
+    ]
+    run(cmd)
+
+
 def task_db_backup_verify(extra_args: list[str] | None = None) -> None:
     """Dump, checksum, restore into a throwaway DB, and verify mart row counts."""
     cmd = [sys.executable, str(SCRIPTS / "verify_backup_restore.py"), *(extra_args or [])]
@@ -410,6 +428,7 @@ TASKS: dict[str, tuple[str, object]] = {
     "route": ("Route-or-period analysis for Project 04", task_route),
     "focus": ("Collect Focus/SGS/IBGE data and load it into `raw`", task_focus),
     "cvm": ("Download CVM DFP + registry and load them into `raw`", task_cvm),
+    "pix": ("Collect BCB Pix OData statistics and load them into `raw`", task_pix),
     "reliability-analyze": (
         "Aggregate Project 07 reliability study trials into summary artifacts",
         task_reliability_analyze,
@@ -434,7 +453,7 @@ TASKS: dict[str, tuple[str, object]] = {
 }
 
 
-TASKS_ACCEPTING_EXTRA_ARGS = {"db-backup-verify", "reliability-analyze"}
+TASKS_ACCEPTING_EXTRA_ARGS = {"db-backup-verify", "pix", "reliability-analyze"}
 
 
 def main(argv: list[str]) -> int:

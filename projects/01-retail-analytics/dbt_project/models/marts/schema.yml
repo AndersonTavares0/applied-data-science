@@ -485,3 +485,128 @@ models:
         description: "gross_debt / total_assets."
       - name: interest_coverage
         description: "ebit / financial_expenses; NULL unless financial expenses are positive."
+
+  - name: mart_pix_monthly_flows
+    description: >
+      Monthly national Pix transaction counts, BRL values, average tickets, and
+      within-month flow shares by `natureza` (P2P, P2B, B2P, B2B, P2G, G2P, B2G,
+      G2B, etc.). Grain: year_month x natureza.
+    columns:
+      - name: flow_month_key
+        description: "Primary key: anomes and natureza (or 'UNKNOWN') joined with '|'."
+        data_tests: [unique, not_null]
+      - name: anomes
+        description: "Reference month as YYYYMM integer."
+        data_tests: [not_null]
+      - name: year_month
+        description: "First day of the reference month."
+        data_tests: [not_null]
+      - name: natureza
+        description: "Flow nature (e.g. P2P, P2B, B2B, B2P, G2P, P2G, B2G, G2B)."
+      - name: is_partial_launch_month
+        description: "True for 202011 (Pix launched mid-month on 16 Nov 2020)."
+        data_tests: [not_null]
+      - name: transaction_count
+        description: "Total Pix transaction count for this month and natureza."
+        data_tests: [not_null]
+      - name: transaction_value_brl
+        description: "Total Pix transaction value in BRL for this month and natureza."
+        data_tests: [not_null]
+      - name: avg_ticket_brl
+        description: "transaction_value_brl / transaction_count rounded to 2 decimals; NULL when transaction_count is 0."
+      - name: share_of_count_pct
+        description: "Percentage share of monthly transaction count."
+      - name: share_of_value_pct
+        description: "Percentage share of monthly transaction value."
+
+  - name: mart_pix_municipality_concentration
+    description: >
+      Monthly municipality-level Pix payer and receiver totals, monthly value
+      and count shares, and payer-value rank. Grain: year_month x municipio_ibge.
+      Includes the unclassified (`N/D`) bucket flagged by `is_unclassified_municipality`.
+    columns:
+      - name: pix_muni_key
+        description: "Primary key: anomes and municipio_ibge (or 'ND') joined with '|'."
+        data_tests: [unique, not_null]
+      - name: anomes
+        description: "Reference month as YYYYMM integer."
+        data_tests: [not_null]
+      - name: year_month
+        description: "First day of the reference month."
+        data_tests: [not_null]
+      - name: is_unclassified_municipality
+        description: "True for the BCB unclassified (`N/D`) municipality bucket."
+        data_tests: [not_null]
+      - name: payer_count
+        description: "Combined PF + PJ payer transaction count."
+        data_tests: [not_null]
+      - name: payer_value_brl
+        description: "Combined PF + PJ payer transaction value in BRL."
+        data_tests: [not_null]
+      - name: receiver_count
+        description: "Combined PF + PJ receiver transaction count."
+        data_tests: [not_null]
+      - name: receiver_value_brl
+        description: "Combined PF + PJ receiver transaction value in BRL."
+        data_tests: [not_null]
+      - name: payer_value_share_pct
+        description: "Municipality's share of monthly municipal payer value, in percent."
+      - name: payer_count_share_pct
+        description: "Municipality's share of monthly municipal payer count, in percent."
+      - name: payer_value_rank
+        description: "1-based rank of municipality by payer_value_brl descending within each month."
+        data_tests: [not_null]
+
+  - name: mart_pix_reconciliation
+    description: >
+      Monthly reconciliation between national Pix statistics (`stg_pix_transactions`)
+      and municipality-level Pix statistics (`stg_pix_municipality`), exposing
+      government-payer flows and the unclassified (`N/D`) municipality bucket
+      alongside raw and percentage residuals (decision 0015 Gate 2).
+    columns:
+      - name: anomes
+        description: "Primary key: reference month as YYYYMM integer."
+        data_tests: [unique, not_null]
+      - name: year_month
+        description: "First day of the reference month."
+        data_tests: [not_null]
+      - name: national_count
+        description: "Monthly total transaction count from stg_pix_transactions."
+        data_tests: [not_null]
+      - name: national_value_brl
+        description: "Monthly total transaction value in BRL from stg_pix_transactions."
+        data_tests: [not_null]
+      - name: gov_payer_count
+        description: "Monthly national count where natureza in ('G2P', 'G2B') or pag_pfpj = 'G'."
+        data_tests: [not_null]
+      - name: gov_payer_value_brl
+        description: "Monthly national BRL value where natureza in ('G2P', 'G2B') or pag_pfpj = 'G'."
+        data_tests: [not_null]
+      - name: muni_payer_count
+        description: "Monthly sum of PF + PJ payer transaction counts from stg_pix_municipality."
+        data_tests: [not_null]
+      - name: muni_payer_value_brl
+        description: "Monthly sum of PF + PJ payer BRL values from stg_pix_municipality."
+        data_tests: [not_null]
+      - name: muni_receiver_count
+        description: "Monthly sum of PF + PJ receiver transaction counts from stg_pix_municipality."
+        data_tests: [not_null]
+      - name: muni_receiver_value_brl
+        description: "Monthly sum of PF + PJ receiver BRL values from stg_pix_municipality."
+        data_tests: [not_null]
+      - name: nd_payer_count
+        description: "Monthly municipal payer count in the unclassified (`N/D`) bucket."
+        data_tests: [not_null]
+      - name: nd_payer_value_brl
+        description: "Monthly municipal payer BRL value in the unclassified (`N/D`) bucket."
+        data_tests: [not_null]
+      - name: payer_count_residual
+        description: "muni_payer_count minus national_count."
+        data_tests: [not_null]
+      - name: payer_count_residual_pct
+        description: "Percentage residual of municipal payer count vs national count."
+      - name: payer_value_residual
+        description: "muni_payer_value_brl minus national_value_brl."
+        data_tests: [not_null]
+      - name: payer_value_residual_pct
+        description: "Percentage residual of municipal payer value vs national value."
