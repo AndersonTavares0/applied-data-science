@@ -297,3 +297,145 @@ models:
       - name: is_unclassified_municipality
         description: "True when raw municipio_ibge is empty/null (BCB 'N/D' bucket)."
         data_tests: [not_null]
+
+  - name: stg_slm_models
+    description: >
+      Evaluated edge Small Language Models (0.5B–4B) measured on NVIDIA GeForce
+      GTX 1050 Ti (4096 MiB VRAM, llama.cpp b12024), typed via safe_cast macros
+      (decision 0017). One row per evaluated model configuration.
+    columns:
+      - name: model_id
+        description: "Primary key: stable identifier of the evaluated SLM configuration."
+        data_tests: [unique, not_null]
+      - name: model_name
+        description: "Human-readable model name."
+        data_tests: [not_null]
+      - name: model_family
+        description: "Model family (e.g. Qwen, Gemma, Llama, Phi, SmolLM)."
+      - name: parameters_b
+        description: "Parameter count in billions."
+      - name: quantization
+        description: "GGUF quantization scheme (e.g. Q4_K_M, Q8_0)."
+      - name: decoding_mode
+        description: "Decoding configuration used during measurement."
+      - name: vram_static_mib
+        description: "Static VRAM footprint after model load, in MiB."
+      - name: vram_peak_mib
+        description: "Peak observed VRAM usage during inference, in MiB."
+      - name: prompt_eval_tok_s
+        description: "Prompt-evaluation throughput in tokens per second."
+      - name: generation_tok_s
+        description: "Token-generation throughput in tokens per second."
+      - name: ttft_ms
+        description: "Time to first token in milliseconds."
+      - name: pt_br_fertility
+        description: "Tokenizer fertility (tokens per word) on Portuguese (PT-BR) text."
+      - name: en_us_fertility
+        description: "Tokenizer fertility (tokens per word) on English (EN-US) text."
+      - name: arc_challenge
+        description: "ARC-Challenge benchmark score."
+      - name: hellaswag
+        description: "HellaSwag benchmark score."
+      - name: gsm8k_flex
+        description: "GSM8K flexible-extract benchmark score."
+      - name: ifeval_strict
+        description: "IFEval prompt-level strict accuracy score."
+      - name: evidence_status
+        description: "Evidence classification (`measured`, `partial`, `ready`)."
+        data_tests: [not_null]
+      - name: provenance_sha256
+        description: "64-character lowercase hex SHA-256 digest of the pinned upstream snapshot."
+        data_tests: [not_null]
+
+  - name: stg_slm_benchmarks
+    description: >
+      Track-level benchmark metadata and evidence status from llm-research-bench,
+      typed via safe_cast macros (decision 0017). One row per benchmark track.
+    columns:
+      - name: benchmark_id
+        description: "Primary key: benchmark track identifier (e.g. bm-constraint-format)."
+        data_tests: [unique, not_null]
+      - name: title
+        description: "Human-readable title of the benchmark."
+        data_tests: [not_null]
+      - name: track
+        description: "Benchmark track category."
+      - name: evidence_status
+        description: "Evidence classification (`measured`, `partial`, `ready`)."
+        data_tests: [not_null]
+      - name: sample_size
+        description: "Number of evaluated items or trials in the benchmark."
+      - name: hardware
+        description: "Hardware testbed description."
+      - name: metric_name
+        description: "Primary evaluation metric reported by the benchmark."
+      - name: results_summary
+        description: "Concise summary of measured or pilot results."
+      - name: provenance_sha256
+        description: "64-character lowercase hex SHA-256 digest of the pinned upstream snapshot."
+        data_tests: [not_null]
+
+  - name: stg_slm_sweeps
+    description: >
+      Physical context-length, KV-cache precision, and layer-offload sweep rows
+      from the GTX 1050 Ti testbed, typed via safe_cast macros (decision 0017).
+      One row per sweep observation.
+    columns:
+      - name: sweep_row_key
+        description: "Primary key: unique sweep observation key."
+        data_tests: [unique, not_null]
+      - name: sweep_group
+        description: "Sweep group identifier."
+      - name: campaign
+        description: "Experimental campaign name."
+      - name: ctx_tokens
+        description: "Configured context window length in tokens."
+      - name: kv_precision
+        description: "KV-cache precision setting (e.g. f16, q8_0, q4_0)."
+      - name: status
+        description: "Execution status reported by the sweep harness."
+      - name: duration_s
+        description: "Wall-clock duration of the sweep run in seconds."
+      - name: peak_vram_mib
+        description: "Peak observed VRAM in MiB during the sweep run."
+      - name: has_error
+        description: "True when the sweep run failed or raised an OOM/runtime error."
+      - name: provenance_sha256
+        description: "64-character lowercase hex SHA-256 digest of the pinned upstream snapshot."
+        data_tests: [not_null]
+
+  - name: stg_slm_cost_tariffs
+    description: >
+      Dated reference pricing for budget cloud LLM APIs, commercial electricity
+      tariffs, and refurbished edge hardware CapEx/amortization assumptions
+      (decision 0017). One row per tariff.
+    columns:
+      - name: tariff_id
+        description: "Primary key: unique tariff identifier."
+        data_tests: [unique, not_null]
+      - name: provider_or_region
+        description: "Cloud API provider or electricity tariff region."
+        data_tests: [not_null]
+      - name: deployment_mode
+        description: "Deployment mode (e.g. cloud_api, edge_local)."
+        data_tests: [not_null]
+      - name: tier_name
+        description: "Model tier or hardware/tariff tier name."
+        data_tests: [not_null]
+      - name: input_usd_per_1m
+        description: "Cloud API input token price in USD per 1M tokens."
+      - name: output_usd_per_1m
+        description: "Cloud API output token price in USD per 1M tokens."
+      - name: supports_zdr_caching
+        description: "True when provider supports zero-data-retention prompt caching."
+      - name: supports_zdr_batch
+        description: "True when provider supports zero-data-retention batch pricing."
+      - name: kwh_usd
+        description: "Commercial electricity tariff in USD per kWh."
+      - name: hardware_capex_usd
+        description: "Upfront edge hardware acquisition cost in USD."
+      - name: amortization_months
+        description: "Straight-line hardware amortization horizon in months."
+      - name: effective_date
+        description: "Reference date when the tariff was recorded (YYYY-MM-DD)."
+        data_tests: [not_null]

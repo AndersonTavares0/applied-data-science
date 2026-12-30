@@ -50,6 +50,8 @@ RELIABILITY_PROJECT = ROOT / "projects" / "07-pipeline-reliability"
 RELIABILITY_SRC = RELIABILITY_PROJECT / "src"
 PIX_PROJECT = ROOT / "projects" / "08-pix-descriptive"
 PIX_SRC = PIX_PROJECT / "src"
+SLM_PROJECT = ROOT / "projects" / "09-slm-viability"
+SLM_SRC = SLM_PROJECT / "src"
 
 # The Quarto archive is its own project with its own root, so it can be rendered
 # without the rest of the repository in reach. Every Quarto command therefore
@@ -93,6 +95,7 @@ def child_env() -> dict[str, str]:
         str(CVM_SRC),
         str(RELIABILITY_SRC),
         str(PIX_SRC),
+        str(SLM_SRC),
     ]
     existing = env.get("PYTHONPATH")
     env["PYTHONPATH"] = os.pathsep.join(src_paths + ([existing] if existing else []))
@@ -221,9 +224,10 @@ def task_dbt_docs() -> None:
     )
 
 
-# Projects 05, 06 and 08 read raw tables (Focus, SGS, IBGE, CVM, Pix) that the Olist fixture does
-# not provide, so the fixture build leaves them and everything downstream out, unit tests included
-# (dbt reads the columns of the real relations, which do not exist here). See docs/ci-fixture.md.
+# Projects 05, 06, 08 and 09 read raw tables (Focus, SGS, IBGE, CVM, Pix, SLM) that the Olist
+# fixture does not provide, so the fixture build leaves them and everything downstream out, unit
+# tests included (dbt reads the columns of the real relations, which do not exist here).
+# See docs/ci-fixture.md.
 CI_EXCLUDE = [
     f"{model}+"
     for model in (
@@ -235,6 +239,10 @@ CI_EXCLUDE = [
         "stg_ibge_ipca_release",
         "stg_pix_transactions",
         "stg_pix_municipality",
+        "stg_slm_models",
+        "stg_slm_benchmarks",
+        "stg_slm_sweeps",
+        "stg_slm_cost_tariffs",
     )
 ]
 CI_FIXTURE = PROJECT / "tests" / "fixtures" / "ci"
@@ -377,6 +385,16 @@ def task_reliability_analyze(extra_args: list[str] | None = None) -> None:
     run(cmd)
 
 
+def task_slm_analyze(extra_args: list[str] | None = None) -> None:
+    """Run Project 09 Edge SLM viability & risk decision analysis."""
+    cmd = [
+        sys.executable,
+        str(SLM_PROJECT / "scripts" / "analyze.py"),
+        *(extra_args or []),
+    ]
+    run(cmd)
+
+
 def task_pipeline() -> None:
     """The full reproducible pipeline, in order."""
     task_load()
@@ -433,6 +451,10 @@ TASKS: dict[str, tuple[str, object]] = {
         "Aggregate Project 07 reliability study trials into summary artifacts",
         task_reliability_analyze,
     ),
+    "slm-analyze": (
+        "Run Project 09 Edge SLM viability & risk decision analysis",
+        task_slm_analyze,
+    ),
     "dbt-build": ("Build and test all dbt models", task_dbt_build),
     "dbt-ci": ("Build + test dbt on the synthetic fixture (needs a *_ci database)", task_dbt_ci),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
@@ -453,7 +475,7 @@ TASKS: dict[str, tuple[str, object]] = {
 }
 
 
-TASKS_ACCEPTING_EXTRA_ARGS = {"db-backup-verify", "pix", "reliability-analyze"}
+TASKS_ACCEPTING_EXTRA_ARGS = {"db-backup-verify", "pix", "reliability-analyze", "slm-analyze"}
 
 
 def main(argv: list[str]) -> int:

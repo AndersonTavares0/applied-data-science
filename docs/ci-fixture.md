@@ -33,13 +33,14 @@ It loads the fixture through the normal loader (`load_raw.py --source`), runs `d
 
 ## What is not tested here
 
-Projects 05, 06 and 08 (Focus, SGS, IBGE, CVM, Pix) read raw tables the fixture does not provide.
-The build excludes their models and everything downstream (`CI_EXCLUDE` in `tasks.py`):
-`stg_cvm_*`, `stg_focus_*`, `stg_sgs_ipca`, `stg_ibge_ipca_release`, `stg_pix_transactions`,
-`stg_pix_municipality`, `dim_ipca_release`, `fct_ipca_forecast_vs_actual`, `fct_company_year`,
-`mart_pix_*`. This also skips their tests, including the `assert_cvm_*` and
-`assert_no_benchmark_lookahead` tests, and the CVM and Pix unit tests (dbt reads the column list
-of the real relations, which do not exist here). They still run in
+Projects 05, 06, 08 and 09 (Focus, SGS, IBGE, CVM, Pix, Edge SLM) read raw tables the fixture
+does not provide. The build excludes their models and everything downstream (`CI_EXCLUDE` in
+`tasks.py`): `stg_cvm_*`, `stg_focus_*`, `stg_sgs_ipca`, `stg_ibge_ipca_release`,
+`stg_pix_transactions`, `stg_pix_municipality`, `stg_slm_models`, `stg_slm_benchmarks`,
+`stg_slm_sweeps`, `stg_slm_cost_tariffs`, `dim_ipca_release`, `fct_ipca_forecast_vs_actual`,
+`fct_company_year`, `mart_pix_*`, `mart_slm_*`. This also skips their tests, including the
+`assert_cvm_*` and `assert_no_benchmark_lookahead` tests, and the CVM, Pix, and SLM unit tests
+(dbt reads the column list of the real relations, which do not exist here). They still run in
 `uv run python tasks.py dbt-build` on the real database.
 
 No Olist test needed weakening: none of them has a row-count or value-range threshold, so
