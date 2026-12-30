@@ -136,8 +136,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Load fixture, dbt build, dbt docs generate
+      - name: Load fixtures, dbt build, dbt docs generate
         run: uv run python tasks.py dbt-ci
+
+      # Keys and types only, in a temporary directory: fixture values mean nothing.
+      - name: Database-backed exports keep their published structure
+        run: uv run python tasks.py ci-exports
 
       - name: Load SLM snapshots, dbt build + tests (SLM scope)
         run: uv run python tasks.py slm-dbt-ci

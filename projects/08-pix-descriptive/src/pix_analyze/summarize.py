@@ -45,6 +45,8 @@ def compute_gini(values: Sequence[float]) -> float | None:
 
 
 def _is_nd_bucket(row: Mapping[str, Any]) -> bool:
+    if row.get("is_unclassified_municipality"):  # the mart leaves its code and name NULL
+        return True
     for key in ("municipio_ibge", "municipio", "sigla_regiao"):
         val = row.get(key)
         if val is None:
@@ -63,7 +65,9 @@ def _first_numeric(row: Mapping[str, Any], keys: tuple[str, ...]) -> float | Non
 
 
 def _row_value(row: Mapping[str, Any]) -> float:
-    direct = _first_numeric(row, ("total_value", "valor_total", "vl_total", "valor"))
+    direct = _first_numeric(
+        row, ("payer_value_brl", "total_value", "valor_total", "vl_total", "valor")
+    )
     if direct is not None:
         return direct
     parts = [
@@ -75,7 +79,9 @@ def _row_value(row: Mapping[str, Any]) -> float:
 
 
 def _row_count(row: Mapping[str, Any]) -> float:
-    direct = _first_numeric(row, ("total_count", "quantidade_total", "qt_total", "quantidade"))
+    direct = _first_numeric(
+        row, ("payer_count", "total_count", "quantidade_total", "qt_total", "quantidade")
+    )
     if direct is not None:
         return direct
     parts = [
@@ -133,8 +139,12 @@ def _summarize_reconciliation(rows: Sequence[Mapping[str, Any]]) -> dict[str, An
     count_residuals: list[float] = []
     value_residuals: list[float] = []
     for row in rows:
-        c_res = _first_numeric(row, ("count_residual_pct", "abs_count_residual_pct"))
-        v_res = _first_numeric(row, ("value_residual_pct", "abs_value_residual_pct"))
+        c_res = _first_numeric(
+            row, ("payer_count_residual_pct", "count_residual_pct", "abs_count_residual_pct")
+        )
+        v_res = _first_numeric(
+            row, ("payer_value_residual_pct", "value_residual_pct", "abs_value_residual_pct")
+        )
         if c_res is not None:
             count_residuals.append(abs(c_res))
         if v_res is not None:

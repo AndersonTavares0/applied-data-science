@@ -35,6 +35,11 @@ P05 = REPO / "projects" / "05-focus-vs-naive" / "reports"
 P07 = REPO / "projects" / "07-pipeline-reliability" / "reports"
 P09 = REPO / "projects" / "09-slm-viability" / "reports"
 
+# Fewest delivered orders a state or lane needs to be published. Constants so the CI
+# export check can lower them: its fixture has eight orders.
+MIN_STATE_ORDERS = 1000
+MIN_LANE_ORDERS = 250
+
 
 def read(conn, sql: str) -> list[dict]:
     """Rows as JSON-safe primitives, with numpy scalars unwrapped."""
@@ -46,14 +51,14 @@ def _serialize(payload: dict) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
 
 
-def write(name: str, payload: dict, *, check: bool = False) -> bool:
+def write(name: str, payload: dict, *, check: bool = False, out_dir: Path | None = None) -> bool:
     """Write a JSON export, or compare it against the committed file when `check=True`.
 
     Returns True when the committed file matches (or was written), False on drift.
     """
     serialized = _serialize(payload)
-    path = OUT / name
-    rel = path.relative_to(REPO)
+    path = (out_dir or OUT) / name
+    rel = path.relative_to(REPO) if path.is_relative_to(REPO) else path
     if check:
         if not path.exists():
             print(f"missing {rel}")
@@ -63,7 +68,7 @@ def write(name: str, payload: dict, *, check: bool = False) -> bool:
             return False
         print(f"ok {rel}")
         return True
-    OUT.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(serialized, encoding="utf-8")
     print(f"wrote {rel}")
     return True
@@ -152,16 +157,16 @@ def p01(conn) -> dict:
         ),
         "states": read(
             conn,
-            """
+            f"""
             select customer_state, delivered_orders, late_orders, late_pct,
                    avg_delivery_days, avg_review_score
             from analytics_marts.mart_late_delivery_by_state
-            where delivered_orders >= 1000 order by late_pct desc
+            where delivered_orders >= {MIN_STATE_ORDERS} order by late_pct desc
             """,
         ),
         "lanes": read(
             conn,
-            """
+            f"""
             select lane, seller_state, customer_state, is_intrastate,
                    delivered_orders, late_orders, late_pct, avg_handling_days,
                    avg_transit_days, avg_delivery_days, p50_delivery_days,
@@ -169,7 +174,7 @@ def p01(conn) -> dict:
                    orders_over_2w_late, late_pct_if_promise_plus3,
                    late_pct_if_promise_plus7
             from analytics_marts.mart_late_delivery_by_lane
-            where delivered_orders >= 250 order by late_pct desc
+            where delivered_orders >= {MIN_LANE_ORDERS} order by late_pct desc
             """,
         ),
         "cohort": read(
@@ -805,6 +810,11 @@ def main(argv: list[str] | None = None) -> int:
         dest="projects",
         help="Export/check only the named project export (repeatable).",
     )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        help="Write to (or, with --check, compare against) this directory, not web/src/data.",
+    )
     args = parser.parse_args(argv)
 
     selected = set(args.projects or artifact_exports)
@@ -820,11 +830,16 @@ def main(argv: list[str] | None = None) -> int:
         with engine.connect() as conn:
             for project, build in database_exports.items():
                 if project in selected:
-                    ok = write(f"{project}.json", build(conn), check=args.check) and ok
+                    ok = (
+                        write(
+                            f"{project}.json", build(conn), check=args.check, out_dir=args.out_dir
+                        )
+                        and ok
+                    )
 
     for project, build in artifact_exports.items():
         if project in selected:
-            ok = write(f"{project}.json", build(), check=args.check) and ok
+            ok = write(f"{project}.json", build(), check=args.check, out_dir=args.out_dir) and ok
 
     return 0 if ok else 1
 

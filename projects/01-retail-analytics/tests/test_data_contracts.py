@@ -212,6 +212,15 @@ def test_selective_olist_export_needs_only_the_olist_marts(
     assert module.main([*projects, "--check"]) == 0
 
 
+def test_out_dir_export_leaves_the_committed_files_alone(tmp_path: Path) -> None:
+    before = (DATA_DIR / "p04.json").stat().st_mtime_ns
+    module = _load_export_module()
+    assert module.main(["--project", "p04", "--out-dir", str(tmp_path / "new")]) == 0
+    fresh = (tmp_path / "new" / "p04.json").read_text(encoding="utf-8")
+    assert fresh == (DATA_DIR / "p04.json").read_text(encoding="utf-8")
+    assert (DATA_DIR / "p04.json").stat().st_mtime_ns == before
+
+
 @pytest.mark.parametrize(("en_num", "pt_num"), CRITICAL_NUMBER_PAIRS)
 def test_bilingual_copy_number_parity(en_num: str, pt_num: str) -> None:
     en_text = EN_COPY.read_text(encoding="utf-8")

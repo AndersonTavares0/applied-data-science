@@ -94,7 +94,7 @@ anyone who wants to inspect the old build.
 
 Four CI and operational verification loops run alongside the main data flow, plus an offline upstream-telemetry bridge for Project 09:
 
-1. **Synthetic CI fixture (`tasks.py dbt-ci`).** Every pull request loads a small, hand-written synthetic dataset into a throwaway PostgreSQL 18 container and runs `dbt build` plus `dbt docs generate` without the real CC BY-NC-SA CSVs (see [ci-fixture.md](ci-fixture.md)).
+1. **Synthetic CI fixture (`tasks.py dbt-ci`).** Every pull request loads small synthetic datasets for Projects 01, 05, 06 and 08 into a throwaway PostgreSQL 18 container and runs `dbt build` plus `dbt docs generate` without any real data. `tasks.py ci-exports` then runs the database-backed exports there and compares their structure with the committed files (see [ci-fixture.md](ci-fixture.md)).
 2. **Backup/restore drill and offline export check.** `tasks.py db-backup-verify` runs `pg_dump`, records its SHA-256 checksum, restores into a throwaway PostgreSQL 18 database, and checks mart row counts against the source. In CI, `web/scripts/export_data.py --check --offline` validates the committed JSON contracts under `web/src/data/` without a database.
 3. **Scheduled public-data refreshes.** `.github/workflows/refresh-focus.yml` and `.github/workflows/refresh-cvm.yml` run weekly on throwaway PostgreSQL 18 containers, reload the ODbL sources, run `dbt build`, and emit JSON telemetry artifacts plus a Focus 14-day freshness SLO check (see [runbooks/refresh-failure.md](runbooks/refresh-failure.md)).
 4. **Pipeline reliability study, mocked IaC, and ephemeral observability (Project 07).**

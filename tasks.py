@@ -232,7 +232,7 @@ def task_dbt_build(extra_args: list[str] | None = None) -> None:
             str(DBT_DIR),
             "--profiles-dir",
             str(DBT_DIR),
-            *(["--exclude", *CI_EXCLUDE] if extra_args else []),
+            *(["--exclude", *OLIST_EXCLUDE] if extra_args else []),
         ]
     )
 
@@ -252,10 +252,17 @@ def task_dbt_docs() -> None:
     )
 
 
-# Projects 05, 06, 08 and 09 read raw tables absent from both the real Olist dataset and
-# its CI fixture. Exclude their staging models and everything downstream, including unit
-# tests that need those relations. See docs/ci-fixture.md.
+# Projects 05, 06, 08 and 09 read raw tables the Olist dataset does not have. Each entry
+# also excludes everything downstream, including unit tests that need those relations.
+#
+# `dbt-ci` leaves out only the SLM models: their input is pinned snapshots, not a
+# synthetic fixture, and `slm-dbt-ci` builds them. See docs/ci-fixture.md.
 CI_EXCLUDE = [
+    f"{model}+"
+    for model in ("stg_slm_models", "stg_slm_benchmarks", "stg_slm_sweeps", "stg_slm_cost_tariffs")
+]
+# `dbt-build --olist`: a local database with only the Olist tables loaded.
+OLIST_EXCLUDE = CI_EXCLUDE + [
     f"{model}+"
     for model in (
         "stg_cvm_companies",
@@ -266,12 +273,11 @@ CI_EXCLUDE = [
         "stg_ibge_ipca_release",
         "stg_pix_transactions",
         "stg_pix_municipality",
-        "stg_slm_models",
-        "stg_slm_benchmarks",
-        "stg_slm_sweeps",
-        "stg_slm_cost_tariffs",
     )
 ]
+# One test tolerates 5 known inconsistencies in the real CVM filings by warning about them.
+# The fixture has no such filing, so in CI a test that warns is a test that fails.
+CI_WARNINGS = ["--warn-error-options", '{"error": ["LogTestResult"]}']
 CI_FIXTURE = PROJECT / "tests" / "fixtures" / "ci"
 SLM_DBT_SELECTOR = "stg_slm_*+"
 
@@ -286,16 +292,27 @@ def _require_ci_database(task: str, *, replaces: str) -> None:
 
 
 def task_dbt_ci() -> None:
-    """Load the synthetic fixture into `raw`, then `dbt build` + `dbt docs generate`.
+    """Load the synthetic fixtures into `raw`, then `dbt build` + `dbt docs generate`.
 
-    DESTRUCTIVE: the loader replaces the `raw` tables. It refuses to run unless
-    POSTGRES_DB ends in `_ci`, so it cannot overwrite the real `olist` database.
+    Covers Projects 01, 05, 06 and 08. DESTRUCTIVE: the loaders replace the `raw`
+    tables. It refuses to run unless POSTGRES_DB ends in `_ci`, so it cannot
+    overwrite the real `olist` database.
     """
     _require_ci_database("dbt-ci", replaces="the raw tables")
     dbt = ["--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
     run([sys.executable, str(SCRIPTS / "load_raw.py"), "--source", str(CI_FIXTURE)])
-    run(["dbt", "build", *dbt, "--exclude", *CI_EXCLUDE])
+    run([sys.executable, str(SCRIPTS / "load_ci_fixtures.py")])
+    run(["dbt", *CI_WARNINGS, "build", *dbt, "--exclude", *CI_EXCLUDE])
     run(["dbt", "docs", "generate", *dbt, "--exclude", *CI_EXCLUDE])
+
+
+def task_ci_exports() -> None:
+    """Run the database-backed exports on the `dbt-ci` database and check their structure.
+
+    Writes to a temporary directory, never to `web/src/data`.
+    """
+    _require_ci_database("ci-exports", replaces="nothing, but only makes sense on fixture data")
+    run([sys.executable, str(SCRIPTS / "check_ci_exports.py")])
 
 
 def task_slm_dbt_ci() -> None:
@@ -531,6 +548,10 @@ TASKS: dict[str, tuple[str, object]] = {
     ),
     "dbt-build": ("Build and test dbt models (use --olist for Olist only)", task_dbt_build),
     "dbt-ci": ("Build + test dbt on the synthetic fixture (needs a *_ci database)", task_dbt_ci),
+    "ci-exports": (
+        "Check the database-backed exports on the synthetic fixture (after `dbt-ci`)",
+        task_ci_exports,
+    ),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
     "test": ("Run the Python test suite", task_test),
     "lint": ("Check lint + formatting", task_lint),
