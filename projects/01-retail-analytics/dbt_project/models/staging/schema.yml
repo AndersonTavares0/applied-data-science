@@ -253,3 +253,47 @@ models:
         data_tests: [unique, not_null]
       - name: sector
         description: "SETOR_ATIV as in the registry; NULL when the registry leaves it blank."
+
+  - name: stg_pix_transactions
+    description: >
+      Monthly national Pix transaction breakdown from BCB EstatisticasTransacoesPix,
+      typed via safe_cast macros (`safe_bigint` for `quantidade` because monthly
+      national counts exceed 32-bit integer max). Multi-dimensional grain across
+      anomes, payer/receiver type, region, age band, initiation form, natureza,
+      and finalidade; no single-column primary key. November 2020 (202011) is
+      flagged as `is_partial_launch_month`.
+    columns:
+      - name: anomes
+        description: "Reference month as YYYYMM integer."
+        data_tests: [not_null]
+      - name: year_month
+        description: "First day of the reference month (date)."
+        data_tests: [not_null]
+      - name: valor
+        description: "Total transaction value in BRL."
+        data_tests: [not_null]
+      - name: quantidade
+        description: "Transaction count (64-bit bigint)."
+        data_tests: [not_null]
+      - name: is_partial_launch_month
+        description: "True for 202011 (Pix launched mid-month on 16 Nov 2020)."
+        data_tests: [not_null]
+
+  - name: stg_pix_municipality
+    description: >
+      Monthly municipality-level Pix statistics from BCB TransacoesPixPorMunicipio,
+      typed via safe_cast macros. One row per month x IBGE municipality, plus an
+      unclassified (`N/D`) bucket flagged by `is_unclassified_municipality`.
+    columns:
+      - name: pix_muni_key
+        description: "Primary key: anomes and municipio_ibge (or 'ND' when unclassified) joined with '|'."
+        data_tests: [unique, not_null]
+      - name: anomes
+        description: "Reference month as YYYYMM integer."
+        data_tests: [not_null]
+      - name: year_month
+        description: "First day of the reference month (date)."
+        data_tests: [not_null]
+      - name: is_unclassified_municipality
+        description: "True when raw municipio_ibge is empty/null (BCB 'N/D' bucket)."
+        data_tests: [not_null]

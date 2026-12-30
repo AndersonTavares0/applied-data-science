@@ -1,0 +1,35 @@
+version: 2
+
+# Unit tests run on mocked rows, so they need neither live BCB downloads nor a populated raw schema.
+unit_tests:
+  - name: stg_pix_transactions_handles_empty_strings_and_launch_month
+    description: >
+      Empty string numeric/categorical cells become NULL rather than crashing casts,
+      values exceeding 32-bit integer max cast cleanly via safe_bigint, and 202011
+      is flagged as a partial launch month.
+    model: stg_pix_transactions
+    given:
+      - input: source('pix_raw', 'pix_national')
+        rows:
+          - {anomes: " 202011 ", pag_pfpj: " PF ", rec_pfpj: "PF", pag_regiao: "SUDESTE", rec_regiao: "SUDESTE", pag_idade: "entre 20 e 29 anos", rec_idade: "entre 20 e 29 anos", formainiciacao: "DICT", natureza: " P2P ", finalidade: "Pix", valor: "150000000000.50", quantidade: "3000000000"}
+          - {anomes: "202401", pag_pfpj: "", rec_pfpj: "", pag_regiao: "", rec_regiao: "", pag_idade: "", rec_idade: "", formainiciacao: "", natureza: "", finalidade: "", valor: "", quantidade: ""}
+    expect:
+      rows:
+        - {anomes: 202011, year_month: "2020-11-01", pag_pfpj: "PF", natureza: "P2P", valor: "150000000000.50", quantidade: 3000000000, is_partial_launch_month: true}
+        - {anomes: 202401, year_month: "2024-01-01", pag_pfpj: null, natureza: null, valor: null, quantidade: null, is_partial_launch_month: false}
+
+  - name: mart_pix_monthly_flows_guards_zero_count_avg_ticket
+    description: >
+      Monthly flows aggregate cleanly by natureza and return NULL (never divide by zero)
+      for avg_ticket_brl when transaction_count is zero.
+    model: mart_pix_monthly_flows
+    given:
+      - input: ref('stg_pix_transactions')
+        rows:
+          - {anomes: 202401, year_month: "2024-01-01", natureza: "P2P", is_partial_launch_month: false, valor: 1500.00, quantidade: 60}
+          - {anomes: 202401, year_month: "2024-01-01", natureza: "P2P", is_partial_launch_month: false, valor: 1000.00, quantidade: 40}
+          - {anomes: 202401, year_month: "2024-01-01", natureza: "G2B", is_partial_launch_month: false, valor: 0.00, quantidade: 0}
+    expect:
+      rows:
+        - {flow_month_key: "202401|P2P", anomes: 202401, natureza: "P2P", transaction_count: 100, transaction_value_brl: "2500.00", avg_ticket_brl: "25.00", share_of_count_pct: "100.0000", share_of_value_pct: "100.0000"}
+        - {flow_month_key: "202401|G2B", anomes: 202401, natureza: "G2B", transaction_count: 0, transaction_value_brl: "0.00", avg_ticket_brl: null, share_of_count_pct: "0.0000", share_of_value_pct: "0.0000"}

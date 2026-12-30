@@ -1,0 +1,173 @@
+name: Refresh Pix data
+
+# Monthly check that the BCB Pix OData endpoints still load and the Pix models still pass their
+# tests and Gate 2 reconciliation checks. No secrets: the sources are public and the database is a
+# throwaway service container. Data are never committed; nothing is pushed.
+on:
+  schedule:
+    - cron: "0 9 15 * *"
+  workflow_dispatch:
+    inputs:
+      months:
+        description: >-
+          Optional comma-separated YYYYMM months (e.g. "202011,202012,202112,202401,202501");
+          leave empty for full range
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-pix
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      db:
+        image: postgres:18 # same major as docker-compose.yml and ci.yml
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio
+          POSTGRES_DB: olist
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U portfolio -d olist"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: olist
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv python install
+      - run: uv sync --locked
+      - name: Collect and load
+        env:
+          PIX_MONTHS: ${{ inputs.months }}
+        run: |
+          if [ -n "$PIX_MONTHS" ]; then
+            uv run python tasks.py pix --months "$PIX_MONTHS"
+          else
+            uv run python tasks.py pix
+          fi
+      - name: Build and test the Pix models
+        run: >-
+          uv run dbt build
+          --project-dir projects/01-retail-analytics/dbt_project
+          --profiles-dir projects/01-retail-analytics/dbt_project
+          --select +mart_pix_monthly_flows +mart_pix_municipality_concentration +mart_pix_reconciliation
+
+      - name: Emit telemetry and Gate 2 reconciliation summary
+        run: |
+          uv run python - <<'EOF'
+          import datetime as dt
+          import json
+          import os
+          import pathlib
+          import sqlalchemy as sa
+
+          url = (
+              f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:"
+              f"{os.environ['POSTGRES_PASSWORD']}@{os.environ['POSTGRES_HOST']}:"
+              f"{os.environ['POSTGRES_PORT']}/{os.environ['POSTGRES_DB']}"
+          )
+          engine = sa.create_engine(url)
+          with engine.connect() as conn:
+              (
+                  reconciliation_rows,
+                  min_anomes,
+                  max_anomes,
+                  max_abs_payer_count_residual_pct,
+                  max_abs_payer_value_residual_pct,
+              ) = conn.execute(
+                  sa.text(
+                      """
+                      select
+                          count(*),
+                          min(anomes),
+                          max(anomes),
+                          max(abs(payer_count_residual_pct)),
+                          max(abs(payer_value_residual_pct))
+                      from analytics_marts.mart_pix_reconciliation
+                      """
+                  )
+              ).one()
+              monthly_flows_rows = conn.execute(
+                  sa.text("select count(*) from analytics_marts.mart_pix_monthly_flows")
+              ).scalar_one()
+
+          summary = {
+              "workflow": "refresh-pix",
+              "checked_at_utc": dt.datetime.now(dt.UTC).isoformat(),
+              "mart_pix_reconciliation_rows": int(reconciliation_rows),
+              "min_anomes": str(min_anomes) if min_anomes is not None else None,
+              "max_anomes": str(max_anomes) if max_anomes is not None else None,
+              "max_abs_payer_count_residual_pct": (
+                  float(max_abs_payer_count_residual_pct)
+                  if max_abs_payer_count_residual_pct is not None
+                  else None
+              ),
+              "max_abs_payer_value_residual_pct": (
+                  float(max_abs_payer_value_residual_pct)
+                  if max_abs_payer_value_residual_pct is not None
+                  else None
+              ),
+              "mart_pix_monthly_flows_rows": int(monthly_flows_rows),
+          }
+          pathlib.Path("refresh-pix-summary.json").write_text(
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+          )
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as fh:
+                  fh.write("### Pix refresh telemetry & Gate 2 reconciliation summary\n\n")
+                  fh.write("| Metric | Value |\n")
+                  fh.write("| --- | --- |\n")
+                  fh.write(
+                      f"| `mart_pix_reconciliation` rows | `{summary['mart_pix_reconciliation_rows']}` |\n"
+                  )
+                  fh.write(f"| Min `anomes` | `{summary['min_anomes']}` |\n")
+                  fh.write(f"| Max `anomes` | `{summary['max_anomes']}` |\n")
+                  fh.write(
+                      f"| Max `abs(payer_count_residual_pct)` | `{summary['max_abs_payer_count_residual_pct']}` |\n"
+                  )
+                  fh.write(
+                      f"| Max `abs(payer_value_residual_pct)` | `{summary['max_abs_payer_value_residual_pct']}` |\n"
+                  )
+                  fh.write(
+                      f"| `mart_pix_monthly_flows` rows | `{summary['mart_pix_monthly_flows_rows']}` |\n"
+                  )
+          EOF
+
+      - name: Export and analyze Pix data
+        run: |
+          uv run python projects/08-pix-descriptive/scripts/export_input.py --out /tmp/pix_input.json
+          uv run python projects/08-pix-descriptive/scripts/analyze.py --input /tmp/pix_input.json --out projects/08-pix-descriptive/reports/pix_summary.json
+
+      - name: Upload Pix report artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pix-study-report
+          path: projects/08-pix-descriptive/reports/pix_summary.json
+          if-no-files-found: ignore
+
+      - name: Upload refresh telemetry
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-pix-telemetry
+          path: refresh-pix-summary.json
+          if-no-files-found: ignore
