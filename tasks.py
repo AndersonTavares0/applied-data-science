@@ -46,6 +46,8 @@ FOCUS_PROJECT = ROOT / "projects" / "05-focus-vs-naive"
 FOCUS_SRC = FOCUS_PROJECT / "src"
 CVM_PROJECT = ROOT / "projects" / "06-cvm-leverage"
 CVM_SRC = CVM_PROJECT / "src"
+RELIABILITY_PROJECT = ROOT / "projects" / "07-pipeline-reliability"
+RELIABILITY_SRC = RELIABILITY_PROJECT / "src"
 
 # The Quarto archive is its own project with its own root, so it can be rendered
 # without the rest of the repository in reach. Every Quarto command therefore
@@ -81,7 +83,14 @@ def load_dotenv(path: Path = ROOT / ".env") -> None:
 def child_env() -> dict[str, str]:
     """Environment for child processes: `.env` loaded, every `src` importable."""
     env = dict(os.environ)
-    src_paths = [str(SRC), str(MODEL_SRC), str(VOICE_SRC), str(FOCUS_SRC), str(CVM_SRC)]
+    src_paths = [
+        str(SRC),
+        str(MODEL_SRC),
+        str(VOICE_SRC),
+        str(FOCUS_SRC),
+        str(CVM_SRC),
+        str(RELIABILITY_SRC),
+    ]
     existing = env.get("PYTHONPATH")
     env["PYTHONPATH"] = os.pathsep.join(src_paths + ([existing] if existing else []))
     return env
@@ -340,6 +349,16 @@ def task_db_backup_verify(extra_args: list[str] | None = None) -> None:
     run(cmd)
 
 
+def task_reliability_analyze(extra_args: list[str] | None = None) -> None:
+    """Aggregate Project 07 reliability study trials into summary artifacts."""
+    cmd = [
+        sys.executable,
+        str(RELIABILITY_PROJECT / "scripts" / "analyze_trials.py"),
+        *(extra_args or []),
+    ]
+    run(cmd)
+
+
 def task_pipeline() -> None:
     """The full reproducible pipeline, in order."""
     task_load()
@@ -391,6 +410,10 @@ TASKS: dict[str, tuple[str, object]] = {
     "route": ("Route-or-period analysis for Project 04", task_route),
     "focus": ("Collect Focus/SGS/IBGE data and load it into `raw`", task_focus),
     "cvm": ("Download CVM DFP + registry and load them into `raw`", task_cvm),
+    "reliability-analyze": (
+        "Aggregate Project 07 reliability study trials into summary artifacts",
+        task_reliability_analyze,
+    ),
     "dbt-build": ("Build and test all dbt models", task_dbt_build),
     "dbt-ci": ("Build + test dbt on the synthetic fixture (needs a *_ci database)", task_dbt_ci),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
@@ -409,6 +432,9 @@ TASKS: dict[str, tuple[str, object]] = {
     ),
     "clean": ("Remove caches and build artefacts", task_clean),
 }
+
+
+TASKS_ACCEPTING_EXTRA_ARGS = {"db-backup-verify", "reliability-analyze"}
 
 
 def main(argv: list[str]) -> int:
@@ -430,7 +456,7 @@ def main(argv: list[str]) -> int:
 
     _, func = TASKS[name]
     if extra:
-        if name != "db-backup-verify":
+        if name not in TASKS_ACCEPTING_EXTRA_ARGS:
             print(f"task {name!r} does not accept extra arguments: {extra}", file=sys.stderr)
             return 2
         func(extra)  # type: ignore[operator]

@@ -78,6 +78,7 @@ pythonpath = [
   "projects/04-route-or-period/src",
   "projects/05-focus-vs-naive/src",
   "projects/06-cvm-leverage/src",
+  "projects/07-pipeline-reliability/src",
 ]
 testpaths = [
   "projects/01-retail-analytics/tests",
@@ -86,5 +87,6 @@ testpaths = [
   "projects/04-route-or-period/tests",
   "projects/05-focus-vs-naive/tests",
   "projects/06-cvm-leverage/tests",
+  "projects/07-pipeline-reliability/tests",
 ]
 addopts = "-q"

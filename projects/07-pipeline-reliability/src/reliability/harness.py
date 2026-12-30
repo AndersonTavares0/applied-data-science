@@ -1,0 +1,670 @@
+"""Trial execution harness and fault injection scenarios for Project 07.
+
+All primary durations use `time.monotonic()` rather than wall-clock timestamps
+or scrape-resolution metrics. Every fault scenario separates preparation
+(excluded from timers) from timed detection and timed recovery.
+"""
+
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import hashlib
+import io
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+SCENARIOS = (
+    "S1_backup_integrity",
+    "S2_fixture_schema",
+    "S3_freshness_slo",
+)
+
+_DOCKER_IMAGE = "postgres:18"
+_HASH_CHUNK_BYTES = 65_536
+_SAFE_DB_NAME = re.compile(r"^[a-zA-Z0-9_]+$")
+_VERIFY_SUFFIX = "_restore_verify"
+_REVIEWS_FIXTURE_REL = Path(
+    "projects/01-retail-analytics/tests/fixtures/ci/olist_order_reviews_dataset.csv"
+)
+_FRESHNESS_SCRIPT_REL = Path("projects/07-pipeline-reliability/scripts/check_focus_freshness.py")
+_FINGERPRINT_SCRIPT_REL = Path("projects/07-pipeline-reliability/scripts/compute_fingerprint.py")
+
+
+@dataclass(frozen=True)
+class DbConfig:
+    """PostgreSQL connection parameters loaded from environment variables."""
+
+    host: str
+    port: int
+    user: str
+    password: str
+    database: str
+
+
+def load_db_config() -> DbConfig:
+    """Read PostgreSQL connection settings from `POSTGRES_*` environment variables."""
+    return DbConfig(
+        host=os.environ.get("POSTGRES_HOST", "localhost"),
+        port=int(os.environ.get("POSTGRES_PORT", "5433")),
+        user=os.environ.get("POSTGRES_USER", "portfolio"),
+        password=os.environ.get("POSTGRES_PASSWORD", "portfolio"),
+        database=os.environ.get("POSTGRES_DB", "olist"),
+    )
+
+
+def _quote_ident(identifier: str) -> str:
+    return '"' + identifier.replace('"', '""') + '"'
+
+
+def _verify_db_name(source_db: str) -> str:
+    if not source_db or not _SAFE_DB_NAME.fullmatch(source_db):
+        raise ValueError(f"Unsafe database name: {source_db!r}")
+    return f"{source_db}{_VERIFY_SUFFIX}"
+
+
+def _make_engine(config: DbConfig, database: str, *, autocommit: bool = False) -> Any:
+    from sqlalchemy import create_engine
+    from sqlalchemy.engine import URL
+
+    url = URL.create(
+        drivername="postgresql+psycopg",
+        username=config.user,
+        password=config.password,
+        host=config.host,
+        port=config.port,
+        database=database,
+    )
+    if autocommit:
+        return create_engine(url, isolation_level="AUTOCOMMIT")
+    return create_engine(url)
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(_HASH_CHUNK_BYTES), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _probe_version(cmd: list[str]) -> str | None:
+    if shutil.which(cmd[0]) is None:
+        return None
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    output = (proc.stdout or proc.stderr or "").strip()
+    if not output:
+        return None
+    return output.splitlines()[0].strip()
+
+
+def collect_environment() -> dict[str, str | None]:
+    """Capture runner OS and toolchain versions for trial provenance."""
+    return {
+        "os": platform.platform(),
+        "python": platform.python_version(),
+        "uv": _probe_version(["uv", "--version"]),
+        "node": _probe_version(["node", "--version"]),
+        "postgres": _probe_version(["psql", "--version"]) or _DOCKER_IMAGE,
+        "terraform": _probe_version(["terraform", "version"]),
+    }
+
+
+def _run_cmd(
+    cmd: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    merged_env = dict(os.environ)
+    if env:
+        merged_env.update(env)
+    return subprocess.run(
+        cmd,
+        cwd=cwd,
+        env=merged_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def _escape_prom_label(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def _prom_labels(labels: dict[str, str]) -> str:
+    inner = ",".join(f'{k}="{_escape_prom_label(str(v))}"' for k, v in labels.items())
+    return f"{{{inner}}}"
+
+
+def format_prometheus_metrics(trial: dict[str, Any]) -> str:
+    """Render a trial record in Prometheus textfile exposition format."""
+    mode = str(trial.get("mode", "unknown"))
+    trial_id = str(trial.get("trial_id", "unknown"))
+    valid_val = 1 if trial.get("valid", False) else 0
+
+    lines: list[str] = [
+        "# HELP pipeline_reliability_trial_valid Whether the trial produced a valid observation.",
+        "# TYPE pipeline_reliability_trial_valid gauge",
+    ]
+
+    if mode == "rq1":
+        lines.append(
+            f"pipeline_reliability_trial_valid"
+            f"{_prom_labels({'mode': mode, 'trial_id': trial_id})} {valid_val}"
+        )
+        success_val = 1 if trial.get("rebuild_success", False) else 0
+        lines.extend(
+            [
+                "# HELP pipeline_rebuild_success Whether the RQ1 rebuild passed.",
+                "# TYPE pipeline_rebuild_success gauge",
+                f"pipeline_rebuild_success{_prom_labels({'trial_id': trial_id})} {success_val}",
+            ]
+        )
+        if trial.get("rebuild_seconds") is not None:
+            lines.extend(
+                [
+                    "# HELP pipeline_rebuild_duration_seconds Total RQ1 rebuild wall time.",
+                    "# TYPE pipeline_rebuild_duration_seconds gauge",
+                    f"pipeline_rebuild_duration_seconds"
+                    f"{_prom_labels({'trial_id': trial_id})} {trial['rebuild_seconds']}",
+                ]
+            )
+        stage_seconds = trial.get("stage_seconds") or {}
+        if any(v is not None for v in stage_seconds.values()):
+            lines.extend(
+                [
+                    "# HELP pipeline_stage_duration_seconds Duration of each RQ1 stage.",
+                    "# TYPE pipeline_stage_duration_seconds gauge",
+                ]
+            )
+            for stage, seconds in stage_seconds.items():
+                if seconds is not None:
+                    lines.append(
+                        f"pipeline_stage_duration_seconds"
+                        f"{_prom_labels({'trial_id': trial_id, 'stage': stage})} {seconds}"
+                    )
+    elif mode == "rq2":
+        scenario = str(trial.get("scenario", "unknown"))
+        base = {"scenario": scenario, "trial_id": trial_id}
+        lines.append(
+            f"pipeline_reliability_trial_valid{_prom_labels({'mode': mode, **base})} {valid_val}"
+        )
+        detected_val = 1 if trial.get("detected", False) else 0
+        recovered_val = 1 if trial.get("recovered", False) else 0
+        lines.extend(
+            [
+                "# HELP pipeline_fault_detected Whether the fault was detected.",
+                "# TYPE pipeline_fault_detected gauge",
+                f"pipeline_fault_detected{_prom_labels(base)} {detected_val}",
+            ]
+        )
+        if trial.get("detection_seconds") is not None:
+            lines.extend(
+                [
+                    "# HELP pipeline_fault_detection_seconds Seconds to detect the fault.",
+                    "# TYPE pipeline_fault_detection_seconds gauge",
+                    f"pipeline_fault_detection_seconds"
+                    f"{_prom_labels(base)} {trial['detection_seconds']}",
+                ]
+            )
+        lines.extend(
+            [
+                "# HELP pipeline_fault_recovered Whether the system recovered cleanly.",
+                "# TYPE pipeline_fault_recovered gauge",
+                f"pipeline_fault_recovered{_prom_labels(base)} {recovered_val}",
+            ]
+        )
+        if trial.get("recovery_seconds") is not None:
+            lines.extend(
+                [
+                    "# HELP pipeline_fault_recovery_seconds Seconds to recover cleanly.",
+                    "# TYPE pipeline_fault_recovery_seconds gauge",
+                    f"pipeline_fault_recovery_seconds"
+                    f"{_prom_labels(base)} {trial['recovery_seconds']}",
+                ]
+            )
+    else:
+        lines.append(
+            f"pipeline_reliability_trial_valid"
+            f"{_prom_labels({'mode': mode, 'trial_id': trial_id})} {valid_val}"
+        )
+
+    return "\n".join(lines) + "\n"
+
+
+def _run_stage_commands(
+    commands: list[tuple[list[str], Path]],
+) -> tuple[bool, float, str | None]:
+    start = time.monotonic()
+    for cmd, cwd in commands:
+        try:
+            proc = _run_cmd(cmd, cwd=cwd)
+        except OSError as exc:
+            elapsed = round(time.monotonic() - start, 3)
+            return False, elapsed, f"{cmd[0]}: {exc}"
+        if proc.returncode != 0:
+            elapsed = round(time.monotonic() - start, 3)
+            detail = (proc.stderr or proc.stdout or "").strip().splitlines()
+            tail = detail[-1] if detail else f"exit code {proc.returncode}"
+            return False, elapsed, f"{' '.join(cmd)} failed (rc={proc.returncode}): {tail}"
+    return True, round(time.monotonic() - start, 3), None
+
+
+def run_rq1_trial(
+    repo_root: Path,
+    *,
+    trial_id: str,
+    commit_sha: str,
+    run_id: str,
+    skip_install: bool = False,
+) -> dict[str, Any]:
+    """Execute one clean-checkout RQ1 reproducibility trial in fixed 7-stage order."""
+    started_at = dt.datetime.now(dt.UTC).isoformat()
+    environment = collect_environment()
+    stage_seconds: dict[str, float | None] = {
+        "deps_install": None,
+        "lint": None,
+        "pytest": None,
+        "offline_contract": None,
+        "dbt_ci": None,
+        "backup_verify": None,
+        "fingerprint": None,
+    }
+    valid = True
+    invalid_reason: str | None = None
+    rebuild_success = False
+    failed_stage: str | None = None
+    artifact_fingerprint: str | None = None
+
+    overall_start = time.monotonic()
+
+    # Stage 1: deps_install (failures before verification begins mark the trial invalid).
+    if not skip_install:
+        ok, elapsed, err = _run_stage_commands(
+            [
+                (["uv", "sync", "--locked"], repo_root),
+                (["npm", "ci"], repo_root / "web"),
+            ]
+        )
+        stage_seconds["deps_install"] = elapsed
+        if not ok:
+            valid = False
+            invalid_reason = f"deps_install failed before verification: {err}"
+            failed_stage = "deps_install"
+
+    # Stages 2-6: verification commands. Failures here are valid study data.
+    verification_stages: list[tuple[str, list[tuple[list[str], Path]]]] = [
+        (
+            "lint",
+            [
+                (["uv", "run", "ruff", "check", "."], repo_root),
+                (["uv", "run", "ruff", "format", "--check", "."], repo_root),
+            ],
+        ),
+        ("pytest", [(["uv", "run", "pytest"], repo_root)]),
+        (
+            "offline_contract",
+            [
+                (
+                    ["uv", "run", "python", "web/scripts/export_data.py", "--check", "--offline"],
+                    repo_root,
+                )
+            ],
+        ),
+        ("dbt_ci", [(["uv", "run", "python", "tasks.py", "dbt-ci"], repo_root)]),
+        (
+            "backup_verify",
+            [(["uv", "run", "python", "tasks.py", "db-backup-verify", "--via-docker"], repo_root)],
+        ),
+    ]
+
+    if valid:
+        all_passed = True
+        for stage_name, commands in verification_stages:
+            ok, elapsed, _err = _run_stage_commands(commands)
+            stage_seconds[stage_name] = elapsed
+            if not ok:
+                all_passed = False
+                failed_stage = stage_name
+                break
+
+        # Stage 7: deterministic artifact fingerprint (executed via uv run so the
+        # outer harness stays stdlib-only on clean runners before Stage 1).
+        if all_passed:
+            fp_start = time.monotonic()
+            try:
+                fp_proc = _run_cmd(
+                    ["uv", "run", "python", str(_FINGERPRINT_SCRIPT_REL)],
+                    cwd=repo_root,
+                )
+                if fp_proc.returncode == 0 and fp_proc.stdout.strip():
+                    fp_info = json.loads(fp_proc.stdout.strip().splitlines()[-1])
+                    artifact_fingerprint = str(fp_info["sha256"])
+                    rebuild_success = True
+                else:
+                    failed_stage = "fingerprint"
+                    rebuild_success = False
+            except Exception:
+                failed_stage = "fingerprint"
+                rebuild_success = False
+            finally:
+                stage_seconds["fingerprint"] = round(time.monotonic() - fp_start, 3)
+
+    rebuild_seconds = round(time.monotonic() - overall_start, 3)
+    finished_at = dt.datetime.now(dt.UTC).isoformat()
+
+    return {
+        "mode": "rq1",
+        "trial_id": trial_id,
+        "commit_sha": commit_sha,
+        "run_id": run_id,
+        "started_at_utc": started_at,
+        "finished_at_utc": finished_at,
+        "valid": valid,
+        "invalid_reason": invalid_reason,
+        "rebuild_success": rebuild_success,
+        "failed_stage": failed_stage,
+        "rebuild_seconds": rebuild_seconds,
+        "stage_seconds": stage_seconds,
+        "artifact_fingerprint": artifact_fingerprint,
+        "environment": environment,
+    }
+
+
+def _mutate_reviews_csv(original_text: str) -> str:
+    """Set the first data row's `review_score` to '9' to violate dbt range/accepted tests."""
+    reader = csv.DictReader(io.StringIO(original_text))
+    if not reader.fieldnames or "review_score" not in reader.fieldnames:
+        raise ValueError("review_score column not found in CI reviews fixture")
+    rows = list(reader)
+    if not rows:
+        raise ValueError("CI reviews fixture has no data rows")
+    rows[0]["review_score"] = "9"
+
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=reader.fieldnames, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buf.getvalue()
+
+
+def _run_s1_backup_integrity(repo_root: Path) -> tuple[bool, float, bool, float]:
+    """Run S1: truncated dump detection + clean backup/restore recovery."""
+    from sqlalchemy import text
+
+    config = load_db_config()
+    verify_db = _verify_db_name(config.database)
+    pg_env = {"PGPASSWORD": config.password}
+
+    # Prep (excluded from timers): ensure dbt-ci DB is built, dump, hash, then truncate 50%.
+    prep = _run_cmd(["uv", "run", "python", "tasks.py", "dbt-ci"], cwd=repo_root)
+    if prep.returncode != 0:
+        raise RuntimeError(f"S1 prep dbt-ci failed (rc={prep.returncode})")
+
+    with tempfile.TemporaryDirectory(prefix="p07_s1_") as tmp_dir:
+        backup_dir = Path(tmp_dir)
+        dump_path = backup_dir / "dump.pg"
+
+        dump_cmd = [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "host",
+            "-e",
+            "PGPASSWORD",
+            "-v",
+            f"{backup_dir}:/backup",
+            _DOCKER_IMAGE,
+            "pg_dump",
+            "-h",
+            config.host,
+            "-p",
+            str(config.port),
+            "-U",
+            config.user,
+            "-Fc",
+            "-f",
+            "/backup/dump.pg",
+            config.database,
+        ]
+        dump_proc = _run_cmd(dump_cmd, cwd=repo_root, env=pg_env)
+        if dump_proc.returncode != 0 or not dump_path.exists():
+            raise RuntimeError(f"S1 prep pg_dump failed (rc={dump_proc.returncode})")
+
+        expected_sha256 = _sha256_file(dump_path)
+        original_size = dump_path.stat().st_size
+        if original_size < 2:
+            raise RuntimeError(f"S1 prep dump unexpectedly small ({original_size} bytes)")
+        with dump_path.open("r+b") as handle:
+            handle.truncate(original_size // 2)
+
+        # Detection (timed): verify SHA-256 AND attempt pg_restore into verify DB.
+        det_start = time.monotonic()
+        actual_sha256 = _sha256_file(dump_path)
+        checksum_mismatch = actual_sha256 != expected_sha256
+
+        admin_engine = _make_engine(config, "postgres", autocommit=True)
+        try:
+            with admin_engine.connect() as conn:
+                conn.execute(
+                    text(f"DROP DATABASE IF EXISTS {_quote_ident(verify_db)} WITH (FORCE)")
+                )
+                conn.execute(text(f"CREATE DATABASE {_quote_ident(verify_db)}"))
+
+            restore_cmd = [
+                "docker",
+                "run",
+                "--rm",
+                "--network",
+                "host",
+                "-e",
+                "PGPASSWORD",
+                "-v",
+                f"{backup_dir}:/backup",
+                _DOCKER_IMAGE,
+                "pg_restore",
+                "-h",
+                config.host,
+                "-p",
+                str(config.port),
+                "-U",
+                config.user,
+                "--no-owner",
+                "--no-privileges",
+                "-d",
+                verify_db,
+                "/backup/dump.pg",
+            ]
+            restore_proc = _run_cmd(restore_cmd, cwd=repo_root, env=pg_env)
+        finally:
+            try:
+                with admin_engine.connect() as conn:
+                    conn.execute(
+                        text(f"DROP DATABASE IF EXISTS {_quote_ident(verify_db)} WITH (FORCE)")
+                    )
+            finally:
+                admin_engine.dispose()
+
+        detected = checksum_mismatch or (restore_proc.returncode != 0)
+        detection_seconds = round(time.monotonic() - det_start, 3)
+
+    # Recovery (timed): clean db-backup-verify run returning exit 0 and status=ok.
+    rec_start = time.monotonic()
+    rec_proc = _run_cmd(
+        ["uv", "run", "python", "tasks.py", "db-backup-verify", "--via-docker"],
+        cwd=repo_root,
+    )
+    recovered = rec_proc.returncode == 0 and "status=ok" in (rec_proc.stdout or "")
+    recovery_seconds = round(time.monotonic() - rec_start, 3)
+
+    return detected, detection_seconds, recovered, recovery_seconds
+
+
+def _run_s2_fixture_schema(repo_root: Path) -> tuple[bool, float, bool, float]:
+    """Run S2: invalid review_score in CI fixture -> dbt-ci detection -> restore & rerun."""
+    fixture_path = repo_root / _REVIEWS_FIXTURE_REL
+    original_bytes = fixture_path.read_bytes()
+    mutated_text = _mutate_reviews_csv(original_bytes.decode("utf-8"))
+
+    try:
+        # Prep (excluded from timers): write mutated CSV.
+        fixture_path.write_text(mutated_text, encoding="utf-8")
+
+        # Detection (timed): dbt-ci must exit non-zero.
+        det_start = time.monotonic()
+        det_proc = _run_cmd(["uv", "run", "python", "tasks.py", "dbt-ci"], cwd=repo_root)
+        detected = det_proc.returncode != 0
+        detection_seconds = round(time.monotonic() - det_start, 3)
+
+        # Recovery (timed): restore original CSV and rerun dbt-ci to exit 0.
+        rec_start = time.monotonic()
+        fixture_path.write_bytes(original_bytes)
+        rec_proc = _run_cmd(["uv", "run", "python", "tasks.py", "dbt-ci"], cwd=repo_root)
+        recovered = rec_proc.returncode == 0
+        recovery_seconds = round(time.monotonic() - rec_start, 3)
+    finally:
+        fixture_path.write_bytes(original_bytes)
+
+    return detected, detection_seconds, recovered, recovery_seconds
+
+
+def _run_s3_freshness_slo(repo_root: Path) -> tuple[bool, float, bool, float]:
+    """Run S3: stale Focus survey_date -> freshness script breach -> fresh update & pass."""
+    from sqlalchemy import text
+
+    config = load_db_config()
+    engine = _make_engine(config, config.database)
+    today = dt.date.today()
+    stale_date = today - dt.timedelta(days=21)
+    fresh_date = today - dt.timedelta(days=2)
+
+    script_path = repo_root / _FRESHNESS_SCRIPT_REL
+    src_path = str(repo_root / "projects" / "07-pipeline-reliability" / "src")
+    existing_pp = os.environ.get("PYTHONPATH")
+    script_env = {
+        "PYTHONPATH": os.pathsep.join([src_path, existing_pp] if existing_pp else [src_path])
+    }
+
+    try:
+        # Prep (excluded from timers): seed stale Focus staging + mart row.
+        with engine.begin() as conn:
+            conn.execute(text("CREATE SCHEMA IF NOT EXISTS analytics_staging"))
+            conn.execute(text("CREATE SCHEMA IF NOT EXISTS analytics_marts"))
+            conn.execute(
+                text(
+                    "CREATE TABLE IF NOT EXISTS analytics_staging.stg_focus_annual "
+                    "(survey_date date)"
+                )
+            )
+            conn.execute(
+                text(
+                    "CREATE TABLE IF NOT EXISTS analytics_marts.fct_ipca_forecast_vs_actual "
+                    "(reference_year integer)"
+                )
+            )
+            conn.execute(text("TRUNCATE TABLE analytics_staging.stg_focus_annual"))
+            conn.execute(text("TRUNCATE TABLE analytics_marts.fct_ipca_forecast_vs_actual"))
+            conn.execute(
+                text(
+                    "INSERT INTO analytics_staging.stg_focus_annual (survey_date) "
+                    "VALUES (:survey_date)"
+                ),
+                {"survey_date": stale_date},
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO analytics_marts.fct_ipca_forecast_vs_actual (reference_year) "
+                    "VALUES (2026)"
+                )
+            )
+
+        # Detection (timed): freshness check exits non-zero.
+        det_start = time.monotonic()
+        det_proc = _run_cmd([sys.executable, str(script_path)], cwd=repo_root, env=script_env)
+        detected = det_proc.returncode != 0
+        detection_seconds = round(time.monotonic() - det_start, 3)
+
+        # Recovery (timed): update survey_date within SLO window and rerun check.
+        rec_start = time.monotonic()
+        with engine.begin() as conn:
+            conn.execute(
+                text("UPDATE analytics_staging.stg_focus_annual SET survey_date = :survey_date"),
+                {"survey_date": fresh_date},
+            )
+        rec_proc = _run_cmd([sys.executable, str(script_path)], cwd=repo_root, env=script_env)
+        recovered = rec_proc.returncode == 0
+        recovery_seconds = round(time.monotonic() - rec_start, 3)
+    finally:
+        engine.dispose()
+
+    return detected, detection_seconds, recovered, recovery_seconds
+
+
+def run_rq2_trial(
+    repo_root: Path,
+    *,
+    scenario: str,
+    trial_id: str,
+    commit_sha: str,
+    run_id: str,
+) -> dict[str, Any]:
+    """Execute one controlled RQ2 fault-injection trial for S1, S2, or S3."""
+    if scenario not in SCENARIOS:
+        raise ValueError(f"Unknown RQ2 scenario {scenario!r}; expected one of {SCENARIOS}")
+
+    started_at = dt.datetime.now(dt.UTC).isoformat()
+    environment = collect_environment()
+
+    runners = {
+        "S1_backup_integrity": _run_s1_backup_integrity,
+        "S2_fixture_schema": _run_s2_fixture_schema,
+        "S3_freshness_slo": _run_s3_freshness_slo,
+    }
+
+    valid = True
+    invalid_reason: str | None = None
+    detected = False
+    detection_seconds: float | None = None
+    recovered = False
+    recovery_seconds: float | None = None
+
+    try:
+        detected, detection_seconds, recovered, recovery_seconds = runners[scenario](repo_root)
+    except Exception as exc:
+        valid = False
+        invalid_reason = f"scenario setup/execution error: {exc}"
+
+    finished_at = dt.datetime.now(dt.UTC).isoformat()
+
+    return {
+        "mode": "rq2",
+        "scenario": scenario,
+        "trial_id": trial_id,
+        "commit_sha": commit_sha,
+        "run_id": run_id,
+        "started_at_utc": started_at,
+        "finished_at_utc": finished_at,
+        "valid": valid,
+        "invalid_reason": invalid_reason,
+        "detected": detected,
+        "detection_seconds": detection_seconds,
+        "recovered": recovered,
+        "recovery_seconds": recovery_seconds,
+        "environment": environment,
+    }
