@@ -64,3 +64,21 @@ pre-specified.
 - **Lower priority than hardening existing pipelines.** Per
   `docs/research/2026-12-critical-review.md`, operationalising the existing Focus/CVM
   refreshes and container/backup drills takes precedence over adding a seventh study.
+
+## Live verification status (2026-12-30)
+
+- **Pipeline implemented (`PR #94`, `PR #95`):** collector, all-`TEXT` loader, 64-bit
+  dbt staging/mart models (`safe_bigint`), singular reconciliation tests, 26 offline unit
+  tests, and `.github/workflows/refresh-pix.yml` are merged in `main` under
+  `projects/08-pix-descriptive/`.
+- **Query contract clarification from live `$metadata`:** both
+  `EstatisticasTransacoesPix` and `TransacoesPixPorMunicipio` are OData V4
+  FunctionImports requiring `(Database=@Database)?@Database='YYYYMM'` and
+  `(DataBase=@DataBase)?@DataBase='YYYYMM'` respectively, combined with
+  `$filter=AnoMes eq YYYYMM` to prevent the BCB all-months parameter quirk.
+- **Publication paused (blocked upstream):** while control endpoints on
+  `olinda.bcb.gov.br` (`ExpectativasMercadoAnuais`, `PixUsuariosCadastradosDICT`,
+  `$metadata`) return `HTTP 200` in under 1 s, both Pix transaction FunctionImports
+  returned `HTTP 500` (Actions run `#52755342962`) or `HTTP 504` / timeouts across
+  `202011`, `202012`, `202401`, and `2024-01`. Per the strict evidence rule, no numbers
+  or charts are published until a live run completes all four gates.

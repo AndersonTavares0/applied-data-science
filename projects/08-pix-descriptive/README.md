@@ -10,6 +10,33 @@ financial inclusion from aggregate counts. The pre-specification and mandatory
 verification gates are recorded in
 [decision 0015](../../docs/decisions/0015-pix-descriptive-design.md).
 
+## Live status: Blocked upstream (2026-12-30)
+
+The collector, raw loader, 64-bit dbt staging/mart models, singular
+reconciliation tests, offline unit tests (`26` tests), and scheduled GitHub
+Actions workflow (`.github/workflows/refresh-pix.yml`) are implemented and
+passing CI, **but publication remains paused** because the BCB Olinda
+transaction FunctionImports are currently returning upstream `500`/`504` errors.
+No figures or charts are published until a live run clears all four gates below.
+
+Diagnostic evidence recorded on `2026-12-30 UTC`:
+
+| Endpoint / check | Result | Notes |
+|---|---|---|
+| `Expectativas/.../ExpectativasMercadoAnuais?$top=1` (control) | `HTTP 200` (<1 s) | Confirms `olinda.bcb.gov.br` is reachable and healthy |
+| `Pix_DadosAbertos/.../PixUsuariosCadastradosDICT?$top=1` (control) | `HTTP 200` (<1 s) | Confirms non-FunctionImport Pix EntitySet responds normally |
+| `Pix_DadosAbertos/.../$metadata` | `HTTP 200` (<1 s) | Confirmed FunctionImport parameter names: `Database` (national) vs `DataBase` (municipal) |
+| `EstatisticasTransacoesPix` without FunctionImport param (Actions `#52753697179`) | `HTTP 400` | Fixed in PR `#95` |
+| `EstatisticasTransacoesPix(Database=@Database)?@Database='202012'&$filter=AnoMes eq 202012` (Actions `#52755342962`) | `HTTP 500` | OData syntax accepted; upstream BCB backend failed internally |
+| Direct probes on `202011`, `202012`, `202401`, `2024-01` (`$top=1..2`, with/without `$filter`) | `HTTP 504` / timeout (15–45 s) | Azure Application Gateway v2 timeout on both national and municipal FunctionImports |
+| `_EstatisticasTransacoesPix` & `_TransacoesPixPorMunicipio` EntitySets | `HTTP 500` | `"Erro desconhecido"` |
+
+To re-test once BCB stabilizes the upstream service:
+
+```bash
+gh workflow run refresh-pix.yml --ref main -f months=202012
+```
+
 ## Verification gates
 
 Before publishing any chart or headline figure:
