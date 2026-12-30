@@ -23,7 +23,7 @@ import {
   p01Derived,
 } from '../../data'
 import { useNarrow } from '../../lib/useNarrow'
-import { ChartFrame } from './ChartFrame'
+import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
 interface Props {
@@ -48,7 +48,26 @@ export function CohortPlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Mês após o pedido' : 'Month after first order',
+            ui.retention,
+            ui.eligible,
+          ]}
+          rows={data.map((row) => [
+            row.offset,
+            formatPct(row.retention, lang, 2),
+            formatNumber(row.eligible, lang),
+          ])}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-sm" style={{ background: chartColors.onTime }} />
@@ -61,7 +80,7 @@ export function CohortPlate({ lang, copy, sourceLabel }: Props) {
       </div>
       <div className="h-[260px] w-full sm:h-[290px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 260 }}>
-          <BarChart data={data} margin={{ top: 24, right: 8, bottom: 12, left: 0 }}>
+          <BarChart data={data} margin={{ top: 28, right: 8, bottom: 12, left: 0 }}>
             <CartesianGrid stroke={chartColors.grid} vertical={false} />
             <XAxis dataKey="offset" tick={axisTickSmall} tickLine={false} axisLine={{ stroke: chartColors.rule }} hide />
             <YAxis
@@ -82,7 +101,7 @@ export function CohortPlate({ lang, copy, sourceLabel }: Props) {
               formatter={(value) => [formatPct(Number(value), lang, 2), ui.retention]}
             />
             <Bar isAnimationActive={false} dataKey="retention" fill={chartColors.onTime} radius={[2, 2, 0, 0]} maxBarSize={26}>
-              <LabelList dataKey="retentionLabel" position="top" fill="var(--muted)" fontSize={8.5} />
+              <LabelList dataKey="retentionLabel" position="top" fill="var(--muted)" fontSize={11} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -102,7 +121,7 @@ export function CohortPlate({ lang, copy, sourceLabel }: Props) {
                 position: 'insideBottom',
                 offset: -2,
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
               height={34}
             />
@@ -161,7 +180,7 @@ function Lollipop({
       <line x1={x} x2={x + width} y1={cy} y2={cy} stroke={color} strokeWidth={1.5} />
       <circle cx={x + width} cy={cy} r={5} fill={color} stroke="var(--surface)" strokeWidth={1.5} />
       {showLabel ? (
-        <text x={x + width + 9} y={cy + 3.5} fill="var(--muted)" fontSize={9.5}>
+        <text x={x + width + 9} y={cy + 4} fill="var(--muted)" fontSize={11}>
           {payload?.annotation}
         </text>
       ) : null}
@@ -172,11 +191,13 @@ function Lollipop({
 export function RepeatPurchasePlate({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
   const narrow = useNarrow()
+  const base = p01.repeatSummary.customers
   const data = p01Derived.repeat.map((row) => {
-    const share = (row.customers / p01.repeatSummary.customers) * 100
+    const share = (row.customers / base) * 100
     return {
       label: row.frequency === 5 ? '5+' : String(row.frequency),
       customers: row.customers,
+      share,
       annotation: narrow
         ? formatPct(share, lang, 2)
         : `${formatNumber(row.customers, lang)} · ${formatPct(share, lang, 2)}`,
@@ -184,13 +205,28 @@ export function RepeatPurchasePlate({ lang, copy, sourceLabel }: Props) {
   })
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[ui.ordersPlaced, ui.customers, ui.share]}
+          rows={data.map((row) => [
+            row.label,
+            formatNumber(row.customers, lang),
+            formatPct(row.share, lang, 2),
+          ])}
+        />
+      }
+    >
       <div className="h-[230px] w-full sm:h-[250px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 4, right: narrow ? 56 : 128, bottom: 4, left: 6 }}
+            margin={{ top: 4, right: narrow ? 64 : 140, bottom: 4, left: 6 }}
             barCategoryGap={8}
           >
             <CartesianGrid stroke={chartColors.grid} horizontal={false} />
@@ -223,7 +259,7 @@ export function RepeatPurchasePlate({ lang, copy, sourceLabel }: Props) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+      <p className="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-muted">
         {ui.ordersPlaced} · {ui.repeatX}
       </p>
     </ChartFrame>
@@ -243,13 +279,32 @@ export function OrderStatusPlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Status do pedido' : 'Order status',
+            ui.revenueX,
+            ui.orders,
+          ]}
+          rows={data.map((row) => [
+            row.name,
+            formatBrl(row.revenue, lang),
+            formatNumber(row.orders, lang),
+          ])}
+        />
+      }
+    >
       <div className="h-[330px] w-full sm:h-[350px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 4, right: narrow ? 8 : 190, bottom: 4, left: 6 }}
+            margin={{ top: 4, right: narrow ? 8 : 205, bottom: 4, left: 6 }}
             barCategoryGap={8}
           >
             <CartesianGrid stroke={chartColors.grid} horizontal={false} />
@@ -267,7 +322,7 @@ export function OrderStatusPlate({ lang, copy, sourceLabel }: Props) {
               type="category"
               dataKey="name"
               width={92}
-              tick={{ fill: 'var(--ink-soft)', fontSize: 10.5 }}
+              tick={{ fill: 'var(--ink-soft)', fontSize: 11 }}
               tickLine={false}
               axisLine={false}
             />

@@ -131,7 +131,7 @@ function VerdictBadge({ verdict, lang }: { verdict: DecisionVerdict; lang: Lang 
   const item = meta[verdict]
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-[0.02em] ${item.bgClass}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold tracking-[0.02em] ${item.bgClass}`}
     >
       <span aria-hidden="true" style={{ color: item.color }}>
         {item.shape}
@@ -237,8 +237,8 @@ export function ParetoFrontierChart({ lang, copy, sourceLabel }: Props) {
                 return (
                   <div style={tooltipStyle}>
                     <p className="font-semibold text-ink">{m.name}</p>
-                    <p className="font-mono text-[11px] text-muted">{m.quantization}</p>
-                    <dl className="mt-1.5 space-y-0.5 font-mono text-[11px] tabular-nums">
+                    <p className="font-mono text-xs text-muted">{m.quantization}</p>
+                    <dl className="mt-1.5 space-y-0.5 font-mono text-xs tabular-nums">
                       <div>
                         {lang === 'en' ? 'Quality:' : 'Qualidade:'}{' '}
                         <strong>{formatNumber(m.composite_quality, lang, 3)}</strong>
@@ -455,7 +455,7 @@ export function TcoSensitivityChart({ lang, copy, sourceLabel }: Props) {
                 value: ui.slmVarejoSulRef,
                 position: 'insideTopRight',
                 fill: 'var(--chart-late)',
-                fontSize: 10.5,
+                fontSize: 11,
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
               }}
             />
@@ -467,7 +467,7 @@ export function TcoSensitivityChart({ lang, copy, sourceLabel }: Props) {
                 value: isPt ? '2º nó' : '2nd node',
                 position: 'insideTopLeft',
                 fill: chartColors.accent,
-                fontSize: 10.5,
+                fontSize: 11,
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
               }}
             />
@@ -485,7 +485,7 @@ export function TcoSensitivityChart({ lang, copy, sourceLabel }: Props) {
                       {isPt ? 'tokens / mês' : 'tokens / mo'} · {row.edge_nodes ?? 1}{' '}
                       {(row.edge_nodes ?? 1) === 1 ? ui.slmNodesSingular : ui.slmNodesPlural}
                     </p>
-                    <dl className="mt-1.5 space-y-0.5 font-mono text-[11px] tabular-nums">
+                    <dl className="mt-1.5 space-y-0.5 font-mono text-xs tabular-nums">
                       <div>
                         {ui.slmLocal4h}: <strong>{usd(row.local_edge_4h_usd, lang)}</strong>
                       </div>
@@ -703,7 +703,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
       className="plate my-8 rounded-xl border border-rule bg-surface p-5 sm:p-6"
     >
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-muted">
           {isPt ? 'Simulador interativo · Modelo de decisão ADR 0017/0018' : 'Interactive simulator · ADR 0017/0018 decision model'}
         </p>
         <h3
@@ -717,7 +717,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
 
       {/* 1-click presets */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+        <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
           {isPt ? 'Cenários:' : 'Presets:'}
         </span>
         {SLM_PRESETS.map((preset) => {
@@ -769,7 +769,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
               }
               className="mt-1.5 w-full accent-[var(--brand)]"
             />
-            <div className="flex justify-between font-mono text-[10px] text-muted">
+            <div className="flex justify-between font-mono text-xs text-muted">
               <span>5M</span>
               <span>250M</span>
               <span>500M</span>
@@ -798,7 +798,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
               }
               className="mt-1.5 w-full accent-[var(--brand)]"
             />
-            <div className="flex justify-between font-mono text-[10px] text-muted">
+            <div className="flex justify-between font-mono text-xs text-muted">
               <span>1 ({isPt ? 'lote' : 'batch'})</span>
               <span>5 ({isPt ? 'limiar SLA' : 'SLA cliff'})</span>
               <span>50</span>
@@ -829,7 +829,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
               }
               className="mt-1.5 w-full accent-[var(--brand)]"
             />
-            <div className="flex justify-between font-mono text-[10px] text-muted">
+            <div className="flex justify-between font-mono text-xs text-muted">
               <span>0 h (hobby)</span>
               <span>{formatNumber(SLM_CONSTANTS.opsHoursPerMonthBase, lang, 0)} h ({isPt ? 'base' : 'base'})</span>
               <span>20 h</span>
@@ -841,7 +841,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
               <span id="slm-airgap-label" className="block text-xs font-semibold text-ink">
                 {isPt ? 'Air-gap / LGPD sem saída de dados' : 'Air-Gap / LGPD zero-egress'}
               </span>
-              <span className="block text-[11px] text-muted">
+              <span className="block text-xs text-muted">
                 {isPt
                   ? 'Proíbe APIs externas (ANPD Res. 19/2024)'
                   : 'Prohibits external APIs (ANPD Res. 19/2024)'}
@@ -873,7 +873,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
         <div className="flex flex-col justify-between rounded-lg border border-rule bg-paper p-4 lg:col-span-6">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
                 {isPt ? 'Veredito para Borda 4 GB' : '4 GB Edge Verdict'}
               </span>
               <div aria-live="polite" aria-atomic="true">
@@ -892,54 +892,54 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
 
             <dl className="mt-4 grid grid-cols-2 gap-2.5 border-t border-rule pt-3 text-xs tabular-nums">
               <div className="rounded-md border border-rule bg-surface p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-muted">
+                <dt className="font-mono text-xs uppercase text-muted">
                   {isPt ? 'Borda Local' : 'Local Edge'}
                   {result.edgeNodes > 1 ? ` (${result.edgeNodes} ${ui.slmNodesPlural})` : ''}
                 </dt>
                 <dd className="mt-0.5 font-mono text-base font-semibold text-ink">
                   {usd(result.localMonthlyUsd, lang)}/m
                 </dd>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   {result.edgeNodes} {result.edgeNodes === 1 ? ui.slmNodesSingular : ui.slmNodesPlural} · 0h ops:{' '}
                   {usd(result.localZeroOpsUsd, lang)}
                 </span>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   vs Gemini: {signedUsd(result.deltaVsGeminiUsd, lang)}
                 </span>
               </div>
               <div className="rounded-md border border-rule bg-surface p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-muted">
+                <dt className="font-mono text-xs uppercase text-muted">
                   {isPt ? 'Cascata 2 níveis' : '2-Tier Cascade'} ({result.cascadeNodes}{' '}
                   {result.cascadeNodes === 1 ? ui.slmNodesSingular : ui.slmNodesPlural})
                 </dt>
                 <dd className="mt-0.5 font-mono text-base font-semibold text-ink">
                   {usd(result.cascadeMonthlyUsd, lang)}/m
                 </dd>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   {isPt ? 'escalonamento nuvem' : 'cloud escalation'}: {usd(result.cascadeEscalationUsd, lang)}
                 </span>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   vs Gemini: {signedUsd(result.cascadeDeltaVsGeminiUsd, lang)}
                 </span>
               </div>
               <div className="rounded-md border border-rule bg-surface p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-muted">Gemini 2.5 Flash-Lite</dt>
+                <dt className="font-mono text-xs uppercase text-muted">Gemini 2.5 Flash-Lite</dt>
                 <dd className="mt-0.5 font-mono text-base font-semibold text-ink">
                   {usd(result.geminiMonthlyUsd, lang)}/m
                 </dd>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   Claude Haiku: {usd(result.claudeHaikuMonthlyUsd, lang)}
                 </span>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   GPT-4o-mini: {usd(result.gpt4oMiniMonthlyUsd, lang)} · GPT-5.4-mini:{' '}
                   {usd(result.gpt54MiniMonthlyUsd, lang, 0)}
                 </span>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   {isPt ? 'Mais barata' : 'Cheapest'}: {result.cheapestCloudName} ({usd(result.cheapestCloudMonthlyUsd, lang)})
                 </span>
               </div>
               <div className="rounded-md border border-rule bg-surface p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-muted">
+                <dt className="font-mono text-xs uppercase text-muted">
                   {result.edgeNodes > 1
                     ? ui.slmUtilMultiGpu.replace('{n}', String(result.edgeNodes))
                     : ui.slmUtilSingleGpu}
@@ -947,25 +947,25 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
                 <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">
                   {formatPct(result.daemonUtilizationPct, lang, 1)}
                 </dd>
-                <span className="text-[10px] text-muted">
+                <span className="text-xs text-muted">
                   {ui.slmCapPerGpu
                     .replace('{cap}', formatNumber(SLM_CONSTANTS.daemonCeilingMTokens, lang, 1))
                     .replace('{phys}', formatNumber(SLM_CONSTANTS.physicalCapacityMTokens, lang, 1))}
                 </span>
               </div>
               <div className="rounded-md border border-rule bg-surface p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-muted">
+                <dt className="font-mono text-xs uppercase text-muted">
                   {isPt ? 'Lote (1 slot)' : 'Batch (1 slot)'}
                 </dt>
                 <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">
                   {formatNumber(result.batchServiceTimeS, lang, 2)} s
                 </dd>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   {isPt ? 'tempo de serviço determinístico' : 'deterministic service time'}
                 </span>
               </div>
               <div className="rounded-md border border-rule bg-surface p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-muted">
+                <dt className="font-mono text-xs uppercase text-muted">
                   {isPt
                     ? `Interativo (${input.concurrentUsers} usuários)`
                     : `Interactive (${input.concurrentUsers} users)`}
@@ -973,7 +973,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
                 <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">
                   {formatNumber(result.interactiveLatencyS, lang, 1)} s
                 </dd>
-                <span className="block text-[10px] text-muted">
+                <span className="block text-xs text-muted">
                   {isPt ? 'SLA' : 'SLA'} {formatNumber(result.interactiveSlaS, lang, 0)} s:{' '}
                   {result.meetsInteractiveSla ? (isPt ? 'dentro' : 'met') : isPt ? 'acima' : 'above'} ·{' '}
                   {isPt ? 'sem p95' : 'no p95'}
@@ -985,7 +985,7 @@ export function CloudWinsSimulator({ lang, copy, sourceLabel }: Props) {
       </div>
 
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
-        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
         </span>
         {copy.note}
@@ -1219,7 +1219,7 @@ const localizeScenario = (row: P09Scenario, lang: Lang): PtScenarioText =>
 export function ArchitectureComparisonTable({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
   const head =
-    'py-2 pr-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-muted'
+    'py-2 pr-3 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted'
 
   return (
     <figure className="plate my-8 rounded-xl border border-rule bg-surface p-5 sm:p-6">
@@ -1249,7 +1249,7 @@ export function ArchitectureComparisonTable({ lang, copy, sourceLabel }: Props) 
                 <tr key={arch.architecture_id} className="border-b border-rule align-top last:border-0">
                   <th scope="row" className="py-3 pr-3 text-left font-semibold text-ink">
                     {text.name}
-                    <span className="mt-0.5 block font-mono text-[11px] font-normal text-muted">
+                    <span className="mt-0.5 block font-mono text-xs font-normal text-muted">
                       {arch.steps} {lang === 'en' ? (arch.steps === 1 ? 'step' : 'steps') : arch.steps === 1 ? 'etapa' : 'etapas'}
                     </span>
                   </th>
@@ -1280,7 +1280,7 @@ export function ArchitectureComparisonTable({ lang, copy, sourceLabel }: Props) 
         </table>
       </div>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
-        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
         </span>
         {copy.note}
@@ -1293,7 +1293,7 @@ export function ArchitectureComparisonTable({ lang, copy, sourceLabel }: Props) 
 export function ScenarioMatrixTable({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
   const head =
-    'py-2 pr-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-muted'
+    'py-2 pr-3 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted'
 
   return (
     <figure className="plate my-8 rounded-xl border border-rule bg-surface p-5 sm:p-6">
@@ -1325,7 +1325,7 @@ export function ScenarioMatrixTable({ lang, copy, sourceLabel }: Props) {
                   <td className="whitespace-nowrap py-3 pr-3">
                     <VerdictBadge verdict={row.verdict} lang={lang} />
                   </td>
-                  <td className="py-3 pr-3 font-mono text-[11px] leading-relaxed text-ink-soft">
+                  <td className="py-3 pr-3 font-mono text-xs leading-relaxed text-ink-soft">
                     {text.target_stack}
                   </td>
                   <td className="py-3 pr-3 text-xs leading-relaxed text-ink-soft">
@@ -1339,7 +1339,7 @@ export function ScenarioMatrixTable({ lang, copy, sourceLabel }: Props) {
         </table>
       </div>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
-        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
         </span>
         {copy.note}

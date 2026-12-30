@@ -23,7 +23,7 @@ import {
   formatPct,
   p02,
 } from '../../data'
-import { ChartFrame } from './ChartFrame'
+import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { Tabs } from '../ui/tabs'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
@@ -42,9 +42,35 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
       y: row.observed * 100,
       n: row.n,
     }))
+  const logistic = data('logistic')
+  const boosting = data('boosting')
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[lang === 'pt' ? 'Modelo' : 'Model', ui.predicted, ui.observed, 'n']}
+          rows={[
+            ...logistic.map((row) => [
+              ui.logistic,
+              `${formatNumber(row.x, lang, 1)}%`,
+              `${formatNumber(row.y, lang, 1)}%`,
+              formatNumber(row.n, lang),
+            ]),
+            ...boosting.map((row) => [
+              ui.boosting,
+              `${formatNumber(row.x, lang, 1)}%`,
+              `${formatNumber(row.y, lang, 1)}%`,
+              formatNumber(row.n, lang),
+            ]),
+          ]}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
@@ -84,7 +110,7 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
                 position: 'insideBottom',
                 offset: -10,
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <YAxis
@@ -103,7 +129,7 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
                 angle: -90,
                 position: 'insideLeft',
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <Tooltip
@@ -132,12 +158,12 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
                 value: ui.observedRate,
                 position: 'insideTopRight',
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <Scatter
               name={ui.logistic}
-              data={data('logistic')}
+              data={logistic}
               fill={chartColors.onTime}
               stroke="var(--surface)"
               strokeWidth={1}
@@ -145,7 +171,7 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
             />
             <Scatter
               name={ui.boosting}
-              data={data('boosting')}
+              data={boosting}
               fill={chartColors.accentMark}
               stroke="var(--surface)"
               strokeWidth={1}
@@ -172,7 +198,24 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[ui.capacity, ui.precision, ui.recall, ui.lift, ui.reviewed]}
+          rows={data.map((row) => [
+            row.capacity,
+            formatPct(row.precision, lang, 1),
+            formatPct(row.recall, lang, 1),
+            formatNumber(row.lift, lang, 2),
+            formatNumber(row.n, lang),
+          ])}
+        />
+      }
+    >
       <div className="h-[270px] w-full sm:h-[300px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
           <BarChart data={data} margin={{ top: 26, right: 12, bottom: 4, left: 0 }}>
@@ -187,7 +230,7 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
                 position: 'insideBottom',
                 offset: -2,
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <YAxis
@@ -220,7 +263,7 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
       <div className="mt-3 grid grid-cols-3 gap-2 border-t border-rule pt-3 tabular-nums">
         {data.map((row) => (
           <div key={row.capacity} className="text-xs leading-relaxed text-muted">
-            <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-soft">
+            <span className="block font-mono text-xs uppercase tracking-[0.08em] text-ink-soft">
               {row.capacity} · {formatNumber(row.n, lang)} {ui.reviewed}
             </span>
             {ui.recall} {formatPct(row.recall, lang, 1)} · {ui.lift}{' '}
@@ -262,7 +305,40 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <div className="space-y-4">
+          <ChartDataTable
+            caption={ui.rollingTab}
+            columns={[ui.cutoff, ui.logistic, ui.boosting, baseRateLabel]}
+            rows={rolling.map((row) => [
+              row.cutoff,
+              row.logisticLabel,
+              row.boostingLabel,
+              row.baseRateLabel,
+            ])}
+          />
+          <ChartDataTable
+            caption={ui.monthlyTab}
+            columns={[
+              lang === 'pt' ? 'Mês' : 'Month',
+              ui.monthlyAuc,
+              lang === 'pt' ? 'Taxa de atraso' : 'Late rate',
+              lang === 'pt' ? 'Recall no decil superior' : 'Top-decile recall',
+            ]}
+            rows={monthly.map((row) => [
+              row.month,
+              formatNumber(row.auc, lang, 3),
+              formatPct(row.late, lang, 1),
+              formatPct(row.recall, lang, 1),
+            ])}
+          />
+        </div>
+      }
+    >
       <Tabs
         label={ui.cutoff}
         tabs={[
@@ -287,7 +363,7 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
               </div>
               <div className="h-[300px] w-full sm:h-[330px]">
                 <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
-                  <BarChart data={rolling} margin={{ top: 24, right: 12, bottom: 4, left: 0 }}>
+                  <BarChart data={rolling} margin={{ top: 30, right: 12, bottom: 4, left: 0 }}>
                     <CartesianGrid stroke={chartColors.grid} vertical={false} />
                     <XAxis
                       dataKey="cutoff"
@@ -319,13 +395,13 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
                       ]}
                     />
                     <Bar isAnimationActive={false} dataKey="logistic" fill={chartColors.onTime} radius={[2, 2, 0, 0]} maxBarSize={42}>
-                      <LabelList dataKey="logisticLabel" position="top" fill="var(--muted)" fontSize={9} />
+                      <LabelList dataKey="logisticLabel" position="top" fill="var(--muted)" fontSize={11} />
                     </Bar>
                     <Bar isAnimationActive={false} dataKey="boosting" fill={chartColors.accentMark} radius={[2, 2, 0, 0]} maxBarSize={42}>
-                      <LabelList dataKey="boostingLabel" position="top" fill="var(--muted)" fontSize={9} />
+                      <LabelList dataKey="boostingLabel" position="top" fill="var(--muted)" fontSize={11} />
                     </Bar>
                     <Bar isAnimationActive={false} dataKey="baseRate" fill={chartColors.nonDelivery} radius={[2, 2, 0, 0]} maxBarSize={42}>
-                      <LabelList dataKey="baseRateLabel" position="top" fill="var(--muted)" fontSize={9} />
+                      <LabelList dataKey="baseRateLabel" position="top" fill="var(--muted)" fontSize={11} />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -371,7 +447,7 @@ export function StabilityPlate({ lang, copy, sourceLabel }: Props) {
                       activeDot={{ r: 5 }}
                       isAnimationActive={false}
                     >
-                      <LabelList dataKey="aucLabel" position="top" fill="var(--ink-soft)" fontSize={10} />
+                      <LabelList dataKey="aucLabel" position="top" fill="var(--ink-soft)" fontSize={11} />
                     </Line>
                   </LineChart>
                 </ResponsiveContainer>
@@ -398,7 +474,18 @@ export function ImportancePlate({ lang, copy, sourceLabel }: Props) {
     }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[lang === 'pt' ? 'Variável' : 'Feature', ui.importance]}
+          rows={data.map((row) => [row.name, row.label])}
+        />
+      }
+    >
       <div className="h-[340px] w-full sm:h-[370px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
           <BarChart
@@ -421,7 +508,7 @@ export function ImportancePlate({ lang, copy, sourceLabel }: Props) {
               type="category"
               dataKey="name"
               width={132}
-              tick={{ fill: 'var(--ink-soft)', fontSize: 10.5 }}
+              tick={{ fill: 'var(--ink-soft)', fontSize: 11 }}
               tickLine={false}
               axisLine={false}
             />
@@ -433,7 +520,7 @@ export function ImportancePlate({ lang, copy, sourceLabel }: Props) {
               formatter={(value) => [formatNumber(Number(value), lang, 3), ui.importance]}
             />
             <Bar isAnimationActive={false} dataKey="value" fill={chartColors.onTime} radius={[0, 2, 2, 0]} maxBarSize={14}>
-              <LabelList dataKey="label" position="right" fill="var(--muted)" fontSize={10} />
+              <LabelList dataKey="label" position="right" fill="var(--muted)" fontSize={11} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

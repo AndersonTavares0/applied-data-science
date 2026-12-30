@@ -10,7 +10,7 @@ export function NotFoundPage() {
 
   return (
     <div className="mx-auto flex max-w-site flex-col items-start px-4 pb-20 pt-20 sm:px-6 lg:px-8">
-      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">404</p>
+      <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">404</p>
       <h1 className="mt-4 max-w-[22ch] font-display text-[2.5rem] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[3.2rem]">
         {t.nav.notFoundTitle}
       </h1>

@@ -25,7 +25,7 @@ import {
   p01Derived,
 } from '../../data'
 import { useNarrow } from '../../lib/useNarrow'
-import { ChartFrame } from './ChartFrame'
+import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
 interface Props {
@@ -49,7 +49,22 @@ export function RevenueMonthlyPlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[ui.monthAxis, ui.revenueAxis, ui.orders]}
+          rows={data.map((row) => [
+            row.full,
+            formatMillions(row.revenue * 1_000_000, lang),
+            formatNumber(row.orders, lang),
+          ])}
+        />
+      }
+    >
       <div className="h-[300px] w-full sm:h-[340px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
           <BarChart data={data} margin={{ top: 30, right: 12, bottom: 4, left: 0 }}>
@@ -114,23 +129,48 @@ export function RevenueMonthlyPlate({ lang, copy, sourceLabel }: Props) {
 
 export function CategoryRevenuePlate({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
+  const narrow = useNarrow()
   const labels = categoryLabels[lang]
   const total = p01Derived.categoryTotal
   const data = p01Derived.topCategories.map((row) => ({
     name: labels[row.category] ?? row.category,
     revenue: row.revenue_brl / 1_000_000,
-    annotation: `${formatMillions(row.revenue_brl, lang)} · ${formatPct(
-      (row.revenue_brl / total) * 100,
-      lang,
-      1,
-    )} · ${ui.avgItem} R$ ${formatNumber(row.avg_item_price_brl, lang, 0)}`,
+    annotation: narrow
+      ? formatMillions(row.revenue_brl, lang)
+      : `${formatMillions(row.revenue_brl, lang)} · ${formatPct(
+          (row.revenue_brl / total) * 100,
+          lang,
+          1,
+        )} · ${ui.avgItem} R$ ${formatNumber(row.avg_item_price_brl, lang, 0)}`,
     orders: row.orders,
     items: row.items,
     avgPrice: row.avg_item_price_brl,
+    share: (row.revenue_brl / total) * 100,
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Categoria' : 'Category',
+            ui.revenueAxis,
+            ui.share,
+            ui.avgItem,
+          ]}
+          rows={data.map((row) => [
+            row.name,
+            formatMillions(row.revenue * 1_000_000, lang),
+            formatPct(row.share, lang, 1),
+            formatBrl(row.avgPrice, lang),
+          ])}
+        />
+      }
+    >
       <div className="h-[420px] w-full sm:h-[460px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
           <BarChart
@@ -145,7 +185,7 @@ export function CategoryRevenuePlate({ lang, copy, sourceLabel }: Props) {
               tick={axisTickSmall}
               tickLine={false}
               axisLine={false}
-              domain={[0, 2.05]}
+              domain={[0, 2.1]}
               ticks={[0, 0.5, 1, 1.5, 2]}
               tickFormatter={(value: number) =>
                 value === 0
@@ -176,14 +216,14 @@ export function CategoryRevenuePlate({ lang, copy, sourceLabel }: Props) {
                 dataKey="annotation"
                 position="right"
                 fill="var(--muted)"
-                fontSize={10}
+                fontSize={11}
                 className="category-annotation"
               />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+      <p className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
         {formatDecimal(p01Derived.topCategoryShare, lang, 1)}% ·{' '}
         {lang === 'pt'
           ? `12 maiores de ${p01.categories.length}`

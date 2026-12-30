@@ -12,7 +12,8 @@ import {
 import { chartText } from '../../content/chartText'
 import type { ChartCopy, Lang } from '../../content/types'
 import { formatNumber, formatPct, p07 } from '../../data'
-import { ChartFrame } from './ChartFrame'
+import { useNarrow } from '../../lib/useNarrow'
+import { ChartDataTable, ChartFrame } from './ChartFrame'
 import {
   axisTick,
   axisTickSmall,
@@ -40,22 +41,49 @@ const ciPct = (low: number, high: number, lang: Lang) => {
 /** RQ1 stage breakdown: horizontal bar chart sorted by median duration (seconds). */
 export function StageBreakdownChart({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
+  const narrow = useNarrow()
   const data = [...p07.rq1.stages]
     .sort((a, b) => b.median_s - a.median_s)
     .map((row) => ({
       ...row,
-      label: ui[`stage_${row.stage}` as keyof typeof ui] ?? row.stage,
+      label:
+        narrow && row.stage === 'stage_deps_install'
+          ? lang === 'pt'
+            ? 'Instalar dependências'
+            : 'Install dependencies'
+          : (ui[`stage_${row.stage}` as keyof typeof ui] ?? row.stage),
       valueLabel: sec(row.median_s, lang, 2),
     }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
-      <div className="h-[290px] w-full">
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Etapa' : 'Stage',
+            ui.medianRef,
+            ui.iqrShort,
+            ui.rangeShort,
+          ]}
+          rows={data.map((row) => [
+            ui[`stage_${row.stage}` as keyof typeof ui] ?? row.stage,
+            sec(row.median_s, lang, 2),
+            sec(row.iqr_s, lang, 2),
+            `${formatNumber(row.min_s, lang, 2)}–${sec(row.max_s, lang, 2)}`,
+          ])}
+        />
+      }
+    >
+      <div className="h-[300px] w-full sm:h-[290px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height: 290 }}>
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 8, right: 64, bottom: 24, left: 8 }}
+            margin={{ top: 8, right: narrow ? 52 : 64, bottom: 24, left: 8 }}
           >
             <CartesianGrid stroke={chartColors.grid} horizontal={false} />
             <XAxis
@@ -75,7 +103,7 @@ export function StageBreakdownChart({ lang, copy, sourceLabel }: Props) {
             <YAxis
               type="category"
               dataKey="label"
-              width={205}
+              width={narrow ? 132 : 205}
               tick={axisTick}
               tickLine={false}
               axisLine={false}
@@ -117,7 +145,7 @@ export function StageBreakdownChart({ lang, copy, sourceLabel }: Props) {
 export function FaultDrillsTable({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
   const head =
-    'py-2 pr-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-muted'
+    'py-2 pr-3 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted'
 
   return (
     <figure className="plate my-8 rounded-xl border border-rule bg-surface p-5 sm:p-6">
@@ -127,7 +155,12 @@ export function FaultDrillsTable({ lang, copy, sourceLabel }: Props) {
         </h3>
         <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">{copy.subtitle}</p>
       </figcaption>
-      <div className="mt-5 overflow-x-auto">
+      <div
+        className="mt-5 overflow-x-auto overscroll-contain"
+        tabIndex={0}
+        role="region"
+        aria-label={copy.title}
+      >
         <table className="w-full min-w-[46rem] border-collapse text-sm" aria-label={copy.description}>
           <thead className="border-b border-rule">
             <tr>
@@ -174,7 +207,7 @@ export function FaultDrillsTable({ lang, copy, sourceLabel }: Props) {
         </table>
       </div>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-3 text-xs leading-relaxed text-muted">
-        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+        <span className="rounded border border-rule px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em]">
           {sourceLabel}
         </span>
         {copy.note}
@@ -193,7 +226,26 @@ export function RebuildTrialsChart({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            ui.trialAxis,
+            ui.rebuildSecAxis,
+            lang === 'pt' ? 'Ambiente' : 'Environment',
+          ]}
+          rows={data.map((row) => [
+            row.trial_id,
+            sec(row.rebuild_seconds, lang, 2),
+            row.os,
+          ])}
+        />
+      }
+    >
       <div className="h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height: 260 }}>
           <BarChart data={data} margin={{ top: 18, right: 16, bottom: 24, left: 8 }}>

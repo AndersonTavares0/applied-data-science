@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://AndersonTavares0.github.io/applied-data-science/sitemap.xml

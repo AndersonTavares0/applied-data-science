@@ -22,7 +22,7 @@ import {
   p01Derived,
 } from '../../data'
 import { useNarrow } from '../../lib/useNarrow'
-import { ChartFrame } from './ChartFrame'
+import { ChartDataTable, ChartFrame } from './ChartFrame'
 import { axisTickSmall, chartColors, tooltipItemStyle, tooltipLabelStyle, tooltipStyle } from './chartTheme'
 
 interface Props {
@@ -54,7 +54,28 @@ export function DeliveryOutcomePlate({ lang, copy, sourceLabel }: Props) {
   }
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Resultado' : 'Outcome',
+            ui.meanScore,
+            ui.pctLowStar,
+            ui.ordersAxis,
+          ]}
+          rows={data.map((row) => [
+            row.name,
+            formatDecimal(row.score, lang, 2),
+            formatPct(row.low, lang, 2),
+            formatNumber(row.orders, lang),
+          ])}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
@@ -74,13 +95,13 @@ export function DeliveryOutcomePlate({ lang, copy, sourceLabel }: Props) {
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 4, right: 8, bottom: 4, left: 8 }}
+            margin={{ top: 4, right: narrow ? 8 : 14, bottom: 4, left: 8 }}
             barCategoryGap={10}
           >
             <CartesianGrid stroke={chartColors.grid} horizontal={false} />
             <XAxis
               type="number"
-              domain={[0, 6.3]}
+              domain={[0, 7]}
               ticks={[0, 1, 2, 3, 4, 5]}
               tick={axisTickSmall}
               tickLine={false}
@@ -90,14 +111,14 @@ export function DeliveryOutcomePlate({ lang, copy, sourceLabel }: Props) {
                 position: 'insideBottom',
                 offset: -2,
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <YAxis
               type="category"
               dataKey="name"
               width={122}
-              tick={{ fill: 'var(--ink-soft)', fontSize: 10.5 }}
+              tick={{ fill: 'var(--ink-soft)', fontSize: 11 }}
               tickLine={false}
               axisLine={false}
             />
@@ -119,7 +140,7 @@ export function DeliveryOutcomePlate({ lang, copy, sourceLabel }: Props) {
                 dataKey="annotation"
                 position="right"
                 fill="var(--muted)"
-                fontSize={9.5}
+                fontSize={11}
               />
             </Bar>
           </BarChart>
@@ -144,7 +165,28 @@ export function LateByStatePlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Estado' : 'State',
+            ui.latePct,
+            ui.ordersAxis,
+            ui.meanScore,
+          ]}
+          rows={data.map((row) => [
+            row.name,
+            formatPct(row.late, lang, 2),
+            formatNumber(row.orders, lang),
+            formatDecimal(row.review, lang, 2),
+          ])}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ background: chartColors.accentMark }} />
@@ -160,7 +202,7 @@ export function LateByStatePlate({ lang, copy, sourceLabel }: Props) {
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 20, right: 8, bottom: 4, left: 4 }}
+            margin={{ top: 24, right: 12, bottom: 4, left: 4 }}
             barCategoryGap={8}
           >
             <CartesianGrid stroke={chartColors.grid} horizontal={false} />
@@ -196,7 +238,7 @@ export function LateByStatePlate({ lang, copy, sourceLabel }: Props) {
                 value: ui.national,
                 position: 'top',
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <Bar isAnimationActive={false} dataKey="late" radius={[0, 2, 2, 0]} maxBarSize={14}>
@@ -210,7 +252,7 @@ export function LateByStatePlate({ lang, copy, sourceLabel }: Props) {
                 dataKey="annotation"
                 position="right"
                 fill="var(--muted)"
-                fontSize={9.5}
+                fontSize={11}
               />
             </Bar>
           </BarChart>
@@ -236,7 +278,28 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
   }))
 
   return (
-    <ChartFrame copy={copy} sourceLabel={sourceLabel}>
+    <ChartFrame
+      copy={copy}
+      sourceLabel={sourceLabel}
+      fallbackLabel={lang === 'pt' ? 'Ver dados em tabela' : 'View data table'}
+      fallback={
+        <ChartDataTable
+          caption={copy.title}
+          columns={[
+            lang === 'pt' ? 'Rota' : 'Lane',
+            ui.latePct,
+            ui.ordersAxis,
+            lang === 'pt' ? 'Tipo' : 'Type',
+          ]}
+          rows={data.map((row) => [
+            row.name,
+            formatPct(row.late, lang, 2),
+            formatNumber(row.orders, lang),
+            row.intrastate ? ui.sameState : ui.interstate,
+          ])}
+        />
+      }
+    >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ background: chartColors.onTime }} />
@@ -252,14 +315,14 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 20, right: 8, bottom: 4, left: 4 }}
+            margin={{ top: 24, right: narrow ? 8 : 14, bottom: 4, left: 4 }}
             barCategoryGap={6}
           >
             <CartesianGrid stroke={chartColors.grid} horizontal={false} />
             <XAxis
               type="number"
-              domain={[0, 28]}
-              ticks={[0, 5, 10, 15, 20, 25]}
+              domain={[0, 32]}
+              ticks={[0, 10, 20, 30]}
               tick={axisTickSmall}
               tickLine={false}
               axisLine={false}
@@ -269,7 +332,7 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
               type="category"
               dataKey="name"
               width={82}
-              tick={{ fill: 'var(--ink-soft)', fontSize: 10.5 }}
+              tick={{ fill: 'var(--ink-soft)', fontSize: 11 }}
               tickLine={false}
               axisLine={false}
             />
@@ -288,7 +351,7 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
                 value: ui.national,
                 position: 'top',
                 fill: 'var(--muted)',
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
             <Bar isAnimationActive={false} dataKey="late" radius={[0, 2, 2, 0]} maxBarSize={12}>
@@ -302,7 +365,7 @@ export function LateByLanePlate({ lang, copy, sourceLabel }: Props) {
                 dataKey="annotation"
                 position="right"
                 fill="var(--muted)"
-                fontSize={9}
+                fontSize={11}
               />
             </Bar>
           </BarChart>
