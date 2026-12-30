@@ -76,7 +76,7 @@ export const pt: SiteContent = {
           heading: 'O que as reclamações realmente dizem',
           body: [
             'O Estudo 03 lê 9.139 comentários selecionados de 1–2 estrelas de pedidos entregues. O corpus é selecionado pelo desfecho antes de qualquer tópico ser ajustado: 57,57% dos pedidos atrasados e 39,07% dos pontuais têm comentário escrito, e pedidos atrasados são 6,8% das entregas mas 29,7% das reclamações.',
-            'Pedidos no prazo respondem por 70,3% das reclamações; 68,9% delas são sobre produto. Reclamações de atrasados apontam para o outro lado: entrega e não recebimento são 65,7% contra 18,5%, enquanto tópicos de produto são 18,1% contra 68,9%. São duas filas, não um único balde de baixa satisfação.',
+            'Prazo e espera da entrega somam 57,3% das reclamações de atrasados e 24,8% das de pedidos no prazo. Produto soma 47,9% das reclamações de pedidos no prazo e 7,7% das de atrasados.',
           ],
           studySlug: 'voice-of-customer',
           linkLabel: 'Ler Estudo 03: tópicos de reclamações',
@@ -95,8 +95,8 @@ export const pt: SiteContent = {
           id: 'prediction',
           heading: 'Predição e seus limites',
           body: [
-            'O Estudo 02 pergunta se dados do checkout conseguem ordenar pedidos atrasados. Em 32.150 pedidos de uma amostra temporal, a regressão logística alcança ROC AUC 0,685; os 10% de maior risco concentram 19,7% dos atrasos, 1,97× a taxa base, com 8,7% de precisão. Os 5% do topo são menos precisos que os 10%.',
-            'O veredito é no-go para implantação: o lift é modesto, não há modelo de custo e a classe do modelo não está decidida. O estudo é útil como caso de vazamento e avaliação honesta — a versão anterior parecia melhor porque sua regra de treino descartava pedidos lentos em trânsito.',
+            'O Estudo 02 avalia o risco no checkout em 32.150 pedidos de uma amostra temporal. Os 10% de maior score concentram 27,8% dos atrasos, com precisão de 12,3%.',
+            'A implantação ainda exige modelo de custo e piloto prospectivo. Uma regra de treino anterior descartava pedidos lentos em trânsito e enviesava a avaliação.',
           ],
           studySlug: 'late-delivery',
           linkLabel: 'Ler Estudo 02: risco de atraso',
@@ -437,9 +437,9 @@ export const pt: SiteContent = {
           'Um marketplace, 99.441 pedidos. Quatro estudos encadeados seguem o problema da insatisfação até a reclamação escrita, depois testam se o padrão é rota ou período, e o que um modelo pode acrescentar com honestidade.',
         points: [
           'A data prometida é conservadora em média, mas 6,77% das entregas chegam atrasadas; pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo.',
-          '9.139 reclamações de nota baixa se dividem em duas filas: reclamações de atrasados são sobre o pacote (65,7% contra 18,5%), as de pedidos no prazo sobre o produto (68,9% contra 18,1%).',
+          'Prazo e espera da entrega somam 57,3% das reclamações de atrasados e 24,8% das de pedidos no prazo. Produto soma 47,9% das reclamações de pedidos no prazo e 7,7% das de atrasados.',
           'O gap dentro do vendedor São Paulo → Rio é +21,4 pp em um episódio post hoc de dois trimestres e cai para +0,7 pp fora dele.',
-          'Um score de risco no checkout alcança AUC 0,685 e lift de 1,97× no topo de 10% — um sinal modesto, no-go para implantação.',
+          'Um score de risco no checkout alcança AUC 0,723 e lift de 2,78× no topo de 10% — um sinal modesto, no-go para implantação.',
         ],
         cta: 'Abrir o caso Olist',
       },
@@ -527,9 +527,9 @@ export const pt: SiteContent = {
         kind: 'Previsto',
         title: 'Previsão de Risco de Atraso e Validação Temporal',
         question: 'No momento da compra, é possível ordenar os pedidos pelo risco de atrasar?',
-        headline: 'AUC 0,685. Os 10% de maior risco concentram 19,7% dos atrasos.',
+        headline: 'AUC 0,723. Os 10% de maior risco concentram 27,8% dos atrasos.',
         headlineNote:
-          'Isso é 1,97× a taxa base — um sinal de ranking modesto, não uma fila pronta para produção. Os 5% do topo são menos precisos que os 10%.',
+          'Isso equivale a 2,78× a taxa base. Uma fila em produção ainda exige modelo de custo e piloto prospectivo.',
         method: 'Python · pandas · scikit-learn',
         tags: ['amostra temporal', 'calibração', 'capacidade', 'no-go'],
         cta: 'Ler o estudo de caso',
@@ -540,9 +540,9 @@ export const pt: SiteContent = {
         kind: 'Ouvido',
         title: 'Modelagem de Tópicos de Reclamações e Análise Comparativa',
         question: 'Do que falam 9.139 reclamações escritas, e como os pedidos atrasados diferem?',
-        headline: 'Reclamações de atrasados são sobre o pacote: 65,7% contra 18,5%.',
+        headline: 'Prazo e espera da entrega aparecem mais nas reclamações de atrasados: 57,3% contra 24,8%.',
         headlineNote:
-          'Reclamações de pedidos no prazo são sobre o produto: 68,9% contra 18,1%. O corpus é selecionado pelo desfecho, e o relatório declara isso antes do resultado.',
+          'Tópicos de produto somam 47,9% das reclamações de pedidos no prazo contra 7,7% das de atrasados. O corpus é formado por avaliações escritas de nota baixa.',
         method: 'Python · PLN · modelagem de tópicos com LDA',
         tags: ['LDA', 'composicional', 'seleção', 'auditoria'],
         cta: 'Ler o estudo de caso',
@@ -735,7 +735,7 @@ export const pt: SiteContent = {
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py charts',
         ],
         note:
@@ -803,7 +803,7 @@ export const pt: SiteContent = {
     'late-delivery': {
       metaTitle: 'Previsão de Risco de Atraso e Validação Temporal — Anderson Tavares',
       metaDescription:
-        'Um modelo no checkout em 32.150 pedidos de uma amostra temporal: ROC AUC 0,685, lift de 1,97× no topo de 10%, inclinação de calibração 0,82 e um no-go honesto para produção.',
+        'Um modelo no checkout em 32.150 pedidos de uma amostra temporal: ROC AUC 0,723, lift de 2,78× no topo de 10%, inclinação de calibração 1,01 e um no-go honesto para produção.',
       kicker: 'Projeto 02 · Previsão de Risco de Atraso e Validação Temporal',
       shortTitle: 'Risco de atraso',
       title: 'Previsão de Risco de Atraso e Validação Temporal',
@@ -811,8 +811,8 @@ export const pt: SiteContent = {
         'Um classificador restrito ao que se sabe quando o pedido é feito, avaliado em uma amostra temporal. O resultado é um sinal de ranking modesto e um no-go claro para implantação.',
       heroStats: [
         { value: '32.150', label: 'pedidos na amostra temporal', note: '4,42% de atraso. Treino em 43.691 pedidos maduros com 5,61%.' },
-        { value: '0,685', label: 'ROC AUC', note: 'Intervalo de bootstrap de 95%: 0,671–0,698.' },
-        { value: '1,97×', label: 'lift no topo de 10%', note: 'Recall de 19,7% com precisão de 8,7%. Os 5% do topo são piores.' },
+        { value: '0,723', label: 'ROC AUC', note: 'Intervalo de bootstrap de 95%: 0,711–0,737.' },
+        { value: '2,78×', label: 'lift no topo de 10%', note: 'Recall de 27,8% com precisão de 12,3%.' },
       ],
       sectionLabels: {
         question: 'A pergunta',
@@ -827,11 +827,11 @@ export const pt: SiteContent = {
       tocTitle: 'Nesta página',
       question: [
         'O Projeto 01 mediu o atraso pelo lado do pedido e encontrou uma grande diferença de nota — pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo — com atraso concentrado no corredor São Paulo → Rio. Este projeto faz a pergunta voltada ao futuro: no momento em que o pedido é feito, é possível ordenar os pedidos pelo risco de chegar atrasado?',
-        'A resposta é sim, fracamente. O ranking é melhor que uma baseline por estado do cliente e pior que uma fila pronta para produção. A parte interessante não é a AUC; é a regra de seleção que fazia uma versão anterior parecer melhor do que era.',
+        'A resposta é sim, fracamente. O ranking é melhor que uma baseline por estado do cliente e pior que uma fila pronta para produção. A parte interessante não é a AUC; é a avaliação: uma regra de treino anterior selecionava pedidos pela velocidade de entrega, e revisões posteriores foram avaliadas na mesma amostra.',
       ],
       why: [
         'Um score de checkout só gera valor operacional quando quatro elementos são nomeados antes: quem faz a triagem (ex.: mesa de operações ou fila de suporte ao vendedor), a capacidade diária que a equipe consegue atender, a ação concreta sobre o pedido sinalizado (escalonamento de transportadora, aviso proativo ou ajuste de prazo) e o custo de agir contra o de perder um atraso. AP, calibração e curvas top-k medem ranking e ajuste de probabilidade; sozinhas não respondem se a ação compensa.',
-        'A resposta honesta muda a decisão. Um lift de 1,97× no topo de 10% não justifica uma fila de produção sem modelo de custo e piloto prospectivo. O projeto é útil porque diz isso antes de alguém construir a fila.',
+        'A resposta honesta muda a decisão. Um lift de 2,78× no topo de 10% não justifica uma fila de produção sem modelo de custo e piloto prospectivo. O projeto é útil porque diz isso antes de alguém construir a fila.',
       ],
       data: [
         'O alvo é is_late: a data de entrega é estritamente posterior à data prometida. Pedidos sem data de entrega observada não têm rótulo e ficam fora. Isso não é o mesmo que “nunca entregue”: os 2.965 pedidos excluídos estão majoritariamente em trânsito ou cancelados no fim do conjunto (1.107 enviados, 619 cancelados, 609 indisponíveis e status menores).',
@@ -846,25 +846,25 @@ export const pt: SiteContent = {
         steps: [
           'Permitido: codificação cíclica de mês (seno/cosseno) e dia da semana (seno/cosseno), hora e flag de fim de semana da compra; promise_days; estado do cliente e do vendedor, mais flag de mesmo estado; composição do pedido (categoria, contagens, valor dos itens, frete, valor do pedido, participação do frete, peso, volume, fotos, dimensões ausentes); número de pagamentos, parcelas e flags de método. Medidas ausentes permanecem ausentes (NaN) para imputação pela mediana em vez de serem forçadas para zero.',
           'Proibido: horário de aprovação, entrega à transportadora, data de entrega, duração, dias de atraso, o rótulo, nota da avaliação e status do pedido. O tempo de chegada preveria o atraso quase perfeitamente, e é por isso que incluí-lo tornaria a previsão inútil. Um teste unitário garante a exclusão.',
-          'A seleção usa origem móvel em 2017-07-01, 2017-10-01 e 2018-01-01. Cada modelo é ajustado com rótulos maduros três meses antes da origem e avaliado nos três meses seguintes. A precisão média seleciona a regressão logística, 0,119 contra 0,108 do boosting.',
-          'O modelo final é reajustado no treino maduro completo e avaliado uma vez na amostra de abril–agosto. Os dois modelos são reportados ali como checagem de sensibilidade, não para re-selecionar. As métricas são ROC AUC e precisão média para ranking, Brier e um resumo de calibração para probabilidades, e precisão/recall/lift em 5%, 10% e 20% de capacidade.',
+          'A seleção usa origem móvel em 2017-07-01, 2017-10-01 e 2018-01-01. Cada modelo é ajustado com rótulos maduros três meses antes da origem e avaliado nos três meses seguintes. A precisão média seleciona a regressão logística, 0,122 contra 0,107 do boosting.',
+          'O modelo final é reajustado no treino maduro completo e avaliado na amostra de abril–agosto. Versões anteriores foram avaliadas nos mesmos pedidos, então este não é um teste intocado. Os dois modelos são reportados ali como checagem de sensibilidade, não para re-selecionar. As métricas são ROC AUC e precisão média para ranking, Brier e um resumo de calibração para probabilidades, e precisão/recall/lift em 5%, 10% e 20% de capacidade.',
         ],
       },
       findings: {
         intro: [
-          'A regressão logística alcança ROC AUC 0,685 (intervalo de 95%: 0,671–0,698) e precisão média 0,082 (0,076–0,091) contra uma taxa base de 4,42%. O gradient boosting alcança AUC 0,679 e AP 0,087. A diferença pareada de bootstrap em AP é −0,0048 (−0,0122 a +0,0036); o intervalo inclui zero, então esta amostra não distingue os dois.',
+          'A regressão logística alcança ROC AUC 0,723 (intervalo de 95%: 0,711–0,737) e AP 0,109 (0,099–0,121) contra a taxa base de 4,42%. O boosting alcança AUC 0,675 e AP 0,087. A diferença pareada em AP é +0,0223 (intervalo de 95%: +0,0127 a +0,0318), a favor da regressão logística nesta amostra.',
         ],
         bullets: [
-          'Com 10% de capacidade — 3.215 pedidos — o modelo encontra 280 atrasados: 8,7% de precisão, 19,7% de recall e 1,97× de lift. Os intervalos percentis de 95% usam 500 reamostragens bootstrap, então a resolução das caudas é limitada: 7,7–9,6% de precisão, 17,7–21,7% de recall e 1,77–2,17× de lift.',
-          'A precisão sobe com a capacidade, mas o ganho achata. Com 5% de capacidade, 1.608 pedidos, a precisão é 7,7% e o recall 8,7%; com 20%, 6.430 pedidos, a precisão é 9,2% e o recall 41,8%. O topo de 5% é a fatia menos pura da curva, então o modelo não deve ser usado como uma lista curta estreita.',
-          'Uma baseline por estado do cliente captura 12,2% dos atrasos com 10% de capacidade, 5,4% de precisão e 1,22× de lift. A precisão de 8,7% do modelo é melhor, mas o ganho é modesto.',
-          'O nível agregado da probabilidade está próximo: previsão média de 4,26% contra 4,42% observados. Os decis não são uniformemente calibrados. As faixas intermediárias e médio-altas subestimam — o nono decil prevê 7,0% e observa 9,8% — enquanto o topo superestima, 12,3% contra 8,7%. A inclinação de calibração é 0,82, com intercepto −0,47. O score é um ranking, não uma probabilidade para um pedido individual.',
-          'O sinal muda com o período. A AUC mensal vai de 0,60 a 0,79; o recall do decil superior cai para 10,4% em agosto. As origens móveis são mais fracas ainda: AUC 0,59–0,62 e precisão média 0,056–0,184 em três janelas.',
-          'No artefato versionado (produzido antes da atualização de contrato com mês/dia cíclicos e valores ausentes), a importância por permutação coloca promise_days em primeiro (queda de 0,026 em AP), depois customer_state (0,017) e seller_state (0,003). Valor da cesta, frete, peso, pagamento e categoria acrescentam quase nada; os termos de mês e dia ficam perto de zero ou ligeiramente negativos. O modelo precisa ser retreinado após a atualização do contrato para atualizar esse artefato.',
-          'A classe do modelo não está decidida. A regressão logística venceu a comparação com origens móveis; o boosting foi um pouco melhor na amostra final. Nenhum intervalo pareado exclui zero. Reportar um deles como “o modelo” exageraria o que esta divisão consegue decidir.',
+          'Com 10% de capacidade, 395 dos 3.215 pedidos sinalizados atrasaram: precisão de 12,3%, recall de 27,8% e lift de 2,78×. As 500 reamostragens bootstrap dão intervalos de 95% de 11,1–13,4% para precisão, 25,7–29,9% para recall e 2,57–2,99× para lift.',
+          'Com 5% de capacidade, a precisão é 14,6% e o recall é 16,5%. Com 20%, a precisão cai para 10,3% e o recall sobe para 46,7%.',
+          'Uma baseline por estado do cliente captura 12,2% dos atrasos com 10% de capacidade, 5,4% de precisão e 1,22× de lift. A precisão de 12,3% do modelo é 2,3 vezes essa, embora ainda baixa em termos absolutos.',
+          'O modelo subestima a taxa de atraso: previsão média de 3,38% contra 4,42% observados. O decil superior prevê 10,3% e observa 12,3%. A inclinação é 1,01 e o intercepto é +0,33.',
+          'A AUC mensal vai de 0,64 a 0,80. O recall do decil superior cai para 11,7% em agosto. Nas três origens móveis, a AUC logística vai de 0,60 a 0,63 e a AP de 0,059 a 0,185, então a AUC de 0,723 é o caso favorável.',
+          'A importância por permutação coloca promise_days em primeiro (queda de 0,043 em AP), seguido por customer_state (0,036) e pelo seno do mês (0,011).',
+          'A regressão logística lidera na AP média das origens móveis e nesta amostra, mas o boosting fica um pouco à frente na origem mais recente (AP 0,188 contra 0,185). O intervalo pareado cobre a incerteza dentro da amostra. O desempenho em outro regime segue sem teste.',
         ],
         outro: [
-          'A leitura prática é estreita. O score ordena uma fila de revisão melhor que a geografia sozinha, mas não o bastante para prometer um rendimento estável. Os 5% do topo serem menos precisos que os 10% é um aviso direto contra tratar os scores mais altos como uma lista curta precisa.',
+          'Com a maior precisão observada, cerca de 15 em cada 100 pedidos sinalizados atrasaram. O valor operacional depende do custo e da eficácia da intervenção.',
         ],
       },
       implications: {
@@ -875,12 +875,12 @@ export const pt: SiteContent = {
           {
             title: 'Não implantar isto como fila de triagem ainda',
             body:
-              'O lift é modesto, a curva de capacidade é irregular e não há modelo de custo. Um piloto prospectivo é defensável apenas se a operação conseguir medir a taxa de atraso dos pedidos revisados contra os não revisados, com capacidade e regra de decisão fixadas de antemão.',
+              'O rendimento varia por mês e não há modelo de custo. Um piloto prospectivo fixaria a capacidade e a regra de decisão antes de comparar pedidos revisados e não revisados.',
           },
           {
             title: 'Não expor o score como probabilidade para o cliente',
             body:
-              'A média está próxima, mas a inclinação é 0,82. Se uma probabilidade for necessária, recalibrar com pedidos entregues recentes e monitorar conforme o regime muda. Uma única amostra não estabelece estabilidade de calibração.',
+              'O modelo subestima a taxa observada. Recalibre com entregas recentes e monitore a calibração ao longo do tempo antes de expor probabilidades.',
           },
           {
             title: 'Monitorar e retreinar conforme os rótulos amadurecem',
@@ -890,13 +890,13 @@ export const pt: SiteContent = {
           {
             title: 'Manter a pergunta operacional em primeiro lugar',
             body:
-              'O modelo confirma que o prazo e o par de estados vendedor–cliente carregam o sinal. Ele não diz que mudar o prazo causa um resultado melhor. A pergunta causal segue sendo a do corredor do Projeto 01, restringida pelo Projeto 04 a um período.',
+              'Prazo prometido e estado do cliente têm a maior importância por permutação. O estudo não estima o efeito de mudar o prazo prometido.',
           },
         ],
       },
       limitations: [
-        'O sinal é modesto. AUC 0,685 e lift de 1,97× no decil superior não bastam para justificar implantação sem modelo de custo e piloto prospectivo.',
-        'Há uma única amostra e um regime em movimento. A AUC mensal vai de 0,60 a 0,79 e as origens móveis de 0,59 a 0,62. Uma decisão de produção precisa de avaliação móvel mais longa.',
+        'O sinal é modesto. AUC 0,723 e lift de 2,78× no decil superior não bastam para justificar implantação sem modelo de custo e piloto prospectivo.',
+        'Há uma única amostra de teste e um regime em movimento. A AUC mensal vai de 0,64 a 0,80 e a das origens móveis logísticas de 0,60 a 0,63. Uma decisão de produção exige mais períodos de avaliação.',
         'Os intervalos percentis reportados usam 500 reamostragens bootstrap, o que limita a resolução nas caudas. A reamostragem é por pedido, não por cliente; pedidos repetidos do mesmo cliente não são agrupados.',
         'Os pedidos excluídos não são uma amostra aleatória. 2.965 pedidos não têm rótulo de atraso observável; a maioria está em trânsito ou cancelada no fim do conjunto. O modelo nada diz sobre se um pedido cancelado teria atrasado.',
         'O intervalo de treino custa dados. Treinar antes de 2018-01-01 evita a seleção por velocidade de entrega, mas descarta o período com a maior taxa de atraso, janeiro–março de 2018.',
@@ -906,16 +906,17 @@ export const pt: SiteContent = {
         'A importância dos atributos é associacional. Embaralhar promise_days quebra sua correlação com a dificuldade do corredor, então a queda não é o efeito causal de mudar a promessa.',
         'Não há modelo de custo. O conjunto não tem custo de intervenção, valor de reembolso ou margem. A abordagem por capacidade evita inventar um; uma implantação real compararia o custo de revisar um pedido com o custo de um atraso.',
         'O estudo é exploratório e não foi pré-especificado. A divisão e a regra de treino foram revisadas após uma primeira execução, cujo lift de 2,35× vinha de uma amostra de treino selecionada pela velocidade de entrega (decisão 0007); o desenho final foi moldado nestes dados.',
+        'A amostra de teste foi reutilizada. Três versões anteriores versionadas tiveram AUC 0,724, 0,708 e 0,685 nos mesmos pedidos, e a codificação atual dos atributos foi adicionada depois de o resultado de 0,685 ser conhecido. A AUC na amostra subiu 0,038, enquanto a média das origens móveis subiu 0,007 (0,605 para 0,613), então 0,723 pode ser otimista.',
         'Contexto metodológico: a avaliação temporal e as métricas sensíveis a desbalanceamento seguem referências consolidadas — Hewamalage, Bergmeir e Bandara (2023, https://doi.org/10.1007/s10618-022-00894-5) sobre armadilhas em avaliação temporal e Davis e Goadrich (2006, https://doi.org/10.1145/1143844.1143874) sobre curvas precisão–recall versus ROC — citadas como enquadramento, não como validação deste modelo.',
       ],
       reproduction: {
         intro:
-          'O contrato de atributos, a divisão e os helpers de avaliação têm testes unitários, incluindo checagens de que nenhuma coluna proibida pós-compra entra na lista de atributos, de que mês e dia entram como pares cíclicos de seno/cosseno em vez de inteiros lineares, de que medidas ausentes permanecem ausentes para imputação e de que o treino para três meses antes do corte de teste. As métricas e a tabela de importância versionadas precedem essa atualização de contrato e exigem um refresh com banco via `tasks.py train`.',
+          'Os testes verificam os atributos de checkout, os pares cíclicos de mês e dia, as medidas ausentes para imputação e o intervalo de três meses no treino. Os relatórios versionados foram gerados com esse contrato via `tasks.py train`.',
         commands: [
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py train',
         ],
         note:
@@ -925,46 +926,46 @@ export const pt: SiteContent = {
         calibration: {
           title: 'Calibração na amostra temporal',
           subtitle: 'Previsto contra observado em dez faixas de score de 3.215 pedidos cada',
-          note: 'model_metrics.json. A diagonal tracejada é calibração perfeita; a linha horizontal é a taxa observada de 4,42%. A previsão média é 4,26%. O nono decil prevê 7,0% e observa 9,8%; o topo prevê 12,3% e observa 8,7%. Inclinação 0,82, intercepto −0,47.',
+          note: 'model_metrics.json. A diagonal marca a calibração perfeita. A linha horizontal indica a taxa observada de 4,42%.',
           description:
-            'Gráfico de dispersão do risco previsto contra o observado para regressão logística e boosting. O nono decil prevê 7,0% e observa 9,8%; o topo prevê 12,3% e observa 8,7%. A taxa base observada é 4,42%.',
+            'Gráfico da taxa prevista e observada para os dois modelos. A regressão logística subestima atrasos nos oito decis de maior score.',
         },
         capacity: {
           title: 'Precisão por capacidade de revisão',
           subtitle: 'Revisando os 5%, 10% ou 20% de maior score dos 32.150 pedidos de teste; a linha tracejada é a taxa base de 4,42%',
-          note: 'model_metrics.json. Os rótulos trazem recall, lift e o número de pedidos revisados. A linha tracejada é a taxa base de 4,42%. A precisão com 5% é menor que com 10%.',
+          note: 'model_metrics.json. A tabela traz recall, lift e número de pedidos revisados em cada capacidade.',
           description:
-            'Barras de precisão com 5%, 10% e 20% de capacidade: 7,7%, 8,7% e 9,2%. Uma linha tracejada marca a taxa base de 4,42%. O recall sobe de 8,7% para 41,8% e o lift de 1,74× para 2,09×.',
+            'A precisão com 5%, 10% e 20% de capacidade é 14,6%, 12,3% e 10,3%. A linha tracejada marca a taxa base de 4,42%. O recall sobe de 16,5% para 46,7%.',
         },
         stability: {
           title: 'Estabilidade ao longo do tempo',
           subtitle: 'Precisão média por origem móvel, e AUC mensal na amostra',
           note: 'model_metrics.json. As origens móveis treinam com rótulos maduros três meses antes e avaliam os três meses seguintes. Cada corte mostra a própria taxa de atraso da janela (3,37%, 8,69% e 12,89%) como terceira barra, em vez de uma única referência do holdout. A AUC mensal é dentro da amostra de abril–agosto.',
           description:
-            'Duas abas. Origem móvel: precisão média por corte para logística e boosting, de cerca de 0,056 a 0,184, lado a lado com a taxa base da própria janela (0,034, 0,087 e 0,129) como terceira barra. Mês de teste: AUC mensal da amostra, de 0,60 em agosto a 0,79 em junho.',
+            'Uma aba compara a AP com a taxa de atraso de cada janela móvel. A outra exibe a AUC mensal, de 0,64 em julho a 0,80 em junho.',
         },
         importance: {
           title: 'O que o modelo está usando',
           subtitle: 'Queda na precisão média ao embaralhar um atributo bruto',
           note: 'feature_importance.csv. Embaralhar no nível bruto mantém uma categoria como um conceito. Os valores são associacionais, não efeitos causais.',
           description:
-            'Barras horizontais de importância por permutação. promise_days lidera com 0,026, customer_state vem depois com 0,017, seller_state com 0,003, e os demais atributos ficam perto de zero.',
+            'O prazo prometido tem a maior importância por permutação (0,043), seguido pelo estado do cliente (0,036) e pelo seno do mês (0,011).',
         },
       },
     },
     'voice-of-customer': {
       metaTitle: 'Modelagem de Tópicos de Reclamações e Análise Comparativa — Anderson Tavares',
       metaDescription:
-        '9.139 reclamações escritas de 1–2 estrelas: as de atrasados são sobre o pacote (65,7%) e as de pedidos no prazo sobre o produto (68,9%), com a seleção declarada antes.',
+        '9.139 reclamações escritas de 1–2 estrelas. Prazo e espera da entrega aparecem mais nos atrasados, e tópicos de produto aparecem mais nos pedidos no prazo.',
       kicker: 'Projeto 03 · Modelagem de Tópicos de Reclamações e Análise Comparativa',
       shortTitle: 'Tópicos de reclamações',
       title: 'Modelagem de Tópicos de Reclamações e Análise Comparativa',
       deck:
-        'Um modelo de tópicos sobre o texto em português que os clientes escreveram. Clientes de pedidos atrasados e no prazo não estão tendo a mesma conversa: um fala do pacote, o outro do produto.',
+        'Temas de entrega aparecem mais nas reclamações de nota baixa sobre pedidos atrasados. Temas de produto aparecem mais nas de pedidos que chegaram no prazo.',
       heroStats: [
         { value: '9.139', label: 'reclamações utilizáveis', note: 'Avaliações de 1–2 estrelas em pedidos entregues, com ao menos dois tokens após normalização.' },
         { value: '29,7%', label: 'das reclamações são de atrasados', note: 'Pedidos atrasados são 6,8% das entregas. O corpus é selecionado pelo desfecho.' },
-        { value: '65,7% vs 18,5%', label: 'entrega + não recebimento', note: 'Reclamações de atrasados contra pedidos no prazo. Os tópicos de produto vão no sentido oposto.' },
+        { value: '57,3% vs 24,8%', label: 'prazo + espera da entrega', note: 'Reclamações de atrasados contra pedidos no prazo. O tópico que mistura não recebimento e itens faltantes conta como misto.' },
       ],
       sectionLabels: {
         question: 'A pergunta',
@@ -979,7 +980,7 @@ export const pt: SiteContent = {
       tocTitle: 'Nesta página',
       question: [
         'O Projeto 01 mediu o atraso pelo lado do pedido e encontrou uma grande diferença de nota: pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo. Este projeto lê o outro lado: o texto em português que os clientes realmente escreveram. A pergunta é do que eles reclamam, e se isso muda quando o pacote chega atrasado.',
-        'A resposta curta é que muda quase completamente. Reclamações de atrasados são sobre o pacote. Reclamações de pedidos no prazo são sobre o produto. É um resultado mais útil que um único score de sentimento porque as duas falhas têm donos diferentes.',
+        'Temas de entrega aparecem mais nas reclamações de pedidos atrasados. Temas de produto aparecem mais nas reclamações de pedidos no prazo. A comparação descreve quem escreveu uma avaliação de nota baixa.',
       ],
       why: [
         'Uma única fila de “baixa satisfação” esconde dois problemas operacionais diferentes. Um pedido atrasado que nunca chegou precisa da operação de entrega. Um pedido no prazo com a cor errada precisa de catálogo, qualidade ou embalagem. Encaminhar os dois para a mesma equipe porque ambos deram uma estrela desperdiça o sinal que está no texto.',
@@ -1001,36 +1002,38 @@ export const pt: SiteContent = {
           'Manter avaliações de 1–2 estrelas com comentário. A nota é o sinal negativo; o modelo não precisa descobrir sentimento, só descrever do que a reclamação trata.',
           'Normalizar de forma conservadora: minúsculas, dobrar acentos para que “nao” e “não” sejam o mesmo token, remover links, dígitos e pontuação e descartar uma lista manual de palavras funcionais do português (sem nomes de vendedores). A negação fica, porque “nao recebi” e “recebi” são reclamações diferentes.',
           'Ajustar LDA com seis tópicos em unigramas e bigramas (min_df 20, max_df 0,5, random_state 0, max_iter 30). Atribuir cada reclamação ao tópico de maior peso e rotular os tópicos pelos termos do topo. Uma checagem em tempo de execução confirma que cada tópico ainda contém seu termo-âncora.',
-          'Checar a estabilidade em vez de assumi-la. Refits com sementes 1–4: índice de Rand ajustado médio de 0,258 contra a semente 0 e Jaccard médio de 0,413 nos termos do topo. A partição exata não é estável; o contraste logística/produto é. Uma auditoria manual estratificada leu 30 reclamações, cinco por tópico; a amostra linha a linha não foi salva, então esses 30 julgamentos não são reproduzíveis de forma independente a partir do repositório.',
+          'Em relação à semente 0, os ajustes nas sementes 1–4 têm índice de Rand ajustado médio de 0,192 e Jaccard médio de 0,344 nos principais termos. Os limites dos tópicos variam entre ajustes.',
         ],
       },
       findings: {
         intro: [
-          'A comparação é composicional: a participação de cada tópico nas reclamações de atrasados contra sua participação nas de pedidos no prazo. Os denominadores são 2.711 reclamações de atrasados e 6.428 de pedidos no prazo, e as diferenças são em pontos percentuais com intervalos de 95% para duas proporções.',
+          'Cada tópico usa o total de reclamações do desfecho como denominador: 2.711 dos atrasados e 6.428 dos pontuais. As tabelas trazem diferenças em pontos percentuais e intervalos de 95% para duas proporções.',
         ],
         bullets: [
-          'Problemas de entrega são 39,8% das reclamações de atrasados contra 11,0% das de pedidos no prazo (+28,8 pp, intervalo +26,8 a +30,8). Não recebimento é 25,9% contra 7,5% (+18,4 pp). Demora é 16,2% contra 12,6% (+3,6 pp) e é reportada separadamente porque é mista.',
-          'Qualidade ou “diferente do anunciado” é 26,7% das reclamações no prazo contra 5,6% das de atrasados (−21,1 pp). Pedido incompleto é 22,8% contra 4,2% (−18,6 pp), e item errado, defeito ou troca é 19,4% contra 8,3% (−11,1 pp).',
-          'Agrupar os tópicos à mão deixa a separação mais nítida. Entrega e não recebimento juntos são 65,7% das reclamações de atrasados e 18,5% das de pedidos no prazo. Os três tópicos de produto são 18,1% contra 68,9%. O agrupamento é um resumo do analista, não uma saída do modelo.',
-          'Todas as seis diferenças têm intervalos de 95% que excluem zero e q-valores de Benjamini–Hochberg abaixo de 0,001. A direção não depende de forçar cada reclamação em um tópico: usando a distribuição completa, entrega e não recebimento carregam 58,9% do peso das reclamações de atrasados contra 22,8% das no prazo; os tópicos de produto carregam 24,9% contra 63,1%.',
-          'A alternativa com quatro tópicos não derruba a manchete. Com k=4, os tópicos de entrega/não recebimento concentram 83,3% das reclamações de atrasados e 29,3% das no prazo; os de produto/pedido, 16,7% e 70,7%. O mesmo contraste, com fronteiras mais grossas.',
-          'Seis foi a escolha inicial da análise, não um ótimo de coerência estabelecido de antemão. Uma checagem posterior com a semente 0 coloca k=6 no topo da coerência UMass (−2,677), mas a média das sementes é maior em k=4 (−2,628 contra −2,739). k=4 junta produto e troca, então seis é mantido pela granularidade. É um julgamento de interpretação, não evidência de que seis seja o número verdadeiro de tópicos.',
-          'Os rótulos são legíveis, mas não confiáveis no nível individual. A auditoria manual encontrou 20 de 30 claramente consistentes, 5 parcialmente consistentes e 5 dominados por outro tema. O tópico de demora foi o mais fraco: três das cinco reclamações amostradas eram principalmente sobre qualidade do produto ou item errado. É a leitura de um analista, não codificação independente, e o arquivo dos 30 casos não foi versionado (a semente 20261107 está registrada, mas os IDs dos casos não podem ser reconstruídos), então as contagens da auditoria não são reproduzíveis de forma independente. Os artefatos de tópicos versionados precedem a limpeza de acentos/stopwords e exigem um refresh com banco via `tasks.py topics`.',
-          '22,7% das reclamações têm o maior peso de tópico abaixo de 0,5, 7,5% abaixo de 0,4, e 31,7% têm um segundo tópico em 0,3 ou mais. A entropia normalizada média é 0,522. Um pedido atrasado, danificado e incompleto muitas vezes tem massa em mais de um tema.',
+          'O tema de prazo e não entrega concentra 46,8% contra 13,6% das reclamações de atrasados e de pedidos no prazo, respectivamente.',
+          'O tema de qualidade e reembolso concentra 16,3% contra 4,6% das reclamações de pedidos no prazo e de atrasados, respectivamente.',
+          'Prazo e espera da entrega somam 57,3% das reclamações de atrasados e 24,8% das de pedidos no prazo. Produto soma 47,9% das reclamações de pedidos no prazo e 7,7% das de atrasados. O agrupamento é um resumo do analista, não uma saída do modelo.',
+          'Um tópico mistura não recebimento total e itens faltantes (23,6% das reclamações de atrasados, 18,5% das de pedidos no prazo) e por isso fica no grupo misto. Contado como entrega, o resultado é 80,9% contra 43,3%; contado como produto, produto fica em 31,3% contra 66,4%. Os níveis dependem dessa escolha; a direção, não.',
+          'O tópico de espera e transportadora não difere com clareza entre os desfechos: 10,4% das reclamações de atrasados e 11,2% das de pedidos no prazo (−0,8 pp, intervalo de 95%: −2,2 a +0,6). O contraste de entrega vem do tópico de prazo e não entrega.',
+          'Somar os pesos de todos os tópicos mantém a direção. Prazo e espera da entrega concentram 51,0% contra 26,4% do peso de atrasados e pontuais. Produto concentra 12,8% contra 43,2%.',
+          'Com quatro tópicos, prazo e espera da entrega somam 61,5% contra 31,9% das reclamações de atrasados e pontuais. Produto soma 6,2% contra 42,0%. O tópico de recebimento e itens faltantes segue em um grupo separado.',
+          'A coerência UMass é maior com k=5 na semente 0 e k=4 na média de três sementes. Seis tópicos foram mantidos para interpretação. Com quatro tópicos, qualidade e devoluções ficam juntas.',
+          'A auditoria de 30 reclamações pertence ao ajuste anterior, e sua amostra não é reproduzível de forma independente. O novo ajuste passou por uma revisão dos principais termos, sem nova auditoria humana dos comentários.',
+          'O maior peso de tópico fica abaixo de 0,5 em 24,8% das reclamações, e 32,0% têm um segundo peso de pelo menos 0,3. A entropia normalizada média é 0,532.',
         ],
         outro: [
-          'As palavras são evidência do que cada tópico trata, não uma explicação causal. “Correios” aparece no tópico de problema de entrega, mas o conjunto não tem identificador de transportadora, então o tópico não estabelece quem causou o atraso.',
+          'As palavras são evidência do que cada tópico trata, não uma explicação causal. “Correios” aparece no tópico de espera e transportadora, mas o conjunto não tem identificador de transportadora, então o tópico não estabelece quem causou o atraso.',
         ],
       },
       implications: {
         intro: [
-          'A implicação operacional é duas filas, não uma. Reduzir o atraso removeria a maior fonte de reclamações de atrasados, mas não tocaria nas reclamações de produto e completude que dominam o grupo no prazo.',
+          'O contraste sugere fluxos distintos para reclamações de produto e entrega. Queixas mistas podem exigir as duas equipes.',
         ],
         items: [
           {
-            title: 'Separar a fila por causa, não por nota',
+            title: 'Usar o tema da reclamação na triagem',
             body:
-              'Encaminhar reclamações de pedidos atrasados para a operação de entrega, e reclamações de produto de pedidos no prazo para catálogo, qualidade e embalagem. A maior diferença nos atrasados é entrega; a maior diferença nos pedidos no prazo é qualidade do produto. Um único balde de “baixa satisfação” esconde os dois.',
+              'Use o texto para identificar a equipe relevante na triagem manual. O desfecho da entrega e a nota não bastam para saber o que ocorreu.',
           },
           {
             title: 'Reportar reclamações por pedido entregue, dentro do desfecho',
@@ -1040,12 +1043,12 @@ export const pt: SiteContent = {
           {
             title: 'Codificar uma amostra à mão antes do uso operacional',
             body:
-              'Os seis tópicos são um resumo derivado com rótulos subjetivos. Antes do uso operacional, rode uma auditoria humana formal: sorteie uma amostra estratificada entre tópicos e desfechos, escreva um livro de códigos explícito separando “demora”, “problema de entrega” e “não recebido”, use ao menos dois codificadores às cegas e reporte a concordância entre anotadores.',
+              'Os seis tópicos são um resumo derivado com rótulos subjetivos. Antes do uso operacional, rode uma auditoria humana formal: sorteie uma amostra estratificada entre tópicos e desfechos, escreva um livro de códigos explícito separando “entrega atrasada”, “não recebimento total” e “itens faltantes”, use ao menos dois codificadores às cegas e reporte a concordância entre anotadores.',
           },
           {
-            title: 'Manter a fila de produto financiada',
+            title: 'Acompanhar as reclamações sobre produto',
             body:
-              'Mesmo uma operação de entrega perfeita deixaria as reclamações de pedidos no prazo. 68,9% da mistura de reclamações no prazo é de produto, e esses pedidos cumpriram a promessa. Os dois problemas têm donos e correções diferentes.',
+              'Tópicos de produto somam 47,9% das reclamações escritas de nota baixa de pedidos no prazo. Cumprir a promessa é apenas parte da experiência.',
           },
         ],
       },
@@ -1053,12 +1056,12 @@ export const pt: SiteContent = {
         'Nenhuma afirmação causal. Um tópico ser mais comum entre reclamações de atrasados é uma associação entre um desfecho de entrega e o assunto da reclamação. O corpus selecionado torna até a associação descritiva de quem reclama.',
         'Nenhuma afirmação sobre todos os clientes. Comentários escritos são um subconjunto fortemente selecionado: 57,57% dos pedidos atrasados e 39,07% dos pontuais têm um, e os comentários de nota baixa são ainda mais selecionados pelo desfecho e por quem escolheu escrever. Nada aqui estima a mistura de reclamações da maioria silenciosa.',
         'Nenhuma afirmação sobre experiência positiva. Só avaliações de 1–2 estrelas são modeladas. A análise diz do que reclamaram os insatisfeitos, não o que os satisfeitos valorizaram.',
-        'Tópicos são uma simplificação: seis tópicos, atribuição dura, saco de palavras, rótulos subjetivos e categorias sobrepostas. A checagem de estabilidade mostra que a partição exata não é estável, embora o agrupamento amplo seja.',
-        'Uma reclamação sobre um pedido atrasado, danificado e incompleto é forçada em um tópico. 22,7% têm o maior peso abaixo de 0,5, e a entropia normalizada média é 0,522.',
+        'Tópicos são uma simplificação: seis tópicos, atribuição dura, saco de palavras, rótulos subjetivos e categorias sobrepostas. A checagem de estabilidade mostra que a partição exata não é estável. O contraste amplo se mantém com quatro tópicos e com os pesos completos; as participações dos grupos não foram medidas entre sementes.',
+        'A atribuição rígida dá um rótulo a cada reclamação. Em 24,8% dos casos, nenhum tópico recebe peso de pelo menos 0,5.',
         'Outros valores de k produziriam uma partição diferente, mas não necessariamente errada. k=4 preserva o contraste principal com fronteiras mais grossas.',
         'Um marketplace e um período: Olist, setembro de 2016 a outubro de 2018. O vocabulário e a operação de entrega são específicos.',
-        'O rótulo é a promessa, não o scan da transportadora. is_late significa que a data de entrega é posterior à data prometida. Não há transportadora, rota ou armazém, então “problema de entrega” não pode ser atribuído a um responsável.',
-        'A auditoria manual é a leitura de um analista sobre 30 reclamações, sem arquivo linha a linha versionado, então sustenta a leitura ampla do corpus mas não é reproduzível de forma independente e não estabelece precisão por reclamação.',
+        'O rótulo é a promessa, não o scan da transportadora. is_late significa que a data de entrega é posterior à data prometida. Não há transportadora, rota ou armazém, então “espera ou problema com transportadora” não pode ser atribuído a um responsável.',
+        'A revisão dos principais termos verifica a interpretação dos rótulos. Ela não estabelece a precisão em reclamações individuais.',
         'O estudo é em grande parte exploratório. A decisão 0008 fixa as regras do corpus e junta o rótulo de entrega depois do ajuste dos tópicos, mas seis tópicos foi a escolha inicial, não um ótimo definido antes, e afirmações foram corrigidas em commits posteriores. Os p-valores ajustados cobrem apenas os seis tópicos.',
         'Contexto metodológico: Hoyle et al. (2021, https://proceedings.neurips.cc/paper_files/paper/2021/hash/0f83556a305d789b1d71815e8ea4f4b0-Abstract.html) documentam por que métricas automáticas de coerência não garantem avaliação alinhada ao julgamento humano, e Li e Hitt (2008, https://doi.org/10.1287/isre.1070.0154) analisam efeitos de seleção em avaliações online. Citados como pano de fundo, não como validação deste corpus.',
       ],
@@ -1069,9 +1072,9 @@ export const pt: SiteContent = {
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py topics',
-          'uv run pytest',
+          'uv run python tasks.py test',
         ],
         note:
           'topics escreve review_scope.json, topic_prevalence.csv, topic_groups.csv, topic_groups_k4.csv, topic_selection.csv e as figuras. Ele falha se uma atualização de biblioteca reordenar os âncoras dos tópicos, em vez de renomeá-los em silêncio.',
@@ -1080,30 +1083,30 @@ export const pt: SiteContent = {
         groups: {
           title: 'A mistura de reclamações dentro de cada desfecho',
           subtitle: 'Participação de reclamações de atrasados e no prazo em três temas agrupados à mão',
-          note: 'topic_groups.csv. Entrega e não recebimento combinam dois tópicos; Produto combina qualidade, pedido incompleto e item errado/troca. Demora é o tema misto e não entra na logística.',
+          note: 'topic_groups.csv. Os rótulos foram definidos pelos termos mais relevantes. O grupo misto reúne temas que não cabem claramente em entrega ou produto.',
           description:
-            'Barras horizontais agrupadas. Entrega e não recebimento são 65,7% das reclamações de atrasados contra 18,5% das no prazo; produto é 18,1% contra 68,9%; demora mista é 16,2% contra 12,6%. Rótulos trazem a diferença em pontos percentuais e os intervalos.',
+            'Barras agrupadas de prazo e espera da entrega (57,3% contra 24,8%), produto (7,7% contra 47,9%) e temas mistos ou gerais (35,0% contra 27,3%) nas reclamações de atrasados e pontuais.',
         },
         topics: {
           title: 'Cada tópico, atrasados contra no prazo',
           subtitle: 'Participação das reclamações em cada desfecho; a linha é a diferença',
-          note: 'topic_prevalence.csv. Intervalos de 95% para duas proporções; as seis diferenças excluem zero após a correção de Benjamini–Hochberg.',
+          note: 'topic_prevalence.csv. A tabela traz intervalos de 95% para duas proporções. Benjamini–Hochberg ajusta os seis testes de tópico.',
           description:
-            'Gráfico de halteres para seis tópicos. Problema de entrega é 39,8% dos atrasados contra 11,0% dos no prazo; não recebimento 25,9% contra 7,5%; demora 16,2% contra 12,6%; qualidade 5,6% contra 26,7%; pedido incompleto 4,2% contra 22,8%; item errado 8,3% contra 19,4%.',
+            'Gráfico de halteres que compara a participação de cada tópico por desfecho, em ordem de diferença entre atrasados e pontuais.',
         },
         coherence: {
           title: 'Por que seis tópicos',
           subtitle: 'Coerência UMass por número de tópicos, semente 0 contra a média das sementes 0–2',
-          note: 'topic_selection.csv. k=6 é o maior na semente 0; a média das sementes é maior em k=4. Seis foi a escolha inicial e é mantido pela granularidade, não porque seja o ótimo de coerência.',
+          note: 'topic_selection.csv. O ajuste de seis tópicos separa qualidade e devoluções.',
           description:
-            'Gráfico de linhas da coerência para k=4 a 10. A linha da semente 0 tem pico em k=6 (−2,677); a média das sementes tem pico em k=4 (−2,628). As diferenças são pequenas em relação à dispersão entre sementes.',
+            'A coerência atinge o máximo com k=5 na semente 0 e k=4 na média das sementes. Uma linha vertical marca o ajuste de seis tópicos.',
         },
         mixed: {
           title: 'Muitas reclamações são mistas',
           subtitle: 'Quanto peso o maior tópico carrega',
-          note: 'review_scope.json. Um maior peso abaixo de 0,5 significa que nenhum tema domina; a entropia normalizada média é 0,522 em escala 0–1. A atribuição dura é uma simplificação, e ela é mensurável.',
+          note: 'review_scope.json. A entropia normalizada média é 0,532 numa escala de 0 a 1.',
           description:
-            'Barras de estatísticas: 22,7% das reclamações têm o maior peso abaixo de 0,5, 7,5% abaixo de 0,4, e 31,7% têm um segundo tópico em 0,3 ou mais. A entropia normalizada média é 0,522 em uma escala de 0 a 1.',
+            'Das reclamações, 24,8% não têm tópico com peso de pelo menos 0,5 e 32,0% têm um segundo peso de pelo menos 0,3.',
         },
       },
     },
@@ -1199,7 +1202,7 @@ export const pt: SiteContent = {
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py route',
           'uv run pytest',
         ],

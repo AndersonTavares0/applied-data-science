@@ -72,9 +72,10 @@ def test_selection_records_seed_sensitivity() -> None:
     selection = _scope()["model"]["selection"]
     assert selection["seeds"] == [0, 1, 2]
     assert selection["selected"] == 6
-    assert selection["seed0_best"] == 6
-    assert selection["mean_best"] == 4
-    assert [row["topics"] for row in selection["rows"]] == [4, 5, 6, 7, 8, 9, 10]
+    rows = selection["rows"]
+    assert [row["topics"] for row in rows] == [4, 5, 6, 7, 8, 9, 10]
+    assert selection["seed0_best"] == max(rows, key=lambda row: row["seed0_coherence"])["topics"]
+    assert selection["mean_best"] == max(rows, key=lambda row: row["mean_coherence"])["topics"]
 
     table = pd.read_csv(REPORTS / "topic_selection.csv")
     assert list(table.columns) == [
@@ -93,10 +94,10 @@ def test_k4_sensitivity_keeps_the_same_contrast() -> None:
     corpus = _scope()["corpus"]
     assert groups["late_n"].sum() == corpus["late_comments"]
     assert groups["on_time_n"].sum() == corpus["usable_comments"] - corpus["late_comments"]
-    delivery = groups.set_index("group").loc["Delivery and non-receipt"]
-    product = groups.set_index("group").loc["Product"]
-    assert delivery["late_share_pct"] > 80
-    assert product["on_time_share_pct"] > 70
+    by_group = groups.set_index("group")
+    assert set(by_group.index) == set(K4_GROUPS)
+    assert by_group.loc["Delivery timing and waiting", "ci_low_pp"] > 20
+    assert by_group.loc["Product", "ci_high_pp"] < -20
 
 
 def test_hard_assignment_denominators_match_scope() -> None:

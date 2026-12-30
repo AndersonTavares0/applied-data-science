@@ -58,33 +58,33 @@ export const deliveryBucketLabels: Record<Lang, Record<string, string>> = {
 
 export const topicShortLabels: Record<Lang, Record<number, string>> = {
   en: {
-    0: 'Quality',
-    1: 'Not received',
-    2: 'Incomplete',
-    3: 'Delivery problem',
-    4: 'Delay',
-    5: 'Wrong item',
+    0: 'Delivery timing',
+    1: 'Quality / refund',
+    2: 'Missing shipment / items',
+    3: 'Waiting / carrier',
+    4: 'Wrong item / return',
+    5: 'General purchase',
   },
   pt: {
-    0: 'Qualidade',
-    1: 'Não recebido',
-    2: 'Incompleto',
-    3: 'Entrega',
-    4: 'Demora',
-    5: 'Item errado',
+    0: 'Prazo de entrega',
+    1: 'Qualidade / reembolso',
+    2: 'Não recebido / incompleto',
+    3: 'Espera / transportadora',
+    4: 'Item errado / troca',
+    5: 'Compra em geral',
   },
 }
 
 export const groupLabels: Record<Lang, Record<string, string>> = {
   en: {
-    'Delivery and non-receipt': 'Delivery & non-receipt',
+    'Delivery timing and waiting': 'Delivery timing & waiting',
     Product: 'Product',
-    'Mixed or general': 'Mixed / delay',
+    'Mixed or general': 'Mixed / general',
   },
   pt: {
-    'Delivery and non-receipt': 'Entrega e não recebimento',
+    'Delivery timing and waiting': 'Prazo e espera da entrega',
     Product: 'Produto',
-    'Mixed or general': 'Misto / demora',
+    'Mixed or general': 'Misto / geral',
   },
 }
 

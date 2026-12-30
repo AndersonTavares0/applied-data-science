@@ -44,6 +44,9 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
     }))
   const logistic = data('logistic')
   const boosting = data('boosting')
+  const maxRate = Math.max(...[...logistic, ...boosting].map(({ x, y }) => Math.max(x, y)))
+  const axisMax = Math.ceil(maxRate / 4) * 4
+  const ticks = [0, 1, 2, 3, 4].map((step) => step * axisMax / 4)
 
   return (
     <ChartFrame
@@ -99,8 +102,8 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
               type="number"
               dataKey="x"
               name={ui.predicted}
-              domain={[0, 14]}
-              ticks={[0, 2, 4, 6, 8, 10, 12, 14]}
+              domain={[0, axisMax]}
+              ticks={ticks}
               tick={axisTickSmall}
               tickLine={false}
               axisLine={{ stroke: chartColors.rule }}
@@ -117,8 +120,8 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
               type="number"
               dataKey="y"
               name={ui.observed}
-              domain={[0, 14]}
-              ticks={[0, 2, 4, 6, 8, 10, 12, 14]}
+              domain={[0, axisMax]}
+              ticks={ticks}
               tick={axisTickSmall}
               tickLine={false}
               axisLine={false}
@@ -145,7 +148,7 @@ export function CalibrationPlate({ lang, copy, sourceLabel }: Props) {
             <ReferenceLine
               segment={[
                 { x: 0, y: 0 },
-                { x: 14, y: 14 },
+                { x: axisMax, y: axisMax },
               ]}
               stroke={chartColors.muted}
               strokeDasharray="4 3"
@@ -196,6 +199,7 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
     n: row.n_selected,
     label: formatPct(row.precision * 100, lang, 1),
   }))
+  const maxPrecision = Math.max(baseRate, ...data.map((row) => row.precision))
 
   return (
     <ChartFrame
@@ -234,8 +238,8 @@ export function CapacityPlate({ lang, copy, sourceLabel }: Props) {
               }}
             />
             <YAxis
-              domain={[0, Math.max(12, Math.ceil(baseRate / 3) * 3)]}
-              ticks={[0, 3, 6, 9, 12]}
+              domain={[0, Math.ceil((maxPrecision * 1.1) / 5) * 5]}
+              tickCount={5}
               tick={axisTickSmall}
               tickLine={false}
               axisLine={false}
@@ -497,12 +501,12 @@ export function ImportancePlate({ lang, copy, sourceLabel }: Props) {
             <CartesianGrid stroke={chartColors.grid} horizontal={false} />
             <XAxis
               type="number"
-              domain={[0, 0.03]}
-              ticks={[0, 0.01, 0.02, 0.03]}
+              domain={[0, 'auto']}
+              tickCount={5}
               tick={axisTickSmall}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value: number) => formatNumber(value, lang, 2)}
+              tickFormatter={(value: number) => formatNumber(value, lang, 3)}
             />
             <YAxis
               type="category"

@@ -7,29 +7,25 @@ topic mix differ between late and on-time delivered orders?
 
 ## Result and scope
 
-Among the 9,139 usable written 1–2 star comments, delivery and non-receipt topics
-make up 65.7% of comments from late orders and 18.5% from on-time orders. Product
-topics show the reverse pattern. These are shares of a selected complaint
-corpus, not rates among all customers: comments are much more common on late
-orders, and low-star comments are selected further by rating.
+Among 9,139 usable written 1–2 star comments, delivery timing and waiting account
+for 57.3% of complaints from late orders and 24.8% from on-time orders. Product
+topics account for 47.9% of on-time complaints and 7.7% of late complaints. These
+are shares within a selected corpus. Late orders are more likely to receive a
+written comment and a low star rating.
 
-The LDA model uses six topics as a granularity choice, not a proven optimum.
-Seed refits show moderate topic stability; the broad delivery/product contrast
-survives the four-topic sensitivity. Hard assignment hides mixed-topic
-comments, so the report also compares full topic weights. The manual audit is
-one analyst's small sample (20 clearly consistent, 5 partial, 5 dominated by
-another theme) and does not estimate individual-label accuracy. Aggregate counts
-are reported, but no row-level audit file is committed; individual judgments
-cannot be independently reproduced here without source review text (the recorded
-seed 20261107 does not replace the missing case IDs). Text normalisation now folds
-accents so `nao` and `não` collapse to one token, and the stopword list is a
-manually curated Portuguese function-word list with no seller names; the committed
-topic artifacts predate those cleanups and need a database-backed `tasks.py topics`
-refresh.
+The refreshed LDA fit folds accents and uses the curated Portuguese stopword
+list. Six topics retain separate quality and return themes. Mixed cases include
+a topic with terms for both full non-receipt and missing items; counting it as
+delivery would give 80.9% vs 43.3%. Four topics and
+full-weight aggregation preserve the broad delivery/product contrast, while
+the exact assignment changes across seeds. The earlier analyst's 30-complaint
+audit belongs to the previous fit and its sample cannot be reconstructed. The
+refreshed labels were reviewed against leading terms, without a new row-level
+human audit.
 
 ## Reproduce
 
-From the repository root, after `db-up`, `data`, `load` and `dbt-build`:
+From the repository root, after `db-up`, `data`, `load` and `dbt-build --olist`:
 
 ```bash
 uv run python tasks.py topics
@@ -40,4 +36,6 @@ The script writes the scope, topic, prevalence and sensitivity artefacts to
 `reports/`. No raw review text is committed. See
 [`docs/metrics.md`](../../docs/metrics.md#review-complaint-topics-project-03) and
 [decision 0008](../../docs/decisions/0008-review-corpus-and-topic-model.md)
-for the sampling and modelling choices.
+for the sampling choices and
+[decision 0019](../../docs/decisions/0019-relabel-refit-complaint-topics.md)
+for the refreshed topic mappings.

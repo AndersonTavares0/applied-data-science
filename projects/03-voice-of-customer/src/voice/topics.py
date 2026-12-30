@@ -14,13 +14,14 @@ from sklearn.metrics import adjusted_rand_score
 from voice.text import build_vectorizer
 
 TOPIC_GROUPS = {
-    "Delivery and non-receipt": (1, 3),
-    "Product": (0, 2, 5),
-    "Mixed or general": (4,),
+    "Delivery timing and waiting": (0, 3),
+    "Product": (1, 4),
+    "Mixed or general": (2, 5),
 }
 K4_GROUPS = {
-    "Delivery and non-receipt": (1, 3),
-    "Product": (0, 2),
+    "Delivery timing and waiting": (0, 3),
+    "Product": (1,),
+    "Mixed or general": (2,),
 }
 
 

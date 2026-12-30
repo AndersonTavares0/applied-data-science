@@ -22,7 +22,7 @@ warehouse or parcel-event identifiers.
 
 ## Reproduce
 
-From the repository root, after `db-up`, `data`, `load` and `dbt-build`:
+From the repository root, after `db-up`, `data`, `load` and `dbt-build --olist`:
 
 ```bash
 uv run python tasks.py route

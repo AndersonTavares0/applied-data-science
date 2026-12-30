@@ -52,14 +52,15 @@ function ThemeToggle() {
 
 function LanguageSwitch({ lang }: { lang: Lang }) {
   const { switchTo, t } = useLang()
+  const target = lang === 'en' ? 'PT' : 'EN'
   return (
     <Link
       to={switchTo}
       hrefLang={lang === 'en' ? 'pt-BR' : 'en'}
-      aria-label={t.nav.switchLanguage}
+      aria-label={`${target}, ${t.nav.switchLanguage}`}
       className="inline-flex h-11 items-center rounded-md border border-rule px-3 font-mono text-xs font-medium tracking-[0.08em] text-ink-soft no-underline transition-colors hover:border-brand hover:text-brand"
     >
-      {lang === 'en' ? 'PT' : 'EN'}
+      {target}
     </Link>
   )
 }
@@ -196,7 +197,7 @@ export function Sidebar({
       <Link
         to={path('/')}
         className={cn('mb-5 block min-h-11 no-underline', collapsed ? 'text-center' : 'px-3')}
-        aria-label="Applied Data Science"
+        aria-label={collapsed ? 'ADS, Applied Data Science' : undefined}
       >
         {collapsed ? (
           <span className="font-mono text-sm font-semibold text-ink">ADS</span>
@@ -214,7 +215,7 @@ export function Sidebar({
       <button
         type="button"
         onClick={onSearch}
-        aria-label={t.nav.search}
+        aria-label={collapsed ? t.nav.search : undefined}
         title={t.nav.search}
         className={cn(
           'mb-4 flex h-11 items-center rounded-lg border border-rule text-sm text-muted transition-colors hover:border-brand hover:text-ink',

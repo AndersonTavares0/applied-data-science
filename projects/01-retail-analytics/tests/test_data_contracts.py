@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from contextlib import nullcontext
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -114,7 +115,7 @@ CRITICAL_NUMBER_PAIRS: list[tuple[str, str]] = [
     ("2.27", "2,27"),
     ("4.29", "4,29"),
     ("9,139", "9.139"),
-    ("0.685", "0,685"),
+    ("0.723", "0,723"),
     ("139 of 374", "139 de 374"),
     ("235", "235"),
     ("24", "24"),
@@ -190,6 +191,27 @@ def test_offline_exports_match_committed_json(filename: str, builder_name: str) 
     assert fresh == committed, f"{filename} drifted from {builder_name}() output"
 
 
+def test_selective_olist_export_needs_only_the_olist_marts(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    module = _load_export_module()
+    connection = object()
+    monkeypatch.setattr(
+        module, "build_engine", lambda _: SimpleNamespace(connect=lambda: nullcontext(connection))
+    )
+    monkeypatch.setattr(module, "p01", lambda conn: {"olist": conn is connection})
+    monkeypatch.setattr(module, "p02", lambda: {"model": True})
+    monkeypatch.setattr(module, "p03", lambda: {"topics": True})
+    monkeypatch.setattr(module, "REPO", tmp_path)
+    monkeypatch.setattr(module, "OUT", tmp_path)
+
+    projects = ["--project", "p01", "--project", "p02", "--project", "p03"]
+    assert module.main(projects) == 0
+    assert json.loads((tmp_path / "p01.json").read_text()) == {"olist": True}
+    assert {path.name for path in tmp_path.iterdir()} == {"p01.json", "p02.json", "p03.json"}
+    assert module.main([*projects, "--check"]) == 0
+
+
 @pytest.mark.parametrize(("en_num", "pt_num"), CRITICAL_NUMBER_PAIRS)
 def test_bilingual_copy_number_parity(en_num: str, pt_num: str) -> None:
     en_text = EN_COPY.read_text(encoding="utf-8")
@@ -202,6 +224,34 @@ def test_bilingual_copy_number_parity(en_num: str, pt_num: str) -> None:
         f"parity mismatch: {en_num!r} appears {en_count}x in en.ts, "
         f"{pt_num!r} appears {pt_count}x in pt.ts"
     )
+
+
+def test_p01_export_uses_the_missing_category_bucket() -> None:
+    payload = json.loads((DATA_DIR / "p01.json").read_text(encoding="utf-8"))
+    categories = {row["category"] for row in payload["categories"]}
+    assert "" not in categories
+    assert "uncategorized" in categories
+
+
+@pytest.mark.parametrize("copy_path", [EN_COPY, PT_COPY])
+def test_olist_headlines_use_refreshed_artifacts(copy_path: Path) -> None:
+    model = json.loads((DATA_DIR / "p02.json").read_text(encoding="utf-8"))
+    metrics = model["models"][model["selected_model"]["kind"]]["metrics"]
+    topics = json.loads((DATA_DIR / "p03.json").read_text(encoding="utf-8"))
+    delivery = next(
+        row for row in topics["groups"] if row["group"] == "Delivery timing and waiting"
+    )
+    text = copy_path.read_text(encoding="utf-8")
+    model_copy, topic_copy = text.split("    'late-delivery': {", maxsplit=1)[1].split(
+        "    'voice-of-customer': {", maxsplit=1
+    )
+    topic_copy = topic_copy.split("    'route-or-period': {", maxsplit=1)[0]
+    for value, block in (
+        (f"{metrics['roc_auc']:.3f}", model_copy),
+        (f"{metrics['top_decile']['lift']:.2f}×", model_copy),
+        (f"{delivery['late_share_pct']:.1f}% vs {delivery['on_time_share_pct']:.1f}%", topic_copy),
+    ):
+        assert (value.replace(".", ",") if copy_path == PT_COPY else value) in block
 
 
 def test_p06_export_carries_grouped_attrition_and_explicit_placebo_labels() -> None:

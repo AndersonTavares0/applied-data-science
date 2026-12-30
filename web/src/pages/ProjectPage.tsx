@@ -257,7 +257,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
               <dd className="mt-1.5 font-display text-[2rem] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
                 {stat.value}
               </dd>
-              <p className="mt-2 text-xs leading-relaxed text-muted">{stat.note}</p>
+              <dd className="mt-2 text-xs leading-relaxed text-muted">{stat.note}</dd>
             </div>
           ))}
         </dl>
@@ -422,7 +422,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                 {data.limitations.map((item) => (
                   <li key={item} className="flex gap-3 text-sm leading-relaxed text-ink-soft">
                     <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted" />
-                    <span>{item}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -431,7 +431,12 @@ function ProjectView({ slug: key }: { slug: Slug }) {
 
           <Section id="reproduction" title={data.sectionLabels.reproduction}>
             <p className="prose-editorial">{data.reproduction.intro}</p>
-            <pre className="mt-5 overflow-x-auto rounded-xl border border-rule bg-surface-2 p-4 font-mono text-[13px] leading-relaxed text-ink">
+            <pre
+              className="mt-5 overflow-x-auto rounded-xl border border-rule bg-surface-2 p-4 font-mono text-[13px] leading-relaxed text-ink"
+              tabIndex={0}
+              role="group"
+              aria-label={data.sectionLabels.reproduction}
+            >
               <code>{data.reproduction.commands.join('\n')}</code>
             </pre>
             <p className="mt-3 text-xs leading-relaxed text-muted">{data.reproduction.note}</p>

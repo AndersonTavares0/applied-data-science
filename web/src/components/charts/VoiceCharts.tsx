@@ -136,22 +136,21 @@ export function TopicDumbbellPlate({ lang, copy, sourceLabel }: Props) {
   const ui = chartText[lang]
   const narrow = useNarrow()
   const labels = topicShortLabels[lang]
-  const order = [3, 1, 4, 0, 2, 5]
-  const ticks = narrow ? [0, 20, 40] : [0, 10, 20, 30, 40]
-  const rows = order.map((topic) => {
-    const row = p03.tables.topic_prevalence.find((item) => item.topic === topic)
-    return {
-      topic,
-      label: labels[topic],
-      late: row?.late_share_pct ?? 0,
-      onTime: row?.on_time_share_pct ?? 0,
-      diff: row?.diff_pp ?? 0,
-      low: row?.ci_low_pp ?? 0,
-      high: row?.ci_high_pp ?? 0,
-      n: row?.n ?? 0,
-    }
-  })
-  const max = 40
+  const rows = [...p03.tables.topic_prevalence]
+    .sort((a, b) => b.diff_pp - a.diff_pp)
+    .map((row) => ({
+      topic: row.topic,
+      label: labels[row.topic] ?? row.label,
+      late: row.late_share_pct,
+      onTime: row.on_time_share_pct,
+      diff: row.diff_pp,
+      low: row.ci_low_pp,
+      high: row.ci_high_pp,
+      n: row.n,
+    }))
+  const largestShare = Math.max(...rows.map((row) => Math.max(row.late, row.onTime)))
+  const max = Math.ceil(largestShare / 4) * 4
+  const ticks = (narrow ? [0, 2, 4] : [0, 1, 2, 3, 4]).map((step) => step * max / 4)
 
   return (
     <ChartFrame
@@ -320,8 +319,8 @@ export function CoherencePlate({ lang, copy, sourceLabel }: Props) {
               }}
             />
             <YAxis
-              domain={[-2.9, -2.6]}
-              ticks={[-2.9, -2.8, -2.7, -2.6]}
+              domain={['auto', 'auto']}
+              tickCount={4}
               tick={axisTickSmall}
               tickLine={false}
               axisLine={false}

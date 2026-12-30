@@ -1,0 +1,49 @@
+topic,label,rank,term
+0,Delivery timing or non-arrival,1,produto
+0,Delivery timing or non-arrival,2,entrega
+0,Delivery timing or non-arrival,3,prazo
+0,Delivery timing or non-arrival,4,chegou
+0,Delivery timing or non-arrival,5,dia
+0,Delivery timing or non-arrival,6,loja
+0,Delivery timing or non-arrival,7,agora
+0,Delivery timing or non-arrival,8,entregue
+0,Delivery timing or non-arrival,9,nao chegou
+0,Delivery timing or non-arrival,10,produto nao
+0,Delivery timing or non-arrival,11,dias
+0,Delivery timing or non-arrival,12,contato
+1,Product quality or return,1,produto
+1,Product quality or return,2,veio
+1,Product quality or return,3,qualidade
+1,Product quality or return,4,comprei
+1,Product quality or return,5,produto veio
+1,Product quality or return,6,diferente
+1,Product quality or return,7,troca
+1,Product quality or return,8,quero
+1,Product quality or return,9,errado
+1,Product quality or return,10,devolucao
+1,Product quality or return,11,defeito
+1,Product quality or return,12,gostei
+2,Non-receipt or missing items,1,recebi
+2,Non-receipt or missing items,2,nao recebi
+2,Non-receipt or missing items,3,produto
+2,Non-receipt or missing items,4,ainda
+2,Non-receipt or missing items,5,recebi produto
+2,Non-receipt or missing items,6,entregue
+2,Non-receipt or missing items,7,comprei
+2,Non-receipt or missing items,8,ainda nao
+2,Non-receipt or missing items,9,apenas
+2,Non-receipt or missing items,10,dois
+2,Non-receipt or missing items,11,pedido
+2,Non-receipt or missing items,12,nota
+3,Waiting or purchase problem,1,estou
+3,Waiting or purchase problem,2,comprei
+3,Waiting or purchase problem,3,aguardando
+3,Waiting or purchase problem,4,compra
+3,Waiting or purchase problem,5,estou aguardando
+3,Waiting or purchase problem,6,entregaram
+3,Waiting or purchase problem,7,veio
+3,Waiting or purchase problem,8,correios
+3,Waiting or purchase problem,9,paguei
+3,Waiting or purchase problem,10,frete
+3,Waiting or purchase problem,11,fiz
+3,Waiting or purchase problem,12,produtos

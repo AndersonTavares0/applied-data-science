@@ -775,6 +775,15 @@ def p09() -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
+    database_exports = {"p01": p01, "p05": p05}
+    artifact_exports = {
+        "p02": p02,
+        "p03": p03,
+        "p04": p04,
+        "p06": p06,
+        "p07": p07,
+        "p09": p09,
+    }
     parser = argparse.ArgumentParser(description="Export published aggregates for the React site.")
     parser.add_argument(
         "--check",
@@ -792,44 +801,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--project",
         action="append",
-        choices=("p05", "p06", "p07", "p09"),
+        choices=sorted(database_exports.keys() | artifact_exports.keys()),
         dest="projects",
         help="Export/check only the named project export (repeatable).",
     )
     args = parser.parse_args(argv)
 
-    ok = True
-    if args.projects:
-        for project in args.projects:
-            if project == "p05":
-                settings = get_settings()
-                engine = build_engine(settings)
-                with engine.connect() as conn:
-                    ok = write("p05.json", p05(conn), check=args.check) and ok
-            elif project == "p06":
-                ok = write("p06.json", p06(), check=args.check) and ok
-            elif project == "p07":
-                ok = write("p07.json", p07(), check=args.check) and ok
-            else:
-                ok = write("p09.json", p09(), check=args.check) and ok
-        return 0 if ok else 1
+    selected = set(args.projects or artifact_exports)
+    if args.offline and selected.intersection(database_exports):
+        parser.error("--offline cannot be used with a database-backed project")
+    if not args.projects and not args.offline:
+        selected.update(database_exports)
 
-    if not args.offline:
+    ok = True
+    if selected.intersection(database_exports):
         settings = get_settings()
         engine = build_engine(settings)
         with engine.connect() as conn:
-            ok = write("p01.json", p01(conn), check=args.check) and ok
-            ok = write("p05.json", p05(conn), check=args.check) and ok
+            for project, build in database_exports.items():
+                if project in selected:
+                    ok = write(f"{project}.json", build(conn), check=args.check) and ok
 
-    for name, builder in (
-        ("p02.json", p02),
-        ("p03.json", p03),
-        ("p04.json", p04),
-        ("p06.json", p06),
-        ("p07.json", p07),
-        ("p09.json", p09),
-    ):
-        ok = write(name, builder(), check=args.check) and ok
+    for project, build in artifact_exports.items():
+        if project in selected:
+            ok = write(f"{project}.json", build(), check=args.check) and ok
 
     return 0 if ok else 1
 

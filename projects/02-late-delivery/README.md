@@ -10,11 +10,11 @@ available when the order is placed?
 The temporal holdout contains 32,150 orders purchased from April through August
 2018 that have an observed delivery timestamp and therefore an observable label.
 The feature contract uses cyclic month/day encodings and leaves missing product
-measurements as NaN for median imputation; the committed metrics artifact predates
-that contract update and needs a database-backed `tasks.py train` refresh.
-The selected logistic model reaches ROC AUC 0.685 and average precision 0.082;
-at 10% review capacity it finds 19.7% of late orders at 8.7% precision. The
-result is a modest ranking signal and a **no-go for production** without a cost
+measurements as NaN for median imputation. The selected logistic model reaches
+ROC AUC 0.723 and average precision 0.109. At 10% review capacity it finds 27.8%
+of late orders at 12.3% precision. The
+same orders were scored by three earlier designs, so the holdout is not untouched.
+Mean rolling-origin AUC is 0.613. The result is a modest ranking signal and a **no-go for production** without a cost
 model and prospective pilot.
 
 The target is lateness among orders delivered with a timestamp, not lateness
@@ -26,7 +26,7 @@ performance varies.
 
 ## Reproduce
 
-From the repository root, after `db-up`, `data`, `load` and `dbt-build`:
+From the repository root, after `db-up`, `data`, `load` and `dbt-build --olist`:
 
 ```bash
 uv run python tasks.py train

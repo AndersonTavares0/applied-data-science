@@ -35,6 +35,7 @@ export const studyProvenance: Record<Slug, StudyProvenance> = {
     dataFile: 'web/src/data/p03.json',
     decisions: [
       { id: '0008', label: 'ADR 0008', path: `${REPO_BLOB}/docs/decisions/0008-review-corpus-and-topic-model.md` },
+      { id: '0019', label: 'ADR 0019', path: `${REPO_BLOB}/docs/decisions/0019-relabel-refit-complaint-topics.md` },
     ],
   },
   'route-or-period': {
@@ -121,7 +122,7 @@ export function EvidenceBadge({ slug, lang }: { slug: Slug; lang: Lang }) {
   const meta = evidenceStatusMeta[status]
   return (
     <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-surface px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.02em] text-ink"
+      className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.02em] text-ink"
     >
       <span aria-hidden="true" style={{ color: meta.colorVar }}>
         {meta.shape}

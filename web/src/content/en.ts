@@ -76,7 +76,7 @@ export const en: SiteContent = {
           heading: 'What the complaints actually say',
           body: [
             'Study 03 reads 9,139 selected 1–2 star comments from delivered orders. The corpus is selected by outcome before any topic is fitted: 57.57% of late orders and 39.07% of on-time orders carry a written comment, and late orders are 6.8% of deliveries but 29.7% of the complaints.',
-            'On-time orders supply 70.3% of complaints; 68.9% of those are about the product. Late complaints point the other way: delivery and non-receipt are 65.7% against 18.5%, while product topics are 18.1% against 68.9%. That is two queues, not one low-satisfaction bucket.',
+            'Delivery timing and waiting account for 57.3% of late complaints and 24.8% of on-time complaints. Product topics account for 47.9% of on-time complaints and 7.7% of late complaints.',
           ],
           studySlug: 'voice-of-customer',
           linkLabel: 'Read Study 03: complaint topics',
@@ -95,8 +95,8 @@ export const en: SiteContent = {
           id: 'prediction',
           heading: 'Prediction and its limits',
           body: [
-            'Study 02 asks whether checkout-time data can rank late orders. On 32,150 temporal-holdout orders, logistic regression reaches ROC AUC 0.685; the riskiest 10% contains 19.7% of late orders, 1.97× the base rate, at 8.7% precision. The top 5% is less precise than the top 10%.',
-            'The verdict is no-go for deployment: the lift is modest, there is no cost model, and the model class is not settled. The study is useful as a case in leakage and honest evaluation — the earlier version looked better because its training rule dropped slow in-flight orders.',
+            'Study 02 evaluates checkout risk on 32,150 temporal-holdout orders. The highest-scoring 10% contain 27.8% of late orders, at 12.3% precision.',
+            'Deployment would still require a cost model and prospective pilot. An earlier training rule dropped slow in-flight orders, which biased its evaluation.',
           ],
           studySlug: 'late-delivery',
           linkLabel: 'Read Study 02: late-delivery risk',
@@ -437,9 +437,9 @@ export const en: SiteContent = {
           'One marketplace, 99,441 orders. Four connected studies follow the problem from dissatisfaction to the written complaint, then test whether the pattern is a route or a period, and what a model can honestly add.',
         points: [
           'The promised date is conservative on average, yet 6.77% of deliveries arrive late; late orders average 2.27 stars against 4.29 on time.',
-          '9,139 low-star complaints split into two queues: late complaints are about the parcel (65.7% against 18.5%), on-time complaints about the product (68.9% against 18.1%).',
+          'Delivery timing and waiting account for 57.3% of late complaints and 24.8% of on-time complaints. Product topics account for 47.9% of on-time complaints and 7.7% of late complaints.',
           'The within-seller São Paulo → Rio gap is +21.4 pp in a post hoc two-quarter episode and drops to +0.7 pp outside it.',
-          'A checkout risk score reaches AUC 0.685 and 1.97× lift at the top 10% — a modest signal, no-go for deployment.',
+          'A checkout risk score reaches AUC 0.723 and 2.78× lift at the top 10% — a modest signal, no-go for deployment.',
         ],
         cta: 'Open the Olist case',
       },
@@ -527,9 +527,9 @@ export const en: SiteContent = {
         kind: 'Predicted',
         title: 'Late-Delivery Risk Prediction & Temporal Validation',
         question: 'At the moment of purchase, can we rank orders by their risk of arriving late?',
-        headline: 'AUC 0.685. The riskiest 10% contains 19.7% of late orders.',
+        headline: 'AUC 0.723. The riskiest 10% contains 27.8% of late orders.',
         headlineNote:
-          'That is 1.97× the base rate — a modest ranking signal, not a deployment-ready queue. The top 5% is less precise than the top 10%.',
+          'That is 2.78× the base rate. A production queue still needs a cost model and a prospective pilot.',
         method: 'Python · pandas · scikit-learn',
         tags: ['temporal holdout', 'calibration', 'capacity', 'no-go'],
         cta: 'Read the case study',
@@ -540,9 +540,9 @@ export const en: SiteContent = {
         kind: 'Heard',
         title: 'Customer Complaint Topic Modeling & Comparative Analysis',
         question: 'What do 9,139 written complaints say, and how do late orders differ?',
-        headline: 'Late complaints are about the parcel: 65.7% against 18.5%.',
+        headline: 'Delivery timing and waiting are more common in late-order complaints: 57.3% against 24.8%.',
         headlineNote:
-          'On-time complaints are about the product: 68.9% against 18.1%. The corpus is selected by outcome, and the report states that before the result.',
+          'Product topics account for 47.9% of on-time complaints against 7.7% of late complaints. This is a selected corpus of written low-star reviews.',
         method: 'Python · NLP · LDA topic modelling',
         tags: ['LDA', 'compositional', 'selection', 'audit'],
         cta: 'Read the case study',
@@ -735,7 +735,7 @@ export const en: SiteContent = {
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py charts',
         ],
         note:
@@ -803,7 +803,7 @@ export const en: SiteContent = {
     'late-delivery': {
       metaTitle: 'Late-Delivery Risk Prediction & Temporal Validation — Anderson Tavares',
       metaDescription:
-        'A checkout-time model on 32,150 temporal holdout orders: ROC AUC 0.685, top-decile lift 1.97×, calibration slope 0.82, and an honest no-go for deployment.',
+        'A checkout-time model on 32,150 temporal holdout orders: ROC AUC 0.723, top-decile lift 2.78×, calibration slope 1.01, and an honest no-go for deployment.',
       kicker: 'Project 02 · Late-Delivery Risk Prediction & Temporal Validation',
       shortTitle: 'Late-delivery risk',
       title: 'Late-Delivery Risk Prediction & Temporal Validation',
@@ -811,8 +811,8 @@ export const en: SiteContent = {
         'A classifier restricted to what is known when the order is placed, evaluated on a temporal holdout. The result is a modest ranking signal and a clear no-go for deployment.',
       heroStats: [
         { value: '32,150', label: 'temporal holdout orders', note: '4.42% late. Trained on 43,691 mature orders at 5.61%.' },
-        { value: '0.685', label: 'ROC AUC', note: '95% bootstrap interval 0.671–0.698.' },
-        { value: '1.97×', label: 'lift at the top 10%', note: '19.7% recall at 8.7% precision. The top 5% is worse.' },
+        { value: '0.723', label: 'ROC AUC', note: '95% bootstrap interval 0.711–0.737.' },
+        { value: '2.78×', label: 'lift at the top 10%', note: '27.8% recall at 12.3% precision.' },
       ],
       sectionLabels: {
         question: 'The question',
@@ -827,11 +827,11 @@ export const en: SiteContent = {
       tocTitle: 'On this page',
       question: [
         'Project 01 measured late delivery from the order side and found a large review-score gap — late orders average 2.27 stars against 4.29 on time — with lateness concentrated on the São Paulo → Rio lane. This project asks the forward-looking question: at the moment the order is placed, can we rank orders by their risk of arriving late?',
-        'The answer is yes, weakly. The ranking is better than a customer-state baseline and worse than a deployable queue. The interesting part is not the AUC; it is the selection rule that made an earlier version look better than it was.',
+        'The answer is yes, weakly. The ranking is better than a customer-state baseline and worse than a deployable queue. The interesting part is not the AUC; it is the evaluation: an earlier training rule selected orders on delivery speed, and later revisions were scored on the same holdout.',
       ],
       why: [
         'A checkout score only creates operational value if four things are named first: the triage user (e.g., an operations desk or seller-support queue), the daily review capacity it can staff, the concrete action taken on a flagged order (carrier escalation, proactive warning, or promise adjustment), and the cost of acting versus missing a late parcel. AP, calibration and top-k curves measure ranking and probability fit; on their own they do not answer whether that action pays off.',
-        'The honest answer changes the decision. A top-decile lift of 1.97× does not justify a production queue without a cost model and a prospective pilot. The project is useful because it says so before anyone builds the queue.',
+        'The honest answer changes the decision. A top-decile lift of 2.78× does not justify a production queue without a cost model and a prospective pilot. The project is useful because it says so before anyone builds the queue.',
       ],
       data: [
         'The target is is_late: the delivery date is strictly after the promised date. Orders without an observed delivery timestamp have no label and are excluded. That is not the same as “never delivered”: the 2,965 excluded orders are mostly in flight or cancelled at the end of the dataset (1,107 shipped, 619 cancelled, 609 unavailable, and smaller statuses).',
@@ -846,25 +846,25 @@ export const en: SiteContent = {
         steps: [
           'Allowed: cyclic month (sine/cosine) and day-of-week (sine/cosine) encodings, purchase hour and weekend flag; promise_days; customer and seller state, plus a same-state flag; order composition (category, counts, item value, freight, value, freight share, weight, volume, photos, missing dimensions); payment count, installments and method flags. Missing measurements stay missing (NaN) for median imputation instead of being coerced to zero.',
           'Forbidden: approval time, carrier hand-off, delivery date, delivery duration, days late, the label, review score and order status. Arrival time would predict lateness almost perfectly, which is why including it would make the forecast worthless. A unit test enforces the exclusion.',
-          'Model selection uses rolling origin at 2017-07-01, 2017-10-01 and 2018-01-01. Each model is fitted on labels matured three months before the origin and scored on the next three months. Average precision selects logistic regression, 0.119 against 0.108 for boosting.',
-          'The final model is refit on the full mature training set and evaluated once on the April–August holdout. Both models are reported there as a sensitivity check, not used to re-select. Metrics are ROC AUC and average precision for ranking, Brier and a calibration summary for probabilities, and precision/recall/lift at 5%, 10% and 20% capacity.',
+          'Model selection uses rolling origin at 2017-07-01, 2017-10-01 and 2018-01-01. Each model is fitted on labels matured three months before the origin and scored on the next three months. Average precision selects logistic regression, 0.122 against 0.107 for boosting.',
+          'The final model is refit on the full mature training set and scored on the April–August holdout. Earlier designs were scored on the same orders, so this is not an untouched test. Both models are reported there as a sensitivity check, not used to re-select. Metrics are ROC AUC and average precision for ranking, Brier and a calibration summary for probabilities, and precision/recall/lift at 5%, 10% and 20% capacity.',
         ],
       },
       findings: {
         intro: [
-          'Logistic regression reaches ROC AUC 0.685 (95% interval 0.671–0.698) and average precision 0.082 (0.076–0.091) against a 4.42% base rate. Gradient boosting reaches AUC 0.679 and AP 0.087. The paired bootstrap difference in AP is −0.0048 (−0.0122 to +0.0036); the interval includes zero, so this holdout does not distinguish them.',
+          'Logistic regression reaches ROC AUC 0.723 (95% interval 0.711–0.737) and AP 0.109 (0.099–0.121) against a 4.42% base rate. Boosting reaches AUC 0.675 and AP 0.087. The paired AP difference is +0.0223 (95% interval +0.0127 to +0.0318), favouring logistic regression on this holdout.',
         ],
         bullets: [
-          'At 10% capacity — 3,215 orders — the model finds 280 late orders: 8.7% precision, 19.7% recall and 1.97× lift. The 95% percentile intervals use 500 bootstrap resamples, so tail resolution is limited: 7.7–9.6% precision, 17.7–21.7% recall and 1.77–2.17× lift.',
-          'Precision rises with capacity, but the gain flattens. At 5% capacity, 1,608 orders, precision is 7.7% and recall 8.7%; at 20%, 6,430 orders, precision is 9.2% and recall 41.8%. The top 5% is the least pure slice of the curve, so the model should not be used as a narrow shortlist.',
-          'A customer-state baseline captures 12.2% of late orders at 10% capacity, 5.4% precision and 1.22× lift. The model’s 8.7% precision is better, but the gain is modest.',
-          'The aggregate probability level is close: mean prediction is 4.26% against 4.42% observed. The deciles are not uniformly calibrated. Middle and upper-middle bins under-predict — the ninth decile predicts 7.0% and observes 9.8% — while the top decile over-predicts, 12.3% against 8.7%. The calibration slope is 0.82 with intercept −0.47. The score is a ranking, not a probability for an individual order.',
-          'The signal moves with the period. Monthly AUC ranges from 0.60 to 0.79; top-decile recall falls to 10.4% in August. Rolling origins are weaker still: AUC 0.59–0.62 and average precision 0.056–0.184 across three windows.',
-          'In the committed artefact (produced before the cyclic month/day and missing-value contract update), permutation importance ranks promise_days first (a 0.026 drop in AP), then customer_state (0.017) and seller_state (0.003). Basket value, freight, weight, payment and category add almost nothing; month and day terms are near zero or slightly negative. The model must be retrained after the contract update to refresh this artefact.',
-          'The model class is not settled. Logistic regression won the rolling-origin comparison; boosting was slightly better on the final holdout. Neither paired interval excludes zero. Reporting one as “the model” would overstate what this split can decide.',
+          'At 10% capacity, 395 of 3,215 flagged orders arrived late: 12.3% precision, 27.8% recall and 2.78× lift. The 500 bootstrap resamples give 95% intervals of 11.1–13.4% for precision, 25.7–29.9% for recall and 2.57–2.99× for lift.',
+          'At 5% capacity, precision is 14.6% and recall is 16.5%. At 20%, precision falls to 10.3% and recall rises to 46.7%.',
+          'A customer-state baseline captures 12.2% of late orders at 10% capacity, 5.4% precision and 1.22× lift. The model’s 12.3% precision is 2.3 times that, though still low in absolute terms.',
+          'The model underestimates the late rate: mean prediction is 3.38% against 4.42% observed. The top decile predicts 10.3% and observes 12.3%. Calibration slope is 1.01 and intercept is +0.33.',
+          'Monthly AUC ranges from 0.64 to 0.80. Top-decile recall falls to 11.7% in August. Across three rolling origins, logistic AUC ranges from 0.60 to 0.63 and AP from 0.059 to 0.185, so the holdout AUC of 0.723 is the favourable case.',
+          'Permutation importance ranks promise_days first (a 0.043 drop in AP), followed by customer_state (0.036) and the month sine term (0.011).',
+          'Logistic regression leads in rolling-origin mean AP and on this holdout, but boosting is slightly ahead at the most recent origin (AP 0.188 vs 0.185). The paired interval covers uncertainty within the holdout. Performance in a new regime remains untested.',
         ],
         outro: [
-          'The practical reading is narrow. The score can order a review queue better than geography alone, but not well enough to promise a stable yield. The top 5% being less precise than the top 10% is a direct warning against treating the highest scores as a precise shortlist.',
+          'At the highest measured precision, about 15 of every 100 flagged orders arrived late. Operational value depends on the cost and effectiveness of an intervention.',
         ],
       },
       implications: {
@@ -875,12 +875,12 @@ export const en: SiteContent = {
           {
             title: 'Do not deploy this as a triage queue yet',
             body:
-              'The lift is modest, the capacity curve is irregular and there is no cost model. A prospective pilot is defensible only if operations can measure the late rate for reviewed orders against unreviewed ones, with a capacity and decision rule fixed in advance.',
+              'Yield varies by month and there is no cost model. A prospective pilot would set a capacity and decision rule in advance and compare outcomes for reviewed and unreviewed orders.',
           },
           {
             title: 'Do not expose the score as a customer-facing probability',
             body:
-              'The mean is close but the slope is 0.82. If a probability is needed, recalibrate on recent delivered orders and monitor it as the regime moves. A single holdout cannot establish calibration stability.',
+              'The model underestimates the observed late rate. Recalibrate on recent delivered orders and monitor calibration across periods before exposing probabilities.',
           },
           {
             title: 'Monitor and retrain as labels mature',
@@ -890,13 +890,13 @@ export const en: SiteContent = {
           {
             title: 'Keep the operational question first',
             body:
-              'The model confirms that the promise and the seller–customer state pair carry the signal. It does not say that changing the promise causes a better outcome. The causal question remains the corridor question from Project 01, narrowed by Project 04 to a period.',
+              'Promise length and customer state have the highest permutation importance. The study does not estimate the effect of changing a promise.',
           },
         ],
       },
       limitations: [
-        'The signal is modest. AUC 0.685 and top-decile lift 1.97× are not enough to justify deployment without a cost model and a prospective pilot.',
-        'There is one holdout and a moving regime. Monthly AUC ranges from 0.60 to 0.79 and rolling origins from 0.59 to 0.62. A production decision needs a longer rolling evaluation.',
+        'The signal is modest. AUC 0.723 and top-decile lift 2.78× are not enough to justify deployment without a cost model and a prospective pilot.',
+        'There is one holdout and a moving regime. Monthly AUC ranges from 0.64 to 0.80 and logistic rolling origins from 0.60 to 0.63. A production decision needs a longer temporal evaluation.',
         'The reported percentile intervals use 500 bootstrap resamples, which gives limited resolution in the tails. They resample orders, not customers, so repeated orders by the same customer are not clustered.',
         'Excluded orders are not a random sample. 2,965 orders have no observable late label; most are in flight or cancelled at the end of the dataset. The model says nothing about whether a cancelled order would have been late.',
         'The training gap costs data. Training before 2018-01-01 avoids delivery-speed selection but discards the period with the highest late rate, January–March 2018.',
@@ -906,16 +906,17 @@ export const en: SiteContent = {
         'Feature importance is associational. Shuffling promise_days breaks its correlation with lane difficulty, so the drop is not the causal effect of changing the promise.',
         'There is no cost model. The dataset has no intervention cost, refund value or margin. The capacity framing avoids inventing one; a real deployment would compare the cost of reviewing an order with the cost of a late delivery.',
         'The study is exploratory and was not pre-specified. The split and training rule were revised after a first run, whose 2.35× lift came from a training sample selected on delivery speed (decision 0007); the final design was shaped on this data.',
+        'The holdout has been reused. Three earlier committed designs scored AUC 0.724, 0.708 and 0.685 on the same orders, and the current feature encoding was added after the 0.685 result was known. Holdout AUC then rose by 0.038 while mean rolling-origin AUC rose by 0.007 (0.605 to 0.613), so 0.723 may be optimistic.',
         'Methodological context: time-respecting evaluation and imbalance-aware metrics follow standard guidance — Hewamalage, Bergmeir and Bandara (2023, https://doi.org/10.1007/s10618-022-00894-5) on temporal evaluation pitfalls and Davis and Goadrich (2006, https://doi.org/10.1145/1143844.1143874) on precision–recall versus ROC curves — cited as framing, not as validation of this model.',
       ],
       reproduction: {
         intro:
-          'The feature contract, split and evaluation helpers have unit tests, including checks that no forbidden post-purchase column can enter the feature list, that month and day enter as cyclic sine/cosine pairs rather than linear integers, that missing measurements stay missing for imputation, and that training stops three months before the test cutoff. The committed model metrics and importance table predate this contract update and require a database-backed `tasks.py train` refresh.',
+          'Tests verify the checkout feature list, cyclic month and weekday pairs, missing measurements for imputation and the three-month training gap. The committed reports were generated from this contract with `tasks.py train`.',
         commands: [
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py train',
         ],
         note:
@@ -925,46 +926,46 @@ export const en: SiteContent = {
         calibration: {
           title: 'Calibration on the temporal holdout',
           subtitle: 'Predicted against observed late rate in ten score bins of 3,215 orders each',
-          note: 'model_metrics.json. The dashed diagonal is perfect calibration; the horizontal line is the 4.42% observed rate. Mean prediction is 4.26%. The ninth decile predicts 7.0% and observes 9.8%; the top decile predicts 12.3% and observes 8.7%. Slope 0.82, intercept −0.47.',
+          note: 'model_metrics.json. The diagonal shows perfect calibration. The horizontal line marks the 4.42% observed rate.',
           description:
-            'Scatter plot of predicted against observed late-delivery rate for logistic regression and gradient boosting. The ninth decile predicts 7.0% and observes 9.8%; the top decile predicts 12.3% and observes 8.7%. The observed base rate is 4.42%.',
+            'Scatter plot of predicted and observed lateness for both models. The logistic model underestimates lateness in its eight highest-scoring bins.',
         },
         capacity: {
           title: 'Precision at review capacity',
           subtitle: 'Reviewing the highest-scoring 5%, 10% or 20% of the 32,150 test orders; the dashed line is the 4.42% base rate',
-          note: 'model_metrics.json. Labels give recall, lift and the number of orders reviewed. The dashed line is the 4.42% base rate. Precision at 5% is lower than at 10%.',
+          note: 'model_metrics.json. The table gives recall, lift and number of orders reviewed at each capacity.',
           description:
-            'Bars of precision at 5%, 10% and 20% capacity: 7.7%, 8.7% and 9.2%. A dashed line marks the 4.42% base rate. Recall rises from 8.7% to 41.8%, and lift from 1.74× to 2.09×.',
+            'Precision at 5%, 10% and 20% review capacity is 14.6%, 12.3% and 10.3%. The dashed line marks the 4.42% base rate. Recall rises from 16.5% to 46.7%.',
         },
         stability: {
           title: 'Stability across time',
           subtitle: 'Rolling-origin average precision by cutoff, and monthly AUC on the holdout',
           note: 'model_metrics.json. Rolling origins train on labels matured three months earlier and score the next three months. Each cutoff shows its own window late rate (3.37%, 8.69%, and 12.89%) as the third bar rather than a single holdout reference. Monthly AUC is within the April–August holdout.',
           description:
-            'Two tabs. Rolling origin: average precision by cutoff for logistic and boosting models, from about 0.056 to 0.184, paired with each window’s own base rate (0.034, 0.087, and 0.129) as a third bar. Test month: monthly ROC AUC for the holdout, from 0.60 in August to 0.79 in June.',
+            'One tab compares AP with each rolling test window’s late rate. The other shows holdout AUC by month, from 0.64 in July to 0.80 in June.',
         },
         importance: {
           title: 'What the model is using',
           subtitle: 'Drop in average precision when one raw feature is shuffled',
           note: 'feature_importance.csv. Raw-feature shuffling keeps a category as one concept. The values are associational, not causal effects.',
           description:
-            'Horizontal bars of permutation importance. promise_days leads at 0.026, customer_state follows at 0.017, seller_state at 0.003, and the remaining features are near zero.',
+            'Promise length leads permutation importance at 0.043, followed by customer state at 0.036 and month sine at 0.011.',
         },
       },
     },
     'voice-of-customer': {
       metaTitle: 'Customer Complaint Topic Modeling & Comparative Analysis — Anderson Tavares',
       metaDescription:
-        '9,139 written 1–2 star complaints: late complaints are about the parcel (65.7%) and on-time complaints about the product (68.9%), with the selection stated first.',
+        '9,139 written low-star complaints. Delivery timing and waiting are more common in late-order complaints, and product topics are more common in on-time complaints.',
       kicker: 'Project 03 · Customer Complaint Topic Modeling & Comparative Analysis',
       shortTitle: 'Complaint topics',
       title: 'Customer Complaint Topic Modeling & Comparative Analysis',
       deck:
-        'A topic model over the Portuguese text customers wrote. Late and on-time customers are not having the same conversation: one is about the parcel, the other about the product.',
+        'Delivery themes are more frequent in low-star complaints about late orders. Product themes are more frequent in complaints about orders that arrived on time.',
       heroStats: [
         { value: '9,139', label: 'usable complaints', note: '1–2 star reviews on delivered orders, at least two tokens after normalisation.' },
         { value: '29.7%', label: 'of complaints are late orders', note: 'Late orders are 6.8% of deliveries. The corpus is selected by outcome.' },
-        { value: '65.7% vs 18.5%', label: 'delivery + non-receipt share', note: 'Late complaints against on-time complaints. Product topics go the other way.' },
+        { value: '57.3% vs 24.8%', label: 'delivery timing + waiting share', note: 'Late against on-time complaints. A topic mixing non-receipt with missing items is counted as mixed.' },
       ],
       sectionLabels: {
         question: 'The question',
@@ -979,7 +980,7 @@ export const en: SiteContent = {
       tocTitle: 'On this page',
       question: [
         'Project 01 measured late delivery from the order side and found a large review-score gap: late orders average 2.27 stars against 4.29 on time. This project reads the other side: the Portuguese text customers actually wrote. The question is what they complain about, and whether that changes when the parcel arrives late.',
-        'The short answer is that it changes almost completely. Late complaints are about the parcel. On-time complaints are about the product. That is a more useful result than a single sentiment score because the two failures have different owners.',
+        'Delivery-related topics appear more often in late-order complaints. Product topics are more common in on-time complaints. The comparison describes people who wrote a low-star review.',
       ],
       why: [
         'A single “low satisfaction” queue hides two different operational problems. A late order that never arrived needs the delivery operation. An on-time order with the wrong colour needs catalogue, quality or packaging. Routing both to the same team because both scored one star wastes the signal in the text.',
@@ -1001,36 +1002,38 @@ export const en: SiteContent = {
           'Keep 1–2 star reviews with a comment. The star rating is the negative signal; the model is not asked to discover sentiment, only to describe what the complaint is about.',
           'Normalise conservatively: lowercase, fold accents so “nao” and “não” are the same token, remove links, digits and punctuation, and drop a manually curated Portuguese function-word list (no seller names). Negation stays, because “nao recebi” and “recebi” are different complaints.',
           'Fit LDA with six topics on unigrams and bigrams (min_df 20, max_df 0.5, random_state 0, max_iter 30). Assign each complaint to its highest-weight topic and label the topics from their top terms. A runtime check confirms every topic still contains its anchor term.',
-          'Check stability rather than assuming it. Refit with seeds 1–4: mean adjusted Rand index 0.258 against seed 0, mean top-term Jaccard 0.413. The exact partition is not stable; the logistics/product contrast is. A stratified manual audit read 30 complaints, five per topic; its row-level sample was not saved, so those 30 judgments are not independently reproducible from the repository.',
+          'Compared with seed 0, refits at seeds 1–4 average 0.192 on adjusted Rand index and 0.344 on top-term Jaccard overlap. The exact topic boundaries vary across refits.',
         ],
       },
       findings: {
         intro: [
-          'The comparison is compositional: each topic’s share of late complaints against its share of on-time complaints. The denominators are 2,711 late complaints and 6,428 on-time complaints, and differences are in percentage points with 95% two-proportion intervals.',
+          'Each topic uses the complaint count for that outcome as its denominator: 2,711 late and 6,428 on time. The tables give the difference in percentage points with 95% two-proportion intervals.',
         ],
         bullets: [
-          'Delivery problems are 39.8% of late complaints against 11.0% of on-time complaints (+28.8 pp, interval +26.8 to +30.8). Non-receipt is 25.9% against 7.5% (+18.4 pp). Delay is 16.2% against 12.6% (+3.6 pp) and is reported separately because it is mixed.',
-          'Quality or “not as described” is 26.7% of on-time complaints against 5.6% of late ones (−21.1 pp). Incomplete orders are 22.8% against 4.2% (−18.6 pp), and wrong item, defect or return is 19.4% against 8.3% (−11.1 pp).',
-          'Grouping the topics by hand makes the split starker. Delivery and non-receipt together are 65.7% of late complaints and 18.5% of on-time complaints. The three product topics are 18.1% against 68.9%. The grouping is an analyst’s summary, not a model output.',
-          'All six topic differences have 95% intervals excluding zero and Benjamini–Hochberg q-values below 0.001. The direction does not depend on forcing each complaint into one topic: using the full distribution, delivery and non-receipt carry 58.9% of late weight against 22.8% of on-time weight; product topics carry 24.9% against 63.1%.',
-          'The four-topic alternative does not overturn the headline. At k=4, the delivery/non-receipt topics hold 83.3% of late complaints and 29.3% of on-time complaints; product/order topics hold 16.7% and 70.7%. The same contrast with coarser boundaries.',
-          'Six was the initial analysis choice, not a coherence optimum established in advance. A later seed-0 check ranks k=6 highest on UMass coherence (−2.677), but the seed-averaged score is highest at k=4 (−2.628 against −2.739). k=4 merges product and return complaints, so six is retained for granularity. That is a judgement about interpretation, not evidence that six is the true number of topics.',
-          'The labels are readable but not reliable at the individual level. The manual audit found 20 of 30 clearly consistent, 5 partly consistent and 5 dominated by another theme. The delay topic was weakest: three of its five sampled complaints were mainly about product quality or wrong items. This is one analyst’s review, not independent coding, and the 30-case sample file was not committed (seed 20261107 is recorded but the case IDs cannot be reconstructed), so the audit counts are not independently reproducible. The committed topic artefacts predate the accent-folding/stopword cleanup and require a database-backed `tasks.py topics` refresh.',
-          '22.7% of complaints have a largest topic weight below 0.5, 7.5% below 0.4, and 31.7% have a second topic at or above 0.3. Mean normalised entropy is 0.522. A late, damaged, incomplete order often has mass on more than one theme.',
+          'The delivery timing and non-arrival topic accounts for 46.8% vs 13.6% in late and on-time complaints, respectively.',
+          'The quality and refund topic accounts for 16.3% vs 4.6% in on-time and late complaints, respectively.',
+          'Delivery timing and waiting account for 57.3% of late complaints and 24.8% of on-time complaints. Product topics account for 47.9% of on-time complaints and 7.7% of late complaints. The grouping is an analyst’s summary, not a model output.',
+          'One topic mixes full non-receipt with missing items (23.6% of late complaints, 18.5% of on-time), so it sits in the mixed group. Counting it as delivery gives 80.9% vs 43.3%; counting it as product gives 31.3% vs 66.4% for product. The levels depend on that choice; the direction does not.',
+          'The waiting and carrier topic does not differ clearly by outcome: 10.4% of late complaints and 11.2% of on-time (−0.8 pp, 95% interval −2.2 to +0.6). The delivery contrast comes from the timing and non-arrival topic.',
+          'Summing the full topic weights keeps the direction. Delivery timing and waiting carry 51.0% vs 26.4% in late and on-time complaints. Product topics carry 12.8% vs 43.2%.',
+          'With four topics, delivery timing and waiting account for 61.5% vs 31.9% in late and on-time complaints. Product accounts for 6.2% vs 42.0%. The receipt and completeness topic is still grouped separately.',
+          'UMass coherence is highest at k=5 for seed 0 and k=4 across three seeds. Six topics are retained for interpretability. The four-topic fit merges product quality and returns.',
+          'The 30-complaint audit belongs to the earlier fit and its sample is not independently reproducible. This refit uses a review of the top terms and has no new row-level human audit.',
+          'The largest topic weight is below 0.5 in 24.8% of complaints, and 32.0% have a second weight of at least 0.3. Mean normalised entropy is 0.532.',
         ],
         outro: [
-          'The words are evidence of what each topic is about, not a causal explanation. “Correios” appears in the delivery-problem topic, but the dataset has no carrier identifier, so the topic cannot establish who caused a delay.',
+          'The words are evidence of what each topic is about, not a causal explanation. “Correios” appears in the waiting and carrier topic, but the dataset has no carrier identifier, so the topic cannot establish who caused a delay.',
         ],
       },
       implications: {
         intro: [
-          'The operational implication is two queues, not one. Reducing lateness would remove the largest source of late complaints, but it would not touch the product and completeness complaints that dominate the on-time group.',
+          'The contrast suggests reviewing product and delivery problems through different workflows. Mixed complaints can require both teams.',
         ],
         items: [
           {
-            title: 'Separate the queue by cause, not by star rating',
+            title: 'Use complaint themes in triage',
             body:
-              'Route complaints from late orders to the delivery operation, and product complaints from on-time orders to catalogue, quality and packaging. The largest late gap is delivery; the largest on-time gap is product quality. One “low satisfaction” bucket hides both.',
+              'Use the text to identify a relevant team during manual triage. The delivery outcome and the star rating alone cannot tell the team what happened.',
           },
           {
             title: 'Report complaints per delivered order, within outcome',
@@ -1040,12 +1043,12 @@ export const en: SiteContent = {
           {
             title: 'Code a sample by hand before operational use',
             body:
-              'The six topics are a derived summary with subjective labels. Before operational use, run a formal human audit: draw a stratified sample across topics and outcomes, write an explicit codebook separating “delay”, “delivery problem” and “not received”, have at least two coders label blindly, and report inter-annotator agreement.',
+              'The six topics are a derived summary with subjective labels. Before operational use, run a formal human audit: draw a stratified sample across topics and outcomes, write an explicit codebook separating “late delivery”, “full non-receipt” and “missing items”, have at least two coders label blindly, and report inter-annotator agreement.',
           },
           {
-            title: 'Keep the product queue funded',
+            title: 'Keep product complaints visible',
             body:
-              'Even a perfect delivery operation would leave the on-time complaints. 68.9% of the on-time complaint mix is product-related, and those orders met the promise. The two problems have different owners and different fixes.',
+              'Product topics account for 47.9% of written low-star complaints from orders that met the promise. On-time delivery is only one part of the customer experience.',
           },
         ],
       },
@@ -1053,12 +1056,12 @@ export const en: SiteContent = {
         'No causal claim. A topic being more common among late complaints is an association between a delivery outcome and the subject of a complaint. The selected corpus makes even the association descriptive of complainers.',
         'No claim about all customers. Written comments are a strongly selected subset: 57.57% of late orders and 39.07% of on-time orders carry one, and low-star comments are selected further by outcome and by who chose to write. Nothing here estimates the complaint mix of the silent majority.',
         'No claim about positive experience. Only 1–2 star reviews are modelled. The analysis says what dissatisfied people complained about, not what satisfied people valued.',
-        'Topics are a simplification: six topics, hard assignment, bag-of-words features, subjective labels and overlapping categories. The seed-stability check shows the exact partition is not stable even though the broad grouping is.',
-        'A complaint about a late, damaged, incomplete order is forced into one topic. 22.7% have a largest weight below 0.5, and the mean normalised entropy is 0.522.',
+        'Topics are a simplification: six topics, hard assignment, bag-of-words features, subjective labels and overlapping categories. The seed-stability check shows the exact partition is not stable. The broad contrast holds with four topics and with full topic weights; group shares were not measured across seeds.',
+        'Hard assignment gives each complaint one label. 24.8% have no topic with a weight of at least 0.5.',
         'Different values of k would produce a different but not necessarily wrong partition. k=4 preserves the headline contrast with coarser boundaries.',
         'One marketplace and one period: Olist, September 2016 to October 2018. The vocabulary and the delivery operation are specific to it.',
-        'The label is the promise, not the carrier scan. is_late means the delivered timestamp is after the promised date. There is no carrier, route or warehouse, so “delivery problem” cannot be assigned to a responsible party.',
-        'The manual audit is one analyst’s reading of 30 complaints, without a committed row-level sample file, so it supports the broad reading of the corpus but is not independently reproducible and cannot establish per-complaint accuracy.',
+        'The label is the promise, not the carrier scan. is_late means the delivered timestamp is after the promised date. There is no carrier, route or warehouse, so “waiting or carrier problem” cannot be assigned to a responsible party.',
+        'Top-term review checks the interpretation of the topic labels. It does not establish accuracy for individual complaints.',
         'The study is largely exploratory. Decision 0008 fixes the corpus rules and joins the delivery label after the topics are fitted, but six topics was the initial choice, not an optimum set in advance, and claims were corrected in later commits. The adjusted p-values cover the six topics only.',
         'Methodological context: Hoyle et al. (2021, https://proceedings.neurips.cc/paper_files/paper/2021/hash/0f83556a305d789b1d71815e8ea4f4b0-Abstract.html) document why automated coherence metrics do not guarantee human-aligned topic evaluation, and Li and Hitt (2008, https://doi.org/10.1287/isre.1070.0154) examine selection effects in online reviews. Cited as background, not as validation of this corpus.',
       ],
@@ -1069,9 +1072,9 @@ export const en: SiteContent = {
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py topics',
-          'uv run pytest',
+          'uv run python tasks.py test',
         ],
         note:
           'topics writes review_scope.json, topic_prevalence.csv, topic_groups.csv, topic_groups_k4.csv, topic_selection.csv and the figures. It fails if a library upgrade reorders the topic anchors instead of silently relabelling them.',
@@ -1080,30 +1083,30 @@ export const en: SiteContent = {
         groups: {
           title: 'The complaint mix within each outcome',
           subtitle: 'Share of late and on-time complaints in three hand-grouped themes',
-          note: 'topic_groups.csv. Delivery and non-receipt combine two topics; Product combines quality, incomplete order and wrong item/return. Delay is the mixed theme and is not counted as logistics.',
+          note: 'topic_groups.csv. Labels were assigned from the top terms. The mixed group includes themes that cannot be assigned cleanly to delivery or product.',
           description:
-            'Grouped horizontal bars. Delivery and non-receipt are 65.7% of late complaints against 18.5% of on-time; product is 18.1% against 68.9%; mixed delay is 16.2% against 12.6%. Difference labels give percentage-point gaps and intervals.',
+            'Grouped bars for delivery timing and waiting (57.3% vs 24.8%), product (7.7% vs 47.9%) and mixed or general (35.0% vs 27.3%) in late and on-time complaints.',
         },
         topics: {
           title: 'Each topic, late against on-time',
           subtitle: 'Share of complaints in each outcome; the line is the gap',
-          note: 'topic_prevalence.csv. Intervals are 95% two-proportion intervals; all six differences exclude zero after Benjamini–Hochberg correction.',
+          note: 'topic_prevalence.csv. The table reports 95% two-proportion intervals. Benjamini–Hochberg adjusts the six topic tests.',
           description:
-            'Dumbbell chart for six topics. Delivery problem is 39.8% of late against 11.0% of on-time; not received 25.9% against 7.5%; delay 16.2% against 12.6%; quality 5.6% against 26.7%; incomplete 4.2% against 22.8%; wrong item 8.3% against 19.4%.',
+            'Dumbbell chart comparing topic shares by delivery outcome, ordered by the difference between the late and on-time shares.',
         },
         coherence: {
           title: 'Why six topics',
           subtitle: 'UMass coherence by number of topics, seed 0 against the mean of seeds 0–2',
-          note: 'topic_selection.csv. k=6 is highest at seed 0; the seed-averaged score is highest at k=4. Six was the initial choice and is retained for granularity, not because it is the coherence optimum.',
+          note: 'topic_selection.csv. The six-topic fit keeps quality and returns in separate themes.',
           description:
-            'Line chart of coherence for k=4 to 10. The seed-0 line peaks at k=6 (−2.677); the seed-averaged line peaks at k=4 (−2.628). The differences are small relative to the spread across seeds.',
+            'Coherence peaks at k=5 for seed 0 and k=4 for the seed mean. A vertical line marks the retained six-topic fit.',
         },
         mixed: {
           title: 'Many complaints are mixed',
           subtitle: 'How much weight the largest topic carries',
-          note: 'review_scope.json. A largest weight below 0.5 means no single theme dominates; mean normalized entropy is 0.522 on a 0–1 scale. Hard assignment is a simplification, and it is measurable.',
+          note: 'review_scope.json. Mean normalised entropy is 0.532 on a 0–1 scale.',
           description:
-            'Stat bars: 22.7% of complaints have a largest topic weight below 0.5, 7.5% below 0.4, and 31.7% have a second topic at or above 0.3. Mean normalised entropy is 0.522 on a 0–1 scale.',
+            'Of all complaints, 24.8% have no topic weight of at least 0.5 and 32.0% have a second weight of at least 0.3.',
         },
       },
     },
@@ -1203,7 +1206,7 @@ export const en: SiteContent = {
           'uv run python tasks.py db-up',
           'uv run python tasks.py data',
           'uv run python tasks.py load',
-          'uv run python tasks.py dbt-build',
+          'uv run python tasks.py dbt-build --olist',
           'uv run python tasks.py route',
           'uv run pytest',
         ],
