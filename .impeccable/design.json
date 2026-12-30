@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T00:00:00Z",
+  "title": "Design System: Applied Data Science — Operational Evidence Atlas",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Cool Drafting Paper",
+        "canonical": "#f6f7f9",
+        "tonalRamp": ["#14181d", "#2b333c", "#46515d", "#64707d", "#8f99a4", "#b9c1c9", "#dce1e6", "#f6f7f9"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Plate White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#14181d", "#2d343d", "#4a535e", "#69737f", "#949da7", "#bcc3cb", "#e0e4e9", "#ffffff"]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Recessed Plate",
+        "canonical": "#eceff3",
+        "tonalRamp": ["#14181d", "#2d343d", "#49535e", "#68737f", "#929ca7", "#b8c0c9", "#d7dce2", "#eceff3"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#14181d",
+        "tonalRamp": ["#14181d", "#262d36", "#3a4450", "#505b68", "#6d7885", "#959fa9", "#bbc2ca", "#e7eaee"]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Graphite",
+        "canonical": "#3b4652",
+        "tonalRamp": ["#14181d", "#252f3a", "#3b4652", "#53606d", "#6f7b88", "#959fa9", "#bcc3cb", "#e8ebef"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#586471",
+        "tonalRamp": ["#14181d", "#2b3641", "#46525e", "#586471", "#727e8a", "#949ea8", "#bdc4cb", "#e8ebef"]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule Hairline",
+        "canonical": "#dde1e6",
+        "tonalRamp": ["#1a2027", "#303a44", "#4a5662", "#66727e", "#8f99a4", "#b6bec6", "#dde1e6", "#f2f4f6"]
+      },
+      "brand": {
+        "role": "primary",
+        "displayName": "Blueprint Indigo",
+        "canonical": "#4a55d6",
+        "tonalRamp": ["#151a4d", "#1f2978", "#2c38a3", "#3a44b8", "#4a55d6", "#7d86e8", "#b3b9f4", "#e2e5fd"]
+      },
+      "brand-strong": {
+        "role": "primary",
+        "displayName": "Indigo Deep",
+        "canonical": "#3a44b8",
+        "tonalRamp": ["#11153f", "#1b2566", "#28338f", "#3a44b8", "#4a55d6", "#7d86e8", "#b3b9f4", "#e2e5fd"]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Delay Amber",
+        "canonical": "#a34a08",
+        "tonalRamp": ["#2d1403", "#552607", "#7d3609", "#a34a08", "#c86218", "#e58a45", "#f3b78a", "#fbe4d2"]
+      },
+      "late": {
+        "role": "secondary",
+        "displayName": "Delay Amber",
+        "canonical": "#a34a08",
+        "tonalRamp": ["#2d1403", "#552607", "#7d3609", "#a34a08", "#c86218", "#e58a45", "#f3b78a", "#fbe4d2"]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger Clay",
+        "canonical": "#a4261a",
+        "tonalRamp": ["#2b0905", "#55130e", "#7c1d15", "#a4261a", "#cc4436", "#e5786d", "#f3b3ac", "#fbe2df"]
+      },
+      "ok": {
+        "role": "secondary",
+        "displayName": "Verified Teal",
+        "canonical": "#006d5b",
+        "tonalRamp": ["#00251e", "#004538", "#005c4c", "#006d5b", "#17917d", "#4db8a4", "#93d9cc", "#d8f1ec"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page thesis and case titles; Source Serif 4 at 2.2–3.4rem." },
+      "headline": { "displayName": "Headline", "purpose": "Section and chapter headings; Source Serif 4 at 1.75–2rem." },
+      "title": { "displayName": "Title", "purpose": "Plate and card titles; Geist semibold at 1.125–1.25rem." },
+      "body": { "displayName": "Body", "purpose": "Long-form prose and UI text; Geist at 17px with 1.75 leading." },
+      "label-mono": { "displayName": "Label Mono", "purpose": "Provenance, table headers, axes and code; Geist Mono 10–11px minimum." }
+    },
+    "shadows": [
+      {
+        "name": "plate-ambient",
+        "value": "0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.18)",
+        "purpose": "Primary evidence plates and major cards only."
+      },
+      {
+        "name": "tooltip-lift",
+        "value": "0 8px 24px -16px rgb(15 23 42 / 0.35)",
+        "purpose": "Chart tooltips and transient overlays."
+      }
+    ],
+    "motion": [
+      {
+        "name": "standard-rise",
+        "value": "0.7s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "One orchestrated page-load reveal; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "bar-grow",
+        "value": "1.1s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Chart bar entrance with transform-origin left; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "state-transition",
+        "value": "0.2s ease",
+        "purpose": "Border, colour and transform hover/focus feedback on controls."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action such as opening a case or applying a choice.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Read the Olist case</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--brand, #4a55d6); color: var(--paper, #f6f7f9); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease; } .ds-btn-primary:hover { background: var(--brand-strong, #3a44b8); } .ds-btn-primary:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-primary:active { background: var(--brand-strong, #3a44b8); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet action with hairline border for secondary navigation and tools.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Open method</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--rule, #dde1e6); border-radius: 6px; background: var(--surface, #ffffff); color: var(--ink, #14181d); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; } .ds-btn-secondary:hover { background: var(--surface-2, #eceff3); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-secondary:active { background: var(--surface-2, #eceff3); } .ds-btn-secondary:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Brand-bordered action that fills on hover for high-emphasis secondary links.",
+      "html": "<a class=\"ds-btn-outline\" href=\"/method\">Reproduce it</a>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--brand, #4a55d6); border-radius: 6px; background: var(--surface, #ffffff); color: var(--brand, #4a55d6); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; } .ds-btn-outline:hover { background: var(--brand, #4a55d6); color: var(--paper, #f6f7f9); } .ds-btn-outline:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-btn-outline:active { background: var(--brand-strong, #3a44b8); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-outline",
+      "description": "Mono pill for evidence status, scope or provenance; always paired with text or shape.",
+      "html": "<span class=\"ds-badge-outline\"><span aria-hidden=\"true\">●</span> Pre-specified · Null</span>",
+      "css": ".ds-badge-outline { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--rule, #dde1e6); border-radius: 9999px; background: transparent; color: var(--ink-soft, #3b4652); font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }"
+    },
+    {
+      "name": "Evidence Plate",
+      "kind": "card",
+      "refersTo": "evidence-plate",
+      "description": "Primary chart/evidence container carrying title, definition, mark, source note and limitation.",
+      "html": "<figure class=\"ds-evidence-plate\"><figcaption><h3 class=\"ds-plate-title\">Where late delivery concentrates</h3><p class=\"ds-plate-subtitle\">Late rate by route within the episode versus outside it.</p></figcaption><div class=\"ds-plate-body\" role=\"img\" aria-label=\"Chart description\">Data mark</div><p class=\"ds-plate-source\">p04.json · ADR 0009</p></figure>",
+      "css": ".ds-evidence-plate { margin: 32px 0; padding: 24px; border: 1px solid var(--rule, #dde1e6); border-radius: 12px; background: var(--surface, #ffffff); box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.18); } .ds-plate-title { margin: 0; color: var(--ink, #14181d); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; line-height: 1.35; } .ds-plate-subtitle { margin: 6px 0 0; max-width: 70ch; color: var(--muted, #586471); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; line-height: 1.6; } .ds-plate-body { margin-top: 20px; min-width: 0; } .ds-plate-source { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--rule, #dde1e6); color: var(--muted, #586471); font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace; font-size: 0.75rem; line-height: 1.5; }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "description": "Accessible figure table with mono headers, hairline rows and tabular numerals.",
+      "html": "<div class=\"ds-table-scroll\" role=\"region\" aria-label=\"Scenario verdicts\" tabindex=\"0\"><table class=\"ds-data-table\"><caption>Scenario verdicts</caption><thead><tr><th scope=\"col\">Scenario</th><th scope=\"col\">Verdict</th></tr></thead><tbody><tr><th scope=\"row\">VarejoSul</th><td>No-Go</td></tr></tbody></table></div>",
+      "css": ".ds-table-scroll { overflow-x: auto; } .ds-data-table { width: 100%; border-collapse: collapse; text-align: left; color: var(--ink-soft, #3b4652); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-variant-numeric: tabular-nums; } .ds-data-table caption { margin-bottom: 8px; text-align: left; color: var(--muted, #586471); font-size: 0.75rem; } .ds-data-table th { padding: 8px 12px; border-bottom: 1px solid var(--rule, #dde1e6); color: var(--muted, #586471); font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; } .ds-data-table td { padding: 10px 12px; border-bottom: 1px solid var(--rule, #dde1e6); vertical-align: top; } .ds-data-table tbody th { color: var(--ink, #14181d); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; text-transform: none; } .ds-data-table tr:last-child td, .ds-data-table tr:last-child th { border-bottom: 0; }"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "description": "Sidebar study/collection link with active indicator and readable hover/focus states.",
+      "html": "<a class=\"ds-nav-item ds-nav-item-active\" href=\"/collections/olist\" aria-current=\"page\"><span class=\"ds-nav-indicator\" aria-hidden=\"true\"></span>Olist case</a>",
+      "css": ".ds-nav-item { display: flex; min-height: 44px; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px; color: var(--ink-soft, #3b4652); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.95rem; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; } .ds-nav-item:hover { background: var(--surface-2, #eceff3); color: var(--ink, #14181d); } .ds-nav-item:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 2px; } .ds-nav-item-active { background: var(--surface-2, #eceff3); color: var(--ink, #14181d); } .ds-nav-indicator { width: 3px; height: 16px; border-radius: 9999px; background: transparent; } .ds-nav-item-active .ds-nav-indicator { background: var(--brand, #4a55d6); }"
+    },
+    {
+      "name": "Simulator Control",
+      "kind": "input",
+      "description": "Labeled range control for the P09 decision simulator; flat surface, accessible value text and 44px touch target.",
+      "html": "<div class=\"ds-sim-control\"><label class=\"ds-sim-label\" for=\"ds-volume\">Monthly tokens (M)</label><input id=\"ds-volume\" class=\"ds-sim-range\" type=\"range\" min=\"5\" max=\"500\" step=\"0.25\" value=\"21.75\" aria-valuetext=\"21.75 million tokens per month\" /><div class=\"ds-sim-scale\"><span>5M</span><span>500M</span></div></div>",
+      "css": ".ds-sim-control { display: grid; gap: 8px; } .ds-sim-label { color: var(--ink-soft, #3b4652); font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; } .ds-sim-range { width: 100%; min-height: 44px; accent-color: var(--brand, #4a55d6); cursor: pointer; touch-action: manipulation; } .ds-sim-range:focus-visible { outline: 2px solid var(--brand, #4a55d6); outline-offset: 3px; } .ds-sim-scale { display: flex; justify-content: space-between; color: var(--muted, #586471); font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace; font-size: 10px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Operational Evidence Atlas",
+    "overview": "Applied Data Science is a printed scientific atlas adapted for the web: cool drafting paper, graphite ink, thin rules, and evidence plates that carry both the finding and its limit in the same frame. It is an editorial instrument for reading evidence in two minutes and inspecting it for as long as needed.\n\nThe visual character is **quiet, exact, and candid**. Typography carries authority; colour does real semantic work instead of decorating; engineering proof sits after the narrative. The system must feel authored for an evidence-led engineering portfolio, not like a generic analytics dashboard or a marketing landing page.\n\nConfirmed anti-references: SaaS dashboard card grids, neon terminal aesthetics, hype-driven landing pages, warm lifestyle-blog styling, gratuitous gradients or illustration, and any treatment that lets a status badge outrank the actual finding.",
+    "keyCharacteristics": [
+      "Cool paper ground with white evidence plates and graphite text.",
+      "Source Serif 4 display for thesis and case titles; Geist for body and UI; Geist Mono for data, provenance and code.",
+      "One accent per meaning: blueprint indigo for action, delay amber for lateness/caution, verified teal for pass/GO.",
+      "Hairline rules and generous measure; one job per figure; redundant encoding for every status.",
+      "Motion is restrained and switched off under prefers-reduced-motion."
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Accent Rule",
+        "body": "Indigo means interaction; amber means lateness or caution; teal means verified/pass/GO. A colour that does not carry one of these meanings does not belong on the surface.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Colour-Only Rule",
+        "body": "Status is always encoded by shape, pattern or text in addition to colour (e.g. ● Go, ▲ Conditional, ◆ No-Go, ●/○ evidence states).",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Inversion Rule",
+        "body": "Dark mode keeps the same semantic roles using paper #0a0c0f, surface #0f1318, ink #e6e9ed, brand #9aa8ff, late #ffb454, ok #56b4e9 and the chart tokens #56b4e9 / #e69f00 / #8e9aa8 / #009e73; never reuse light hex values on dark surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Measure Rule",
+        "body": "Case prose is capped at 70ch; headings are capped near 24ch; use text-wrap: balance on headings and text-wrap: pretty on paragraphs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Numbers in tables, stats, axes and confidence intervals use font-variant-numeric: tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "The 11px Floor Rule",
+        "body": "Chart marks, captions and metadata render at 11–12px minimum; never scale a wide SVG down until its labels become illegible.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plate Rule",
+        "body": "Only evidence plates receive the ambient shadow; secondary surfaces use border, spacing and tonal contrast.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat-Control Rule",
+        "body": "Buttons, inputs, tabs and metadata badges do not receive drop shadows (except the active tab's subtle inset/raised state inside its segmented control).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS variables and RGB-channel tokens so opacity utilities (bg-late/10, ring-brand/30, border-brand/50) generate real CSS.",
+      "Do pair every colour-coded status with text and/or shape.",
+      "Do derive visible numbers, chart descriptions and labels from committed JSON/content, never hardcoded fallbacks.",
+      "Do keep English and Portuguese structurally and numerically in parity.",
+      "Do respect prefers-reduced-motion and keep content visible by default.",
+      "Do make focus visible on every interactive control and preserve logical heading hierarchy (h1 → h2 → h3)."
+    ],
+    "donts": [
+      "Don't use amber or teal decoratively; they carry lateness/caution and verified/GO meanings.",
+      "Don't place role=\"img\" around tabs, lists, sliders or other interactive content.",
+      "Don't use 8.5–10px chart labels or 32–36px touch targets for essential controls.",
+      "Don't present badges, pills, tracked mono eyebrows or shadows as decoration; structure must encode information.",
+      "Don't add generic SaaS card grids, gradient text, glassmorphism, neon terminal styling or autonomous carousels.",
+      "Don't let a dark-mode or compact-density state rely on hardcoded pixels that fail to scale.",
+      "Don't ship a number in copy that is not traceable to a committed artifact, script or JSON export."
+    ]
+  }
+}
