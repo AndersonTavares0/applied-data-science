@@ -108,7 +108,6 @@ jobs:
           path: |
             projects/06-cvm-leverage/reports/cvm_leverage.json
             web/src/data/p06.json
-            cvm-input.json
           if-no-files-found: ignore
 
       - name: Upload refresh telemetry

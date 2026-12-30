@@ -12,9 +12,9 @@ service, so neither value is assigned an interpretation.
 
 The specification is in [decision 0010](../../docs/decisions/0010-focus-scorecard-design.md),
 an internal pre-specification recorded in git before scoring, not an external
-registry entry. One pre-specified sensitivity — approximating release dates in
-every year — is not implemented; dates before 2017 are approximated at day 10
-of the following month in the current scorecard.
+registry entry. The fourth pre-specified sensitivity, approximating release
+dates in every year as day 10 of the following month, is reported beside the
+other three sensitivities.
 
 ## Reproduce
 

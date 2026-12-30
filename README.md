@@ -99,7 +99,7 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 ### 06 — Did Leverage Predict a Fall in Interest Coverage?
 
 - **No evidence of a difference in the paired panel.** Among **235** paired non-financial listed companies (2020 to 2025), the point estimate is **Δ +0.44** (the opposite direction of a fall), with a 95% confidence interval of **−0.63 to 1.46** (p = **0.106**) that includes zero.
-- **Attrition is reported explicitly.** **138 of 373** companies leave the panel between the two years (126 lack a filing in one of the two years and 12 have filings in both). As in Project 05, the rules and tests were committed as an internal pre-specification recorded in git prior to running the comparison.
+- **Attrition is reported explicitly.** **139 of 374** companies leave the panel between the two years (127 lack a filing in one of the two years and 12 have filings in both). As in Project 05, the rules and tests were committed as an internal pre-specification recorded in git prior to running the comparison.
 
 ## Why the result is credible
 

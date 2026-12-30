@@ -108,9 +108,11 @@ def scorecard(
         o = sub[sub["origin"] == origin].sort_values("target_year")
         if o.empty:
             continue
-        ef = errors(o, "focus_forecast").to_numpy()
         for bench in benchmarks:
-            eb = errors(o, bench).to_numpy()
+            valid = o["focus_forecast"].notna() & o["realised"].notna() & o[bench].notna()
+            selected = o[valid]
+            ef = errors(selected, "focus_forecast").to_numpy()
+            eb = errors(selected, bench).to_numpy()
             mf, mb = metrics(ef), metrics(eb)
             cells.append(
                 {

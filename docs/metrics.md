@@ -205,7 +205,9 @@ across the eight tests.** The rules, the scored years and the sensitivities are 
 recorded in git before any error was computed (not an external registry entry).
 
 **Which panel value is used is not verified.** `baseCalculo` has no description in the
-service metadata. The default value is used and the other is reported as a sensitivity.
+service metadata. The default value is used and the other is reported as a sensitivity. The fourth
+sensitivity approximates every release date as day 10 of the following month,
+replacing the IBGE calendar where one exists, under the same no-lookahead rule.
 
 **It does not show why a forecast is better or worse.** Beating a naive rule is not
 evidence of rationality or of information efficiency.
@@ -545,10 +547,10 @@ How the model (`fct_company_year`) applies these, where the decision left a gap:
 `docs/decisions/0011-cvm-leverage-and-interest-coverage-design.md`, written before any
 coverage figure was computed.
 
-**Attrition is counted in two steps.** Of 373 non-financial companies with a filing,
-126 lack a filing in one of the two years (leaving 247 with both) and 12 more have
+**Attrition is counted in two steps.** Of 374 non-financial companies with a filing,
+127 lack a filing in one of the two years (leaving 247 with both) and 12 more have
 filings in both but no coverage defined in both (leaving the 235-company panel), so
-138 of 373 leave the panel.
+139 of 374 leave the panel.
 For the attrition breakdown by leverage group, tercile cutpoints are calculated on the
 235-company tested panel and applied to every company with a defined 2020 leverage,
 including companies that later leave the panel. Companies without baseline leverage

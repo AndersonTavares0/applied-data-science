@@ -20,6 +20,16 @@ def test_published_attrition_distinguishes_both_exclusion_stages() -> None:
     undefined_coverage = steps["both_years_present"] - steps["coverage_defined_both_years"]
     left_panel = steps["non_financial_with_filing"] - steps["coverage_defined_both_years"]
 
-    assert attrition["missing_filing"] == missing_filing == 126
+    assert attrition["missing_filing"] == missing_filing == 127
     assert attrition["undefined_coverage"] == undefined_coverage == 12
-    assert attrition["left_panel"] == left_panel == 138
+    assert attrition["left_panel"] == left_panel == 139
+
+
+def test_published_attrition_groups_partition_each_stage() -> None:
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    steps = report["attrition"]["steps"]
+    groups = report["attrition"]["by_group"]
+
+    assert set(groups) == {"low", "middle", "high", "no_baseline_leverage"}
+    for step, total in steps.items():
+        assert sum(row[step] for row in groups.values()) == total

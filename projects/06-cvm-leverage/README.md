@@ -6,7 +6,7 @@ and top leverage terciles. Its point estimate is +0.44, in the opposite directio
 hypothesis, but the 95% interval (-0.63 to 1.46) includes zero and the permutation p-value is
 0.106: no evidence of a difference.
 
-The panel contains 235 companies. Of 373 non-financial companies with a filing, 126 lack a
+The panel contains 235 companies. Of 374 non-financial companies with a filing, 127 lack a
 filing in one of the two years and 12 more have filings in both but no interest coverage
 defined in both. Attrition can bias the surviving panel if it relates to leverage. The
 question, population, groups and tests are specified in
@@ -34,7 +34,7 @@ company-level columns only (the responsible-person columns are dropped). The mar
 
 ## Known limitations
 
-- **The balance identity fails in 5 of 7,082 company-years** (assets vs liabilities plus equity,
+- **The balance identity fails in 5 of 7,087 company-years** (assets vs liabilities plus equity,
   tolerance 1 currency unit): Itapebi 2021 ind (330m against 700m), Datora 2021 ind (28 thousand),
   Syn 2022 con and RGE Sul 2021 ind (1 thousand each, rounding), Banco Modal 2022 con (330, cents in
   assets). They are filing errors, kept in the data and listed in

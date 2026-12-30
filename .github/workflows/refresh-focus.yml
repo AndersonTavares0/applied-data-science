@@ -116,7 +116,6 @@ jobs:
           path: |
             projects/05-focus-vs-naive/reports/focus_scorecard.json
             web/src/data/p05.json
-            focus-input.json
           if-no-files-found: ignore
 
       - name: Upload refresh telemetry

@@ -81,3 +81,10 @@ def test_sensitivities_change_the_sample():
     assert 2015 not in s["without_2015_2021"]["years"]
     assert 2000 in s["years_2000_2025"]["years"]
     assert s["base_calculo_1"]["base_calculo"] == 1
+
+
+def test_scorecard_drops_missing_benchmark_rows_from_each_cell():
+    df = _fixture(0.5, 0.5)
+    df.loc[df["target_year"] == 2000, ["bench_last12m", "bench_prev_year"]] = np.nan
+    card = scorecard(df, years=range(2000, 2026))
+    assert all(cell["test"]["n"] == 25 for cell in card["cells"])

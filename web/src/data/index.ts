@@ -364,7 +364,7 @@ export interface P05Origin {
 }
 
 export interface P05Sensitivity {
-  name: 'without_2015_2021' | 'years_2000_2025' | 'base_calculo_1'
+  name: 'without_2015_2021' | 'years_2000_2025' | 'base_calculo_1' | 'approx_release_dates'
   n_years: number
   cells_better: number
   cells_worse: number

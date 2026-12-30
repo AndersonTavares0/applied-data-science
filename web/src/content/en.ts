@@ -303,7 +303,7 @@ export const en: SiteContent = {
         question: 'Among listed non-financial companies, did interest coverage fall more at the highly leveraged ones between 2020 and 2025?',
         headline: 'No evidence of a difference, and the point estimate has the wrong sign for the hypothesis.',
         headlineNote:
-          'The high-leverage group’s median change points the other way (-0.09 against -0.53, difference +0.44), but the 95% interval -0.63 to 1.46 includes zero and p is 0.106. 235 companies, and 138 of 373 leave the panel: 126 lack a filing in one of the two years and 12 have filings in both without coverage defined in both.',
+          'The high-leverage group’s median change points the other way (-0.09 against -0.53, difference +0.44), but the 95% interval -0.63 to 1.46 includes zero and p is 0.106. 235 companies, and 139 of 374 leave the panel: 127 lack a filing in one of the two years and 12 have filings in both without coverage defined in both.',
         method: 'CVM filings · bootstrap · permutation',
         tags: ['pre-specified', 'bootstrap', 'survivorship'],
         cta: 'Read the study',
@@ -1028,7 +1028,7 @@ export const en: SiteContent = {
         ],
         bullets: [
           'The effective sample is 24 annual targets, with possible serial dependence across inflation cycles. That gives low statistical power, so effect magnitude and uncertainty matter more than p-values alone: a large point gain (relative RMSE 0.48 to 0.96) can still fail to separate cleanly from chance.',
-          'Without 2015 and 2021, the two large inflation shocks, one of the eight tests crosses the line: October against the previous year, Holm 0.049. It is reported as a sensitivity. It was chosen by the rule, not after the fact, but it is one test out of 32 across the headline and the three sensitivities.',
+          'Without 2015 and 2021, the two large inflation shocks, one of the eight tests crosses the line: October against the previous year, Holm 0.049. It is reported as a sensitivity. It was chosen by the rule, not after the fact, but it is one test out of 40 across the headline and the four sensitivities.',
           'At the January origin the two benchmarks are the same number by construction: the last published 12-month IPCA is December’s, which is the previous calendar year. The two January rows are therefore identical.',
           'Focus is biased low at every origin in the headline: the mean error is between about -0.5 and -0.9 percentage points. That is a descriptive fact, not a test, and a few years drive it: 2002, 2015 and 2021 are large under-forecasts.',
         ],
@@ -1059,7 +1059,7 @@ export const en: SiteContent = {
         'Low power and serial dependence. There are 24 annual targets and four origins, giving eight tests with a Holm correction. Persistent inflation shocks can correlate consecutive years, so the HAC variance (2 lags) is conservative insurance rather than a cure for a short series. A no-difference result is a likely and legitimate outcome, and it is published as one.',
         'The 2002 start is inherited from an exploratory note, not from a hypothesis fixed in advance. The headline says so, and 2000 to 2025 is reported as a sensitivity.',
         'The headline uses baseCalculo = 0. The service does not document what this field means, so that choice is not verified. baseCalculo = 1 is reported next to it.',
-        'Release dates before 2017 are approximated as the tenth of the following month. A mistake there can move a benchmark by at most one observation. The fourth pre-specified sensitivity approximating release dates for every year is not implemented yet, so this approximation does not have a separate scorecard.',
+        'Release dates before 2017 are approximated as the tenth of the following month. A mistake there can move a benchmark by at most one observation. The fourth pre-specified sensitivity, approximating release dates for every year, reports the same eight tests beside the other sensitivities.',
         'Focus is not independent of policy. Its expectations feed the central bank’s decisions, so beating a naive rule says nothing about rationality or efficiency.',
         'Holm is conservative with few observations, which makes a real difference harder to declare.',
         'Out of scope for this release: monthly targets, and the Selic and exchange-rate expectations.',
@@ -1087,8 +1087,8 @@ export const en: SiteContent = {
         },
         sensitivities: {
           title: 'Sensitivities fixed in advance',
-          subtitle: 'The same eight tests under three alternative choices. They sit next to the headline and do not replace it.',
-          note: 'One of the 24 tests across the three scenarios crosses the Holm line. The fourth sensitivity, release dates approximated for every year, is not implemented yet.',
+          subtitle: 'The same eight tests under four alternative choices. They sit next to the headline and do not replace it.',
+          note: 'One of the 32 tests across the four scenarios crosses the Holm line.',
           description:
             'Table with one row per scenario: number of targets, range of relative RMSE, number of the eight tests where Focus is better, and the lowest Holm p-value with its origin and benchmark.',
         },
@@ -1111,7 +1111,7 @@ export const en: SiteContent = {
       deck:
         'Listed Brazilian companies file annual statements with the securities regulator, the CVM. This study asks whether interest coverage fell more between fiscal 2020 and 2025 at companies that were highly leveraged in 2020. The groups, the test and the decision rule were fixed before any coverage figure was computed.',
       heroStats: [
-        { value: '235', label: 'companies in the panel', note: 'Non-financial, with a consolidated filing in 2020 and 2025 and coverage defined in both. 138 of 373 leave the panel: 126 lack a filing in one year and 12 have filings in both without coverage defined in both.' },
+        { value: '235', label: 'companies in the panel', note: 'Non-financial, with a consolidated filing in 2020 and 2025 and coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one year and 12 have filings in both without coverage defined in both.' },
         { value: '+0.44', label: 'high minus low, median change', note: 'The high-leverage group’s median change points the other way, the opposite of the hypothesis. 95% bootstrap interval -0.63 to 1.46 includes zero.' },
         { value: '0.106', label: 'permutation p', note: 'Above 0.05 and the interval includes zero: by the rule fixed in advance, no evidence of a difference.' },
       ],
@@ -1138,7 +1138,7 @@ export const en: SiteContent = {
         'Source: the annual financial statements (DFP) and the company registry that the CVM publishes as open data (ODbL, https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp). The files are downloaded on demand and are not committed to this repository.',
         'Population: non-financial companies with a consolidated filing in fiscal 2020 and fiscal 2025. Banks, insurers, brokerages and other financial intermediaries are excluded, and so is every holding company, using the sector in the registry.',
         'Measures: EBIT is DFP account 3.05 (operating income before financial result and taxes) and financial expenses are the negative of account 3.06.02. Account 3.06.02 is broader than pure interest expense — it can include FX, derivatives, fees and monetary adjustments — so this ratio is an accounting proxy, not pure debt-service coverage. For context on interest coverage ratios in a different population (U.S. non-financial firms, not as evidence for Brazil), see Federal Reserve (2020, https://www.federalreserve.gov/econres/notes/feds-notes/interest-coverage-ratios-assessing-vulnerabilities-in-nonfinancial-corporate-credit-20201203.html). Only the highest version of a restated filing is used.',
-        'Attrition: 373 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 138 of 373 leave the panel: 126 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. That is a survivorship limit.',
+        'Attrition: 374 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. That is a survivorship limit.',
       ],
       method: {
         intro: [
@@ -1186,7 +1186,7 @@ export const en: SiteContent = {
         ],
       },
       limitations: [
-        'Survivorship. 138 of 373 non-financial companies with a filing leave the panel: 126 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. Companies that were delisted, restructured or stopped filing are not in the panel. If missingness differs with leverage, the surviving panel can be biased in either direction; the attrition counts show its size and cannot repair it.',
+        'Survivorship. 139 of 374 non-financial companies with a filing leave the panel: 127 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. Companies that were delisted, restructured or stopped filing are not in the panel. If missingness differs with leverage, the surviving panel can be biased in either direction; the attrition counts show its size and cannot repair it.',
         'Descriptive endpoint comparison, not a rate-cycle causal design. Fiscal 2020 is itself a shock year, so a change from 2020 to 2025 mixes recovery from 2020 with everything else in between. Causal identification of a Selic-cycle effect would require a firm-year panel, a comparable financing-cost measure, and pre-cycle exposure, plus handling sector exclusions and annual attrition.',
         'Not causal. Leverage correlates with sector and asset type, and a company with low coverage in 2020 has more room to move.',
         'The sector exclusion was done by hand from the registry. It uses the current sector, not the sector at the time, and it also covers every sector that begins with Emp. Adm. Part. Companies with no sector in the registry are not in the panel.',
