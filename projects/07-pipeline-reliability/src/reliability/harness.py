@@ -419,11 +419,14 @@ def _run_s1_backup_integrity(repo_root: Path) -> tuple[bool, float, bool, float]
     with tempfile.TemporaryDirectory(prefix="p07_s1_") as tmp_dir:
         backup_dir = Path(tmp_dir)
         dump_path = backup_dir / "dump.pg"
+        docker_user = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else None
+        user_flags = ["--user", docker_user] if docker_user else []
 
         dump_cmd = [
             "docker",
             "run",
             "--rm",
+            *user_flags,
             "--network",
             "host",
             "-e",
@@ -471,6 +474,7 @@ def _run_s1_backup_integrity(repo_root: Path) -> tuple[bool, float, bool, float]
                 "docker",
                 "run",
                 "--rm",
+                *user_flags,
                 "--network",
                 "host",
                 "-e",
