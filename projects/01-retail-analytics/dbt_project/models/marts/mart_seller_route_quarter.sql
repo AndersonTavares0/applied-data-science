@@ -13,8 +13,8 @@
 --
 -- Grain is (seller_id, customer_state, purchase_quarter). Only orders whose items
 -- all came from ONE seller are kept, because an order split across sellers has no
--- single seller to hold responsible; that is 1,285 multi-seller orders overall.
--- This is stricter than the lane mart, which excludes only the 65 delivered orders
+-- single seller to hold responsible; that is 1,278 multi-seller orders overall.
+-- This is stricter than the lane mart, which excludes only the 509 delivered orders
 -- whose sellers span more than one state. `route_key` is that grain spelled as one
 -- string, so the grain can be tested as unique without an extra package.
 --

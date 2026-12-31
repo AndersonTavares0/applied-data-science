@@ -80,7 +80,7 @@ se o rótulo de treino era observável no corte. Eles são proibidos na matriz d
 atributos, e um teste unitário garante isso.
 
 Duas consequências aparecem na mart. Pedidos com vários vendedores são comuns
-(1.285 pedidos contêm itens de mais de um vendedor), mas apenas 65 dos 96.476
+(1.278 pedidos contêm itens de mais de um vendedor), mas apenas 509 dos 96.476
 pedidos entregues têm vendedores em mais de um estado; só esses não têm um único
 estado de vendedor nem `same_state` (um pedido com vários vendedores no mesmo
 estado mantém o estado). Ambos são imputados dentro do pipeline, não adivinhados.
@@ -294,10 +294,10 @@ tanto.
   esperava. O Projeto 01 mostra que a diferença de avaliação é real, mas o rótulo
   herda a definição da promessa.
 - **Pedidos com vários vendedores são distintos de pedidos com vendedores em
-  vários estados.** 1.285 pedidos contêm itens de mais de um vendedor, mas apenas
-  65 dos 96.476 pedidos entregues têm vendedores em mais de um estado e não têm
+  vários estados.** 1.278 pedidos contêm itens de mais de um vendedor, mas apenas
+  509 dos 96.476 pedidos entregues têm vendedores em mais de um estado e não têm
   um único estado de vendedor. A imputação os mantém na avaliação, mas enfraquece
-  a geografia nesses 65.
+  a geografia nesses 509.
 - **A importância é associacional.** Embaralhar `promise_days` quebra sua
   correlação com a dificuldade do corredor, então a queda não é o efeito causal de
   mudar o prazo.

@@ -468,8 +468,8 @@ como os números devem ser lidos:
   corredor diz onde o atraso se concentra. Ele não identifica a transportadora nem a causa, então
   restringi-la a uma transportadora ou a um armazém exige o lado operacional, e
   não outra consulta.
-- **Os números de corredor cobrem 96,411 das 96,476 entregas.** Um pedido cujos
-  itens vieram de vendedores em mais de um estado, 65 pedidos, não tem um único
+- **Os números de corredor cobrem 95,967 das 96,476 entregas.** Um pedido cujos
+  itens vieram de vendedores em mais de um estado, 509 pedidos, não tem um único
   corredor e fica fora da tabela de corredores. Nenhum outro número de entrega é
   afetado.
 - **Onde faltam carimbos de data e hora de entrega** (2,965 pedidos), esses

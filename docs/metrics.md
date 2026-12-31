@@ -127,10 +127,31 @@ customer is in Rio de Janeiro. A lane is not a distance and not a route: the sta
 is the finest geography the dataset carries.
 
 **Only orders with one seller state are counted.** Multi-seller orders are
-common — 1,285 orders contain items from more than one seller — but only 65 of
-the 96,476 delivered orders have sellers in more than one state. Those 65 have no
+common — 1,278 orders contain items from more than one seller — but only 509 of
+the 96,476 delivered orders have sellers in more than one state. Those 509 have no
 single lane and are left out; a multi-seller order whose sellers share a state
 keeps that lane. No other delivery figure is affected.
+
+Both counts come from the staging tables and can be recomputed with:
+
+```sql
+with sellers as (
+    select i.order_id,
+           count(distinct i.seller_id) as sellers,
+           count(distinct s.state)     as states
+    from analytics_staging.stg_order_items i
+    join analytics_staging.stg_sellers s using (seller_id)
+    group by i.order_id
+)
+select count(*) filter (where sellers > 1) as multi_seller,           -- 1,278
+       count(*) filter (where states > 1
+                        and f.delivered_to_customer_at is not null)
+           as delivered_multi_state                                   -- 509
+from sellers join analytics_marts.fct_orders f using (order_id);
+```
+
+Until 2026-12-31 the documentation and the site said 1,285 and 65. Those figures
+were wrong; the mart always excluded the right orders, so no rate changed.
 
 **Handling and transit are split, and that split is the point of the table.**
 `avg_handling_days` is purchase to carrier and `avg_transit_days` is carrier to
