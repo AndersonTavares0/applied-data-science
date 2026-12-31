@@ -237,3 +237,10 @@ jobs:
               f"observability config files."
           )
           EOF
+
+      - name: Validate Prometheus alert rules and unit tests
+        run: |
+          docker run --rm --entrypoint /bin/promtool \
+            --workdir /prometheus \
+            -v "$PWD/projects/07-pipeline-reliability/observability/prometheus:/prometheus:ro" \
+            prom/prometheus:v3.17.0 test rules alerts.test.yml

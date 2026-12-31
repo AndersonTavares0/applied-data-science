@@ -1,0 +1,140 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: PipelineRebuildFailed fires when a rebuild fails
+    interval: 1m
+    input_series:
+      - series: 'pipeline_rebuild_success{trial_id="rq1-01"}'
+        values: '0 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineRebuildFailed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              study: 07-pipeline-reliability
+              rq: rq1
+              trial_id: rq1-01
+            exp_annotations:
+              summary: RQ1 reference pipeline rebuild failed
+              description: A verification-pipeline rebuild trial on the synthetic fixture exited non-zero (pipeline_rebuild_success == 0).
+
+  - name: PipelineRebuildFailed does not fire when a rebuild succeeds
+    interval: 1m
+    input_series:
+      - series: 'pipeline_rebuild_success{trial_id="rq1-01"}'
+        values: '1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineRebuildFailed
+        exp_alerts: []
+
+  - name: PipelineFingerprintDrift fires with multiple unique fingerprints
+    interval: 1m
+    input_series:
+      - series: 'pipeline_fingerprint_unique_count'
+        values: '2 2'
+      - series: 'pipeline_fingerprint_match{trial_id="rq1-01"}'
+        values: '1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineFingerprintDrift
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              study: 07-pipeline-reliability
+              rq: rq1
+            exp_annotations:
+              summary: Deterministic artifact fingerprint drift detected
+              description: Repeated RQ1 trials produced more than one artifact fingerprint or diverged from the reference SHA-256.
+
+  - name: PipelineFingerprintDrift fires on reference mismatch
+    interval: 1m
+    input_series:
+      - series: 'pipeline_fingerprint_unique_count'
+        values: '1 1'
+      - series: 'pipeline_fingerprint_match{trial_id="rq1-01"}'
+        values: '0 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineFingerprintDrift
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              study: 07-pipeline-reliability
+              rq: rq1
+              trial_id: rq1-01
+            exp_annotations:
+              summary: Deterministic artifact fingerprint drift detected
+              description: Repeated RQ1 trials produced more than one artifact fingerprint or diverged from the reference SHA-256.
+
+  - name: PipelineFingerprintDrift does not fire when fingerprints match
+    interval: 1m
+    input_series:
+      - series: 'pipeline_fingerprint_unique_count'
+        values: '1 1'
+      - series: 'pipeline_fingerprint_match{trial_id="rq1-01"}'
+        values: '1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineFingerprintDrift
+        exp_alerts: []
+
+  - name: PipelineFaultUndetected fires when a fault is not detected
+    interval: 1m
+    input_series:
+      - series: 'pipeline_fault_detected{scenario="S2_fixture_schema",trial_id="s2-01"}'
+        values: '0 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineFaultUndetected
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              study: 07-pipeline-reliability
+              rq: rq2
+              scenario: S2_fixture_schema
+              trial_id: s2-01
+            exp_annotations:
+              summary: Injected fault scenario was not detected (S2_fixture_schema)
+              description: Verification guard failed to detect injected fault in RQ2 scenario S2_fixture_schema.
+
+  - name: PipelineFaultUndetected does not fire when a fault is detected
+    interval: 1m
+    input_series:
+      - series: 'pipeline_fault_detected{scenario="S2_fixture_schema",trial_id="s2-01"}'
+        values: '1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineFaultUndetected
+        exp_alerts: []
+
+  - name: FocusFreshnessSLOBreach fires when age exceeds 14 days
+    interval: 1m
+    input_series:
+      - series: 'pipeline_focus_freshness_age_days'
+        values: '21 21'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: FocusFreshnessSLOBreach
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              study: 07-pipeline-reliability
+              rq: rq2
+            exp_annotations:
+              summary: Focus survey freshness SLO breached (> 14 days)
+              description: Latest Focus survey_date age is 21 days, exceeding the 14-day freshness SLO.
+
+  - name: FocusFreshnessSLOBreach does not fire at the 14-day boundary
+    interval: 1m
+    input_series:
+      - series: 'pipeline_focus_freshness_age_days'
+        values: '14 14'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: FocusFreshnessSLOBreach
+        exp_alerts: []
