@@ -1,7 +1,7 @@
 # Redesenho do site do portfólio
 
 **Data:** 2026-12-31 · **Situação:** aguardando aprovação de Anderson
-**Protótipo:** [canvas](https://claude.ai/artifact/9ycPs27zVRqmkNwG6ZvHNE) (privado). Fontes, páginas geradas e capturas em `data/redesign-prototype/`, fora do Git. A referência de layout é a versão 15; onde ela e este documento discordam, vale o documento.
+**Protótipo:** [canvas](https://claude.ai/artifact/9ycPs27zVRqmkNwG6ZvHNE) (privado). Fontes, páginas geradas e capturas em `data/redesign-prototype/`, fora do Git. A referência de layout é a versão 18; onde ela e este documento discordam, vale o documento.
 
 ## Por que
 
@@ -38,23 +38,7 @@ Estudo novo, Pix, deploy em nuvem, currículo em PDF, blog. O arquivo Quarto em 
 
 ## Requisitos
 
-| | Requisito | Como verificar |
-|---|---|---|
-| R1 | Nome e uma apresentação de até duas linhas aparecem sem rolar em 1360×800 e 390×844 | Teste automático |
-| R2 | Dois casos principais vêm antes e se distinguem dos outros seis | Inspeção |
-| R3 | Pergunta e resposta de cada projeto legíveis sem mouse nem clique | Teste em 390 px |
-| R4 | Passar o mouse ou focar um projeto só acende o caminho no grafo; nada mais muda de lugar | Teste automático |
-| R5 | Clicar, tocar ou dar Enter na linha abre o projeto | Teste automático |
-| R6 | Etiquetas do grafo não se sobrepõem nem invadem a lista, nos 8 projetos, em 1024, 1360 e 1600 px | Teste automático de colisão |
-| R7 | Interação, frase de resultado e gráfico cabem juntos em 1360×800 | Teste automático |
-| R8 | Toda interação funciona por teclado e toque, com o resultado anunciado e uma tabela com os dados | axe e teste de teclado |
-| R9 | Todo número em texto vem de JSON versionado ou tem teste de cópia | `pytest` |
-| R10 | Cada termo técnico é explicado na primeira vez em que aparece na página | Revisão |
-| R11 | E-mail escrito por extenso no topo do Sobre e no rodapé de toda página | Inspeção |
-| R12 | Português e inglês com o mesmo conteúdo, tema claro e escuro | Testes atuais |
-| R13 | Todos os endereços atuais continuam abrindo ou redirecionam | Teste de rotas |
-| R14 | O menu marca a página atual com e sem barra no fim (`/pt` e `/pt/`) | Teste automático |
-| R15 | Texto corrido com no máximo 75 caracteres por linha | Inspeção e `impeccable detect` |
+Em [documento próprio](2026-12-31-portfolio-redesign-requirements.md), com requisitos funcionais, não funcionais, prioridade e forma de verificar. Onde ele e este texto discordarem, vale ele.
 
 ## Home
 
@@ -71,19 +55,16 @@ Estudo novo, Pix, deploy em nuvem, currículo em PDF, blog. O arquivo Quarto em 
 
 ## Página de projeto
 
-Ordem fixa; o que muda entre projetos é o gráfico, a interação e a evidência.
+Cada projeto é um raciocínio: uma pergunta leva a um achado, até a conclusão. A ordem é a mesma nos oito.
 
-1. Achado como título, um parágrafo com o principal e a ficha (dados, ferramentas, código).
-2. **O problema:** contexto e por que importa.
-3. **A interação:** pergunta, controle, frase de resultado, gráfico e legenda.
-4. **Como o dado foi preparado:** cada tabela, quantas linhas e a razão da decisão.
-5. **Uma evidência técnica** com código ou registro real do repositório.
-6. **Segunda evidência,** só quando acrescenta algo novo.
-7. **O que eu faria.**
-8. **Limites.**
-9. Links: relatório técnico completo, projeto anterior e próximo.
+1. **Topo:** a pergunta como título, a resposta curta com o limite principal e a ficha (dados, ferramentas, código).
+2. **Leitura:** Resumida ou Detalhada, com o tempo de cada uma. As duas têm os mesmos passos.
+3. **Quatro ou cinco passos,** ligados por uma linha vermelha, como o caminho do grafo na home. Cada um traz a pergunta, o que foi feito, o achado em negrito e uma figura própria. "Detalhar este passo" abre só aquele: por que assim, como calculei, onde é frágil e, quando ajuda, o código.
+4. **Conclusão,** em bloco escuro: o que se conclui, o que eu faria e o que os dados não dizem.
+5. **O caminho do dado,** só na detalhada: cada tabela, quantas linhas e a razão da decisão.
+6. **Links:** relatório técnico completo, projeto anterior e próximo.
 
-Os textos longos do protótipo são mantidos. Sai a lista de termos no fim (a definição vai para o ponto de uso) e sai "Como ler o gráfico" como seção (vira legenda junto do gráfico).
+Dois formatos de passo: texto e figura lado a lado, ou largura total quando há interação ou um gráfico que precisa de espaço. As figuras ficam em um painel cinza mais claro (`#E3E5E1`).
 
 ### Relatório técnico
 
@@ -93,14 +74,14 @@ As páginas atuais têm mais resultados do que a página nova mostra (receita, r
 
 | Projeto | Interação | O que ensina |
 |---|---|---|
-| Atraso São Paulo–Rio | Média do período ou trimestre a trimestre, começando na média | Como a média esconde o episódio |
-| Pipeline do zero | Escolher uma falha; as etapas depois da detecção aparecem apagadas. "Dado velho" ganha linha própria | Quem percebe cada problema |
+| Atraso São Paulo–Rio | Valor e número de entregas em cada trimestre | O tamanho da base por trás de cada ponto |
+| Pipeline do zero | Escolher uma falha; a checagem que percebeu fica vermelha | Quem percebe cada problema |
 | Entregas por estado | Escolher um estado; simular 3 ou 7 dias a mais de prazo | A diferença entre atrasar e prometer pouco |
-| Previsão de atraso | Quantos pedidos revisar, de 10% a 100%, com 10% marcado | O custo de achar mais atrasos |
-| IA local ou nuvem | Horas de manutenção por mês (0, 1, 4 ou 8), com o ponto de empate marcado | A manutenção decide a conta |
-| Reclamações | Destacar "prazo" ou "item errado"; as outras linhas com nome no gráfico | O assunto muda com o atraso |
-| Previsão de inflação | Mês da previsão, com janeiro sempre visível como referência | O erro diminui ao longo do ano |
-| Dívida das empresas | Nenhuma: gráfico com nome e valor em cada versão do teste | — |
+| Previsão de atraso | Quantos pedidos revisar, de 10% a 100% | O custo de achar mais atrasos |
+| IA local ou nuvem | Uso e horas de manutenção por mês, com o empate marcado | A manutenção decide a conta |
+| Reclamações | Nenhuma: seis assuntos com nome e valor | — |
+| Previsão de inflação | Mês da previsão | O erro diminui ao longo do ano |
+| Dívida das empresas | Escolher uma versão do teste na própria linha | O que cada verificação responde |
 
 ## Texto
 
@@ -124,7 +105,7 @@ Primeira pessoa, português natural. Número sempre com o total ("395 dos 1.421 
 
 - **Tema claro:** fundo `#D3D5D1`, texto `#151715`, secundário `#444944`, gráfico neutro `#6B716C`, linhas `#B3B7B2`, realce `#C6C9C4`, vermelho `#A81707`.
 - **Tema escuro:** `#151715`, `#E8EAE6`, `#AEB3AD`, `#7C827C`, `#343834`, `#242724`, vermelho `#FF6650`.
-- Familjen Grotesk no texto e JetBrains Mono em nomes de tabela e código, servidas pelo próprio site. Tamanhos: 13, 16, 18, 22 e 32 px.
+- Familjen Grotesk no texto e JetBrains Mono em nomes de tabela e código, servidas pelo próprio site. Tamanhos: 13, 14, 16, 18, 22 e 32 px, com 12 px só nas etiquetas do grafo.
 - Alvos de toque com 44 px. Contraste AA em tudo, inclusive nas etiquetas.
 - **Movimento:** o grafo se desenha uma vez ao abrir. Depois, só o caminho do projeto ativo se move, com botão de pausa. Com movimento reduzido, tudo parado.
 
