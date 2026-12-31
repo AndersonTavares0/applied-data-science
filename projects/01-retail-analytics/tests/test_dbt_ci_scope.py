@@ -85,6 +85,7 @@ def test_slm_dbt_ci_loads_snapshots_then_builds_only_slm_scope(
         [sys.executable, str(SLM_PROJECT / "scripts" / "load_slm.py")],
         [
             "dbt",
+            *tasks.CI_WARNINGS,
             "build",
             "--project-dir",
             str(DBT_DIR),

@@ -66,12 +66,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Set up Terraform (for recorded tool versions)
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: "1.10.5"
-          terraform_wrapper: false
-
       - name: Run RQ1 trial
         run: |
           mkdir -p trial-out
@@ -217,15 +211,17 @@ jobs:
           set -euo pipefail
           METRICS_TMP="$(mktemp -d)"
           trap 'rm -rf "$METRICS_TMP"' EXIT
-          PROM_FILE="$(find collected-trials -maxdepth 2 -name '*.prom' | sort | head -n 1)"
-          if [ -z "$PROM_FILE" ]; then
+          mapfile -t PROM_FILES < <(find collected-trials -maxdepth 2 -name '*.prom' | sort)
+          if [ "${#PROM_FILES[@]}" -eq 0 ]; then
             echo "No .prom files found in collected-trials/" >&2
             exit 1
           fi
-          cp "$PROM_FILE" "$METRICS_TMP/study_trial.prom"
-          test -s "$METRICS_TMP/study_trial.prom"
+          uv run python projects/07-pipeline-reliability/scripts/merge_prom_metrics.py \
+            --out "$METRICS_TMP/metrics.prom" \
+            "${PROM_FILES[@]}"
+          test -s "$METRICS_TMP/metrics.prom"
           docker compose -f projects/07-pipeline-reliability/observability/docker-compose.observability.yml config > /dev/null
-          echo "Observability smoke check passed with $(basename "$PROM_FILE")."
+          echo "Observability smoke check passed (${#PROM_FILES[@]} .prom files merged into metrics.prom)."
 
       - name: Upload study reliability results
         if: always()

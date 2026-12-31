@@ -148,8 +148,8 @@ export function AboutPage() {
           <h2 className="s-h2">{p('O projeto que está parado', 'The project on hold')}</h2>
           <p>
             {p(
-              'Um nono estudo, sobre o Pix, está pronto no repositório, mas não publicado. O serviço do Banco Central que fornece os dados está instável, e não publico número que não consigo conferir.',
-              'A ninth study, about Pix, is ready in the repository but not published. The central bank service that provides the data is unstable, and I do not publish numbers I cannot check.',
+              'O estudo 08 (Pix) está pronto no repositório, mas não publicado. O serviço do Banco Central que fornece os dados está instável, e não publico número que não consigo conferir.',
+              'Study 08 (Pix) is ready in the repository but not published. The central bank service that provides the data is unstable, and I do not publish numbers I cannot check.',
             )}
           </p>
         </section>

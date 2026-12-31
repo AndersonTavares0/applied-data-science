@@ -33,8 +33,8 @@ Four questions, each answered with SQL against a tested model:
    establish that lateness is the strongest factor in the marketplace or rule out
    seller variation.
 
-Deliverables: the [report](../../site/reports/01-retail-analytics/01-business-analytics.qmd)
-and a [one-page decision memo](../../site/reports/01-retail-analytics/00-executive-memo.qmd).
+Deliverables: the [published study page](https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics)
+and [technical report](https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics/report).
 
 ---
 
@@ -72,7 +72,6 @@ tested place. It also prevents the classic silent bug where the zip-code prefix
 | `dbt_project/models/marts/` | The star schema |
 | `dbt_project/tests/` | Singular tests for business rules SQL cannot express declaratively |
 | `tests/` | Python tests for the data layer |
-| `site/` | The published report and decision memo (Quarto project at the repository root of the site) |
 
 ---
 

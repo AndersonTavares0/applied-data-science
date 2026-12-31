@@ -81,6 +81,15 @@ def _verify_db_name(source_db: str) -> str:
     return f"{source_db}{_VERIFY_SUFFIX}"
 
 
+def _require_ci_database(database: str, *, scenario: str) -> None:
+    if not database.endswith("_ci"):
+        raise PreparationError(
+            f"[REFUSED] {scenario} truncates analytics_staging/analytics_marts tables; "
+            f"POSTGRES_DB={database!r} does not end in '_ci'. Point it at a throwaway "
+            "database (see docs/ci-fixture.md)."
+        )
+
+
 def _make_engine(
     config: DbConfig,
     database: str,
@@ -542,55 +551,57 @@ def _run_s1_backup_integrity(repo_root: Path) -> tuple[bool, float, bool, float]
         except Exception as exc:
             raise PreparationError(f"S1 prep truncate failed: {exc}") from exc
 
-        # Detection (timed): verify SHA-256 AND attempt pg_restore into verify DB.
+        # Detection (timed): check SHA-256 first; only attempt pg_restore if the
+        # checksum did not already catch the corruption.
         det_start = time.monotonic()
         actual_sha256 = _sha256_file(dump_path)
-        checksum_mismatch = actual_sha256 != expected_sha256
-
-        admin_engine = _make_engine(config, "postgres", autocommit=True)
-        try:
-            with admin_engine.connect() as conn:
-                conn.execute(
-                    text(f"DROP DATABASE IF EXISTS {_quote_ident(verify_db)} WITH (FORCE)")
-                )
-                conn.execute(text(f"CREATE DATABASE {_quote_ident(verify_db)}"))
-
-            restore_cmd = [
-                "docker",
-                "run",
-                "--rm",
-                *user_flags,
-                "--network",
-                "host",
-                "-e",
-                "PGPASSWORD",
-                "-v",
-                f"{backup_dir}:/backup",
-                _DOCKER_IMAGE,
-                "pg_restore",
-                "-h",
-                config.host,
-                "-p",
-                str(config.port),
-                "-U",
-                config.user,
-                "--no-owner",
-                "--no-privileges",
-                "-d",
-                verify_db,
-                "/backup/dump.pg",
-            ]
-            restore_proc = _run_cmd(restore_cmd, cwd=repo_root, env=pg_env)
-        finally:
+        if actual_sha256 != expected_sha256:
+            detected = True
+        else:
+            admin_engine = _make_engine(config, "postgres", autocommit=True)
             try:
                 with admin_engine.connect() as conn:
                     conn.execute(
                         text(f"DROP DATABASE IF EXISTS {_quote_ident(verify_db)} WITH (FORCE)")
                     )
-            finally:
-                admin_engine.dispose()
+                    conn.execute(text(f"CREATE DATABASE {_quote_ident(verify_db)}"))
 
-        detected = checksum_mismatch or (restore_proc.returncode != 0)
+                restore_cmd = [
+                    "docker",
+                    "run",
+                    "--rm",
+                    *user_flags,
+                    "--network",
+                    "host",
+                    "-e",
+                    "PGPASSWORD",
+                    "-v",
+                    f"{backup_dir}:/backup",
+                    _DOCKER_IMAGE,
+                    "pg_restore",
+                    "-h",
+                    config.host,
+                    "-p",
+                    str(config.port),
+                    "-U",
+                    config.user,
+                    "--no-owner",
+                    "--no-privileges",
+                    "-d",
+                    verify_db,
+                    "/backup/dump.pg",
+                ]
+                restore_proc = _run_cmd(restore_cmd, cwd=repo_root, env=pg_env)
+            finally:
+                try:
+                    with admin_engine.connect() as conn:
+                        conn.execute(
+                            text(f"DROP DATABASE IF EXISTS {_quote_ident(verify_db)} WITH (FORCE)")
+                        )
+                finally:
+                    admin_engine.dispose()
+
+            detected = restore_proc.returncode != 0
         detection_seconds = round(time.monotonic() - det_start, 3)
 
     # Recovery (timed): clean db-backup-verify run returning exit 0 and status=ok.
@@ -639,6 +650,7 @@ def _run_s3_freshness_slo(repo_root: Path) -> tuple[bool, float, bool, float]:
     from sqlalchemy import text
 
     config = load_db_config()
+    _require_ci_database(config.database, scenario="S3_freshness_slo")
     engine = _make_engine(config, config.database)
     today = dt.date.today()
     stale_date = today - dt.timedelta(days=21)
@@ -665,7 +677,7 @@ def _run_s3_freshness_slo(repo_root: Path) -> tuple[bool, float, bool, float]:
             conn.execute(
                 text(
                     "CREATE TABLE IF NOT EXISTS analytics_marts.fct_ipca_forecast_vs_actual "
-                    "(reference_year integer)"
+                    "(target_year integer)"
                 )
             )
             conn.execute(text("TRUNCATE TABLE analytics_staging.stg_focus_annual"))
@@ -679,7 +691,7 @@ def _run_s3_freshness_slo(repo_root: Path) -> tuple[bool, float, bool, float]:
             )
             conn.execute(
                 text(
-                    "INSERT INTO analytics_marts.fct_ipca_forecast_vs_actual (reference_year) "
+                    "INSERT INTO analytics_marts.fct_ipca_forecast_vs_actual (target_year) "
                     "VALUES (2026)"
                 )
             )

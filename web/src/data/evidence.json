@@ -5,7 +5,7 @@
    "staging": 21
   },
   "singular_tests": 23,
-  "generic_tests": 237,
+  "generic_tests": 243,
   "unit_tests": 7
  },
  "ci": {
@@ -40,7 +40,7 @@
    "name": "Refresh CVM data",
    "file": ".github/workflows/refresh-cvm.yml",
    "crons": [
-    "43 6 * * 1"
+    "53 6 * * 1"
    ]
   },
   {
@@ -57,6 +57,9 @@
    "aws_iam_role": 1,
    "aws_iam_role_policy": 1,
    "aws_s3_bucket": 1,
+   "aws_s3_bucket_lifecycle_configuration": 1,
+   "aws_s3_bucket_ownership_controls": 1,
+   "aws_s3_bucket_policy": 1,
    "aws_s3_bucket_public_access_block": 1,
    "aws_s3_bucket_server_side_encryption_configuration": 1,
    "aws_s3_bucket_versioning": 1

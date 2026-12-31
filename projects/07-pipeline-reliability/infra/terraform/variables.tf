@@ -43,6 +43,17 @@ variable "github_repo" {
   }
 }
 
+variable "allowed_refs" {
+  description = "GitHub OIDC subject ref claims allowed to assume the runner role."
+  type        = list(string)
+  default     = ["ref:refs/heads/main"]
+
+  validation {
+    condition     = length(var.allowed_refs) > 0 && alltrue([for ref in var.allowed_refs : length(trimspace(ref)) > 0])
+    error_message = "allowed_refs must be a non-empty list of non-empty GitHub OIDC subject claims."
+  }
+}
+
 variable "github_oidc_provider_arn" {
   description = "ARN of the AWS IAM OIDC provider for GitHub Actions (placeholder default for offline plan and mock tests)."
   type        = string

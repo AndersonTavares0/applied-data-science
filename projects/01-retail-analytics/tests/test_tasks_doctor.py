@@ -57,21 +57,11 @@ def test_doctor_strict_passes_when_required_tools_exist(
     assert tasks.task_doctor(["--strict"]) is None
 
 
-def test_doctor_strict_ignores_optional_quarto(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_doctor_tools_excludes_legacy_quarto_and_publish_task() -> None:
     tasks = _load_tasks()
-    monkeypatch.setattr(
-        tasks.shutil,
-        "which",
-        lambda name: None if name == "quarto" else f"/fake/{name}",
-    )
-    monkeypatch.setattr(
-        tasks.subprocess,
-        "run",
-        lambda cmd, **kwargs: CompletedProcess(cmd, 0, stdout="fake 1.0\n", stderr=""),
-    )
-    assert tasks.task_doctor(["--strict"]) is None
+    assert "quarto" not in {name for name, _ in tasks.DOCTOR_TOOLS}
+    assert "publish" not in tasks.TASKS
+    assert not hasattr(tasks, "task_publish")
 
 
 def test_doctor_rejects_unknown_option(monkeypatch: pytest.MonkeyPatch) -> None:

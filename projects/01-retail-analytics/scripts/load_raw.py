@@ -46,7 +46,10 @@ def main() -> int:
         return 1
 
     engine = build_engine(settings)
-    actual = verify_row_counts(engine, loaded, schema=args.schema)
+    try:
+        actual = verify_row_counts(engine, loaded, schema=args.schema)
+    finally:
+        engine.dispose()
 
     print(f"\nLoaded {len(loaded)} table(s) into schema '{args.schema}':")
     mismatched = 0

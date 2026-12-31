@@ -6,18 +6,11 @@ one is a bug.
 
 ## What this repository is
 
-Applied Data Science — a portfolio of reproducible studies in data science built on real operational data. The first collection is **Olist e-commerce operations** (*E-commerce Operations & Customer Experience*). The thesis of that collection, stated once:
+Applied Data Science — a portfolio of eight published reproducible studies (plus Study 08 on Pix, implemented and paused upstream on the BCB Olinda API):
 
-> In this marketplace, late delivery is where the observed review-score gap
-> concentrates, and lateness is concentrated on the crossing between São Paulo and
-> Rio, mostly in two quarters (2017 Q4 to 2018 Q1, a window chosen after reading
-> the series). The data localise the problem; they do not identify the cause,
-> benchmark lateness against every other factor, or rule out seller variation. I
-> **measured** the association (Project 01), **predicted** lateness (Project 02),
-> **analysed the complaint text** (Project 03), and **described whether the gap is
-> the route or the period** (Project 04).
-
-Project 01 is the E-commerce Performance & Fulfillment Analytics study on the Olist Brazilian e-commerce dataset: raw CSVs → PostgreSQL → dbt → a published case study.
+- **Olist e-commerce operations (Projects 01–04):** In this marketplace, late delivery is where the observed review-score gap concentrates, and lateness is concentrated on the crossing between São Paulo and Rio, mostly in two quarters (2017 Q4 to 2018 Q1, a window chosen after reading the series). The data localise the problem; they do not identify the cause, benchmark lateness against every other factor, or rule out seller variation. Project 01 **measures** the association, Project 02 **predicts** lateness at checkout, Project 03 **analyses** complaint text, and Project 04 **describes** whether the gap is the route or the period.
+- **Brazilian public data with internal pre-specification (Projects 05–06):** Project 05 tests the Banco Central Focus survey median against naive IPCA rules with Holm adjustment; Project 06 tests whether 2020 corporate leverage predicted a 2020–2025 drop in interest coverage using CVM filings, reporting panel attrition explicitly.
+- **Pipeline reliability & applied AI economics (Projects 07 & 09):** Project 07 measures clean-runner reproducibility and fault-injection recovery on a synthetic CI fixture (with mocked Terraform IaC and ephemeral observability); Project 09 pairs SHA-256-pinned GPU telemetry (`llm-research-bench`) with a hypothetical SME workload to evaluate 4 GB local SLMs against cloud APIs.
 
 The audience is a hiring manager who will give it two minutes. Optimise for
 credibility, not for volume of code.
@@ -27,15 +20,20 @@ credibility, not for volume of code.
 | Path | What lives there |
 |---|---|
 | `tasks.py` | The only entry point, on purpose. Portable and stdlib-only |
-| `projects/01-retail-analytics/src/retail/` | Config, dataset manifest, download / validate / load |
-| `projects/01-retail-analytics/scripts/` | Thin CLIs over `retail.*` |
-| `projects/01-retail-analytics/dbt_project/` | Staging models, marts, macros, tests |
+| `projects/01-retail-analytics/` | Olist ingestion (`src/retail/`, `scripts/`), shared dbt project (`dbt_project/`), copy/data tests |
+| `projects/02-late-delivery/` | Checkout-time risk model, temporal splits, evaluation |
+| `projects/03-voice-of-customer/` | Portuguese complaint normalisation, LDA, compositional tests |
+| `projects/04-route-or-period/` | Within-seller route vs post hoc episode analysis |
+| `projects/05-focus-vs-naive/` | Focus survey vs naive IPCA benchmark scorecard |
+| `projects/06-cvm-leverage/` | CVM leverage and interest-coverage panel study |
+| `projects/07-pipeline-reliability/` | 7-stage reliability harness, mocked Terraform IaC, ephemeral observability |
+| `projects/08-pix-descriptive/` | Pix descriptive study (implemented; paused on BCB Olinda API) |
+| `projects/09-slm-viability/` | Edge SLM viability & risk study (SHA-256 pinned telemetry + decision engine) |
 | `web/` | The published React + TypeScript site, built to `web/dist` |
 | `web/src/data/` | Committed JSON exports of the tested marts; the site's data contract |
 | `web/src/story/projects/` | One file per project page: copy in Portuguese and English, and its figures |
 | `web/src/content/` | Copy of the technical reports (`/projects/<slug>/report`) |
-| `site/` | Quarto archive of the original reports. Kept, not deployed |
-| `docs/` | Architecture, metric definitions, data dictionary, decision log |
+| `docs/` | Architecture, metric definitions, data dictionary, decision log, runbooks |
 | `docs/CONTRIBUTING.md` | The workflow, and what a complete change looks like |
 | `data/` | Downloaded CSVs. Git-ignored. Never committed |
 
@@ -49,15 +47,21 @@ Never invoke the underlying tools directly. Go through the task runner, which
 loads `.env` and sets `PYTHONPATH`:
 
 ```bash
-uv run python tasks.py doctor       # is the environment sane?
-uv run python tasks.py db-up        # start PostgreSQL (Docker)
-uv run python tasks.py data         # download + validate (~126 MB, once)
-uv run python tasks.py load         # CSVs -> the `raw` schema
-uv run python tasks.py dbt-build    # models AND tests
-uv run python tasks.py test         # Python tests
-uv run python tasks.py pipeline     # load -> dbt-build -> charts -> train/topics -> test
-uv run python tasks.py web-export   # marts -> web/src/data/*.json (needs the DB)
-uv run python tasks.py web-build    # typecheck + build the React site
+uv run python tasks.py doctor            # is the environment sane?
+uv run python tasks.py db-up             # start PostgreSQL (Docker)
+uv run python tasks.py data              # download + validate (~126 MB, once)
+uv run python tasks.py load              # CSVs -> the `raw` schema
+uv run python tasks.py dbt-build         # models AND tests
+uv run python tasks.py dbt-ci            # synthetic-fixture dbt build (CI parity)
+uv run python tasks.py focus             # Banco Central Focus + IBGE IPCA (network)
+uv run python tasks.py cvm               # CVM corporate filings (network)
+uv run python tasks.py slm-load          # load SHA-256-pinned SLM telemetry snapshots
+uv run python tasks.py slm-analyze       # regenerate Project 09 viability report
+uv run python tasks.py db-backup-verify  # pg_dump, SHA-256, throwaway restore & row-count check
+uv run python tasks.py test              # Python tests
+uv run python tasks.py pipeline          # load -> dbt-build -> charts -> train/topics -> test
+uv run python tasks.py web-export        # marts -> web/src/data/*.json (needs the DB)
+uv run python tasks.py web-build         # typecheck + build the React site
 uv run python web/scripts/export_snippets.py  # refresh the code excerpts shown on the site
 ```
 

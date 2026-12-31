@@ -83,6 +83,7 @@ lanes as (
     join seller_state_per_order s on s.order_id = o.order_id
 
     where o.delivered_to_customer_at is not null
+      and o.is_late is not null
       and s.seller_state_count = 1
 
 )
