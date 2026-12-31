@@ -1,0 +1,75 @@
+{
+ "dbt": {
+  "models": {
+   "marts": 21,
+   "staging": 21
+  },
+  "singular_tests": 23,
+  "generic_tests": 237,
+  "unit_tests": 7
+ },
+ "ci": {
+  "jobs": [
+   {
+    "id": "quality",
+    "name": "lint + tests"
+   },
+   {
+    "id": "web",
+    "name": "web typecheck + build"
+   },
+   {
+    "id": "dbt",
+    "name": "dbt build (fixture + SLM snapshots)"
+   },
+   {
+    "id": "terraform",
+    "name": "terraform + observability checks"
+   }
+  ]
+ },
+ "scheduled": [
+  {
+   "name": "Check external links",
+   "file": ".github/workflows/check-links.yml",
+   "crons": [
+    "43 6 * * 1"
+   ]
+  },
+  {
+   "name": "Refresh CVM data",
+   "file": ".github/workflows/refresh-cvm.yml",
+   "crons": [
+    "43 6 * * 1"
+   ]
+  },
+  {
+   "name": "Refresh Focus data",
+   "file": ".github/workflows/refresh-focus.yml",
+   "crons": [
+    "17 6 * * 1"
+   ]
+  }
+ ],
+ "terraform": {
+  "resources": {
+   "aws_cloudwatch_log_group": 1,
+   "aws_iam_role": 1,
+   "aws_iam_role_policy": 1,
+   "aws_s3_bucket": 1,
+   "aws_s3_bucket_public_access_block": 1,
+   "aws_s3_bucket_server_side_encryption_configuration": 1,
+   "aws_s3_bucket_versioning": 1
+  },
+  "applied": false
+ },
+ "alerts": [
+  "PipelineRebuildFailed",
+  "PipelineFingerprintDrift",
+  "PipelineFaultUndetected",
+  "FocusFreshnessSLOBreach"
+ ],
+ "runbooks": [
+  "refresh-failure.md"
+ ]
+}
