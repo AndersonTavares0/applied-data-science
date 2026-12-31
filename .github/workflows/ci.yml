@@ -49,8 +49,10 @@ jobs:
       - name: Verify offline web data contracts
         run: uv run --locked python tasks.py web-export --check --offline
 
-      - name: Verify committed dbt lineage
-        run: uv run --locked python tasks.py web-lineage --check
+      - name: Verify committed dbt lineage and engineering evidence
+        run: |
+          uv run --locked python tasks.py web-lineage --check
+          uv run --locked python tasks.py web-evidence --check
 
       - name: Audit the synced Python environment, including development tools
         run: uv run --locked python tasks.py audit-python

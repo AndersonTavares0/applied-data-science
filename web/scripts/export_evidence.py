@@ -53,14 +53,6 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 OUT_PATH = REPO / "web" / "src" / "data" / "evidence.json"
 
-DBT_PROJECT = REPO / "projects" / "01-retail-analytics" / "dbt_project"
-WORKFLOWS_DIR = REPO / ".github" / "workflows"
-TERRAFORM_DIR = REPO / "projects" / "07-pipeline-reliability" / "infra" / "terraform"
-ALERTS_PATH = (
-    REPO / "projects" / "07-pipeline-reliability" / "observability" / "prometheus" / "alerts.yml"
-)
-RUNBOOKS_DIR = REPO / "docs" / "runbooks"
-
 _RESOURCE_RE = re.compile(r'^\s*resource\s+"([^"]+)"\s+"[^"]+"', re.MULTILINE)
 
 

@@ -424,6 +424,11 @@ def task_web_lineage(extra_args: list[str] | None = None) -> None:
     run(cmd)
 
 
+def task_web_evidence(extra_args: list[str] | None = None) -> None:
+    """Export CI, test and infrastructure counts to `web/src/data/evidence.json`."""
+    run([sys.executable, str(WEB / "scripts" / "export_evidence.py"), *(extra_args or [])])
+
+
 def task_web_dev() -> None:
     """Run the React site locally with hot reload."""
     require("npm", "install Node.js 22: https://nodejs.org/")
@@ -622,6 +627,7 @@ TASKS: dict[str, tuple[str, object]] = {
     "render": ("Render the Quarto archive (not deployed)", task_render),
     "web-export": ("Export marts + report artifacts for the React site", task_web_export),
     "web-lineage": ("Export dbt model lineage for the React site (use --check)", task_web_lineage),
+    "web-evidence": ("Export engineering evidence for the React site (--check)", task_web_evidence),
     "web-dev": ("Run the React site locally", task_web_dev),
     "web-build": ("Typecheck and build the React site", task_web_build),
     "web-links": ("Check external links on the built site", task_web_links),
@@ -646,6 +652,7 @@ TASKS_ACCEPTING_EXTRA_ARGS = {
     "slm-analyze",
     "topics-audit",
     "web-export",
+    "web-evidence",
     "web-lineage",
 }
 
