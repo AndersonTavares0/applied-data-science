@@ -32,6 +32,8 @@ credibility, not for volume of code.
 | `projects/01-retail-analytics/dbt_project/` | Staging models, marts, macros, tests |
 | `web/` | The published React + TypeScript site, built to `web/dist` |
 | `web/src/data/` | Committed JSON exports of the tested marts; the site's data contract |
+| `web/src/story/projects/` | One file per project page: copy in Portuguese and English, and its figures |
+| `web/src/content/` | Copy of the technical reports (`/projects/<slug>/report`) |
 | `site/` | Quarto archive of the original reports. Kept, not deployed |
 | `docs/` | Architecture, metric definitions, data dictionary, decision log |
 | `docs/CONTRIBUTING.md` | The workflow, and what a complete change looks like |
@@ -56,6 +58,7 @@ uv run python tasks.py test         # Python tests
 uv run python tasks.py pipeline     # load -> dbt-build -> charts -> train/topics -> test
 uv run python tasks.py web-export   # marts -> web/src/data/*.json (needs the DB)
 uv run python tasks.py web-build    # typecheck + build the React site
+uv run python web/scripts/export_snippets.py  # refresh the code excerpts shown on the site
 ```
 
 ## Hard rules
@@ -105,6 +108,7 @@ uv run python tasks.py web-build    # typecheck + build the React site
 - Any new number in a report is reproducible from the committed SQL
 - The change arrived by pull request, and CI passed before it was merged
 - A changed metric definition was updated in `docs/metrics.md`
+- A changed number or conclusion was updated on the project page and in its report, in both languages
 - A change that was a *decision* rather than a fix has a record in `docs/decisions/`
 
 Report a failure instead of routing around it. A silently wrong number is worse

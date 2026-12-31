@@ -5,7 +5,7 @@
 // built file or route shell. Runs against `web/dist` after `npm run build`.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
-import { languagePair, routeUrl, routes } from './spa-fallback.mjs'
+import { languagePair, redirects, routeUrl, routes } from './spa-fallback.mjs'
 
 const DIST = resolve(
   process.env.VERIFY_DIST_DIR || resolve(import.meta.dirname, '..', 'dist'),
@@ -160,6 +160,24 @@ function verifyRouteShells() {
     } else if (htmlTags[0].lang !== route.lang) {
       fail(`${label}: <html lang> is ${JSON.stringify(htmlTags[0].lang)}, expected ${JSON.stringify(route.lang)}`)
     }
+  }
+}
+
+function verifyRedirects() {
+  const known = new Set(routes.map((route) => route.path))
+  for (const { from, to } of redirects) {
+    const label = `redirect ${from}`
+    if (known.has(from)) fail(`${label}: is also a route`)
+    if (!known.has(to)) fail(`${label}: target ${JSON.stringify(to)} is not a route`)
+    const page = readHtml(shellPath(from))
+    if (page === null) {
+      fail(`${label}: missing page`)
+      continue
+    }
+    const target = routeUrl(to)
+    checkLink(page, label, (link) => link.rel === 'canonical', 'canonical link', target)
+    checkMeta(page, label, 'name', 'robots', 'noindex, follow')
+    if (!page.includes(`content="0; url=${new URL(target).pathname}"`)) fail(`${label}: does not lead to ${target}`)
   }
 }
 
@@ -382,6 +400,7 @@ if (!existsSync(DIST)) {
 }
 
 verifyRouteShells()
+verifyRedirects()
 verifyNotFound()
 verifySitemapAndRobots()
 verifyInternalLinks()
@@ -395,5 +414,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `verify_dist: OK — ${routes.length} route shells, 404, sitemap/robots and internal links verified in ${DIST}`,
+  `verify_dist: OK — ${routes.length} route shells, ${redirects.length} redirects, 404, sitemap/robots and internal links verified in ${DIST}`,
 )

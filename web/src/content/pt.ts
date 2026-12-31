@@ -1,625 +1,57 @@
 import type { SiteContent } from './types'
 
 export const pt: SiteContent = {
-  lang: 'pt',
-  htmlLang: 'pt-BR',
   nav: {
-    skip: 'Pular para o conteúdo',
-    home: 'Início',
-    projects: 'Estudos',
-    collection: 'Caso Olist',
-    collectionTested: 'Arquivo',
-    collectionReliability: 'Caso Confiabilidade e ML',
-    archive: 'Arquivo',
-    method: 'Método',
-    about: 'Sobre',
-    allProjects: 'Todos os estudos',
-    menu: 'Menu',
-    close: 'Fechar menu',
-    language: 'Idioma',
-    switchLanguage: 'View in English',
-    themeLight: 'Mudar para o tema claro',
-    themeDark: 'Mudar para o tema escuro',
-    search: 'Buscar',
-    searchPlaceholder: 'Ir para uma página ou executar uma ação…',
-    searchEmpty: 'Nada encontrado.',
-    collapse: 'Recolher barra lateral',
-    expand: 'Expandir barra lateral',
-    compact: 'Usar densidade compacta',
-    comfortable: 'Usar densidade confortável',
-    groupPages: 'Páginas',
-    groupActions: 'Ações',
-    onThisPage: 'Nesta página',
-    backToProjects: 'Voltar aos estudos',
     projectNav: 'Navegação dos estudos',
     nextProject: 'Próximo estudo',
     previousProject: 'Estudo anterior',
-    source: 'Fonte',
     sourceNote: 'Todo número é reproduzível a partir do SQL e dos scripts versionados.',
-    dataLicence: 'Dados: Olist, CC BY-NC-SA 4.0',
-    builtWith: 'Feito com React, TypeScript, Tailwind e Recharts',
-    contact: 'Contato',
-    notFoundTitle: 'Esta página não existe.',
-    notFoundBody: 'O link pode estar antigo, ou a página pode ter mudado. Dois casos-âncora, o arquivo metodológico e os oito estudos continuam aqui.',
-    notFoundCta: 'Ir para a página inicial',
   },
-  cases: {
-    olist: {
-      metaTitle: 'Caso de operações Olist — Applied Data Science',
-      metaDescription:
-        'Uma história de decisão encadeada em 99.441 pedidos da Olist: atraso e insatisfação, o que dizem as reclamações, rota contra período e os limites da previsão.',
-      title: 'Quando a promessa quebra, onde está o problema?',
-      lead:
-        'Um marketplace brasileiro, 99.441 pedidos entre setembro de 2016 e outubro de 2018. Quatro estudos seguem uma pergunta da nota de avaliação até a reclamação escrita, da rota agregada até o calendário, e por fim até o que um modelo de checkout pode e não pode sustentar.',
-      takeawayLabel: 'Aprendizado principal',
-      takeaway:
-        'O atraso na entrega é onde a diferença observada nas notas se concentra — pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo — e o atraso se concentra no corredor São Paulo → Rio, sobretudo no 4º tri de 2017 e no 1º de 2018, uma janela escolhida depois de ler a série. Fora desse episódio, o gap dentro do vendedor cai para +0,7 pp.',
-      caveatLabel: 'Ressalva principal',
-      caveat:
-        'É uma associação, não uma causa. O conjunto não tem identificador de transportadora, os conjuntos de vendedores diferem entre recortes e a janela do episódio é post hoc. Os dados localizam o problema; não identificam o que aconteceu.',
-      primaryCta: 'Começar pelo Estudo 01',
-      blocks: [
-        {
-          id: 'promise',
-          heading: 'A promessa e a insatisfação',
-          body: [
-            'O Estudo 01 mede 96.476 entregas: 6.535 chegam depois da data prometida, 6,77%. Pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo, e acima de uma semana de atraso cerca de 80% dos avaliadores dão uma ou duas estrelas contra 9,27% no prazo. A promessa é conservadora em média — um pacote chega 11,88 dias antes — mas não está calibrada corredor a corredor.',
-            'Quase todo cliente compra uma vez: 96,9% de 96.096 clientes fizeram um pedido nesta janela de 25 meses. O valor de pagamento registrado é R$ 16,0 mi, um total de pagamentos e não receita realizada; o frete é 14,1% disso.',
-          ],
-          studySlug: 'retail-analytics',
-          linkLabel: 'Ler Estudo 01: análise de fulfillment',
-          takeaway:
-            'A diferença de nota é observada nos registros; não é um comparativo com todos os outros fatores.',
-        },
-        {
-          id: 'complaints',
-          heading: 'O que as reclamações realmente dizem',
-          body: [
-            'O Estudo 03 lê 9.139 comentários selecionados de 1–2 estrelas de pedidos entregues. O corpus é selecionado pelo desfecho antes de qualquer tópico ser ajustado: 57,57% dos pedidos atrasados e 39,07% dos pontuais têm comentário escrito, e pedidos atrasados são 6,8% das entregas mas 29,7% das reclamações.',
-            'Prazo e espera da entrega somam 57,3% das reclamações de atrasados e 24,8% das de pedidos no prazo. Produto soma 47,9% das reclamações de pedidos no prazo e 7,7% das de atrasados.',
-          ],
-          studySlug: 'voice-of-customer',
-          linkLabel: 'Ler Estudo 03: tópicos de reclamações',
-        },
-        {
-          id: 'route',
-          heading: 'Rota ou período?',
-          body: [
-            'O Estudo 04 compara cada vendedor de São Paulo consigo mesmo entre destinos. O gap dentro do vendedor é +9,4 pp em todos os trimestres, +21,4 pp dentro do 4º tri de 2017 ao 1º tri de 2018 e +0,7 pp fora dele, com intervalo de 95% de −0,4 a 1,8. A janela do episódio foi escolhida depois de ler a série (post hoc).',
-            'Outros destinos também pioraram nesses trimestres, o Rio mais. Os dados localizam um episódio e um corredor; não isolam rota de período, não descartam variação dos vendedores ao longo do tempo e não nomeiam uma causa.',
-          ],
-          studySlug: 'route-or-period',
-          linkLabel: 'Ler Estudo 04: rota ou período',
-        },
-        {
-          id: 'prediction',
-          heading: 'Predição e seus limites',
-          body: [
-            'O Estudo 02 avalia o risco no checkout em 32.150 pedidos de uma amostra temporal. Os 10% de maior score concentram 27,8% dos atrasos, com precisão de 12,3%.',
-            'A implantação ainda exige modelo de custo e piloto prospectivo. Uma regra de treino anterior descartava pedidos lentos em trânsito e enviesava a avaliação.',
-          ],
-          studySlug: 'late-delivery',
-          linkLabel: 'Ler Estudo 02: risco de atraso',
-        },
-      ],
-      methodHeading: 'Método e limites',
-      methodSummary:
-        'Todo número vem de marts dbt testados e exportações JSON versionadas. O pipeline completo, a política de evidência, os limites compartilhados e os comandos de reprodução estão na página Método; cada estudo mantém suas ressalvas ao lado do resultado.',
-      limitsSummary:
-        'Nenhuma afirmação causal sobre atraso, sem transportadora nem registro de eventos, sem receita realizada, sem população de clientes além de quem reclamou e sem recomendação de implantação para o score de risco. O estudo é exploratório, não pré-especificado.',
-      methodLinkLabel: 'Ler o método e os limites compartilhados',
+  summaries: {
+    'retail-analytics': {
+      question: 'Quais fatores estão associados à satisfação do cliente e à recompra?',
+      headline: 'R$ 16,0 mi de valor de pagamento registrado. 96,9% dos clientes compram uma única vez.',
+      headlineNote: 'O atraso se concentra no corredor São Paulo → Rio: 14,17% de atraso, contra 4,66% dentro de São Paulo. O Projeto 04 mostra que a maior parte da diferença cai no 4º tri de 2017 e no 1º de 2018. O padrão é associativo; os dados não identificam a transportadora nem a causa.',
     },
-    reliability: {
-      metaTitle: 'Caso de confiabilidade e sistemas de ML — Applied Data Science',
-      metaDescription:
-        'Dois módulos independentes sob uma tese: verificação que prova que o pipeline reconstrói e captura falhas (Estudo 07) e um estudo de decisão de SLM na borda que precifica nuvem contra uma GPU de 4 GB (Estudo 09).',
-      title: 'Primeiro verificação, depois decisão',
-      lead:
-        'Dois módulos independentes sob uma tese: sistemas devem provar suas promessas sob restrição. O Estudo 07 volta a verificação para dentro do pipeline de CI deste repositório. O Estudo 09 usa essa disciplina para decidir quando um SLM local de 4 GB na borda vence APIs econômicas em nuvem — e quando não vence.',
-      takeawayLabel: 'Aprendizado principal',
-      takeaway:
-        'O Estudo 07 mede 10/10 reconstruções do pipeline de verificação em amostra sintética com uma impressão SHA-256 e 15/15 falhas controladas detectadas e recuperadas; o Estudo 09 mostra que, em um volume hipotético de 21,75M tok/mês, a nuvem custa $3,30/mês contra $83,57/mês para um nó de borda de 4 GB com operação, com air-gap/LGPD sem saída de dados como exceção GO.',
-      caveatLabel: 'Ressalva principal',
-      caveat:
-        'Os dois módulos compartilham uma disciplina, não um KPI. O Estudo 07 é um repositório em amostras sintéticas com n pequeno; o Estudo 09 é um testbed de uma GTX 1050 Ti mais um cenário hipotético VarejoSul e tarifas datadas. Telemetria medida, pilotos parciais, trilhas defensivas não medidas e economia de cenário permanecem separados.',
-      primaryCta: 'Começar pelo Estudo 07',
-      blocks: [
-        {
-          id: 'verification',
-          heading: 'Verificação e CI',
-          body: [
-            'O Estudo 07 roda o próprio pipeline de verificação do repositório em 25 runners limpos ubuntu-24.04 sem cache. Todas as 10 reconstruções sucedem (10/10, IC 95% exato de Clopper–Pearson 69,2%–100%) e produzem uma impressão SHA-256; o tempo mediano de reconstrução é 31,1 s. Todos os 15 drills de falha controlada são detectados e recuperados (15/15, 5/5 por cenário, IC 95% 47,8%–100%).',
-            'O escopo é estreito de propósito: um repositório, amostras sintéticas, efeito teto em drills determinísticos e um desvio de protocolo documentado na execução #52747211762 corrigido no PR #91. Os módulos AWS em Terraform são validados apenas com mock_provider; nenhum apply real é alegado.',
-          ],
-          studySlug: 'pipeline-reliability',
-          linkLabel: 'Ler Estudo 07: confiabilidade do pipeline',
-          takeaway:
-            'Reconstruções reprodutíveis e falhas recuperáveis são evidência para este harness, não uma lei universal de confiabilidade.',
-        },
-        {
-          id: 'decision',
-          heading: 'A decisão sobre SLM na borda',
-          body: [
-            'O Estudo 09 precifica um SLM local de 4 GB na borda contra APIs econômicas em nuvem usando telemetria de GTX 1050 Ti fixada por SHA-256 do llm-research-bench e a rubrica pré-especificada da ADR 0017. No volume VarejoSul Ops (21,75M tok/mês), a nuvem vence todos os 10.000 sorteios Monte Carlo da linha de base: Gemini 2.5 Flash-Lite $3,30/mês e GPT-4o-mini $4,95/mês contra $83,57/mês na borda com 4 h/mês de operação ($13,57 com 0 h).',
-            'A matriz de 7 cenários não é um veredito único: o cenário SaaS padrão (1) é NO-GO, o de extração JSON air-gap/LGPD (2) é GO, lote em alto volume e a cascata em 2 níveis são CONDICIONAIS, e multi-agente em 3 etapas e chatbots abertos são NO-GO. No cenário 7, n8n + regras determinísticas + API em nuvem é GO abaixo do ponto de equilíbrio; um SLM customizado é apenas condicional e exige air-gap, roteamento auditado ou volume acima do equilíbrio. JSON Schema estrito atinge 30/30 saídas válidas contra 18/30 no json_object irrestrito; as suítes defensivas seguem não medidas e No-Go.',
-          ],
-          studySlug: 'slm-viability',
-          linkLabel: 'Ler Estudo 09: viabilidade de SLM na borda',
-          takeaway:
-            'A decisão depende de volume, regras de air-gap/LGPD e custo de operação; não é “local é mais barato”.',
-        },
-      ],
-      methodHeading: 'Método e limites',
-      methodSummary:
-        'Ambos os módulos registram regras de decisão, fronteiras de amostra e proveniência antes dos vereditos principais, e versionam p07.json e p09.json para verificação offline. O pipeline completo, os níveis de evidência e os comandos de reprodução estão na página Método.',
-      limitsSummary:
-        'Testbeds de ambiente único, amostras pequenas com intervalos largos, economia de cenário em vez de logs de produção, trilhas defensivas de segurança não medidas e nenhum KPI combinado entre os dois módulos.',
-      methodLinkLabel: 'Ler o método e os limites compartilhados',
+    'late-delivery': {
+      question: 'No momento da compra, é possível ordenar os pedidos pelo risco de atrasar?',
+      headline: 'AUC 0,723. Os 10% de maior risco concentram 27,8% dos atrasos.',
+      headlineNote: 'Isso equivale a 2,78× a taxa base. Uma fila em produção ainda exige modelo de custo e piloto prospectivo.',
     },
-  },
-  archive: {
-    metaTitle: 'Arquivo metodológico — Applied Data Science',
-    metaDescription:
-      'Dois testes nulos pré-especificados em dados públicos brasileiros: regras, referências e regras de decisão fixadas no git antes de qualquer resultado, ambos terminando sem evidência de diferença.',
-    title: 'Arquivo metodológico',
-    lead:
-      'Dois testes nulos pré-especificados em dados públicos brasileiros. Regras, grupos, referências e regras de decisão foram escritos no repositório antes de qualquer erro ou cobertura ser calculado — uma pré-especificação interna registrada no git, não um registro externo. Os dois testes terminaram sem evidência de diferença e ambos são publicados assim.',
-    badgeLabel: 'Pré-especificado · nulo',
-    fields: {
-      estimand: 'Estimando',
-      baseline: 'Referência',
-      decisionRule: 'Regra de decisão',
-      effectiveN: 'n efetivo',
-      sensitivity: 'Sensibilidade',
-      attrition: 'Atrito',
-      wouldChange: 'O que mudaria a conclusão',
+    'voice-of-customer': {
+      question: 'Do que falam 9.139 reclamações escritas, e como os pedidos atrasados diferem?',
+      headline: 'Prazo e espera da entrega aparecem mais nas reclamações de atrasados: 57,3% contra 24,8%.',
+      headlineNote: 'Tópicos de produto somam 47,9% das reclamações de pedidos no prazo contra 7,7% das de atrasados. O corpus é formado por avaliações escritas de nota baixa.',
     },
-    studies: [
-      {
-        slug: 'focus-vs-naive',
-        number: '05',
-        title: 'O Focus supera uma regra ingênua?',
-        question:
-          'A mediana da pesquisa Focus, compilada pelo Banco Central, supera uma regra que não precisa de pesquisa?',
-        estimand:
-          'Erro da mediana da pesquisa Focus para a inflação IPCA do ano calendário (2002–2025), por origem trimestral, contra duas referências sem pesquisa.',
-        baseline: 'O último IPCA de 12 meses publicado e o IPCA do ano calendário anterior.',
-        decisionRule:
-          'O Focus só é melhor se o RMSE relativo ficar abaixo de 1 e o teste de Diebold-Mariano corrigido por Holm rejeitar a 0,05 na família pré-especificada de oito células (sete testes distintos; as duas linhas de janeiro coincidem). Caso contrário: sem evidência de diferença.',
-        effectiveN:
-          '24 metas anuais (2002–2025), quatro origens por ano, duas referências: oito células principais mas sete testes distintos. Datas vizinhas de pesquisa são quase duplicatas e não são tratadas como independentes.',
-        sensitivity:
-          'Quatro sensibilidades pré-especificadas: sem 2015 e 2021, 2000–2025 (25 alvos, porque 2000 não tem referência), baseCalculo = 1 e datas de divulgação aproximadas. Sem 2015 e 2021, outubro contra o ano anterior chega a Holm 0,049; é uma sensibilidade, não o resultado principal.',
-        attrition:
-          'Sem atrito de painel: as metas anuais são avaliadas onde há dado. A sensibilidade mais ampla acrescenta só 2001: 2000 não tem referência, porque a série do IPCA carregada começa em janeiro de 2000.',
-        wouldChange:
-          'Uma célula principal que sobrevivesse a Holm com RMSE relativo abaixo de 1 autorizaria “o Focus é melhor”. Uma direção oposta significativa autorizaria “o Focus é pior”. Nenhuma ocorreu.',
-        cta: 'Ler Estudo 05',
-      },
-      {
-        slug: 'cvm-leverage',
-        number: '06',
-        title: 'A alavancagem previu a queda da cobertura de juros?',
-        question:
-          'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025?',
-        estimand:
-          'Diferença na variação mediana da cobertura de juros (2020–2025) entre empresas listadas não financeiras de alta e baixa alavancagem.',
-        baseline:
-          'A variação mediana do grupo de baixa alavancagem no mesmo período; o grupo intermediário é reportado mas não entra na comparação principal.',
-        decisionRule:
-          'Uma diferença só é reportada contra o intervalo de confiança e o teste de permutação pré-especificados. Se o intervalo de 95% incluir zero, o relatório diz sem evidência de diferença, não que os grupos são iguais.',
-        effectiveN:
-          '235 empresas com cobertura definida nos dois anos: 78 de alta alavancagem e 79 de baixa. A diferença principal é +0,44 com intervalo de 95% de −0,63 a 1,46 e p = 0,106.',
-        sensitivity:
-          'Sensibilidades pré-especificadas incluem quartis, ano final 2023, demonstrações individuais, uma referência estratificada e um placebo A–M contra N–Z (com 2W ECOBANK S.A. excluída do recorte por letra). A estimativa pontual muda de sinal entre especificações; nenhuma derruba o veredito principal.',
-        attrition:
-          '139 de 374 empresas não financeiras saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. Quem sai não é observado, então sobrevivência é um limite declarado.',
-        wouldChange:
-          'Um intervalo de 95% excluindo zero na direção da hipótese autorizaria “a cobertura de juros caiu mais nas empresas muito alavancadas”. A estimativa pontual tem o sinal oposto, então o resultado não é nem uma confirmação fraca.',
-        cta: 'Ler Estudo 06',
-      },
-    ],
-    lessonsHeading: 'Lições sobre poder e seleção',
-    lessonsIntro:
-      'Um resultado nulo é uma afirmação sobre o desenho, não uma prova de que não há nada lá.',
-    lessons: [
-      {
-        title: 'O poder estatístico faz parte do resultado',
-        body:
-          'Com 24 metas anuais ou 235 empresas divididas em dois grupos, um intervalo pode incluir zero enquanto a estimativa pontual ainda aponta para algum lugar. Reportar o intervalo, o n efetivo e a sensibilidade é mais honesto do que transformar “não significativo” em “sem efeito”.',
-      },
-      {
-        title: 'Seleção e atrito decidem quem entra no teste',
-        body:
-          'O Estudo 06 observa só empresas com demonstração e cobertura definida nos dois anos; 139 de 374 saem do painel. O Estudo 05 trata metas anuais, não linhas de pesquisa, como unidade. Quem entra no denominador é uma descoberta a declarar, não uma nota de rodapé.',
-      },
-      {
-        title: 'Pré-especificação é prova, não decoração',
-        body:
-          'A regra de decisão foi fixada antes dos números, incluindo o desfecho em que nada é encontrado. Uma sensibilidade que cruza a linha é reportada ao lado do resultado principal e não o substitui.',
-      },
-    ],
-    provenanceHeading: 'Proveniência',
-    provenanceNote:
-      'Os dois estudos usam dados públicos brasileiros (BCB, IBGE e CVM; ODbL, creditados e não redistribuídos). Relatórios e scorecards são versionados; o código é MIT. A URL original de afirmações testadas continua funcionando e leva até aqui.',
-    studyLinkLabel: 'Ler estudo',
-  },
-  method: {
-    metaTitle: 'Método e evidência — Applied Data Science',
-    metaDescription:
-      'O pipeline compartilhado de arquivos brutos a marts testados e exportações JSON versionadas, a política de evidência, limites compartilhados, comandos de reprodução, licenças, proveniência e registros de decisão.',
-    title: 'Método e evidência',
-    lead:
-      'A análise vale o que vale o caminho do arquivo bruto até o número na página. Esta página documenta o pipeline compartilhado, a política de evidência, os limites que acompanham cada afirmação, os comandos que reproduzem os artefatos e a proveniência por trás deles.',
-    pipelineHeading: 'Do arquivo bruto à página publicada',
-    pipelineIntro:
-      'Nada neste site é digitado à mão a partir de um notebook. Cada etapa é scriptada e testada, e o frontend lê JSON versionado em vez de consultar um banco.',
-    pipelineSteps: [
-      {
-        step: 'raw',
-        body:
-          'CSVs brutos ou telemetria upstream fixada permanecem como texto. Download e revisão fixada são scriptados; a Olist tem cerca de 126 MB e nunca é versionada.',
-      },
-      {
-        step: 'dbt',
-        body:
-          'O staging converte por macros seguras que tratam células vazias como NULL. Os marts trazem descrições, chaves testadas e asserções singulares para regras de negócio.',
-      },
-      {
-        step: 'testes',
-        body:
-          'dbt build roda modelos e testes juntos (99 testes de dados da Olist). Testes em Python cobrem contratos de dados, divisões temporais, métricas, análise de texto, backup/restore e paridade offline de artefatos sem rede nem banco.',
-      },
-      {
-        step: 'export',
-        body:
-          'Python lê marts testados e escreve artefatos JSON versionados (web/src/data/p01–p09.json). Checagens offline confirmam que as exportações batem com os construtores.',
-      },
-      {
-        step: 'site',
-        body:
-          'React + TypeScript + Vite lê o JSON versionado. Gráficos e figuras derivam os números visíveis dos artefatos, e o site compila sem banco de dados.',
-      },
-    ],
-    evidenceHeading: 'Política de evidência',
-    evidenceIntro:
-      'Cada resultado carrega seu escopo e sua limitação, e os níveis de evidência ficam separados.',
-    evidenceItems: [
-      {
-        title: 'O status acompanha a afirmação',
-        body:
-          'Cada estudo é rotulado como descritivo, preditivo · no-go, exploratório · post hoc, pré-especificado · nulo, pré-especificado · descritivo ou pré-especificado · estudo de decisão. Um selo nunca substitui a afirmação.',
-      },
-      {
-        title: 'Decisão primeiro, pré-especificação como prova',
-        body:
-          'Os Estudos 05, 06, 07 e 09 escrevem pergunta, grupos, referência, regra de decisão e fronteira de amostra em uma ADR antes do veredito principal. A pré-especificação é interna ao git, não um registro externo, e o texto diz isso.',
-      },
-      {
-        title: 'Evidência medida, parcial e de cenário não são agregadas',
-        body:
-          'O Estudo 09 mantém separados telemetria de hardware fixada por SHA-256, pilotos parciais, suítes defensivas de cibersegurança não medidas e economia de cenário hipotética. O Estudo 07 mantém distintos os trials de CI, as checagens mock de Terraform e as checagens de observabilidade.',
-      },
-      {
-        title: 'Nenhum KPI combinado artificial',
-        body:
-          'Os dois casos e o arquivo diferem em domínio, unidade e amostra. Compartilham uma disciplina, não uma população, então vereditos nunca são agregados em um único score.',
-      },
-    ],
-    limitsHeading: 'Limites compartilhados no site',
-    limitsIntro: 'Estes limites aparecem repetidos onde importam, não guardados aqui.',
-    limits: [
-      'Nenhuma afirmação causal a partir de dados observacionais. A Olist localiza um episódio e um corredor; não tem transportadora, série de volume de encomendas nem registro de eventos.',
-      'Recortes e testbeds únicos. A Olist termina em 17 de outubro de 2018; o Estudo 07 é um repositório em amostras sintéticas; o Estudo 09 é uma GTX 1050 Ti mais um cenário hipotético.',
-      'Amostras pequenas e intervalos largos. O Estudo 07 reporta intervalos de Clopper–Pearson com n = 10 e n = 5; o Estudo 05 tem 24 metas anuais; o estimador de ML do Estudo 09 tem n = 7 modelos.',
-      'A seleção é declarada antes do resultado. Comentários escritos da Olist são selecionados pelo desfecho e por quem escolheu escrever; atrito da CVM e duplicação de linhas de pesquisa são explícitos.',
-      'Economia de cenário não é log de produção. Tarifas e energia são datadas; a escala multi-nó é extrapolação, não benchmark de cluster.',
-      'Trilhas não medidas continuam No-Go. Aplicações reais na AWS e suítes defensivas de cibersegurança seguem não verificadas.',
-    ],
-    commandsHeading: 'Reproduzir os artefatos',
-    commandsIntro:
-      'O task runner carrega .env e define PYTHONPATH. Estes são os comandos centrais; cada página de estudo lista seus próprios passos de reprodução.',
-    commands: [
-      {
-        label: 'Ambiente e dados',
-        code: [
-          'uv run python tasks.py doctor',
-          'uv run python tasks.py db-up',
-          'uv run python tasks.py data',
-          'uv run python tasks.py load',
-        ],
-      },
-      {
-        label: 'Construir e verificar',
-        code: [
-          'uv run python tasks.py dbt-build',
-          'uv run python tasks.py test',
-          'uv run python tasks.py pipeline',
-        ],
-      },
-      {
-        label: 'Exportar e site',
-        code: [
-          'uv run python tasks.py web-export',
-          'cd web && npm run typecheck && npm run build',
-          'uv run python web/scripts/export_data.py --check --offline',
-        ],
-      },
-    ],
-    commandsNote:
-      'A porta do banco no host é 5433, não 5432. dbt build, nunca dbt run. Colunas brutas ficam como texto; a conversão acontece no staging.',
-    provenanceHeading: 'Licenças, proveniência e decisões',
-    provenanceIntro:
-      'O código é MIT. Cada conjunto mantém sua própria licença e atribuição, e os registros de decisão ficam em docs/decisions.',
-    provenanceItems: [
-      {
-        title: 'Conjunto Olist',
-        body:
-          'CC BY-NC-SA 4.0, não comercial, não redistribuído aqui. Agregados vêm de marts testados; nenhum texto bruto de avaliação é reproduzido.',
-      },
-      {
-        title: 'Dados públicos brasileiros',
-        body:
-          'Focus do BCB, IPCA do IBGE e demonstrações da CVM são abertos (ODbL), creditados e baixados sob demanda em vez de versionados.',
-      },
-      {
-        title: 'Amostras do Estudo 07',
-        body: 'Amostras sintéticas de CI e validação mock_provider de Terraform; nenhum apply real na AWS.',
-      },
-      {
-        title: 'Telemetria do Estudo 09',
-        body:
-          'Telemetria de GTX 1050 Ti fixada por SHA-256 do AndersonTavares0/llm-research-bench (MIT, commit d4fbafa), separada de trials empíricos e economia de cenário.',
-      },
-    ],
-    adrHeading: 'Registros de decisão por estudo',
-    adrIntro:
-      'Cada estudo aponta para os registros de decisão (ADRs) que fixaram ou depois corrigiram seu protocolo e para seu artefato de dados versionado.',
-    pixHeading: 'Status do Estudo 08: Pix pausado',
-    pixBody: [
-      'O Estudo 08 (análise descritiva do Pix) está pausado upstream e não publicado. O coletor, os modelos dbt e os testes offline estão integrados, mas não existem relatório, artefato web nem números publicados.',
-      'Os endpoints de transações do Olinda do BCB estão retornando erros upstream, então o workflow manual de atualização está desativado e a publicação espera uma execução ao vivo que passe pelos quatro portões de verificação. Nada do Estudo 08 aparece como descoberta ou número neste site.',
-    ],
-  },
-  home: {
-    metaTitle: 'Applied Data Science — Anderson Tavares',
-    metaDescription:
-      'Dois casos orientados a evidência e um arquivo metodológico: operações Olist em 99.441 pedidos e Confiabilidade & ML (verificação em CI e decisão de SLM na borda), cada um com artefatos e limites explícitos.',
-    title: 'Pedidos atrasados têm nota duas estrelas menor. Em baixo volume, IA local custa mais que a nuvem.',
-    lead:
-      'Caso 1: em 99.441 pedidos da Olist, entregas atrasadas têm média de 2,27 estrelas contra 4,29 no prazo. É uma associação, não uma causa comprovada. Caso 2: em uma carga hipotética de 21,75M tok/mês, uma API em nuvem custa $3,30/mês e uma GPU local de 4 GB, $83,57/mês, com 4 horas de operação. Cada resultado traz o link dos dados e declara seus limites.',
-    byline: {
-      name: 'Anderson Tavares',
-      role: 'Estudante de ciência de dados focado em engenharia de dados/ML e confiabilidade, com base em infraestrutura, cloud e DevOps.',
-      linkLabel: 'Sobre',
+    'route-or-period': {
+      question: 'O atraso acompanha a rota São Paulo→Rio ou o calendário?',
+      headline: 'A diferença dentro do vendedor é +21,4 pp no episódio definido a posteriori e +0,7 pp fora dele.',
+      headlineNote: 'Uma descrição exploratória do episódio, não um teste puro de rota contra período. Outros destinos também pioraram. Os vendedores diferem entre os recortes, e o conjunto não diz o que aconteceu.',
     },
-    primaryCta: 'Abrir o caso Olist',
-    secondaryCta: 'Abrir Confiabilidade & ML',
-    figure: {
-      subtitle:
-        'Parcela de pedidos entregues que chegaram atrasados (%) por trimestre de compra · vendedores de São Paulo.',
-      withinSellerLabel: 'Gap dentro do vendedor vs linha de base SP → SP',
-      inEpisodeLabel: 'Dentro do episódio',
-      outsideLabel: 'Fora do episódio',
-      overallLabel: 'Todos os trimestres',
-      episodeTag: 'Episódio post hoc',
-      legendSp: 'SP → SP (referência)',
-      ciLabel: 'IC 95%',
-      sellersLabel: 'vendedores',
-      nRjLabel: 'n (RJ)',
-      nSpLabel: 'n (SP)',
-      limitLabel: 'Limite declarado',
-      limitBody:
-        'A janela do episódio foi escolhida depois de ler a série (post hoc). Os conjuntos de vendedores diferem entre os recortes, e o conjunto não contém identificador de transportadora — portanto o dado localiza o episódio, mas não isola rota de período nem identifica a causa.',
-      sourceLabel: 'Fonte: p04.json · ADR 0009',
-      dataLinkLabel: 'p04.json',
-      adrLinkLabel: 'ADR 0009',
-      cta: 'Ler Estudo 04',
-      tableSummary: 'Dados trimestrais por trás da figura',
-      tableQuarter: 'Trimestre da compra',
-      tableRj: 'Atraso SP → RJ %',
-      tableSp: 'Atraso SP → SP %',
-      tableNRj: 'n (RJ)',
-      tableNSp: 'n (SP)',
-      ariaIntro:
-        'Gráfico de barras horizontais por trimestre comparando a parcela de atraso SP → RJ com a linha de base SP → SP.',
+    'focus-vs-naive': {
+      question: 'A mediana de previsões da pesquisa Focus, compilada pelo Banco Central, supera uma regra que não precisa de pesquisa?',
+      headline: 'O Focus erra menos em todas as origens, mas nenhum teste principal resiste a Holm; uma sensibilidade pré-especificada cruza em 0,049.',
+      headlineNote: 'Vinte e quatro alvos anuais, duas referências ingênuas e a correção de Holm. O RMSE relativo vai de 0,48 a 0,96. As oito células do resultado principal contêm sete testes distintos (as duas referências de janeiro coincidem) e nenhuma rejeita; sem 2015 e 2021 a sensibilidade de outubro contra o ano anterior chega a Holm 0,049.',
     },
-    dossiers: {
-      heading: 'Dois casos-âncora, dois vereditos separados',
-      intro:
-        'Eles compartilham uma disciplina — decisão primeiro, evidência ao lado de cada afirmação — não uma população nem um KPI combinado. Abra o que combina com a vaga.',
-      olist: {
-        label: 'Caso 1 · Operações Olist (Estudos 01–04)',
-        title: 'Uma promessa atrasada, uma reclamação e um episódio',
-        thesis:
-          'Um marketplace, 99.441 pedidos. Quatro estudos encadeados seguem o problema da insatisfação até a reclamação escrita, depois testam se o padrão é rota ou período, e o que um modelo pode acrescentar com honestidade.',
-        points: [
-          'A data prometida é conservadora em média, mas 6,77% das entregas chegam atrasadas; pedidos atrasados têm média de 2,27 estrelas contra 4,29 no prazo.',
-          'Prazo e espera da entrega somam 57,3% das reclamações de atrasados e 24,8% das de pedidos no prazo. Produto soma 47,9% das reclamações de pedidos no prazo e 7,7% das de atrasados.',
-          'O gap dentro do vendedor São Paulo → Rio é +21,4 pp em um episódio post hoc de dois trimestres e cai para +0,7 pp fora dele.',
-          'Um score de risco no checkout alcança AUC 0,723 e lift de 2,78× no topo de 10% — um sinal modesto, no-go para implantação.',
-        ],
-        cta: 'Abrir o caso Olist',
-      },
-      reliability: {
-        label: 'Caso 2 · Confiabilidade & ML (Estudos 07, 09)',
-        title: 'O pipeline se reconstrói. O modelo local custa mais.',
-        thesis:
-          'Dois módulos independentes sob uma tese: sistemas devem provar suas promessas sob restrição. Primeiro verifique que o pipeline reconstrói e captura falhas; depois use essa disciplina para decidir quando um SLM de 4 GB na borda vence APIs em nuvem.',
-        points: [
-          '10/10 reconstruções do pipeline de verificação em amostra sintética (1 SHA-256, mediana 31,1 s) e 15/15 falhas controladas detectadas e recuperadas.',
-          'Em 21,75M tok/mês, a nuvem custa $3,30/mês contra $83,57/mês para um nó de borda de 4 GB com operação; a nuvem venceu 10.000/10.000 sorteios Monte Carlo da linha de base.',
-          'O veredito depende do cenário. Abaixo do ponto de equilíbrio, n8n + API em nuvem é GO e um SLM customizado é apenas condicional (cenário 7). Extração local em air-gap é GO (cenário 2). SLM local para SaaS padrão, cadeias multi-agente e chatbots abertos são NO-GO.',
-        ],
-        cta: 'Abrir Confiabilidade & ML',
-      },
+    'cvm-leverage': {
+      question: 'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025?',
+      headline: 'Sem evidência de diferença, e a estimativa pontual tem o sinal oposto ao da hipótese.',
+      headlineNote: 'A variação mediana do grupo de alta alavancagem aponta para o outro lado (-0,09 contra -0,53, diferença de +0,44), mas o intervalo de 95% de -0,63 a 1,46 inclui zero e o p é 0,106. 235 empresas, e 139 de 374 saem do painel: 127 não têm demonstração em um dos dois anos ou em ambos e 12 têm nos dois sem cobertura definida em ambos.',
     },
-    archiveStrip: {
-      heading: 'Arquivo metodológico: dois testes nulos pré-especificados',
-      body:
-        'Os Estudos 05 e 06 pediram que afirmações públicas sobrevivessem a regras escritas antes do resultado. Ambos terminaram sem evidência de diferença com baixo poder estatístico — e ficam separados, nunca agregados.',
-      cta: 'Abrir o arquivo',
+    'pipeline-reliability': {
+      question: 'O pipeline de verificação deste repositório se reconstrói de forma determinística em runners limpos, e quão rápido suas proteções detectam e se recuperam de falhas controladas?',
+      headline: '10/10 reconstruções do pipeline de verificação em amostra sintética (mediana 31,1 s, 1 SHA-256); 15/15 falhas controladas detectadas e recuperadas.',
+      headlineNote: 'Estudo de caso em CI de um único repositório com amostras sintéticas (execução #52748210516, commit c75d0bb). Intervalos largos de Clopper–Pearson (69,2%–100% para n = 10; 47,8%–100% para n = 5), efeito teto em simulações determinísticas e um desvio de protocolo documentado e corrigido no PR #91.',
     },
-    engineering: {
-      heading: 'Prova de engenharia, depois da narrativa',
-      body:
-        'O pipeline é scriptado e testado de ponta a ponta: texto bruto, marts dbt testados, checagens offline de paridade, exportações JSON versionadas e um site estático que compila sem banco de dados.',
-      steps: ['raw', 'dbt', 'testes', 'export', 'site'],
-      methodCta: 'Método, política de evidência e comandos',
-      docs: 'Documentação dbt',
-      repo: 'Repositório no GitHub',
+    'slm-viability': {
+      question: 'Quando um SLM local em 4 GB realmente vence APIs econômicas em nuvem, quando multi-agente falha e precisamos mesmo de um chatbot?',
+      headline: 'Em 21,75M tok/mês, nuvem custa $3,30/mês vs $83,57/mês na borda local; o local é GO para extração em air-gap e condicional em alto volume.',
+      headlineNote: 'Telemetria de uma GTX 1050 Ti (4096 MiB) do llm-research-bench + cenário hipotético VarejoSul Ops. Gemma-4:E2B lidera com 34,3 palavras PT-BR/s; multi-agente e chatbots para 5 usuários são No-Go; trilhas defensivas seguem não medidas.',
     },
-    studies: {
-      heading: 'Os oito estudos',
-      intro:
-        'Os dois casos-âncora acima são o caminho principal. Este índice mantém todos os estudos buscáveis e mostra o status de evidência; as limitações fazem parte de cada estudo.',
-      search: 'Filtrar estudos',
-      all: 'Todos',
-      filterOlist: 'Olist (01–04)',
-      filterArchive: 'Arquivo (05–06)',
-      filterReliability: 'Confiabilidade & ML (07, 09)',
-      empty: 'Nenhum estudo corresponde a estes filtros.',
-      clear: 'Limpar filtros',
-      countLabel: 'estudos exibidos',
-      legendSummary: 'Legenda de status de evidência',
-      columns: { question: 'Pergunta e estudo', evidence: 'Evidência', verdict: 'Veredito / resultado' },
-      pixNote:
-        'O Estudo 08 (Pix) está pausado upstream e não publicado; aparece apenas como nota de status na página Método e não contribui com números aqui.',
-    },
-    evidenceLegend: {
-      descriptive: 'Medido ou descrito a partir de dados observados; associacional.',
-      predictive: 'Um modelo avaliado com honestidade; veredito no-go quando a implantação não se justifica.',
-      'post-hoc': 'Recorte exploratório escolhido depois de ler os dados.',
-      'pre-specified-null': 'Regras fixadas antes do resultado; sem evidência de diferença.',
-      'pre-specified-descriptive':
-        'Protocolo fixado antes da execução; medição descritiva de engenharia.',
-      'decision-study':
-        'Estudo de decisão pré-especificado; telemetria medida separada de cenários.',
-    },
-    closing: {
-      heading: 'Medir é a parte fácil. Decidir o que o número significa é o trabalho.',
-      body:
-        'Se você está contratando para vagas de início de carreira em engenharia de dados/ML ou confiabilidade — com base em infraestrutura, cloud e DevOps — os pipelines, as checagens de CI, os registros de decisão e as ressalvas são o que eu mais gostaria de discutir.',
-      cta: 'Sobre e contato',
-    },
-    projectsHeading: 'Estudos',
-    projectsIntro:
-      'Cada estudo de caso declara a pergunta, o escopo, o método, o resultado e o que os dados não sustentam. As limitações fazem parte do argumento, não são uma nota de rodapé.',
-    projects: [
-      {
-        slug: 'retail-analytics',
-        number: '01',
-        kind: 'Medido',
-        title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
-        question: 'Quais fatores estão associados à satisfação do cliente e à recompra?',
-        headline: 'R$ 16,0 mi de valor de pagamento registrado. 96,9% dos clientes compram uma única vez.',
-        headlineNote:
-          'O atraso se concentra no corredor São Paulo → Rio: 14,17% de atraso, contra 4,66% dentro de São Paulo. O Projeto 04 mostra que a maior parte da diferença cai no 4º tri de 2017 e no 1º de 2018. O padrão é associativo; os dados não identificam a transportadora nem a causa.',
-        method: 'PostgreSQL · dbt · SQL · Python',
-        tags: ['dbt', 'PostgreSQL', 'coortes', 'entrega'],
-        cta: 'Ler o estudo de caso',
-      },
-      {
-        slug: 'late-delivery',
-        number: '02',
-        kind: 'Previsto',
-        title: 'Previsão de Risco de Atraso e Validação Temporal',
-        question: 'No momento da compra, é possível ordenar os pedidos pelo risco de atrasar?',
-        headline: 'AUC 0,723. Os 10% de maior risco concentram 27,8% dos atrasos.',
-        headlineNote:
-          'Isso equivale a 2,78× a taxa base. Uma fila em produção ainda exige modelo de custo e piloto prospectivo.',
-        method: 'Python · pandas · scikit-learn',
-        tags: ['amostra temporal', 'calibração', 'capacidade', 'no-go'],
-        cta: 'Ler o estudo de caso',
-      },
-      {
-        slug: 'voice-of-customer',
-        number: '03',
-        kind: 'Ouvido',
-        title: 'Modelagem de Tópicos de Reclamações e Análise Comparativa',
-        question: 'Do que falam 9.139 reclamações escritas, e como os pedidos atrasados diferem?',
-        headline: 'Prazo e espera da entrega aparecem mais nas reclamações de atrasados: 57,3% contra 24,8%.',
-        headlineNote:
-          'Tópicos de produto somam 47,9% das reclamações de pedidos no prazo contra 7,7% das de atrasados. O corpus é formado por avaliações escritas de nota baixa.',
-        method: 'Python · PLN · modelagem de tópicos com LDA',
-        tags: ['LDA', 'composicional', 'seleção', 'auditoria'],
-        cta: 'Ler o estudo de caso',
-      },
-      {
-        slug: 'route-or-period',
-        number: '04',
-        kind: 'Testado',
-        title: 'O atraso é da rota ou do período?',
-        question: 'O atraso acompanha a rota São Paulo→Rio ou o calendário?',
-        headline: 'A diferença dentro do vendedor é +21,4 pp no episódio definido a posteriori e +0,7 pp fora dele.',
-        headlineNote:
-          'Uma descrição exploratória do episódio, não um teste puro de rota contra período. Os vendedores diferem entre os recortes, e o conjunto não diz o que aconteceu.',
-        method: 'SQL · dbt · Python · bootstrap',
-        tags: ['dentro do vendedor', 'bootstrap', 'post hoc', 'revisão'],
-        cta: 'Ler o estudo',
-      },
-      {
-        slug: 'focus-vs-naive',
-        number: '05',
-        kind: 'Testado',
-        title: 'O Focus supera uma regra ingênua?',
-        question: 'A mediana de previsões da pesquisa Focus, compilada pelo Banco Central, supera uma regra que não precisa de pesquisa?',
-        headline: 'O Focus erra menos em todas as origens, mas nenhum teste principal resiste a Holm; uma sensibilidade pré-especificada cruza em 0,049.',
-        headlineNote:
-          'Vinte e quatro alvos anuais, duas referências ingênuas e a correção de Holm. O RMSE relativo vai de 0,48 a 0,96. As oito células do resultado principal contêm sete testes distintos (as duas referências de janeiro coincidem) e nenhuma rejeita; sem 2015 e 2021 a sensibilidade de outubro contra o ano anterior chega a Holm 0,049.',
-        method: 'Referências · Diebold-Mariano · Holm',
-        tags: ['pré-especificado', 'referência', 'baixo poder'],
-        cta: 'Ler o desenho do estudo',
-      },
-      {
-        slug: 'cvm-leverage',
-        number: '06',
-        kind: 'Testado',
-        title: 'A alavancagem previu a queda da cobertura de juros?',
-        question: 'Entre as empresas listadas não financeiras, a cobertura de juros caiu mais nas muito alavancadas entre 2020 e 2025?',
-        headline: 'Sem evidência de diferença, e a estimativa pontual tem o sinal oposto ao da hipótese.',
-        headlineNote:
-          'A variação mediana do grupo de alta alavancagem aponta para o outro lado (-0,09 contra -0,53, diferença de +0,44), mas o intervalo de 95% de -0,63 a 1,46 inclui zero e o p é 0,106. 235 empresas, e 139 de 374 saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos.',
-        method: 'Demonstrações da CVM · bootstrap · permutação',
-        tags: ['pré-especificado', 'bootstrap', 'sobrevivência'],
-        cta: 'Ler o estudo',
-      },
-      {
-        slug: 'pipeline-reliability',
-        number: '07',
-        kind: 'Verificado',
-        title: 'Confiabilidade e Reprodutibilidade do Pipeline',
-        question: 'O pipeline de verificação deste repositório se reconstrói de forma determinística em runners limpos, e quão rápido suas proteções detectam e se recuperam de falhas controladas?',
-        headline: '10/10 reconstruções do pipeline de verificação em amostra sintética (mediana 31,1 s, 1 SHA-256); 15/15 falhas controladas detectadas e recuperadas.',
-        headlineNote:
-          'Estudo de caso em CI de um único repositório com amostras sintéticas (execução #52748210516, commit c75d0bb). Intervalos largos de Clopper–Pearson (69,2%–100% para n = 10; 47,8%–100% para n = 5), efeito teto em simulações determinísticas e um desvio de protocolo documentado e corrigido no PR #91.',
-        method: 'GitHub Actions · PostgreSQL · dbt · Clopper–Pearson',
-        tags: ['pré-especificado', 'CI/CD', 'reprodutibilidade', 'falhas controladas'],
-        cta: 'Ler o estudo',
-      },
-      {
-        slug: 'slm-viability',
-        number: '09',
-        kind: 'Decidido',
-        title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
-        question: 'Quando um SLM local em 4 GB realmente vence APIs econômicas em nuvem, quando multi-agente falha e precisamos mesmo de um chatbot?',
-        headline: 'Em 21,75M tok/mês, nuvem custa $3,30/mês vs $83,57/mês na borda local; o local é GO para extração em air-gap e condicional em alto volume.',
-        headlineNote:
-          'Telemetria de uma GTX 1050 Ti (4096 MiB) do llm-research-bench + cenário hipotético VarejoSul Ops. Gemma-4:E2B lidera com 34,3 palavras PT-BR/s; multi-agente e chatbots para 5 usuários são No-Go; trilhas defensivas seguem não medidas.',
-        method: 'dbt · Pareto · Monte Carlo · Ridge LOO/LOGO · Simulador interativo',
-        tags: ['pré-especificado', 'SLM', 'TCO', 'LGPD', 'multi-agente'],
-        cta: 'Ler o estudo de decisão',
-      },
-    ],
   },
 
   projects: {
     'retail-analytics': {
-      metaTitle: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce — Anderson Tavares',
-      metaDescription:
-        '99.441 pedidos da Olist em PostgreSQL e dbt: R$ 16,0 mi de valor de pagamento registrado, recompra de 3,12% e uma diferença de atraso no corredor São Paulo → Rio que cai sobretudo em dois trimestres.',
-      kicker: 'Projeto 01 · Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
-      shortTitle: 'Análise de fulfillment',
       title: 'Análise de Desempenho e Cumprimento de Pedidos em E-commerce',
       deck:
         'Uma análise de 99.441 pedidos em dbt e PostgreSQL. Em uma janela de 25 meses quase todo cliente comprou uma vez, e o atraso se concentra em um corredor, sobretudo em dois trimestres. Os dados descrevem essa associação; não identificam a causa nem descartam variação dos vendedores ao longo do tempo.',
@@ -771,7 +203,7 @@ export const pt: SiteContent = {
         lanes: {
           title: 'Atraso por rota vendedor → cliente',
           subtitle: 'As 12 piores rotas com ao menos 250 entregas, mais as rotas internas com volume',
-          note: 'mart_late_delivery_by_lane. Barras azuis são rotas dentro do mesmo estado; a linha tracejada é a taxa nacional. Uma rota é um par de estados, não uma estrada.',
+          note: 'mart_late_delivery_by_lane. A linha tracejada é a taxa nacional. Uma rota é um par de estados, não uma estrada.',
           description:
             'Barras horizontais do percentual de atraso por rota. São Paulo para Alagoas é a pior, com 23,92%, São Paulo para o Maranhão tem 18,98% e São Paulo para o Rio de Janeiro, 14,17% com 8.129 entregas. As seis rotas internas mostradas ficam em 4,76% ou menos.',
         },
@@ -792,18 +224,13 @@ export const pt: SiteContent = {
         status: {
           title: 'O que o total de pagamentos inclui',
           subtitle: 'Valor de pagamento registrado por status do pedido, em escala log',
-          note: 'fct_orders. Âmbar marca pedidos cancelados ou indisponíveis: houve pagamento, então eles permanecem no total. Receita realizada excluiria esses pedidos e eventuais reembolsos.',
+          note: 'fct_orders. O vermelho marca pedidos cancelados ou indisponíveis: houve pagamento, então eles permanecem no total. Receita realizada excluiria esses pedidos e eventuais reembolsos.',
           description:
             'Gráfico de lollipop do valor de pagamento registrado por status em escala logarítmica. Pedidos entregues somam R$ 15,42 mi; enviados R$ 177 mil; cancelados R$ 143 mil e indisponíveis R$ 126 mil, ambos destacados; os demais status são menores.',
         },
       },
     },
     'late-delivery': {
-      metaTitle: 'Previsão de Risco de Atraso e Validação Temporal — Anderson Tavares',
-      metaDescription:
-        'Um modelo no checkout em 32.150 pedidos de uma amostra temporal: ROC AUC 0,723, lift de 2,78× no topo de 10%, inclinação de calibração 1,01 e um no-go honesto para produção.',
-      kicker: 'Projeto 02 · Previsão de Risco de Atraso e Validação Temporal',
-      shortTitle: 'Risco de atraso',
       title: 'Previsão de Risco de Atraso e Validação Temporal',
       deck:
         'Um classificador restrito ao que se sabe quando o pedido é feito, avaliado em uma amostra temporal. O resultado é um sinal de ranking modesto e um no-go claro para implantação.',
@@ -952,11 +379,6 @@ export const pt: SiteContent = {
       },
     },
     'voice-of-customer': {
-      metaTitle: 'Modelagem de Tópicos de Reclamações e Análise Comparativa — Anderson Tavares',
-      metaDescription:
-        '9.139 reclamações escritas de 1–2 estrelas. Prazo e espera da entrega aparecem mais nos atrasados, e tópicos de produto aparecem mais nos pedidos no prazo.',
-      kicker: 'Projeto 03 · Modelagem de Tópicos de Reclamações e Análise Comparativa',
-      shortTitle: 'Tópicos de reclamações',
       title: 'Modelagem de Tópicos de Reclamações e Análise Comparativa',
       deck:
         'Temas de entrega aparecem mais nas reclamações de nota baixa sobre pedidos atrasados. Temas de produto aparecem mais nas de pedidos que chegaram no prazo.',
@@ -1109,11 +531,6 @@ export const pt: SiteContent = {
       },
     },
     'route-or-period': {
-      metaTitle: 'O atraso é da rota ou do período? — Anderson Tavares',
-      metaDescription:
-        'Entre os vendedores observados em cada recorte, a diferença São Paulo–Rio é 21,36 pontos em um episódio definido a posteriori e 0,67 fora dele (intervalo de 95%: −0,38 a 1,82). Outros destinos também pioraram; é uma descrição do episódio, não um teste puro de rota contra período.',
-      kicker: 'Projeto 04 · O atraso é da rota ou do período?',
-      shortTitle: 'Rota ou período',
       title: 'O atraso é da rota ou do período?',
       deck:
         'Os projetos 01 a 03 localizaram o atraso no corredor São Paulo→Rio. Este estudo descreve essa diferença dentro dos vendedores e entre um episódio definido a posteriori e o restante, verificando também se o episódio aparece em outros destinos.',
@@ -1232,11 +649,6 @@ export const pt: SiteContent = {
       },
     },
     'focus-vs-naive': {
-      metaTitle: 'O Focus supera uma regra ingênua? — Anderson Tavares',
-      metaDescription:
-        'Placar pré-especificado da mediana da pesquisa Focus, compilada pelo Banco Central do Brasil, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas nenhuma célula do resultado principal resiste à correção de Holm; uma sensibilidade pré-especificada cruza em 0,049.',
-      kicker: 'Projeto 05 · O Focus supera uma regra ingênua?',
-      shortTitle: 'Focus vs. ingênuo',
       title: 'O Focus supera uma regra ingênua?',
       deck:
         'O Banco Central do Brasil publica a pesquisa Focus, uma mediana das previsões de analistas de mercado para a inflação anual. Este estudo avalia essa mediana, ano a ano, contra duas regras que não precisam de pesquisa. As regras de avaliação foram fixadas no repositório antes de qualquer erro ser calculado.',
@@ -1363,16 +775,11 @@ export const pt: SiteContent = {
       },
     },
     'cvm-leverage': {
-      metaTitle: 'A alavancagem previu a queda da cobertura de juros? — Anderson Tavares',
-      metaDescription:
-        'Teste pré-especificado com demonstrações da CVM de 235 empresas listadas não financeiras. Entre 2020 e 2025 a variação mediana da cobertura de juros aponta para o outro lado nas muito alavancadas, mas o intervalo de 95% inclui zero e os dados não mostram evidência de diferença.',
-      kicker: 'Projeto 06 · A alavancagem previu a queda da cobertura de juros?',
-      shortTitle: 'Alavancagem e cobertura',
       title: 'A alavancagem previu a queda da cobertura de juros?',
       deck:
         'As empresas listadas no Brasil entregam demonstrações anuais ao regulador do mercado de capitais, a CVM. Este estudo pergunta se a cobertura de juros caiu mais entre os exercícios de 2020 e 2025 nas empresas muito alavancadas em 2020. Os grupos, o teste e a regra de decisão foram fixados antes de qualquer cobertura ser calculada.',
       heroStats: [
-        { value: '235', label: 'empresas no painel', note: 'Não financeiras, com demonstração consolidada em 2020 e 2025 e cobertura definida nos dois anos. 139 de 374 saem do painel: 127 não têm demonstração em um dos anos e 12 têm nos dois sem cobertura definida em ambos; a tabela de atrito mostra os quatro estágios por grupo de alavancagem inicial.' },
+        { value: '235', label: 'empresas no painel', note: 'Não financeiras, com demonstração consolidada em 2020 e 2025 e cobertura definida nos dois anos. 139 de 374 saem do painel: 127 não têm demonstração em um dos anos ou em ambos e 12 têm nos dois sem cobertura definida em ambos; a tabela de atrito mostra os quatro estágios por grupo de alavancagem inicial.' },
         { value: '+0,44', label: 'alto menos baixo, variação mediana', note: 'A variação mediana do grupo de alta alavancagem aponta para o outro lado, o oposto da hipótese. Intervalo bootstrap de 95% de -0,63 a 1,46 inclui zero.' },
         { value: '0,106', label: 'p de permutação', note: 'Acima de 0,05 e com o intervalo incluindo zero: pela regra fixada antes, sem evidência de diferença.' },
       ],
@@ -1399,7 +806,7 @@ export const pt: SiteContent = {
         'Fonte: as demonstrações financeiras anuais (DFP) e o cadastro de companhias que a CVM publica como dados abertos (ODbL, https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp). Os arquivos são baixados sob demanda e não são versionados neste repositório.',
         'População: empresas não financeiras com demonstração consolidada nos exercícios de 2020 e 2025. Bancos, seguradoras, corretoras e outros intermediários financeiros ficam de fora, assim como toda holding, pelo setor do cadastro.',
         'Medidas: o EBIT é a conta DFP 3.05 (resultado antes do resultado financeiro e dos tributos) e as despesas financeiras são o negativo da conta 3.06.02. A conta 3.06.02 é mais ampla que juros puros — pode incluir câmbio, derivativos, tarifas e atualizações monetárias —, então esta razão é uma aproximação contábil, não cobertura pura do serviço da dívida. Como contexto da métrica em outra população (empresas não financeiras dos EUA, não como evidência para o Brasil), ver Federal Reserve (2020, https://www.federalreserve.gov/econres/notes/feds-notes/interest-coverage-ratios-assessing-vulnerabilities-in-nonfinancial-corporate-credit-20201203.html). Só a versão mais alta de uma demonstração reapresentada é usada.',
-        'Atrito: 374 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 139 de 374 saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. Por grupo de alavancagem inicial, as 374 se dividem em 107 baixa, 94 média, 96 alta e 77 sem alavancagem inicial definida; os quatro estágios de atrito por grupo estão no gráfico abaixo. É um limite de sobrevivência.',
+        'Atrito: 374 empresas não financeiras têm demonstração, 247 têm nos dois anos e 235 também têm cobertura definida nos dois. 139 de 374 saem do painel: 127 não têm demonstração em um dos dois anos ou em ambos e 12 têm nos dois sem cobertura definida em ambos. Por grupo de alavancagem inicial, as 374 se dividem em 107 baixa, 94 média, 96 alta e 77 sem alavancagem inicial definida; os quatro estágios de atrito por grupo estão no gráfico abaixo. É um limite de sobrevivência.',
       ],
       method: {
         intro: [
@@ -1447,7 +854,7 @@ export const pt: SiteContent = {
         ],
       },
       limitations: [
-        'Sobrevivência. 139 de 374 empresas não financeiras com demonstração saem do painel: 127 não têm demonstração em um dos dois anos e 12 têm nos dois sem cobertura definida em ambos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel. Se a ausência variar com a alavancagem, o painel sobrevivente pode ser enviesado em qualquer direção; as contagens de atrito mostram o tamanho e não conseguem repará-lo.',
+        'Sobrevivência. 139 de 374 empresas não financeiras com demonstração saem do painel: 127 não têm demonstração em um dos dois anos ou em ambos e 12 têm nos dois sem cobertura definida em ambos. Empresas que saíram da bolsa, se reestruturaram ou deixaram de entregar não estão no painel. Se a ausência variar com a alavancagem, o painel sobrevivente pode ser enviesado em qualquer direção; as contagens de atrito mostram o tamanho e não conseguem repará-lo.',
         'Comparação descritiva entre dois extremos, não desenho causal de ciclo de juros. O exercício de 2020 é um ano de choque, então a variação até 2025 mistura recuperação de 2020 com outros fatores. A identificação causal de um efeito do ciclo da Selic exigiria painel empresa-ano, medida comparável de custo de financiamento e exposição pré-ciclo, além de tratar exclusões setoriais e atrito anual.',
         'Não é causal. A alavancagem se correlaciona com o setor e o tipo de ativo, e uma empresa com cobertura baixa em 2020 tem mais espaço para se mover.',
         'A exclusão de setores foi feita à mão a partir do cadastro. Usa o setor atual, não o da época, e cobre também todo setor que começa com Emp. Adm. Part. Empresas sem setor no cadastro não estão no painel.',
@@ -1493,11 +900,6 @@ export const pt: SiteContent = {
       },
     },
     'pipeline-reliability': {
-      metaTitle: 'Confiabilidade e Reprodutibilidade do Pipeline — Anderson Tavares',
-      metaDescription:
-        'Estudo de caso pré-especificado em CI no ubuntu-24.04 sem cache: 10/10 reconstruções do pipeline de verificação em amostra sintética (mediana 31,1 s, 1 SHA-256) e 15/15 detecções e recuperações em três cenários controlados de falha.',
-      kicker: 'Projeto 07 · Confiabilidade e Reprodutibilidade do Pipeline',
-      shortTitle: 'Confiabilidade do pipeline',
       title: 'Confiabilidade e Reprodutibilidade do Pipeline',
       deck:
         'Um estudo de caso descritivo pré-especificado sobre o pipeline de verificação deste repositório em runners limpos ubuntu-24.04 do GitHub Actions. Dez reconstruções do pipeline de verificação em amostra sintética e quinze simulações controladas de falha em amostras sintéticas — com intervalos exatos largos e todas as limitações declaradas de início.',
@@ -1635,11 +1037,6 @@ export const pt: SiteContent = {
       },
     },
     'slm-viability': {
-      metaTitle: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda — Anderson Tavares',
-      metaDescription:
-        'Estudo de decisão de engenharia pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $83,57 em 21,75M tok/mês; nuvem venceu todos os 10.000 sorteios da linha de base), composição de falhas multi-agente, LGPD/ANPD e simulador interativo.',
-      kicker: 'Projeto 09 · Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
-      shortTitle: 'Viabilidade de SLMs na borda',
       title: 'Estudo de Decisão: Viabilidade e Risco de SLMs na Borda',
       deck:
         'Rodar Small Language Models (0,5B–4B) localmente em hardware de borda de 4 GB é frequentemente vendido como mais barato e seguro do que APIs em nuvem. Conectar telemetria fixada de GTX 1050 Ti do llm-research-bench a um modelo pré-especificado de TCO, fila e risco mostra o oposto para cargas típicas de PMEs: APIs econômicas em nuvem venceram todos os 10.000 sorteios Monte Carlo da linha de base no volume VarejoSul; as exceções exigem restrição estrita de air-gap/LGPD ou economia sustentada acima do equilíbrio, com escala multi-nó declarada como cenário não benchmarkado.',
@@ -1703,6 +1100,7 @@ export const pt: SiteContent = {
           'Fronteira de Pareto e imposto de tokenização em português: 4 dos 7 modelos são ótimos de Pareto (Gemma-4:E2B MTP, Qwen2.5:0.5B, SmolLM2:1.7B, Qwen3.5:4B). O Gemma-4:E2B (MTP) é o ponto de joelho em 34,3 palavras PT-BR/s efetivas (46,3 tok/s, fertilidade 1,35, imposto de +22,7%) e pico de 1.510 MiB. O SmolLM2:1.7B decodifica mais tokens brutos (52,1 tok/s), mas sofre imposto PT-BR de +111,8% (fertilidade 2,33), caindo para 22,4 palavras PT-BR/s.',
           'Equilíbrio econômico vs capacidade de GPU única: com 4 h/mês de operação, o equilíbrio fechado de nó único é 60,6M tok/mês contra GPT-5.4-mini, 414,8M contra GPT-4o-mini, 586,7M contra Claude Haiku 5.5 e 668,1M contra Gemini 2.5 Flash-Lite (0 h/mês: 9,5M, 64,8M, 91,7M e 104,5M). Uma GTX 1050 Ti com Gemma-4:E2B atinge o teto em 330,4M tok/mês (70% daemon 24/7) e 90,9M em horário comercial, então uma placa de 4 GB satura antes de vencer o Flash-Lite econômico. Acima desse teto o cenário escala nós: 500M usa 2 nós ($144,71/mês na borda com 4 h/mês vs $75,86/mês no Gemini e $113,79/mês no GPT-4o-mini). Estimativas de equilíbrio multi-nó são extrapolações de cenário, não benchmarks de cluster: GPT-4o-mini cruza em ~655,4M tok/mês, enquanto Gemini e Claude não cruzam até 2.000M; GPT-5.4-mini já cruza em 60,6M no nó único.',
           'Confiabilidade de gramática e ferramentas derruba cadeias multi-agente ingênuas: JSON Schema estrito atingiu 30/30 saídas válidas contra 18/30 no json_object irrestrito (McNemar exato p = 0,000488), e o teto de 512 tokens curou todos os 6 truncamentos (24/30 → 30/30). ICs 95% de Wilson são 88,6–100% para 30/30 JSON Schema e 42,3–75,4% para 18/30 json_object; tool calling nativo atinge 18/18 (82,4–100%) contra uma faixa 2–8/18 via JSON que mistura contextos de 1,9k/3,8k/7k. Encadear 3 etapas irrestritas multiplica tokens em ~3,5×; Monte Carlo Beta-binomial dá 21,6% de confiabilidade pontual (IC 95% 7,5–43,6%) para json_object e 0,0014–2,9% / 1,3–29,2% para ferramentas JSON low/high, sem afirmar 1,0 pontual; 3 especialistas de 2B co-residentes exigem ~4.530 MiB (OOM).',
+          'A matriz de 7 cenários não é um veredito único: o cenário SaaS padrão (1) é NO-GO, o cenário 2 (extração JSON air-gap/LGPD) é GO, lote em alto volume e a cascata em 2 níveis são CONDICIONAIS, e multi-agente em 3 etapas e chatbots abertos são NO-GO. No cenário 7, abaixo do ponto de equilíbrio, n8n + API em nuvem é GO e um SLM customizado é apenas condicional: exige air-gap, roteamento auditado ou volume acima do equilíbrio. JSON Schema estrito atinge 30/30 saídas válidas contra 18/30 no json_object irrestrito; as suítes defensivas seguem não medidas e No-Go.',
           'Chatbots interativos multiusuário são No-Go em borda de 4 GB: com 5 usuários simultâneos, a estimativa determinística de serviço×5 chega a ~39,8 s (sensibilidade empírica de concorrência ~41,65 s, sem p95 medido), quase 10× um SLA de 4 s, e as três suítes defensivas (bm-defensive-cwe, bm-defensive-cve, bm-defensive-chatbot) seguem não medidas (status = ready).',
           'Orçamento OOM em amostra pequena (n = 7 modelos, com ctx_kv_mbit constante e só parâmetros, bits de quantização e MTP variando): Ridge LOO atinge R² = 0,872 (MAE 224,9 MiB; IC bootstrap 95% 0,18–0,93) e LOGO por família R² = 0,851 (MAE 228,2 MiB; IC −0,02–0,94) para pico de VRAM; a velocidade fica em R² = 0,569 (MAE 11,4 tok/s) no LOO e R² = 0,735 (MAE 9,5 tok/s) no LOGO. A margem conservadora recomendada é Δ_OOM = 495,2 MiB (maior resíduo positivo fora da amostra; q95 LOO 394,2 MiB), colocando o Gemma-4:E2B em 1.510 + 495,2 = 2.005,2 MiB, ainda abaixo de 3.840 MiB.',
         ],
@@ -1797,54 +1195,12 @@ export const pt: SiteContent = {
       },
     },
   },
-  about: {
-    metaTitle: 'Sobre — Anderson Tavares',
-    metaDescription:
-      'Estudante de ciência de dados focado em engenharia de dados/ML e confiabilidade, com base em infraestrutura, cloud e DevOps. PostgreSQL, dbt, Python, Docker e GitHub Actions, com pipelines reproduzíveis e limites explícitos.',
-    title: 'Anderson Tavares',
-    intro: [
-      'Estudante de ciência de dados focado em engenharia de dados/ML e confiabilidade, com base em infraestrutura, cloud e DevOps. Trabalho com PostgreSQL, Docker, dbt, Python e GitHub Actions para que cada tabela, modelo e figura possa ser reconstruído, testado e verificado do zero.',
-      'Este portfólio é organizado como dois casos-âncora e um arquivo metodológico: operações Olist (Estudos 01–04), Confiabilidade & ML (Estudos 07 e 09) e dois testes nulos pré-especificados em dados públicos brasileiros (Estudos 05 e 06). O Estudo 08 (Pix) está pausado upstream e não publicado.',
-    ],
-    lookingFor: 'Em busca de vagas de início de carreira em engenharia de dados/ML e confiabilidade, com base em infraestrutura, cloud e DevOps.',
-    toolsHeading: 'Com o que eu trabalho',
-    tools: [
-      { area: 'Consulta e modelagem', items: 'PostgreSQL, dbt, SQL avançado (funções de janela, CTEs), modelagem dimensional' },
-      { area: 'Análise', items: 'Python (pandas, scikit-learn, matplotlib, seaborn), raciocínio estatístico, modelagem de tópicos' },
-      { area: 'Engenharia', items: 'Git, Docker, pytest, GitHub Actions, uv, Terraform (validado com mock), React e TypeScript para o site publicado' },
-      { area: 'Confiabilidade', items: 'Checagens reproduzíveis de CI, drills controlados de falha, proveniência SHA-256, paridade offline de artefatos' },
-      { area: 'Comunicação', items: 'Redação técnica, memorandos de decisão, documentação bilíngue (EN/PT)' },
-    ],
-    methodHeading: 'Método e evidência',
-    methodBody:
-      'O pipeline compartilhado, os níveis de evidência, as limitações, os comandos de reprodução, as licenças e os registros de decisão são documentados uma vez na página Método e no arquivo, para não serem repetidos aqui.',
-    methodCta: 'Ler o método',
-    contactHeading: 'Contato',
-    contactNote:
-      'O caminho mais rápido para falar comigo é e-mail. Posso apresentar o SQL, o desenho de avaliação, as checagens de CI ou as partes que não funcionaram.',
-    links: [
-      { label: 'GitHub', value: 'AndersonTavares0', href: 'https://github.com/AndersonTavares0' },
-      { label: 'LinkedIn', value: 'andersonlimatavares', href: 'https://www.linkedin.com/in/andersonlimatavares' },
-      { label: 'E-mail', value: 'anderson.g.tavares@gmail.com', href: 'mailto:anderson.g.tavares@gmail.com' },
-    ],
-    note:
-      'O código é MIT. O conjunto Olist é CC BY-NC-SA 4.0, não comercial, e não é redistribuído aqui. Todos os números publicados são agregados dos marts testados; nenhum texto bruto de avaliação é reproduzido.',
-  },
   footer: {
-    line: 'Applied Data Science — dois casos orientados a evidência e um arquivo metodológico.',
-    source: 'Fonte e reprodução',
     licence: 'Código MIT · Dados CC BY-NC-SA 4.0',
-    note: 'Site estático. Sem rastreamento, sem cookies, sem analytics.',
   },
   common: {
-    figure: 'Figura',
     sourceLabel: 'Fonte',
-    definition: 'Definição',
-    readCase: 'Ler o estudo de caso',
-    published: 'Publicado',
-    methodLabel: 'Método',
     limitationLabel: 'O que isto não pode dizer',
     openSource: 'Ver o repositório',
-    backHome: 'Voltar à página inicial',
   },
 }

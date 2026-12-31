@@ -2,7 +2,15 @@ import { expect, test } from '@playwright/test'
 
 // Routes that used to move while loading: the footer jumped below the late charts and
 // the font swap re-wrapped the headers. "Good" is a CLS under 0.1.
-const paths = ['', 'archive', 'pt/archive', 'projects/route-or-period', 'projects/cvm-leverage']
+const paths = [
+  '',
+  'pt',
+  'about',
+  'projects/route-or-period',
+  'pt/projects/cvm-leverage?view=detailed',
+  'projects/route-or-period/report',
+  'projects/cvm-leverage/report',
+]
 
 for (const path of paths) {
   test(`layout shift stays under 0.1: /${path}`, async ({ page }) => {

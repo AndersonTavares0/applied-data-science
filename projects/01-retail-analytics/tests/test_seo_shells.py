@@ -41,20 +41,25 @@ PROJECT_SLUGS = (
 REQUIRED_ROUTES = {
     "",
     "pt",
-    "archive",
-    "pt/archive",
-    "method",
-    "pt/method",
-    "collections/olist",
-    "pt/collections/olist",
-    "collections/tested-claims",
-    "pt/collections/tested-claims",
-    "collections/reliability",
-    "pt/collections/reliability",
     "about",
     "pt/about",
     *{f"projects/{slug}" for slug in PROJECT_SLUGS},
     *{f"pt/projects/{slug}" for slug in PROJECT_SLUGS},
+    *{f"projects/{slug}/report" for slug in PROJECT_SLUGS},
+    *{f"pt/projects/{slug}/report" for slug in PROJECT_SLUGS},
+}
+# Addresses of the previous site that people may have saved or shared.
+OLD_ADDRESSES = {
+    "archive": "",
+    "method": "about",
+    "collections/olist": "",
+    "collections/reliability": "",
+    "collections/tested-claims": "",
+    "pt/archive": "pt",
+    "pt/method": "pt/about",
+    "pt/collections/olist": "pt",
+    "pt/collections/reliability": "pt",
+    "pt/collections/tested-claims": "pt",
 }
 NODE = shutil.which("node")
 requires_node = pytest.mark.skipif(NODE is None, reason="node is required to run spa-fallback")
@@ -130,12 +135,12 @@ def built_shells(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return dist
 
 
-def test_shell_routes_cover_new_archive_method_cases_and_old_studies(
+def test_shell_routes_cover_stories_reports_and_about(
     routes: list[dict[str, str]],
 ) -> None:
     paths = [route["path"] for route in routes]
     assert len(paths) == len(set(paths)), "duplicate route shells"
-    assert set(paths) >= REQUIRED_ROUTES
+    assert set(paths) == REQUIRED_ROUTES
     for route in routes:
         path = route["path"]
         assert not path.startswith("/") and not path.endswith("/")
@@ -154,7 +159,9 @@ def test_app_routes_are_covered_by_static_shells(routes: list[dict[str, str]]) -
 
     for path in app_paths:
         # Client-side redirects and the not-found wildcard intentionally have no shell.
-        if path in {"*", "projects", "pt/projects"}:
+        if path in {"*", "projects", "pt/projects"} or path in OLD_ADDRESSES:
+            continue
+        if path.endswith("collections/:slug"):
             continue
         if ":slug" in path:
             pattern = "^" + re.escape(path).replace(r":slug", "[^/]+") + "$"
@@ -197,6 +204,21 @@ def test_route_shells_have_route_specific_metadata(
         assert _link_href(page, "alternate", "pt-BR") == pt_url
         assert _link_href(page, "alternate", "x-default") == en_url
         assert page.count('rel="canonical"') == 1
+
+
+@requires_node
+@pytest.mark.parametrize(("old", "new"), OLD_ADDRESSES.items())
+def test_old_address_leads_to_the_new_page_without_javascript(
+    built_shells: Path, old: str, new: str
+) -> None:
+    page = (built_shells / old / "index.html").read_text(encoding="utf-8")
+    target = _route_url(new)
+    path = target.removeprefix("https://AndersonTavares0.github.io")
+    assert f'http-equiv="refresh" content="0; url={path}"' in page
+    assert f'<a href="{path}">' in page
+    assert _link_href(page, "canonical") == target
+    assert _meta_content(page, "name", "robots") == "noindex, follow"
+    assert _route_url(old) not in SITEMAP.read_text(encoding="utf-8")
 
 
 @requires_node
@@ -252,11 +274,13 @@ def test_sitemap_matches_shell_routes_and_alternates(routes: list[dict[str, str]
     assert f"Sitemap: {_route_url('sitemap.xml')}" in ROBOTS.read_text(encoding="utf-8")
 
 
-def test_index_shell_uses_case_first_positioning_and_valid_jsonld() -> None:
+def test_index_shell_matches_home_metadata_and_has_valid_jsonld() -> None:
     page = INDEX.read_text(encoding="utf-8")
     assert "eight reproducible studies" not in page
     assert "Infrastructure, Cloud & DevOps" not in page
-    assert "two anchor cases" in _meta_content(page, "name", "description")
+    seo = json.loads((WEB / "src" / "seo.json").read_text(encoding="utf-8"))["home"]["en"]
+    assert _meta_content(page, "name", "description") == seo["description"]
+    assert _meta_content(page, "property", "og:title") == seo["title"]
 
     match = re.search(
         r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
@@ -267,6 +291,6 @@ def test_index_shell_uses_case_first_positioning_and_valid_jsonld() -> None:
     data = json.loads(match.group(1))
     person = next(node for node in data["@graph"] if node["@type"] == "Person")
     assert person["name"] == "Anderson Tavares"
-    assert "Data/ML engineering and reliability" in person["jobTitle"]
+    assert person["jobTitle"] == "Data science student"
     assert "https://github.com/AndersonTavares0" in person["sameAs"]
     assert "https://www.linkedin.com/in/andersonlimatavares" in person["sameAs"]

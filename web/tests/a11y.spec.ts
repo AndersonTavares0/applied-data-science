@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 // covered here without editing this file.
 import { routes } from '../scripts/spa-fallback.mjs'
 
-const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 /** Uncaught errors, console errors and subresources that do not exist. */
 function collectErrors(page: Page): string[] {
@@ -63,10 +63,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
         // Collapsed content (data tables, filters) is part of the page.
         await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
-        const studyToggle = page.locator('[aria-controls~="study-list"]')
-        if (await studyToggle.isVisible()) await studyToggle.click()
         await expectNoOverflow(page, 'initial')
         await expectNoViolations(page, 'initial')
+        // The detailed reading adds the calculation, the code and the tables.
+        const detailed = page.getByRole('button', { name: /^(Detailed|Detalhada)/ })
+        if (await detailed.isVisible()) {
+          await detailed.click()
+          await expect(page.locator('.s-code').first()).toBeVisible()
+          await expectNoOverflow(page, 'detailed')
+          await expectNoViolations(page, 'detailed')
+        }
         // Inactive tab panels are hidden, which axe skips: open each in turn.
         for (const tab of await page.locator('[role="tab"][aria-selected="false"]').all()) {
           await tab.click()
@@ -80,63 +86,3 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
-
-/** Tab leaves neither end of the dialog; Escape closes it and returns focus. */
-async function expectTrapAndRestore(page: Page, dialog: Locator, opener: Locator) {
-  await expect(dialog).toBeVisible()
-  const focusInside = () => dialog.evaluate((node) => node.contains(document.activeElement))
-  await expect.poll(focusInside).toBe(true)
-
-  const stops = await dialog.locator('a[href], button, input').count()
-  for (const key of ['Tab', 'Shift+Tab']) {
-    for (let press = 0; press <= stops; press += 1) {
-      await page.keyboard.press(key)
-      expect(await focusInside(), `${key} press ${press + 1} left the dialog`).toBe(true)
-    }
-  }
-
-  await expectNoViolations(page, 'dialog open')
-  await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
-  await expect(opener).toBeFocused()
-}
-
-test('command palette: keyboard', async ({ page }) => {
-  await page.goto('')
-  const opener = page.getByRole('button', { name: /^Search/ })
-  await opener.focus()
-  await page.keyboard.press('Control+k')
-  await expectTrapAndRestore(page, page.getByRole('dialog'), opener)
-})
-
-test('command palette: finds studies by question, headline and tags', async ({ page }) => {
-  await page.goto('')
-  await page.keyboard.press('Control+k')
-  const options = page.getByRole('option')
-  for (const [query, expected] of [
-    ['AUC', /Late-Delivery Risk/],
-    ['chatbot', /SLM|Edge/],
-    ['method', /^Method/],
-    ['archive', /^Archive/],
-  ] as const) {
-    await page.getByRole('combobox').fill(query)
-    await expect(options.filter({ hasText: expected }).first(), query).toBeVisible()
-  }
-})
-
-test('/projects lands on the study list', async ({ page }) => {
-  // Not a built route: the server answers with the 404 shell and the router redirects.
-  await page.goto('projects')
-  await expect(page).toHaveURL(/#projects$/)
-  await expect(page.locator('#projects')).toBeInViewport()
-  await expect(page.locator('#study-list a').first()).toBeVisible()
-})
-
-test('mobile menu: keyboard', async ({ page }, { project }) => {
-  test.skip(project.name !== 'mobile', 'the menu exists only below the lg breakpoint')
-  await page.goto('')
-  const opener = page.locator('[aria-controls="mobile-menu"]')
-  await opener.focus()
-  await page.keyboard.press('Enter')
-  await expectTrapAndRestore(page, page.getByRole('dialog'), opener)
-})

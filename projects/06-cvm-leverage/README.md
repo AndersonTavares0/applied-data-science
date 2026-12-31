@@ -7,7 +7,7 @@ hypothesis, but the 95% interval (-0.63 to 1.46) includes zero and the permutati
 0.106: no evidence of a difference.
 
 The panel contains 235 companies. Of 374 non-financial companies with a filing, 127 lack a
-filing in one of the two years and 12 more have filings in both but no interest coverage
+filing in one or both of the two years and 12 more have filings in both but no interest coverage
 defined in both (139 of 374 leave). Attrition is broken out by baseline leverage group
 across all four stages in `reports/cvm_leverage.json` and `web/src/data/p06.json`
 (`low`, `middle`, `high`, `no_baseline_leverage`). The placebo uses name A–M vs N–Z

@@ -1,0 +1,182 @@
+{
+ "home": {
+  "pt": {
+   "title": "Anderson Tavares: 8 projetos de dados, da tabela bruta ao resultado",
+   "description": "Oito projetos de dados reais explicados passo a passo: a pergunta, o que foi feito, o que se descobriu e o que os dados não dizem. SQL, dbt, Python, PostgreSQL e GitHub Actions, com código e testes abertos."
+  },
+  "en": {
+   "title": "Anderson Tavares: 8 data projects, from raw table to result",
+   "description": "Eight projects on real data explained step by step: the question, what was done, what was found and what the data do not say. SQL, dbt, Python, PostgreSQL and GitHub Actions, with open code and tests."
+  }
+ },
+ "about": {
+  "pt": {
+   "title": "Sobre | Anderson Tavares",
+   "description": "Anderson Tavares estuda ciência de dados, com base em infraestrutura, cloud e DevOps. O que ele faz, onde ver cada coisa, como os números deste site são feitos e como rodar o projeto."
+  },
+  "en": {
+   "title": "About | Anderson Tavares",
+   "description": "Anderson Tavares studies data science, with a background in infrastructure, cloud and DevOps. What he does, where to see it, how the numbers on this site are made and how to run the project."
+  }
+ },
+ "route-or-period": {
+  "pt": {
+   "title": "Por que as entregas para o Rio atrasam tanto? | Anderson Tavares",
+   "description": "O atraso extra entre São Paulo e Rio ficou quase todo em dois trimestres. Quatro passos, com dados da Olist, para separar uma rota ruim de um período ruim."
+  },
+  "en": {
+   "title": "Why are deliveries to Rio late so often? | Anderson Tavares",
+   "description": "Almost all of the extra São Paulo–Rio delay happened in two quarters. Four steps, on Olist data, to tell a bad route from a bad period."
+  }
+ },
+ "pipeline-reliability": {
+  "pt": {
+   "title": "Dá para confiar que o pipeline funciona em outra máquina? | Anderson Tavares",
+   "description": "Dez reconstruções em máquinas vazias, um único resultado, e 15 falhas provocadas e percebidas. O que isso garante, e o que não garante, com uma amostra sintética."
+  },
+  "en": {
+   "title": "Can I trust the pipeline to work on another machine? | Anderson Tavares",
+   "description": "Ten rebuilds on empty machines, one single result, and 15 faults caused and noticed. What that guarantees, and what it does not, on a synthetic sample."
+  }
+ },
+ "retail-analytics": {
+  "pt": {
+   "title": "Onde a entrega falha, e quanto isso pesa na nota? | Anderson Tavares",
+   "description": "De nove tabelas brutas da Olist a um mapa do atraso por estado: 96.476 entregas, um teste que mudou o resultado e o efeito do atraso na nota do cliente."
+  },
+  "en": {
+   "title": "Where does delivery fail, and how much does it weigh on the score? | Anderson Tavares",
+   "description": "From nine raw Olist tables to a map of late deliveries by state: 96,476 deliveries, a test that changed the result and how delays go along with the score."
+  }
+ },
+ "late-delivery": {
+  "pt": {
+   "title": "Dá para saber, na hora da compra, qual pedido vai atrasar? | Anderson Tavares",
+   "description": "Um modelo que ordena pedidos por risco, avaliado sempre no futuro. Ele encontra 28% dos atrasos revisando 10% dos pedidos, e ainda não vale colocar em uso."
+  },
+  "en": {
+   "title": "Can we tell, at checkout, which order will be late? | Anderson Tavares",
+   "description": "A model that ranks orders by risk, always tested on the future. It finds 28% of late orders by reviewing 10% of them, and is not ready to be put to use."
+  }
+ },
+ "slm-viability": {
+  "pt": {
+   "title": "Vale mais a pena ter uma GPU ou pagar uma API de IA? | Anderson Tavares",
+   "description": "A conta completa de rodar um modelo de linguagem em uma placa de 4 GB ou pagar uma API: máquina, energia, manutenção e o ponto em que as duas empatam."
+  },
+  "en": {
+   "title": "Is it better to own a GPU or pay for an AI API? | Anderson Tavares",
+   "description": "The whole sum of running a language model on a 4 GB card or paying for an API: machine, electricity, upkeep and the point where the two break even."
+  }
+ },
+ "voice-of-customer": {
+  "pt": {
+   "title": "Do que reclama quem recebe o pedido atrasado? | Anderson Tavares",
+   "description": "O que dizem 9.139 comentários de clientes insatisfeitos, agrupados por assunto. Quem recebe atrasado fala do prazo; quem recebe em dia fala do produto."
+  },
+  "en": {
+   "title": "What do customers with late orders complain about? | Anderson Tavares",
+   "description": "What 9,139 comments from unhappy customers say, grouped by subject. Those served late talk about the deadline; those served on time, about the product."
+  }
+ },
+ "focus-vs-naive": {
+  "pt": {
+   "title": "A previsão de inflação do mercado acerta mais que um palpite? | Anderson Tavares",
+   "description": "Vinte e quatro anos da pesquisa Focus contra dois palpites simples. O mercado errou menos em todas as datas, mas o teste não descarta que tenha sido sorte."
+  },
+  "en": {
+   "title": "Do market inflation forecasts beat a simple guess? | Anderson Tavares",
+   "description": "Twenty-four years of the Focus survey against two simple guesses. The market missed by less on every date, but the test does not rule out luck."
+  }
+ },
+ "cvm-leverage": {
+  "pt": {
+   "title": "Empresa mais endividada sofreu mais com a alta dos juros? | Anderson Tavares",
+   "description": "Os balanços de 235 empresas da bolsa em 2020 e 2025 não confirmam a intuição. Como a conta foi feita, quem ficou de fora e por que não dá para afirmar."
+  },
+  "en": {
+   "title": "Did more indebted companies suffer more from rising interest rates? | Anderson Tavares",
+   "description": "The filings of 235 listed companies in 2020 and 2025 do not confirm the intuition. How it was computed, who was left out and why nothing can be claimed."
+  }
+ },
+ "report:route-or-period": {
+  "pt": {
+   "title": "Relatório técnico: O atraso é da rota ou do período? | Anderson Tavares",
+   "description": "Entre os vendedores observados em cada recorte, a diferença São Paulo–Rio é 21,36 pontos em um episódio definido a posteriori e 0,67 fora dele (intervalo de 95%: −0,38 a 1,82). Outros destinos também pioraram; é uma descrição do episódio, não um teste puro de rota contra período."
+  },
+  "en": {
+   "title": "Technical report: Is Late Delivery the Route or the Period? | Anderson Tavares",
+   "description": "Among sellers observed in each split, the São Paulo–Rio gap is 21.36 points in a post hoc episode and 0.67 outside (95% interval −0.38 to 1.82). Other destinations also worsened; this describes an episode, not a clean route-versus-period test."
+  }
+ },
+ "report:pipeline-reliability": {
+  "pt": {
+   "title": "Relatório técnico: Confiabilidade e Reprodutibilidade do Pipeline | Anderson Tavares",
+   "description": "Estudo de caso pré-especificado em CI no ubuntu-24.04 sem cache: 10/10 reconstruções do pipeline de verificação em amostra sintética (mediana 31,1 s, 1 SHA-256) e 15/15 detecções e recuperações em três cenários controlados de falha."
+  },
+  "en": {
+   "title": "Technical report: Pipeline Reliability & Reproducibility | Anderson Tavares",
+   "description": "Pre-specified CI case study on ubuntu-24.04 with caches disabled: 10/10 verification-pipeline rebuilds on the synthetic fixture (median 31.1 s, 1 SHA-256) and 15/15 controlled fault detections and recoveries across three synthetic-fixture scenarios."
+  }
+ },
+ "report:retail-analytics": {
+  "pt": {
+   "title": "Relatório técnico: Análise de Desempenho e Cumprimento de Pedidos em E-commerce | Anderson Tavares",
+   "description": "Uma análise em dbt e PostgreSQL de 99.441 pedidos da Olist: clientes majoritariamente de um pedido em uma janela de 25 meses, um prazo conservador em quase todo o país e atraso concentrado em um corredor."
+  },
+  "en": {
+   "title": "Technical report: E-commerce Performance & Fulfillment Analytics | Anderson Tavares",
+   "description": "A dbt and PostgreSQL analysis of 99,441 Olist orders: mostly one-order customers in a 25-month window, a promise that is conservative almost everywhere, and lateness concentrated on one crossing."
+  }
+ },
+ "report:late-delivery": {
+  "pt": {
+   "title": "Relatório técnico: Previsão de Risco de Atraso e Validação Temporal | Anderson Tavares",
+   "description": "Um modelo de atraso com amostra temporal usando apenas informações do checkout. O resultado honesto é um sinal modesto de ordenação, não uma fila de produção."
+  },
+  "en": {
+   "title": "Technical report: Late-Delivery Risk Prediction & Temporal Validation | Anderson Tavares",
+   "description": "A temporal-holdout model of late delivery using only checkout-time information. The honest result is a modest ranking signal, not a production queue."
+  }
+ },
+ "report:slm-viability": {
+  "pt": {
+   "title": "Relatório técnico: Estudo de Decisão: Viabilidade e Risco de SLMs na Borda | Anderson Tavares",
+   "description": "Estudo de decisão pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $83,57 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente e simulador interativo."
+  },
+  "en": {
+   "title": "Technical report: Edge SLM Viability & Risk Decision Study | Anderson Tavares",
+   "description": "Pre-specified engineering decision study on 4 GB edge SLMs vs budget cloud APIs: Pareto frontier, Monte Carlo TCO ($3.30 vs $83.57 at 21.75M tok/mo, P(Edge wins) = 0.0%), multi-agent failure compounding, and interactive architecture simulator."
+  }
+ },
+ "report:voice-of-customer": {
+  "pt": {
+   "title": "Relatório técnico: Modelagem de Tópicos de Reclamações e Análise Comparativa | Anderson Tavares",
+   "description": "Um modelo de tópicos sobre reclamações em português. Temas de entrega aparecem mais nas reclamações de atrasados; temas de produto, nas de pedidos no prazo. Seleção e estabilidade vêm antes."
+  },
+  "en": {
+   "title": "Technical report: Customer Complaint Topic Modeling & Comparative Analysis | Anderson Tavares",
+   "description": "A topic model of Portuguese complaint text. Delivery themes are more common in late-order complaints, product themes in on-time ones. Selection and topic stability are stated first."
+  }
+ },
+ "report:focus-vs-naive": {
+  "pt": {
+   "title": "Relatório técnico: O Focus supera uma regra ingênua? | Anderson Tavares",
+   "description": "Um placar pré-especificado da mediana da pesquisa Focus, compilada pelo Banco Central do Brasil, contra duas referências ingênuas, de 2002 a 2025. O Focus erra menos, mas nenhuma célula do resultado principal resiste à correção de Holm (7 testes distintos em 8 células); uma sensibilidade pré-especificada cruza em 0,049."
+  },
+  "en": {
+   "title": "Technical report: Does the Focus Survey Beat a Naive Rule? | Anderson Tavares",
+   "description": "A pre-specified scorecard of the Focus survey median compiled by the Banco Central do Brasil against two naive benchmarks, 2002 to 2025. Focus has the lower error, but no headline cell survives the Holm correction (7 distinct tests in 8 cells); one pre-specified sensitivity crosses at 0.049."
+  }
+ },
+ "report:cvm-leverage": {
+  "pt": {
+   "title": "Relatório técnico: A alavancagem previu a queda da cobertura de juros? | Anderson Tavares",
+   "description": "Um teste pré-especificado com demonstrações da CVM de 235 empresas listadas não financeiras: a variação mediana da cobertura aponta para o outro lado nas muito alavancadas, mas o intervalo de 95% inclui zero e os dados não mostram evidência de diferença."
+  },
+  "en": {
+   "title": "Technical report: Did Leverage Predict a Fall in Interest Coverage? | Anderson Tavares",
+   "description": "A pre-specified test on CVM filings of 235 non-financial listed companies: the median coverage change points the other way at the highly leveraged ones, but the 95% interval includes zero and the data show no evidence of a difference."
+  }
+ }
+}

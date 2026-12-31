@@ -1,0 +1,292 @@
+{
+ "lateRule": {
+  "title": {
+   "pt": "A regra do atraso, em dias inteiros",
+   "en": "The lateness rule, in whole days"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/models/marts/fct_orders.sql",
+  "start": 120,
+  "end": 123,
+  "code": "case\n    when o.delivered_to_customer_at is not null\n        then o.delivered_to_customer_at::date - o.estimated_delivery_at::date\nend as days_late,"
+ },
+ "quarter": {
+  "title": {
+   "pt": "O trimestre vem da data da compra",
+   "en": "The quarter comes from the purchase date"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/models/marts/mart_seller_route_quarter.sql",
+  "start": 38,
+  "end": 44,
+  "code": "select\n    s.seller_id,\n    sel.state                                    as seller_state,\n    o.customer_state,\n    date_trunc('quarter', o.purchased_at)::date  as purchase_quarter,\n    o.is_late"
+ },
+ "sellerBootstrap": {
+  "title": {
+   "pt": "A margem de erro, sorteando vendedores",
+   "en": "The margin of error, resampling sellers"
+  },
+  "path": "projects/04-route-or-period/src/route_period/estimate.py",
+  "start": 89,
+  "end": 92,
+  "code": "values = gaps[\"gap\"].to_numpy()\nrng = np.random.default_rng(seed)\ndraws = values[rng.integers(0, len(values), size=(n_boot, len(values)))].mean(axis=1)\nlow, high = np.percentile(draws, [2.5, 97.5])"
+ },
+ "periodSplit": {
+  "title": {
+   "pt": "Dentro e fora dos dois trimestres",
+   "en": "Inside and outside the two quarters"
+  },
+  "path": "projects/04-route-or-period/src/route_period/estimate.py",
+  "start": 141,
+  "end": 144,
+  "code": "inside = (quarter >= pd.Timestamp(episode[0])) & (quarter <= pd.Timestamp(episode[1]))\nsub[\"period\"] = np.where(inside, \"episode\", \"reference\")\nsub = sub[inside | (quarter >= pd.Timestamp(reference_start))]\ntable = sub.groupby([\"customer_state\", \"period\"])[[\"delivered_orders\", \"late_orders\"]].sum()"
+ },
+ "oneRowPerOrder": {
+  "title": {
+   "pt": "Somar por pedido antes de juntar",
+   "en": "Add up per order before joining"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/models/marts/fct_orders.sql",
+  "start": 31,
+  "end": 56,
+  "code": "items as (\n\n    select\n        order_id,\n        count(*)                   as item_count,\n        count(distinct product_id) as product_count,\n        count(distinct seller_id)  as seller_count,\n        sum(price)                 as items_value,\n        sum(freight_value)         as freight_value\n\n    from {{ ref('stg_order_items') }}\n    group by order_id\n\n),\n\npayments as (\n\n    select\n        order_id,\n        count(*)           as payment_count,\n        sum(payment_value) as order_value\n\n    from {{ ref('stg_order_payments') }}\n    group by order_id\n\n),"
+ },
+ "lateTest": {
+  "title": {
+   "pt": "O teste que encontrou o erro",
+   "en": "The test that found the error"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/tests/assert_late_orders_are_later_than_estimate.sql",
+  "start": 13,
+  "end": 24,
+  "code": "select\n    order_id,\n    days_late,\n    is_late\nfrom {{ ref('fct_orders') }}\nwhere\n    -- flagged late, but the number says otherwise\n    (is_late is true  and (days_late is null or days_late <= 0))\n    -- flagged on time, but the number says otherwise\n    or (is_late is false and (days_late is null or days_late > 0))\n    -- a number with no flag at all\n    or (days_late is not null and is_late is null)"
+ },
+ "latestReview": {
+  "title": {
+   "pt": "Uma nota por pedido: a mais recente",
+   "en": "One score per order: the latest"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/models/marts/fct_orders.sql",
+  "start": 64,
+  "end": 83,
+  "code": "reviews as (\n\n    select\n        order_id,\n        review_score\n\n    from (\n        select\n            order_id,\n            review_score,\n            row_number() over (\n                partition by order_id\n                order by review_created_at desc nulls last, review_id desc\n            ) as rn\n\n        from {{ ref('stg_order_reviews') }}\n    ) ranked\n    where rn = 1\n\n),"
+ },
+ "promise": {
+  "title": {
+   "pt": "Simular um prazo maior sem mexer na entrega",
+   "en": "Simulating a longer promise without touching the delivery"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/models/marts/mart_late_delivery_by_lane.sql",
+  "start": 118,
+  "end": 121,
+  "code": "round(100.0 * count(*) filter (where days_late >= 4) / count(*), 2)\n                                                                as late_pct_if_promise_plus3,\nround(100.0 * count(*) filter (where days_late >= 8) / count(*), 2)\n                                                                as late_pct_if_promise_plus7"
+ },
+ "allowList": {
+  "title": {
+   "pt": "O teste que protege a lista",
+   "en": "The test that protects the list"
+  },
+  "path": "projects/02-late-delivery/tests/test_modeling.py",
+  "start": 43,
+  "end": 48,
+  "code": "def test_feature_contract_is_allow_list_and_excludes_post_purchase_columns() -> None:\n    assert set(FEATURES).isdisjoint(FORBIDDEN_FEATURES)\n    assert TARGET not in FEATURES\n    assert TARGET in FORBIDDEN_FEATURES\n    assert \"order_status\" in FORBIDDEN_FEATURES\n    assert \"delivered_to_customer_at\" in FORBIDDEN_FEATURES"
+ },
+ "temporalSplit": {
+  "title": {
+   "pt": "Treinar no passado, com três meses de folga",
+   "en": "Training on the past, with a three-month gap"
+  },
+  "path": "projects/02-late-delivery/src/late_delivery/features.py",
+  "start": 121,
+  "end": 126,
+  "code": "cutoff_at = pd.Timestamp(cutoff)\ntrain_end = cutoff_at - pd.DateOffset(months=maturity_months)\n\nis_train = (purchased_at < train_end) & (delivered_at < cutoff_at)\nis_test = purchased_at >= cutoff_at\nreturn delivered.loc[is_train].copy(), delivered.loc[is_test].copy()"
+ },
+ "capacity": {
+  "title": {
+   "pt": "Quantos atrasos cabem na lista de revisão",
+   "en": "How many late orders fit in the review list"
+  },
+  "path": "projects/02-late-delivery/src/late_delivery/features.py",
+  "start": 231,
+  "end": 239,
+  "code": "k = max(1, int(round(n * capacity)))\norder = np.argsort(-score, kind=\"stable\")\nselected = truth[order[:k]]\nlate_total = int(truth.sum())\nprevalence = late_total / n\nhits = int(selected.sum())\nprecision = hits / k\nrecall = hits / late_total if late_total else 0.0\nlift = precision / prevalence if prevalence else 0.0"
+ },
+ "stateRule": {
+  "title": {
+   "pt": "A regra simples: taxa de atraso do estado",
+   "en": "The simple rule: the state's late rate"
+  },
+  "path": "projects/02-late-delivery/src/late_delivery/features.py",
+  "start": 209,
+  "end": 213,
+  "code": "prior = prevalence_baseline(train)\nprior_weight = 100.0\ngrouped = train.groupby(\"customer_state\")[TARGET].agg([\"sum\", \"count\"])\nrates = (grouped[\"sum\"] + prior_weight * prior) / (grouped[\"count\"] + prior_weight)\nreturn test[\"customer_state\"].map(rates).fillna(prior).to_numpy(dtype=float)"
+ },
+ "normalizeText": {
+  "title": {
+   "pt": "A limpeza do texto",
+   "en": "Cleaning the text"
+  },
+  "path": "projects/03-voice-of-customer/src/voice/text.py",
+  "start": 49,
+  "end": 55,
+  "code": "value = str(text).lower()\nvalue = re.sub(r\"https?://\\S+|www\\.\\S+\", \" \", value)\nvalue = re.sub(r\"\\d+\", \" \", value)\nvalue = re.sub(r\"[^\\w\\s]\", \" \", value, flags=re.UNICODE)\nvalue = value.replace(\"_\", \" \")\nvalue = _fold_accents(value)\nreturn re.sub(r\"\\s+\", \" \", value).strip()"
+ },
+ "topicModel": {
+  "title": {
+   "pt": "O modelo só vê o texto",
+   "en": "The model only sees the text"
+  },
+  "path": "projects/03-voice-of-customer/src/voice/topics.py",
+  "start": 48,
+  "end": 56,
+  "code": "vectorizer = build_vectorizer()\nmatrix = vectorizer.fit_transform(texts)\nmodel = LatentDirichletAllocation(\n    n_components=n_topics,\n    random_state=seed,\n    learning_method=\"batch\",\n    max_iter=max_iter,\n)\nweights = model.fit_transform(matrix)"
+ },
+ "fourTopics": {
+  "title": {
+   "pt": "A mesma análise, com quatro assuntos",
+   "en": "The same analysis, with four subjects"
+  },
+  "path": "projects/03-voice-of-customer/scripts/analyze_reviews.py",
+  "start": 288,
+  "end": 291,
+  "code": "vectorizer_k4, model_k4, weights_k4 = fit_topic_model(texts, n_topics=4, seed=SEED, max_iter=30)\ncheck_topic_anchors(top_terms(vectorizer_k4, model_k4, n=12), K4_ANCHORS)\ncorpus_k4 = corpus.assign(topic=weights_k4.argmax(axis=1))\ngrouped_k4 = group_prevalence(corpus_k4, weights_k4, K4_GROUPS)"
+ },
+ "proportions": {
+  "title": {
+   "pt": "A diferença entre duas parcelas e sua margem",
+   "en": "The difference between two shares and its margin"
+  },
+  "path": "projects/03-voice-of-customer/src/voice/stats.py",
+  "start": 25,
+  "end": 28,
+  "code": "p1 = k1 / n1\np2 = k2 / n2\ndiff = p1 - p2\nse = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)"
+ },
+ "lookahead": {
+  "title": {
+   "pt": "O teste que impede ver o futuro",
+   "en": "The test that forbids seeing the future"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/tests/assert_no_benchmark_lookahead.sql",
+  "start": 25,
+  "end": 33,
+  "code": "select u.forecast_key, u.benchmark, u.origin_date, u.ref_month\nfrom used as u\nleft join {{ ref('stg_ibge_ipca_release') }} as r on r.reference_month = u.ref_month\nwhere u.ref_month is null\n   or case\n          when u.uses_approx_rule\n              then cast(u.ref_month + interval '1 month' + interval '9 days' as date)\n          else coalesce(r.release_date, cast(u.ref_month + interval '1 month' + interval '9 days' as date))\n      end >= u.origin_date"
+ },
+ "rmse": {
+  "title": {
+   "pt": "Como resumo 24 erros em um número",
+   "en": "How I sum up 24 errors in one number"
+  },
+  "path": "projects/05-focus-vs-naive/src/focus_score/score.py",
+  "start": 39,
+  "end": 44,
+  "code": "err = np.asarray(err, dtype=float)\nreturn {\n    \"rmse\": float(np.sqrt(np.mean(err**2))),\n    \"mae\": float(np.mean(np.abs(err))),\n    \"mean_error\": float(np.mean(err)),\n}"
+ },
+ "holm": {
+  "title": {
+   "pt": "A correção para oito comparações",
+   "en": "The correction for eight comparisons"
+  },
+  "path": "projects/05-focus-vs-naive/src/focus_score/score.py",
+  "start": 74,
+  "end": 83,
+  "code": "def holm(p_values: list[float]) -> list[float]:\n    \"\"\"Holm step-down adjusted p-values, returned in the input order.\"\"\"\n    m = len(p_values)\n    order = np.argsort(p_values)\n    adj = [0.0] * m\n    running = 0.0\n    for rank, i in enumerate(order):\n        running = max(running, (m - rank) * p_values[i])\n        adj[i] = min(1.0, running)\n    return adj"
+ },
+ "coverage": {
+  "title": {
+   "pt": "A cobertura de juros no banco",
+   "en": "Interest coverage in the database"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/models/marts/fct_company_year.sql",
+  "start": 102,
+  "end": 103,
+  "code": "-- No coverage when financial expenses are not a cost (zero or positive): decision 0011.\ncase when p.financial_expenses > 0 then p.ebit / p.financial_expenses end as interest_coverage"
+ },
+ "balance": {
+  "title": {
+   "pt": "O teste do balanço",
+   "en": "The balance test"
+  },
+  "path": "projects/01-retail-analytics/dbt_project/tests/assert_cvm_balance_sheet_balances.sql",
+  "start": 12,
+  "end": 16,
+  "code": "select company_year_key, total_assets, total_liabilities_and_equity\nfrom {{ ref('fct_company_year') }}\nwhere total_assets is not null\n  and total_liabilities_and_equity is not null\n  and abs(total_assets - total_liabilities_and_equity) > 1"
+ },
+ "panel": {
+  "title": {
+   "pt": "Quem entra na comparação",
+   "en": "Who enters the comparison"
+  },
+  "path": "projects/06-cvm-leverage/src/cvm_leverage/estimate.py",
+  "start": 82,
+  "end": 85,
+  "code": "both = w[w[\"in_start\"] & w[\"in_end\"]]\ncov = both[both[\"cov_start\"].notna() & both[\"cov_end\"].notna()]\npanel = cov[cov[\"leverage\"].notna()].copy()\npanel[\"change\"] = panel[\"cov_end\"] - panel[\"cov_start\"]"
+ },
+ "permutation": {
+  "title": {
+   "pt": "Quantas vezes o acaso faria igual",
+   "en": "How often chance would do the same"
+  },
+  "path": "projects/06-cvm-leverage/src/cvm_leverage/estimate.py",
+  "start": 157,
+  "end": 163,
+  "code": "perm = np.empty(n_perm)\nfor i in range(n_perm):\n    lab = high.copy()\n    for g in groups:\n        lab[g] = rng.permutation(high[g])\n    perm[i] = _stat(y, lab, strata, min_cell)\np = (np.sum(np.abs(perm) >= abs(obs) - 1e-12) + 1) / (n_perm + 1)"
+ },
+ "fingerprint": {
+  "title": {
+   "pt": "A impressão digital das tabelas",
+   "en": "The fingerprint of the tables"
+  },
+  "path": "projects/07-pipeline-reliability/src/reliability/fingerprint.py",
+  "start": 54,
+  "end": 75,
+  "code": "digest = hashlib.sha256()\n\nfor table_name in sorted(table_rows):\n    columns, rows = table_rows[table_name]\n    col_order = sorted(range(len(columns)), key=lambda idx: columns[idx])\n    sorted_cols = [columns[idx] for idx in col_order]\n\n    digest.update(f\"TABLE:{table_name}\\n\".encode())\n    digest.update(\n        json.dumps(sorted_cols, ensure_ascii=False, separators=(\",\", \":\")).encode() + b\"\\n\"\n    )\n\n    serialised_rows = sorted(\n        json.dumps(\n            [_canonical_value(row[idx]) for idx in col_order],\n            ensure_ascii=False,\n            separators=(\",\", \":\"),\n        )\n        for row in rows\n    )\n    for row_json in serialised_rows:\n        digest.update(row_json.encode() + b\"\\n\")"
+ },
+ "stages": {
+  "title": {
+   "pt": "As etapas de verificação, em ordem",
+   "en": "The verification stages, in order"
+  },
+  "path": "projects/07-pipeline-reliability/src/reliability/harness.py",
+  "start": 387,
+  "end": 410,
+  "code": "verification_stages: list[tuple[str, list[tuple[list[str], Path]]]] = [\n    (\n        \"lint\",\n        [\n            ([\"uv\", \"run\", \"ruff\", \"check\", \".\"], repo_root),\n            ([\"uv\", \"run\", \"ruff\", \"format\", \"--check\", \".\"], repo_root),\n        ],\n    ),\n    (\"pytest\", [([\"uv\", \"run\", \"pytest\"], repo_root)]),\n    (\n        \"offline_contract\",\n        [\n            (\n                [\"uv\", \"run\", \"python\", \"web/scripts/export_data.py\", \"--check\", \"--offline\"],\n                repo_root,\n            )\n        ],\n    ),\n    (\"dbt_ci\", [([\"uv\", \"run\", \"python\", \"tasks.py\", \"dbt-ci\"], repo_root)]),\n    (\n        \"backup_verify\",\n        [([\"uv\", \"run\", \"python\", \"tasks.py\", \"db-backup-verify\", \"--via-docker\"], repo_root)],\n    ),\n]"
+ },
+ "badScore": {
+  "title": {
+   "pt": "Como coloco a nota inválida",
+   "en": "How I plant the invalid score"
+  },
+  "path": "projects/07-pipeline-reliability/src/reliability/harness.py",
+  "start": 473,
+  "end": 473,
+  "code": "rows[0][\"review_score\"] = \"9\""
+ },
+ "interval": {
+  "title": {
+   "pt": "O intervalo exato",
+   "en": "The exact interval"
+  },
+  "path": "projects/07-pipeline-reliability/src/reliability/stats.py",
+  "start": 39,
+  "end": 41,
+  "code": "lower = 0.0 if k == 0 else float(beta.ppf(alpha / 2.0, k, n - k + 1))\nupper = 1.0 if k == n else float(beta.ppf(1.0 - alpha / 2.0, k + 1, n - k))\nreturn (round(lower, 4), round(upper, 4))"
+ },
+ "monthlyCost": {
+  "title": {
+   "pt": "O custo mensal da GPU",
+   "en": "The monthly cost of the GPU"
+  },
+  "path": "projects/09-slm-viability/src/slm_viability/tco.py",
+  "start": 88,
+  "end": 95,
+  "code": "idle_power_monthly = nodes * (idle_w * DAEMON_HOURS_PER_MONTH / 1000.0) * elec_rate\nactive_power_monthly = (\n    nodes * (load_w - idle_w) * util * (DAEMON_HOURS_PER_MONTH / 1000.0) * elec_rate\n)\npower_monthly = idle_power_monthly + active_power_monthly\nops_scale = 1.0 + MULTI_NODE_OPS_AMORTIZATION * (nodes - 1)\nops_monthly = ops_hours_per_month * ops_scale * hourly_rate\ntotal_monthly = capex_monthly + power_monthly + ops_monthly"
+ },
+ "breakeven": {
+  "title": {
+   "pt": "O ponto de empate",
+   "en": "The break-even point"
+  },
+  "path": "projects/09-slm-viability/src/slm_viability/tco.py",
+  "start": 115,
+  "end": 118,
+  "code": "net_savings_per_1m = blended_api_rate_usd_per_1m - marginal_edge_usd_per_1m\nif net_savings_per_1m <= 0:\n    return None\nreturn round(fixed_monthly_usd / net_savings_per_1m, 2)"
+ }
+}

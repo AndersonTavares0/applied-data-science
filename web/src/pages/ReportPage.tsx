@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ExternalLink, ListTree } from 'lucide-react'
-import { collectionConfig, projectOrder } from '../content'
-import type { ChartCopy, CollectionSlug, Lang, SectionId, Slug } from '../content/types'
+import { storyOrder } from '../content'
+import { reports } from '../content/reports'
+import type { ChartCopy, Lang, SectionId, Slug } from '../content/types'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
 import { Badge } from '../components/ui/badge'
@@ -12,6 +13,7 @@ import {
   dataArtifactUrl,
   studyProvenance,
 } from '../components/ui/EvidenceBadge'
+import { names } from '../story/names'
 import { NotFoundPage } from './NotFoundPage'
 
 const order: SectionId[] = [
@@ -25,59 +27,33 @@ const order: SectionId[] = [
   'reproduction',
 ]
 
-const collectionOrder: CollectionSlug[] = ['olist', 'tested-claims', 'reliability']
-
-const projectLabels: Record<
+const reportLabels: Record<
   Lang,
-  {
-    backToCollection: Record<CollectionSlug, string>
-    collectionHeading: Record<CollectionSlug, string>
-    questionLabel: string
-    verdictLabel: string
-    caveatLabel: string
-    leadFigure: string
-    provenanceTitle: string
-    decisionsLabel: string
-    dataArtifactLabel: string
-  }
+  Record<'back' | 'report' | 'question' | 'verdict' | 'caveat' | 'leadFigure' | 'provenance' | 'decisions' | 'dataFile' | 'others', string>
 > = {
   en: {
-    backToCollection: {
-      olist: 'Back to Case 1 · Olist',
-      'tested-claims': 'Back to the archive',
-      reliability: 'Back to Case 2 · Reliability & ML',
-    },
-    collectionHeading: {
-      olist: 'Case 1 · Olist (01–04)',
-      'tested-claims': 'Archive (05–06)',
-      reliability: 'Case 2 · Reliability & ML (07, 09)',
-    },
-    questionLabel: 'Question',
-    verdictLabel: 'Verdict',
-    caveatLabel: 'Main caveat',
+    back: 'Back to the explanation',
+    report: 'Technical report',
+    question: 'Question',
+    verdict: 'Verdict',
+    caveat: 'Main caveat',
     leadFigure: 'Lead figure',
-    provenanceTitle: 'Provenance',
-    decisionsLabel: 'Decision records',
-    dataArtifactLabel: 'Committed data artifact',
+    provenance: 'Provenance',
+    decisions: 'Decision records',
+    dataFile: 'Committed data artifact',
+    others: 'Other reports',
   },
   pt: {
-    backToCollection: {
-      olist: 'Voltar para o Caso 1 · Olist',
-      'tested-claims': 'Voltar para o arquivo',
-      reliability: 'Voltar para o Caso 2 · Confiabilidade e ML',
-    },
-    collectionHeading: {
-      olist: 'Caso 1 · Olist (01–04)',
-      'tested-claims': 'Arquivo (05–06)',
-      reliability: 'Caso 2 · Confiabilidade e ML (07, 09)',
-    },
-    questionLabel: 'Pergunta',
-    verdictLabel: 'Veredito',
-    caveatLabel: 'Ressalva principal',
+    back: 'Voltar para a explicação',
+    report: 'Relatório técnico',
+    question: 'Pergunta',
+    verdict: 'Veredito',
+    caveat: 'Principal ressalva',
     leadFigure: 'Figura principal',
-    provenanceTitle: 'Proveniência',
-    decisionsLabel: 'Registros de decisão',
-    dataArtifactLabel: 'Artefato de dados versionado',
+    provenance: 'Proveniência',
+    decisions: 'Registros de decisão',
+    dataFile: 'Artefato de dados versionado',
+    others: 'Outros relatórios',
   },
 }
 
@@ -94,11 +70,11 @@ function Section({
     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24 border-t border-rule pt-9 first:border-t-0 first:pt-0">
       <h2
         id={`${id}-heading`}
-        className="font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[2rem]"
+        className="text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink"
       >
         {title}
       </h2>
-      <div className="mt-5">{children}</div>
+      <div className="mt-4">{children}</div>
     </section>
   )
 }
@@ -153,7 +129,7 @@ function ChartGrid({
   sourceLabel: string
   part: 1 | 2
 }) {
-  const { t } = useLang()
+  const t = reports[lang]
   const copy: Record<string, ChartCopy> = t.projects[slug].charts
   const Bundle = bundles[slug]
   const [phone, desktop] = chartHeights[slug][part]
@@ -174,21 +150,24 @@ function ChartGrid({
   )
 }
 
-export function ProjectPage() {
+export function ReportPage() {
   const { slug } = useParams<{ slug: string }>()
-  if (!slug || !projectOrder.includes(slug as Slug)) {
+  if (!slug || !storyOrder.includes(slug as Slug)) {
     return <NotFoundPage />
   }
-  return <ProjectView key={slug} slug={slug as Slug} />
+  return <ReportView key={slug} slug={slug as Slug} />
 }
 
-function ProjectView({ slug: key }: { slug: Slug }) {
-  const { lang, t, path, project } = useLang()
+function ReportView({ slug: key }: { slug: Slug }) {
+  const { lang, path, project } = useLang()
+  const { search } = useLocation()
+  const t = reports[lang]
+  const report = (slug: Slug) => path(`/projects/${slug}/report`)
   const data = t.projects[key]
-  const labels = projectLabels[lang]
+  const labels = reportLabels[lang]
   const provenance = studyProvenance[key]
-  const summary = t.home.projects.find((p) => p.slug === key)
-  useSeo(data.metaTitle, data.metaDescription, lang)
+  const summary = t.summaries[key]
+  useSeo(`report:${key}`, lang)
 
   const [activeId, setActiveId] = useState<SectionId>(order[0])
 
@@ -217,71 +196,66 @@ function ProjectView({ slug: key }: { slug: Slug }) {
     return () => observer.disconnect()
   }, [key])
 
-  const index = projectOrder.indexOf(key)
-  const previous = index > 0 ? projectOrder[index - 1] : null
-  const next = index < projectOrder.length - 1 ? projectOrder[index + 1] : null
-  const collectionHref = path(`/collections/${provenance.collection}`)
+  const index = storyOrder.indexOf(key)
+  const previous = index > 0 ? storyOrder[index - 1] : null
+  const next = index < storyOrder.length - 1 ? storyOrder[index + 1] : null
 
   return (
-    <div className="mx-auto max-w-site px-4 pb-10 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+    <div className="s-page">
       <Link
-        to={collectionHref}
-        className="inline-flex items-center gap-2 text-xs font-semibold text-muted no-underline hover:text-brand"
+        to={`${project(key)}${search}`}
+        className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted no-underline hover:text-brand"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        {labels.backToCollection[provenance.collection]}
+        {labels.back}
       </Link>
 
-      <header className="mt-6 border-b border-rule pb-9">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-            {data.kicker}
-          </p>
-          <EvidenceBadge slug={key} lang={lang} />
-        </div>
-        <h1 className="mt-4 max-w-[22ch] font-display text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[3rem] lg:text-[3.35rem]">
-          {data.title}
-        </h1>
-        <p className="mt-5 max-w-prose text-lg leading-relaxed text-ink-soft">{data.deck}</p>
-        <p className="mt-4 text-xs text-muted">{t.nav.sourceNote}</p>
-
-        {summary ? (
-          <div className="mt-7 rounded-xl border border-rule bg-surface p-5 sm:p-6">
-            <div className="grid gap-5 md:grid-cols-2 md:gap-8">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
-                  {labels.questionLabel}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{summary.question}</p>
-              </div>
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
-                  {labels.verdictLabel}
-                </p>
-                <p className="mt-2 text-sm font-medium leading-relaxed text-ink">
-                  {summary.headline}
-                </p>
-              </div>
-            </div>
-            <div className="mt-5 border-l-2 border-accent pl-4">
-              <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
-                {labels.caveatLabel}
+      <header className="mt-4 border-b border-rule pb-7">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-[14px] text-muted">
+                {labels.report} · {names[key][lang]}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-soft">{summary.headlineNote}</p>
+              <EvidenceBadge slug={key} lang={lang} />
             </div>
+            <h1 className="mt-3 max-w-[40ch] text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink lg:text-[32px]">
+              {data.title}
+            </h1>
+            <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-ink-soft">{data.deck}</p>
+            <p className="mt-3 text-xs text-muted">{t.nav.sourceNote}</p>
           </div>
-        ) : null}
 
-        <dl className="mt-8 grid gap-5 border-t border-rule pt-6 sm:grid-cols-3 sm:gap-6">
+          {summary ? (
+            <dl className="grid gap-4 rounded border border-rule bg-surface p-4 sm:grid-cols-2 sm:p-5">
+              <div>
+                <dt className="text-[14px] text-muted">{labels.question}</dt>
+                <dd className="mt-1 max-w-[58ch] text-sm leading-relaxed text-ink-soft">{summary.question}</dd>
+              </div>
+              <div>
+                <dt className="text-[14px] text-muted">{labels.verdict}</dt>
+                <dd className="mt-1 max-w-[58ch] text-sm font-medium leading-relaxed text-ink">
+                  {summary.headline}
+                </dd>
+              </div>
+              <div className="border-t border-rule pt-3 sm:col-span-2">
+                <dt className="text-[14px] text-muted">{labels.caveat}</dt>
+                <dd className="mt-1 max-w-[58ch] text-sm leading-relaxed text-ink-soft">{summary.headlineNote}</dd>
+              </div>
+            </dl>
+          ) : null}
+        </div>
+
+        <dl className="mt-6 grid gap-5 border-t border-rule pt-5 sm:grid-cols-3 sm:gap-6">
           {data.heroStats.map((stat) => (
             <div key={stat.label}>
-              <dt className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+              <dt className="text-[14px]  text-muted">
                 {stat.label}
               </dt>
-              <dd className="mt-1.5 font-display text-[2rem] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
+              <dd className="mt-1.5 font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink tabular-nums">
                 {stat.value}
               </dd>
-              <dd className="mt-2 text-xs leading-relaxed text-muted">{stat.note}</dd>
+              <dd className="mt-2 max-w-[58ch] text-xs leading-relaxed text-muted">{stat.note}</dd>
             </div>
           ))}
         </dl>
@@ -290,7 +264,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
       <section aria-labelledby="lead-figure-heading" className="mt-8 border-b border-rule pb-8">
         <p
           id="lead-figure-heading"
-          className="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-muted"
+          className="mb-4 text-[14px]  text-muted"
         >
           {labels.leadFigure}
         </p>
@@ -298,7 +272,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
       </section>
 
       <details className="mt-7 rounded-lg border border-rule bg-surface px-4 py-3 lg:hidden">
-        <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.1em] text-muted">
+        <summary className="cursor-pointer text-[14px]  text-muted">
           {data.tocTitle}
         </summary>
         <nav aria-label={data.tocTitle} className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -309,8 +283,8 @@ function ProjectView({ slug: key }: { slug: Slug }) {
               aria-current={activeId === id ? 'location' : undefined}
               className={
                 activeId === id
-                  ? 'text-[13px] font-medium text-ink no-underline hover:text-brand hover:underline'
-                  : 'text-[13px] text-ink-soft no-underline hover:text-brand hover:underline'
+                  ? 'inline-flex min-h-6 items-center py-0.5 text-[13px] font-medium text-ink no-underline hover:text-brand hover:underline'
+                  : 'inline-flex min-h-6 items-center py-0.5 text-[13px] text-ink-soft no-underline hover:text-brand hover:underline'
               }
             >
               {data.sectionLabels[id]}
@@ -322,7 +296,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
       <div className="mt-8 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
         <aside className="hidden lg:block" aria-label={data.tocTitle}>
           <div className="sticky top-24">
-            <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted">
+            <p className="flex items-center gap-2 text-[14px]  text-muted">
               <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
               {data.tocTitle}
             </p>
@@ -350,49 +324,44 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             </nav>
 
             <div className="mt-8 space-y-5 border-t border-rule pt-4">
-              <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
-                {t.nav.projectNav}
+              <p className="text-[14px]  text-muted">
+                {labels.others}
               </p>
-              {collectionOrder.map((collectionSlug) => (
-                <div key={collectionSlug}>
-                  <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">
-                    {labels.collectionHeading[collectionSlug]}
-                  </p>
-                  <ul className="mt-2 space-y-1.5">
-                    {collectionConfig[collectionSlug].studies.map((item) => (
-                      <li key={item}>
-                        <Link
-                          to={project(item)}
-                          aria-current={item === key ? 'page' : undefined}
-                          className={
-                            item === key
-                              ? 'block text-[13px] font-semibold text-ink no-underline'
-                              : 'block text-[13px] text-muted no-underline hover:text-brand hover:underline'
-                          }
-                        >
-                          {t.projects[item].title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <ul className="space-y-1.5">
+                {storyOrder.map((item) => (
+                  <li key={item}>
+                    <Link
+                      to={report(item)}
+                      aria-current={item === key ? 'page' : undefined}
+                      className={
+                        item === key
+                          ? 'flex min-h-6 items-center py-0.5 text-[13px] font-semibold text-ink no-underline'
+                          : 'flex min-h-6 items-center py-0.5 text-[13px] text-muted no-underline hover:text-ink hover:underline'
+                      }
+                    >
+                      {names[item][lang]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </aside>
 
         <article className="min-w-0 space-y-10">
-          <Section id="question" title={data.sectionLabels.question}>
-            <Paragraphs items={data.question} />
-          </Section>
+          <div className="r-overview grid gap-8 xl:grid-cols-3">
+            <Section id="question" title={data.sectionLabels.question}>
+              <Paragraphs items={data.question} />
+            </Section>
 
-          <Section id="why" title={data.sectionLabels.why}>
-            <Paragraphs items={data.why} />
-          </Section>
+            <Section id="why" title={data.sectionLabels.why}>
+              <Paragraphs items={data.why} />
+            </Section>
 
-          <Section id="data" title={data.sectionLabels.data}>
-            <Paragraphs items={data.data} />
-          </Section>
+            <Section id="data" title={data.sectionLabels.data}>
+              <Paragraphs items={data.data} />
+            </Section>
+          </div>
 
           <Section id="method" title={data.sectionLabels.method}>
             <div className="prose-editorial">
@@ -408,8 +377,10 @@ function ProjectView({ slug: key }: { slug: Slug }) {
           </Section>
 
           <Section id="findings" title={data.sectionLabels.findings}>
-            <Paragraphs items={data.findings.intro} />
             <div className="prose-editorial">
+              {data.findings.intro.map((item) => (
+                <p key={item}>{item}</p>
+              ))}
               <ul>
                 {data.findings.bullets.map((bullet) => (
                   <li key={bullet}>{bullet}</li>
@@ -427,7 +398,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             <div className="mt-6 space-y-6">
               {data.implications.items.map((item, itemIndex) => (
                 <div key={item.title} className="border-l-2 border-brand pl-5">
-                  <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
+                  <p className="text-[14px]  text-muted">
                     {String(itemIndex + 1).padStart(2, '0')}
                   </p>
                   <h3 className="mt-1 text-lg font-semibold text-ink">{item.title}</h3>
@@ -438,8 +409,8 @@ function ProjectView({ slug: key }: { slug: Slug }) {
           </Section>
 
           <Section id="limitations" title={data.sectionLabels.limitations}>
-            <div className="rounded-xl border border-rule bg-surface-2 p-5 sm:p-6">
-              <p className="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-muted">
+            <div className="rounded border border-rule bg-surface-2 p-5 sm:p-6">
+              <p className="mb-3 text-[14px]  text-muted">
                 {t.common.limitationLabel}
               </p>
               <ul className="space-y-2.5">
@@ -456,7 +427,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
           <Section id="reproduction" title={data.sectionLabels.reproduction}>
             <p className="prose-editorial">{data.reproduction.intro}</p>
             <pre
-              className="mt-5 overflow-x-auto rounded-xl border border-rule bg-surface-2 p-4 font-mono text-[13px] leading-relaxed text-ink"
+              className="mt-5 overflow-x-auto rounded border border-rule bg-surface-2 p-4 font-mono text-[13px] leading-relaxed text-ink"
               tabIndex={0}
               role="group"
               aria-label={data.sectionLabels.reproduction}
@@ -465,14 +436,14 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             </pre>
             <p className="mt-3 text-xs leading-relaxed text-muted">{data.reproduction.note}</p>
 
-            <div className="mt-6 rounded-xl border border-rule bg-surface p-5 sm:p-6">
-              <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted">
-                {labels.provenanceTitle}
+            <div className="mt-6 rounded border border-rule bg-surface p-5 sm:p-6">
+              <p className="text-[14px]  text-muted">
+                {labels.provenance}
               </p>
               <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <dt className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
-                    {labels.decisionsLabel}
+                  <dt className="text-[14px]  text-muted">
+                    {labels.decisions}
                   </dt>
                   <dd className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1.5">
                     {provenance.decisions.map((decision) => (
@@ -481,7 +452,7 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                         href={decision.path}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs text-ink no-underline hover:text-brand hover:underline"
+                        className="inline-flex min-h-6 items-center gap-1 text-[14px] text-ink no-underline hover:text-brand hover:underline"
                       >
                         {decision.label}
                         <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />
@@ -490,15 +461,15 @@ function ProjectView({ slug: key }: { slug: Slug }) {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
-                    {labels.dataArtifactLabel}
+                  <dt className="text-[14px]  text-muted">
+                    {labels.dataFile}
                   </dt>
                   <dd className="mt-1.5">
                     <a
                       href={dataArtifactUrl(key)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs text-ink no-underline hover:text-brand hover:underline"
+                      className="inline-flex min-h-6 items-center gap-1 text-[14px] text-ink no-underline hover:text-brand hover:underline"
                     >
                       {provenance.dataFile}
                       <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />
@@ -541,15 +512,15 @@ function ProjectView({ slug: key }: { slug: Slug }) {
           >
             {previous ? (
               <Link
-                to={project(previous)}
+                to={report(previous)}
                 className="group rounded-lg border border-rule bg-surface p-4 no-underline transition-colors hover:border-brand"
               >
-                <span className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                <span className="flex items-center gap-1.5 text-[14px]  text-muted">
                   <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                   {t.nav.previousProject}
                 </span>
                 <span className="mt-1 block text-sm font-semibold text-ink">
-                  {t.projects[previous].title}
+                  {names[previous][lang]}
                 </span>
               </Link>
             ) : (
@@ -557,15 +528,15 @@ function ProjectView({ slug: key }: { slug: Slug }) {
             )}
             {next ? (
               <Link
-                to={project(next)}
+                to={report(next)}
                 className="group rounded-lg border border-rule bg-surface p-4 text-right no-underline transition-colors hover:border-brand"
               >
-                <span className="flex items-center justify-end gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                <span className="flex items-center justify-end gap-1.5 text-[14px]  text-muted">
                   {t.nav.nextProject}
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </span>
                 <span className="mt-1 block text-sm font-semibold text-ink">
-                  {t.projects[next].title}
+                  {names[next][lang]}
                 </span>
               </Link>
             ) : null}

@@ -1,6 +1,6 @@
 # 0020. The portfolio is two anchor cases plus an archive
 
-**Status:** Accepted  
+**Status:** Superseded by [0021](0021-projects-as-reasoning.md)  
 **Date:** 2026-12-30  
 **Updates:** the site grouping in [0016](0016-pipeline-reliability-study.md) and
 [0017](0017-slm-viability-study.md) ("Collection 03"). Their methods and results

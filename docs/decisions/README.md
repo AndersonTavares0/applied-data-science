@@ -48,7 +48,8 @@ anything older than the last change.
 | [0017](0017-slm-viability-study.md) | Edge SLM viability, TCO, multi-agent, and chatbot decision study is pre-specified | Accepted |
 | [0018](0018-p09-critical-review-corrections.md) | Project 09 post-review corrections: multi-node TCO and conservative OOM margin | Accepted |
 | [0019](0019-relabel-refit-complaint-topics.md) | Review topic labels and groups after refitting | Accepted |
-| [0020](0020-two-anchor-cases-and-an-archive.md) | The portfolio is two anchor cases plus an archive | Accepted |
+| [0020](0020-two-anchor-cases-and-an-archive.md) | The portfolio is two anchor cases plus an archive | Superseded by 0021 |
+| [0021](0021-projects-as-reasoning.md) | Each project is told as a chain of reasoning, with a report behind it | Accepted |
 
 ## Format
 
