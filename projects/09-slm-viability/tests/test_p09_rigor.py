@@ -35,7 +35,6 @@ from slm_viability.ingest import (
 from slm_viability.pareto import compute_pareto_frontier
 from slm_viability.predict import run_predictive_cv
 from slm_viability.reliability import parse_benchmark_reliability, propagate_reliability
-from slm_viability.sensitivity import analyze_sweep_sensitivity
 from slm_viability.stats import wilson_ci
 from slm_viability.tco import run_tco_analysis
 
@@ -76,7 +75,6 @@ def report_basics() -> dict:
         "tco": tco,
         "predict": predict,
         "reliability": reliability,
-        "sweep_sensitivity": analyze_sweep_sensitivity(bundle["sweeps"]),
     }
 
 
@@ -89,7 +87,6 @@ def _scenarios(basics: dict, **kwargs) -> dict[str, dict]:
         basics["bundle"]["benchmarks"],
         reliability=basics["reliability"],
         empirical_summary=basics["bundle"]["empirical_summary"],
-        sweep_sensitivity=basics["sweep_sensitivity"],
         **kwargs,
     )
     return {s["scenario_id"]: s for s in result}

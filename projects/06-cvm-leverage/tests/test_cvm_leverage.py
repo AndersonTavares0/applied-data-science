@@ -5,7 +5,13 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-from cvm_leverage.estimate import analyse, build_panel, compare_groups, placebo_test
+from cvm_leverage.estimate import (
+    analyse,
+    build_panel,
+    compare_groups,
+    differential_attrition_test,
+    placebo_test,
+)
 
 FAST = {"n_boot": 300, "n_perm": 500}
 
@@ -153,3 +159,87 @@ def test_stratified_medians_reconcile_with_difference() -> None:
     assert stratified["median_high"] - stratified["median_low"] == pytest.approx(
         stratified["difference"], abs=1e-9
     )
+
+
+def test_differential_attrition_test_detects_imbalance_and_handles_zero_attrition() -> None:
+    balanced = {
+        "by_group": {
+            "low": {"non_financial_with_filing": 40, "leverage_defined_panel": 30},
+            "middle": {"non_financial_with_filing": 40, "leverage_defined_panel": 30},
+            "high": {"non_financial_with_filing": 40, "leverage_defined_panel": 30},
+            "no_baseline_leverage": {"non_financial_with_filing": 10, "leverage_defined_panel": 0},
+        }
+    }
+    res_bal = differential_attrition_test(balanced)
+    assert res_bal["dof"] == 2
+    assert res_bal["chi2"] == pytest.approx(0.0)
+    assert res_bal["p_value"] == pytest.approx(1.0)
+
+    skewed = {
+        "low": {"non_financial_with_filing": 50, "leverage_defined_panel": 48},
+        "middle": {"non_financial_with_filing": 50, "leverage_defined_panel": 45},
+        "high": {"non_financial_with_filing": 50, "leverage_defined_panel": 15},
+    }
+    res_skew = differential_attrition_test(skewed)
+    assert res_skew["dof"] == 2
+    assert res_skew["chi2"] > 20.0
+    assert res_skew["p_value"] < 0.001
+
+    no_dropout = {
+        "low": {"non_financial_with_filing": 20, "leverage_defined_panel": 20},
+        "middle": {"non_financial_with_filing": 20, "leverage_defined_panel": 20},
+        "high": {"non_financial_with_filing": 20, "leverage_defined_panel": 20},
+    }
+    res_zero = differential_attrition_test(no_dropout)
+    assert res_zero == {"chi2": 0.0, "p_value": 1.0, "dof": 2}
+
+
+def test_attrition_breakdown_distinguishes_no_2020_filing_from_missing_debt() -> None:
+    df = make(n=30)
+    # Company 28 did not file in 2020 at all.
+    df = df[~((df["cd_cvm"] == 28) & (df["fiscal_year"] == 2020))]
+    # Company 29 filed in 2020 and 2025, but has missing baseline leverage (debt/equity).
+    df.loc[(df["cd_cvm"] == 29) & (df["fiscal_year"] == 2020), "leverage"] = np.nan
+
+    panel, attrition = build_panel(df)
+    breakdown = attrition["no_baseline_leverage_breakdown"]
+    assert breakdown["no_2020_filing"]["non_financial_with_filing"] == 1
+    assert breakdown["no_2020_filing"]["both_years_present"] == 0
+    assert breakdown["filed_2020_missing_debt"]["non_financial_with_filing"] == 1
+    assert breakdown["filed_2020_missing_debt"]["both_years_present"] == 1
+    assert breakdown["filed_2020_missing_debt"]["coverage_defined_both_years"] == 1
+    assert breakdown["filed_2020_missing_debt"]["leverage_defined_panel"] == 0
+    for step in (
+        "non_financial_with_filing",
+        "both_years_present",
+        "coverage_defined_both_years",
+        "leverage_defined_panel",
+    ):
+        assert (
+            breakdown["no_2020_filing"][step] + breakdown["filed_2020_missing_debt"][step]
+            == attrition["by_group"]["no_baseline_leverage"][step]
+        )
+    assert 28 not in panel.index and 29 not in panel.index
+
+
+def test_analyse_respects_end_and_alt_end_parameters() -> None:
+    df = make(n=30, gap=4.0)
+    # Remap years from (2020, 2023, 2025) to (2020, 2022, 2024) so hardcoded 2023 has no rows.
+    df["fiscal_year"] = df["fiscal_year"].replace({2023: 2022, 2025: 2024})
+
+    r_default_alt = analyse(df, start=2020, end=2024, **FAST)
+    assert r_default_alt["end_year"] == 2024
+    assert "end_year_2022" in r_default_alt["sensitivities"]
+    assert "end_year_2023" not in r_default_alt["sensitivities"]
+    assert r_default_alt["sensitivities"]["end_year_2022"]["panel_companies"] == 30
+
+    # Explicit alt_end overrides the end - 2 default.
+    df_with_2023 = pd.concat(
+        [df, df[df["fiscal_year"] == 2022].assign(fiscal_year=2023)], ignore_index=True
+    )
+    r_explicit_alt = analyse(df_with_2023, start=2020, end=2024, alt_end=2023, **FAST)
+    assert "end_year_2023" in r_explicit_alt["sensitivities"]
+    assert r_explicit_alt["sensitivities"]["end_year_2023"]["panel_companies"] == 30
+
+    with pytest.raises(ValueError, match="alt_end"):
+        analyse(df, start=2020, end=2024, alt_end=2020, **FAST)

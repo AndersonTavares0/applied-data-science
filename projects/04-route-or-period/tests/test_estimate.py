@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 from route_period.estimate import (
     late_share_by_quarter,
+    paired_seller_gap,
     period_split,
     seller_gaps,
     within_seller_gap,
@@ -104,3 +105,101 @@ def test_period_split_separates_episode_from_reference() -> None:
 def test_missing_columns_are_reported() -> None:
     with pytest.raises(ValueError, match="missing columns"):
         within_seller_gap(pd.DataFrame({"seller_id": ["a"]}), "RJ", "SP")
+
+
+def test_period_split_handles_missing_state_in_either_period() -> None:
+    rows = frame(
+        [
+            ("a", "SP", "RJ", "2017-10-01", 50, 10),  # episode only
+            ("a", "SP", "SP", "2017-01-01", 100, 5),  # reference only
+        ]
+    )
+    out = period_split(rows, ["SP", "RJ", "BA"], ("2017-10-01", "2017-10-01"), "2017-01-01")
+    indexed = out.set_index("customer_state")
+
+    assert indexed.loc["RJ", "episode_orders"] == 50
+    assert indexed.loc["RJ", "episode_late_pct"] == pytest.approx(20.0)
+    assert indexed.loc["RJ", "reference_orders"] == 0
+    assert pd.isna(indexed.loc["RJ", "reference_late_pct"])
+
+    assert indexed.loc["SP", "episode_orders"] == 0
+    assert pd.isna(indexed.loc["SP", "episode_late_pct"])
+    assert indexed.loc["SP", "reference_orders"] == 100
+    assert indexed.loc["SP", "reference_late_pct"] == pytest.approx(5.0)
+
+    assert indexed.loc["BA", "episode_orders"] == 0
+    assert indexed.loc["BA", "reference_orders"] == 0
+
+
+def test_harmonic_weighted_gap_matches_inverse_variance_weights() -> None:
+    # Seller a: n_dest=100, n_base=100 -> harmonic weight = 50, gap = 10pp
+    # Seller b: n_dest=100, n_base=20  -> harmonic weight = 100*20/120 = 16.6667, gap = 40pp
+    # Destination-order-weighted mean puts equal weight (100 vs 100) -> 25pp,
+    # whereas harmonic weighting downweights seller b's noisy baseline -> 17.5pp.
+    rows = frame(
+        [
+            ("a", "SP", "SP", "2017-01-01", 100, 10),
+            ("a", "SP", "RJ", "2017-01-01", 100, 20),
+            ("b", "SP", "SP", "2017-01-01", 20, 2),
+            ("b", "SP", "RJ", "2017-01-01", 100, 50),
+        ]
+    )
+    result = within_seller_gap(rows, "RJ", "SP", min_orders=10, n_boot=200)
+    assert result["weighted_gap_pp"] == pytest.approx(25.0)
+    assert result["harmonic_weighted_gap_pp"] == pytest.approx(17.5)
+
+    empty = within_seller_gap(rows, "BA", "SP", min_orders=10, n_boot=200)
+    assert empty["sellers"] == 0
+    assert empty["harmonic_weighted_gap_pp"] is None
+
+
+def test_paired_seller_gap_restricts_to_sellers_in_both_periods() -> None:
+    rows = frame(
+        [
+            # Seller a: in both periods. Outside gap = 0pp, inside gap = +20pp -> diff = +20pp.
+            ("a", "SP", "SP", "2017-01-01", 100, 10),
+            ("a", "SP", "RJ", "2017-01-01", 100, 10),
+            ("a", "SP", "SP", "2017-10-01", 100, 10),
+            ("a", "SP", "RJ", "2017-10-01", 100, 30),
+            # Seller b: in both periods. Outside gap = +10pp, inside gap = +40pp -> diff = +30pp.
+            ("b", "SP", "SP", "2017-01-01", 100, 10),
+            ("b", "SP", "RJ", "2017-01-01", 100, 20),
+            ("b", "SP", "SP", "2017-10-01", 100, 10),
+            ("b", "SP", "RJ", "2017-10-01", 100, 50),
+            # Seller c: episode only (must be excluded from balanced panel).
+            ("c", "SP", "SP", "2017-10-01", 100, 0),
+            ("c", "SP", "RJ", "2017-10-01", 100, 90),
+            # Seller d: reference only (must be excluded from balanced panel).
+            ("d", "SP", "SP", "2017-01-01", 100, 0),
+            ("d", "SP", "RJ", "2017-01-01", 100, 80),
+        ]
+    )
+    res = paired_seller_gap(
+        rows,
+        "RJ",
+        "SP",
+        episode=("2017-10-01", "2018-01-01"),
+        reference_start="2017-01-01",
+        min_orders=10,
+        n_boot=300,
+        seed=5,
+    )
+    assert res["sellers"] == 2
+    assert res["in_episode_gap_pp"] == pytest.approx(30.0)
+    assert res["outside_episode_gap_pp"] == pytest.approx(5.0)
+    assert res["diff_pp"] == pytest.approx(25.0)
+    assert res["ci_low_pp"] <= res["diff_pp"] <= res["ci_high_pp"]
+
+    # No overlap -> sellers == 0 and None estimates.
+    disjoint = rows[rows["seller_id"].isin(["c", "d"])]
+    empty = paired_seller_gap(
+        disjoint,
+        "RJ",
+        "SP",
+        episode=("2017-10-01", "2018-01-01"),
+        reference_start="2017-01-01",
+        min_orders=10,
+        n_boot=100,
+    )
+    assert empty["sellers"] == 0
+    assert empty["diff_pp"] is None

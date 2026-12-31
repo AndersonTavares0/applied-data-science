@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from slm_viability.capacity import KV_SLOPE_F16_KIB_PER_TOK
 from slm_viability.reliability import parse_benchmark_reliability, propagate_reliability
 
 VRAM_TOTAL_MIB = 4096.0
@@ -100,8 +101,9 @@ def evaluate_architectures(
     three_2b_vram = round(3.0 * gemma_vram, 1)
     cascade_local_vram = round(qwen05_vram + gemma_vram, 1)
     # Open chatbot: worst-case model footprint + 5 concurrent 4K f16 KV slots
-    # (4096 tokens * 113 KiB/tok = 452 MiB per slot), derived rather than a magic 3910.
-    kv_slot_f16_4k_mib = 4096 * 113.0 / 1024.0
+    # (4096 tokens * KV_SLOPE_F16_KIB_PER_TOK = 452 MiB per slot), derived rather
+    # than a magic 3910.
+    kv_slot_f16_4k_mib = 4096 * KV_SLOPE_F16_KIB_PER_TOK / 1024.0
     open_chatbot_vram = round(max_model_vram + 5 * kv_slot_f16_4k_mib, 1)
 
     schema_1 = {
@@ -262,7 +264,6 @@ def evaluate_scenarios(
     policy: dict[str, Any] | None = None,
     reliability: dict[str, Any] | None = None,
     empirical_summary: dict[str, Any] | None = None,
-    sweep_sensitivity: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Evaluate all 7 pre-specified enterprise scenarios from ADR 0017 via explicit gates."""
     pol = resolve_policy(policy)

@@ -170,3 +170,49 @@ def test_varejosul_baseline_components_match_sql_mart_formula() -> None:
         daemon_ceiling_m=330.4,
     )
     assert edge_4h["total_monthly_usd"] == pytest.approx(83.57, abs=0.01)
+
+
+def test_monte_carlo_ops_does_not_double_scale_above_single_node_ceiling() -> None:
+    import copy
+
+    bundle = load_all_snapshots()
+    tariffs_low = copy.deepcopy(bundle["tariffs"])
+    tariffs_high = copy.deepcopy(bundle["tariffs"])
+    tariffs_high["business_case"]["monthly_total_tokens_m"] = 400.0
+
+    res_low = run_tco_analysis(tariffs_low, daemon_ceiling_m=330.4, n_simulations=2000, seed=42)
+    res_high = run_tco_analysis(tariffs_high, daemon_ceiling_m=330.4, n_simulations=2000, seed=42)
+
+    # Volume-grid Monte Carlo bands depend on each grid volume's node count,
+    # never on base_volume_m; double-scaling would inflate every grid row by 1.5x.
+    assert res_high["monte_carlo"]["by_volume"] == res_low["monte_carlo"]["by_volume"]
+
+    # Overall quantiles at 400 M (2 nodes) should stay close to the 500 M (2 nodes)
+    # grid row (differing only by active-power utilization, not by an extra 1.5x ops).
+    mc_500 = next(r for r in res_low["monte_carlo"]["by_volume"] if r["volume_m_tokens"] == 500.0)
+    overall_400_p50 = res_high["monte_carlo"]["local_edge_overall_quantiles_usd"]["p50"]
+    assert overall_400_p50 <= mc_500["local_edge_p50_usd"]
+    assert mc_500["local_edge_p50_usd"] - overall_400_p50 < 5.0
+
+
+def test_breakeven_multi_node_status_disambiguates_nulls() -> None:
+    bundle = load_all_snapshots()
+    res = run_tco_analysis(bundle["tariffs"], daemon_ceiling_m=330.4, n_simulations=500, seed=42)
+    be = res["breakeven_m_tokens"]
+
+    # Gemini: 0h breaks even on 1 node; 4h exceeds ceiling and does not cross <= 2000 M.
+    assert be["gemini-2.5-flash-lite"]["multi_node_estimate_0h_ops_m"] is None
+    assert be["gemini-2.5-flash-lite"]["multi_node_status_0h"] == "single_node_wins"
+    assert be["gemini-2.5-flash-lite"]["multi_node_estimate_4h_ops_m"] is None
+    assert be["gemini-2.5-flash-lite"]["multi_node_status_4h"] == "above_search_cap"
+
+    # GPT-4o-mini: 0h breaks even on 1 node; 4h crosses in multi-node search.
+    assert be["gpt-4o-mini"]["multi_node_status_0h"] == "single_node_wins"
+    assert be["gpt-4o-mini"]["multi_node_estimate_4h_ops_m"] is not None
+    assert be["gpt-4o-mini"]["multi_node_status_4h"] == "crossed_multi_node"
+
+    # GPT-5.4-mini: breaks even on 1 node under both 0h and 4h ops.
+    assert be["gpt-5.4-mini"]["multi_node_estimate_0h_ops_m"] is None
+    assert be["gpt-5.4-mini"]["multi_node_status_0h"] == "single_node_wins"
+    assert be["gpt-5.4-mini"]["multi_node_estimate_4h_ops_m"] is None
+    assert be["gpt-5.4-mini"]["multi_node_status_4h"] == "single_node_wins"

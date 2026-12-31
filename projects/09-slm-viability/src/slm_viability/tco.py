@@ -151,6 +151,19 @@ def _multi_node_breakeven_m(
     return None
 
 
+def _multi_node_status(
+    single_node_m: float | None,
+    multi_node_m: float | None,
+    daemon_ceiling_m: float,
+) -> str:
+    """Disambiguate why ``multi_node_estimate_*_m`` is present or ``None``."""
+    if single_node_m is not None and single_node_m <= daemon_ceiling_m:
+        return "single_node_wins"
+    if multi_node_m is not None:
+        return "crossed_multi_node"
+    return "above_search_cap"
+
+
 def _cloud_discount_scenarios(
     tariffs: dict[str, Any],
     blended_rates: dict[str, float],
@@ -397,7 +410,9 @@ def run_tco_analysis(
             "exceeds_single_node_ceiling": bool(m_4h is not None and m_4h > daemon_ceiling_m),
             "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
             "multi_node_estimate_0h_ops_m": multi_0h,
+            "multi_node_status_0h": _multi_node_status(m_0h, multi_0h, daemon_ceiling_m),
             "multi_node_estimate_4h_ops_m": multi_4h,
+            "multi_node_status_4h": _multi_node_status(m_4h, multi_4h, daemon_ceiling_m),
         }
 
     # Monte Carlo simulation (N = 10,000, fixed seed = 42).
@@ -425,8 +440,9 @@ def run_tco_analysis(
     base_util = np.clip((base_volume_m / base_nodes) / full_cap, 0.0, 1.0)
     avg_watts_draws = base_nodes * (idle_w + float(base_util) * (load_w - idle_w))
     power_mo_draws = (avg_watts_draws * DAEMON_HOURS_PER_MONTH / 1000.0) * (elec_rate * elec_mult)
+    ops_unit_draws = ops_h_draws * r_eng_draws
     ops_scale_base = 1.0 + MULTI_NODE_OPS_AMORTIZATION * (base_nodes - 1)
-    ops_mo_draws = ops_scale_base * ops_h_draws * r_eng_draws
+    ops_mo_draws = ops_scale_base * ops_unit_draws
     edge_total_draws = (base_nodes * capex_mo_draws) + power_mo_draws + ops_mo_draws
 
     edge_p10, edge_p50, edge_p90 = np.quantile(edge_total_draws, [0.10, 0.50, 0.90])
@@ -451,7 +467,7 @@ def run_tco_analysis(
             (nodes * capex_mo_draws)
             + vol_idle_power
             + vol_active_power
-            + (ops_scale * ops_mo_draws)
+            + (ops_scale * ops_unit_draws)
         )
         p10, p50, p90 = np.quantile(vol_edge_total, [0.10, 0.50, 0.90])
 

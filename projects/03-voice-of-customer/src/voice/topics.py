@@ -246,3 +246,49 @@ def soft_assignment_summary(weights: np.ndarray) -> dict:
         "share_second_at_least_0_25_pct": float(100 * (second >= 0.25).mean()),
         "mean_normalized_entropy": float(entropy.mean()),
     }
+
+
+def pre_delivery_review_share(reviews_df: pd.DataFrame) -> dict:
+    """Audit how many reviews were written before actual delivery, by ``is_late``.
+
+    Olist dispatches review invitations on a schedule, so some buyers submit
+    "non-receipt" complaints before the carrier completes an eventually on-time
+    delivery. Measuring ``review_created_at < delivered_to_customer_at`` makes
+    that timing bias explicit rather than leaving it implicit in topic shares.
+    """
+    required = {"review_created_at", "delivered_to_customer_at", "is_late"}
+    missing = required - set(reviews_df.columns)
+    if missing:
+        raise ValueError(f"missing required columns: {sorted(missing)}")
+
+    created = pd.to_datetime(reviews_df["review_created_at"], errors="coerce")
+    delivered = pd.to_datetime(reviews_df["delivered_to_customer_at"], errors="coerce")
+    valid = created.notna() & delivered.notna() & reviews_df["is_late"].notna()
+
+    evaluable = reviews_df.loc[valid].copy()
+    pre_delivery = (created.loc[valid] < delivered.loc[valid]).to_numpy()
+    is_late = evaluable["is_late"].astype(bool).to_numpy()
+
+    def _summarize(mask: np.ndarray) -> dict[str, int | float]:
+        n = int(mask.sum())
+        if n == 0:
+            return {
+                "total_reviews": 0,
+                "pre_delivery_count": 0,
+                "pre_delivery_share_pct": 0.0,
+            }
+        count = int(pre_delivery[mask].sum())
+        return {
+            "total_reviews": n,
+            "pre_delivery_count": count,
+            "pre_delivery_share_pct": round(100.0 * count / n, 2),
+        }
+
+    overall = _summarize(np.ones(len(evaluable), dtype=bool))
+    return {
+        **overall,
+        "by_outcome": {
+            "on_time": _summarize(~is_late),
+            "late": _summarize(is_late),
+        },
+    }
