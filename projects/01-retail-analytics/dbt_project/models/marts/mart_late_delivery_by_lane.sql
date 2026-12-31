@@ -20,9 +20,9 @@
 -- destination, while `avg_transit_days` ranges from under 4 days to nearly 20.
 --
 -- Grain is (seller_state, customer_state), covering orders whose items all came
--- from sellers in ONE state. Multi-seller orders are common (1,285 orders have
--- items from more than one seller), but only 65 of the 96,476 delivered orders
--- have sellers in more than one STATE. Those 65 have no single lane and are
+-- from sellers in ONE state. Multi-seller orders are common (1,278 orders have
+-- items from more than one seller), but only 509 of the 96,476 delivered orders
+-- have sellers in more than one STATE. Those 509 have no single lane and are
 -- left out rather than assigned to whichever state sorted first; a multi-seller
 -- order whose sellers all sit in one state keeps that lane.
 --

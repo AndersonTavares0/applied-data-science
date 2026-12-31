@@ -79,8 +79,8 @@ worthless as a forecast.
 decide whether a training label was observable at the cutoff. They are forbidden
 in the feature matrix and a unit test enforces that.
 
-Two consequences are visible in the mart. Multi-seller orders are common (1,285
-orders contain items from more than one seller), but only 65 of the 96,476
+Two consequences are visible in the mart. Multi-seller orders are common (1,278
+orders contain items from more than one seller), but only 509 of the 96,476
 delivered orders have sellers in more than one state; only those lack a single
 seller state and `same_state` (a multi-seller order whose sellers share a state
 keeps that state). Both are imputed inside the pipeline rather than guessed. For
@@ -292,10 +292,10 @@ one from Project 01: why the crossing takes so long.
   “late” against an aggressive promise and still arrive when the customer
   expected it. Project 01 shows the review gap is real, but the label inherits
   the promise's definition.
-- **Multi-seller orders are distinct from multi-state orders.** 1,285 orders
-  contain items from more than one seller, but only 65 of the 96,476 delivered
+- **Multi-seller orders are distinct from multi-state orders.** 1,278 orders
+  contain items from more than one seller, but only 509 of the 96,476 delivered
   orders have sellers in more than one state and lack a single seller state.
-  Imputation keeps them in the evaluation but weakens geography for those 65.
+  Imputation keeps them in the evaluation but weakens geography for those 509.
 - **Feature importance is associational.** Shuffling `promise_days` breaks its
   correlation with lane difficulty, so the drop is not the causal effect of
   changing the promise.
