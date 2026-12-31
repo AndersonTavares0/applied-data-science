@@ -36,6 +36,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--trial-id", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--prom-out", type=Path, default=None)
+    parser.add_argument(
+        "--reference-fingerprint",
+        default=None,
+        help="optional reference SHA-256 used to emit pipeline_fingerprint_match",
+    )
     parser.add_argument("--commit-sha", default=os.environ.get("GITHUB_SHA", "unknown"))
     parser.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", "local"))
     parser.add_argument("--skip-install", action="store_true")
@@ -70,7 +75,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.prom_out is not None:
         args.prom_out.parent.mkdir(parents=True, exist_ok=True)
-        args.prom_out.write_text(format_prometheus_metrics(trial), encoding="utf-8")
+        args.prom_out.write_text(
+            format_prometheus_metrics(trial, args.reference_fingerprint),
+            encoding="utf-8",
+        )
 
     return 0 if trial.get("valid", False) else 1
 

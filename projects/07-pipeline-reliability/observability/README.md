@@ -22,10 +22,23 @@ Defined in [alerts.yml](prometheus/alerts.yml):
 - `PipelineFaultUndetected`: fires when `pipeline_fault_detected == 0`.
 - `FocusFreshnessSLOBreach`: fires when `pipeline_focus_freshness_age_days > 14`.
 
-The harness does not emit `pipeline_fingerprint_unique_count`,
-`pipeline_fingerprint_match` or `pipeline_focus_freshness_age_days` yet. Until it
-does, `PipelineFingerprintDrift` and `FocusFreshnessSLOBreach` cannot fire and
-their dashboard panels show "No data".
+The metrics behind all four alerts are emitted from the Project 07 scripts when
+requested:
+
+- `analyze_trials.py --out-prom <path>` writes `pipeline_fingerprint_unique_count`
+  from the aggregated RQ1 trial summary.
+- `run_trial.py --prom-out <path> --reference-fingerprint <sha256>` writes the
+  per-trial metrics plus `pipeline_fingerprint_match` when a reference is
+  supplied. Without a reference (or a trial fingerprint), `match` is omitted
+  rather than assumed to be 1; `PipelineFingerprintDrift` can still fire from
+  `pipeline_fingerprint_unique_count > 1`.
+- `check_focus_freshness.py --out-prom <path>` writes
+  `pipeline_focus_freshness_age_days`; it is omitted when no `survey_date` exists
+  and the age is unknown.
+
+The corresponding Grafana panels show data only when these `.prom` outputs are
+included in the file served as `METRICS_DIR/metrics.prom`. This remains an
+ephemeral local/CI demonstration, not a production monitoring service.
 
 ## Ephemeral Local / CI Usage
 

@@ -208,8 +208,16 @@ def _prom_labels(labels: dict[str, str]) -> str:
     return f"{{{inner}}}"
 
 
-def format_prometheus_metrics(trial: dict[str, Any]) -> str:
-    """Render a trial record in Prometheus textfile exposition format."""
+def format_prometheus_metrics(
+    trial: dict[str, Any],
+    reference_fingerprint: str | None = None,
+) -> str:
+    """Render a trial record in Prometheus textfile exposition format.
+
+    `pipeline_fingerprint_match` is emitted only for an RQ1 trial with a known
+    artifact fingerprint and a supplied reference; without either the comparison
+    is unknown and the metric is omitted rather than faked as a match.
+    """
     mode = str(trial.get("mode", "unknown"))
     trial_id = str(trial.get("trial_id", "unknown"))
     valid_val = 1 if trial.get("valid", False) else 0
@@ -255,6 +263,17 @@ def format_prometheus_metrics(trial: dict[str, Any]) -> str:
                         f"pipeline_stage_duration_seconds"
                         f"{_prom_labels({'trial_id': trial_id, 'stage': stage})} {seconds}"
                     )
+        trial_fingerprint = trial.get("artifact_fingerprint")
+        if reference_fingerprint and trial_fingerprint:
+            match_val = 1 if str(trial_fingerprint) == reference_fingerprint else 0
+            lines.extend(
+                [
+                    "# HELP pipeline_fingerprint_match Whether the trial artifact "
+                    "fingerprint matches the reference SHA-256.",
+                    "# TYPE pipeline_fingerprint_match gauge",
+                    f"pipeline_fingerprint_match{_prom_labels({'trial_id': trial_id})} {match_val}",
+                ]
+            )
     elif mode == "rq2":
         scenario = str(trial.get("scenario", "unknown"))
         base = {"scenario": scenario, "trial_id": trial_id}
