@@ -318,7 +318,7 @@ const pt: Story = {
         'Entre quem avaliou, 9% dos que receberam no prazo deram nota 1 ou 2. Com até uma semana de atraso, já são 49%. Depois disso, perto de 80%.',
         'O salto maior está na primeira semana. Depois de oito dias a insatisfação já chegou ao teto, e atrasar mais quase não muda a nota.',
       ],
-      found: 'Atraso e nota baixa andam juntos, e quase todo o estrago aparece na primeira semana.',
+      found: 'Atraso e nota baixa andam juntos, e o maior salto já aparece na primeira semana.',
       how: [
         'Separei as entregas em quatro faixas: no prazo, até 7 dias, de 8 a 14 e mais de 14.',
         'Em cada faixa, contei só os pedidos com avaliação. No prazo, são 89.448 de 89.941.',
@@ -434,7 +434,7 @@ const en: Story = {
         'Among those who reviewed, 9% of on-time customers gave a 1 or 2. With up to a week of delay, it is already 49%. After that, close to 80%.',
         'The biggest jump is in the first week. After eight days, dissatisfaction has reached its ceiling, and further delay barely changes the score.',
       ],
-      found: 'Delays and low scores go together, and almost all the damage shows in the first week.',
+      found: 'Delays and low scores go together, and the biggest jump already shows in the first week.',
       how: [
         'I split deliveries into four bands: on time, up to 7 days, 8 to 14 and over 14.',
         'In each band, I counted only orders with a review. On time, that is 89,448 of 89,941.',

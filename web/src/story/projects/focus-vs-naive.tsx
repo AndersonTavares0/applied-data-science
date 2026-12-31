@@ -59,6 +59,8 @@ function Errors() {
   const [choice, setChoice] = useState(0)
   const origin = origins[choice]
   const Y = (v: number) => ((4 - v) / 12.5) * 100
+  const size = (year: number) => Math.abs(errorOf(year, origin.origin))
+  const largest = [...years].sort((a, b) => size(b) - size(a)).slice(0, 3).sort()
   return (
     <Split
       side={
@@ -71,7 +73,7 @@ function Errors() {
         </>
       }
     >
-      <Plot h={300} pad={[4, 8, 30, 36]} label={p(`Erro da previsão de inflação por ano, feita em ${originName[origin.origin].pt.toLowerCase()}. Os maiores são em 2002, 2015 e 2021.`, `Inflation forecast error by year, made in ${originName[origin.origin].en}. The largest are in 2002, 2015 and 2021.`)}>
+      <Plot h={300} pad={[4, 8, 30, 36]} label={p(`Erro da previsão de inflação por ano, feita em ${originName[origin.origin].pt.toLowerCase()}. Os maiores são em ${largest.join(', ')}.`, `Inflation forecast error by year, made in ${originName[origin.origin].en}. The largest are in ${largest.join(', ')}.`)}>
         {[3, 0, -3, -6].map((v) => (
           <div key={v}>
             <HLine y={Y(v)} strong={v === 0} />

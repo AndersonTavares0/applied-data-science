@@ -90,7 +90,7 @@ const faults = [
   {
     at: 5,
     name: { pt: 'Cortar o backup', en: 'Cut the backup' },
-    text: { pt: 'Cortei o arquivo de backup pela metade. A checagem do backup percebe, porque a assinatura do arquivo deixa de bater com a registrada.', en: 'I cut the backup file in half. The backup check notices, because the signature of the file no longer matches the recorded one.' },
+    text: { pt: 'Cortei o arquivo de backup pela metade. Quem percebe é uma checagem com a mesma ideia da etapa de backup: a assinatura do arquivo deixa de bater com a registrada.', en: 'I cut the backup file in half. What notices is a check built on the same idea as the backup stage: the signature of the file no longer matches the recorded one.' },
   },
   {
     at: 4,
@@ -292,7 +292,7 @@ const pt: Story = {
         'Dez acertos não mostram se ele percebe um problema. Então quebrei três coisas de propósito, cinco vezes cada uma, e medi se ele percebia e quanto levava para voltar ao normal.',
         'Percebeu nas 15 vezes. Duas falhas aparecem em menos de meio segundo. A nota inválida demora 12, porque só os testes das tabelas conseguem ver que o valor não faz sentido.',
       ],
-      found: 'As 15 falhas foram percebidas e desfeitas. Outros tipos de falha eu não testei.',
+      found: 'As 15 falhas foram percebidas, e o sistema voltou ao normal nas 15. Outros tipos de falha eu não testei.',
       how: [
         '**Backup:** cortei o arquivo pela metade e tentei restaurar. Só a assinatura diferente da original já basta para acusar.',
         '**Nota:** troquei a primeira avaliação da amostra por 9 e rodei a criação das tabelas. O teste de faixa de valores reprova.',
@@ -339,6 +339,7 @@ const pt: Story = {
   limits: [
     'Os dados são uma amostra sintética. O estudo mede o processo, não o desempenho com os 99 mil pedidos reais.',
     'São poucas execuções, só três tipos de falha e um único repositório.',
+    'As falhas foram simuladas e o conserto era automático. Um incidente real pode ser mais difícil de perceber e de corrigir.',
     'A primeira rodada teve cinco testes inválidos, por um erro de permissão do Docker que corrigi. Refiz as 25 execuções do zero.',
     'O módulo Terraform foi validado com simulação. Nunca foi aplicado em uma conta da AWS.',
   ],
@@ -409,7 +410,7 @@ const en: Story = {
         'Ten successes do not show whether it notices a problem. So I broke three things on purpose, five times each, and measured whether it noticed and how long it took to get back to normal.',
         'It noticed all 15 times. Two faults show up in under half a second. The invalid score takes 12, because only the table tests can see that the value makes no sense.',
       ],
-      found: 'All 15 faults were noticed and undone. I did not test other kinds of fault.',
+      found: 'All 15 faults were noticed, and the system got back to normal all 15 times. I did not test other kinds of fault.',
       how: [
         '**Backup:** I cut the file in half and tried to restore it. A signature different from the original is enough to raise the alarm.',
         '**Score:** I replaced the first review in the sample with a 9 and built the tables. The value-range test fails.',
@@ -456,6 +457,7 @@ const en: Story = {
   limits: [
     'The data are a synthetic sample. The study measures the process, not its performance with the 99 thousand real orders.',
     'There are few runs, only three kinds of fault and a single repository.',
+    'The faults were simulated and the fix was scripted. A real incident may be harder to notice and repair.',
     'The first round had five invalid tests, caused by a Docker permission error that I fixed. I redid all 25 runs from scratch.',
     'The Terraform module was validated with mocks. It was never applied to an AWS account.',
   ],

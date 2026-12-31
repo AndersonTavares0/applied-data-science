@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ExternalLink, ListTree } from 'lucide-react'
 import { storyOrder } from '../content'
 import { reports } from '../content/reports'
@@ -160,6 +160,7 @@ export function ReportPage() {
 
 function ReportView({ slug: key }: { slug: Slug }) {
   const { lang, path, project } = useLang()
+  const { search } = useLocation()
   const t = reports[lang]
   const report = (slug: Slug) => path(`/projects/${slug}/report`)
   const data = t.projects[key]
@@ -202,7 +203,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
   return (
     <div className="mx-auto max-w-site px-4 pb-10 pt-8 sm:px-6 sm:pt-10 lg:px-8">
       <Link
-        to={project(key)}
+        to={`${project(key)}${search}`}
         className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted no-underline hover:text-brand"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

@@ -9,7 +9,9 @@ const COMMANDS = `git clone https://github.com/AndersonTavares0/applied-data-sci
 cd applied-data-science
 cp .env.example .env
 uv run python tasks.py setup
-uv run python tasks.py pipeline`
+uv run python tasks.py load
+uv run python tasks.py dbt-build --olist
+uv run python tasks.py test`
 
 const skills: { name: Both; tools: Both; projects: Slug[] }[] = [
   { name: { pt: 'Engenharia de dados', en: 'Data engineering' }, tools: { pt: 'PostgreSQL, dbt, SQL, modelagem, testes', en: 'PostgreSQL, dbt, SQL, modelling, tests' }, projects: ['retail-analytics', 'focus-vs-naive', 'cvm-leverage'] },
@@ -77,8 +79,8 @@ export function AboutPage() {
           <h2 className="s-h2">{p('Rodar no seu computador', 'Run it on your computer')}</h2>
           <p>
             {p(
-              'Precisa de Docker, uv e Node 22. Na primeira vez, baixa cerca de 126 MB de dados da Olist.',
-              'You need Docker, uv and Node 22. The first run downloads about 126 MB of Olist data.',
+              'Precisa de Docker, uv e Node 22. Estes comandos montam as tabelas da Olist e baixam cerca de 126 MB na primeira vez. O que fazer para os outros dados está no README.',
+              'You need Docker, uv and Node 22. These commands build the Olist tables and download about 126 MB the first time. The README covers the other data.',
             )}
           </p>
           <pre className="a-code" tabIndex={0} role="region" aria-label={p('Comandos para rodar o projeto', 'Commands to run the project')}>

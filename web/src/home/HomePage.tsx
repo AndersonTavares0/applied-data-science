@@ -18,7 +18,7 @@ const lines: Record<Slug, { question: Both; answer: Both }> = {
   },
   'pipeline-reliability': {
     question: { pt: 'O pipeline funciona em outra máquina?', en: 'Does the pipeline work on another machine?' },
-    answer: { pt: 'Sim. Dez vezes o mesmo resultado, e 15 falhas percebidas.', en: 'Yes. Ten times the same result, and 15 faults noticed.' },
+    answer: { pt: 'Nos testes, sim: dez resultados iguais e 15 falhas percebidas.', en: 'In my tests, yes: ten equal results and 15 faults noticed.' },
   },
   'retail-analytics': {
     question: { pt: 'Onde a entrega falha?', en: 'Where does delivery fail?' },

@@ -588,7 +588,7 @@ How the model (`fct_company_year`) applies these, where the decision left a gap:
 coverage figure was computed.
 
 **Attrition is counted in two steps.** Of 374 non-financial companies with a filing,
-127 lack a filing in one of the two years (leaving 247 with both) and 12 more have
+127 lack a filing in one or both of the two years (leaving 247 with both) and 12 more have
 filings in both but no coverage defined in both (leaving the 235-company panel), so
 139 of 374 leave the panel.
 For the attrition breakdown by leverage group, tercile cutpoints are calculated on the

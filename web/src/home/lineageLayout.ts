@@ -41,10 +41,10 @@ export interface PlacedEdge {
 }
 
 /** Heights of the project list beside the graph: two headings and eight rows. */
-export const HEAD = 34
-export const ROW = 66
-export const HEIGHT = 2 * HEAD + storyOrder.length * ROW
-export const rowY = (index: number) => ((HEAD * (index < 2 ? 1 : 2) + ROW * (index + 0.5)) / HEIGHT) * 100
+const HEAD = 34
+const ROW = 66
+const HEIGHT = 2 * HEAD + storyOrder.length * ROW
+const rowY = (index: number) => ((HEAD * (index < 2 ? 1 : 2) + ROW * (index + 0.5)) / HEIGHT) * 100
 
 const COLUMN = { raw: 0, staging: 1, core: 2, mart: 3 } as const
 const COLUMN_X = [1.2, 26, 51, 75.2, 100]

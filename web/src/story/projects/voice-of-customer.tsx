@@ -171,7 +171,7 @@ const pt: Story = {
         'Separei os 96.476 pedidos entregues em atrasados (6.535) e no prazo (89.941).',
         'Em cada grupo, contei os que têm nota 1 ou 2 e um comentário: 2.747 e 6.490.',
         'Dividi: 2.747 ÷ 6.535 = 42,0%. E 6.490 ÷ 89.941 = 7,2%.',
-        'Dos 9.237 comentários, tirei 98 com menos de duas palavras úteis. Sobraram 9.139 para ler.',
+        'Dos 9.237 comentários, tirei 98 com menos de duas palavras depois da limpeza. Sobraram 9.139 para ler.',
       ],
       notes: [
         { title: 'Por que comparar proporções', text: 'Em quantidade, há mais reclamações de pedidos pontuais, porque eles são 93% do total. Só a proporção mostra que o atraso pesa.' },
@@ -179,6 +179,7 @@ const pt: Story = {
         { title: 'Quem não aparece aqui', text: 'Quem ficou insatisfeito e não escreveu. O resultado descreve quem reclamou por escrito, não todos os clientes.' },
         { title: 'Atraso também faz escrever mais', text: 'Deixam algum comentário 58% dos atrasados e 39% dos pontuais. Parte da diferença vem daí.' },
       ],
+      code: 'normalizeText',
     },
     {
       question: 'Quais são os assuntos?',
@@ -239,10 +240,10 @@ const pt: Story = {
       notes: [
         { title: 'Onde o modelo é frágil', text: 'Mudando o ponto de partida, muitos comentários trocam de grupo. A concordância entre versões é de 0,19, em uma escala em que 1 é idêntico.' },
         { title: 'O que isso muda', text: 'Confio na diferença entre prazo e produto. Não usaria o modelo para decidir sozinho o assunto de um comentário específico.' },
-        { title: 'Por que seis, então', text: 'A medida automática de qualidade preferia quatro ou cinco. Fiquei com seis porque separa “qualidade” de “item errado”, que pedem atendimentos diferentes.' },
+        { title: 'Por que seis, então', text: 'Seis já era minha escolha inicial. A medida automática de qualidade preferia quatro ou cinco, mas mantive seis porque separa “qualidade” de “item errado”, que pedem atendimentos diferentes.' },
         { title: 'E o grupo que mistura', text: 'Se eu contasse “não recebi, faltou item” como atraso, a parcela seria de 81% contra 43%. Deixei fora, para não escolher o lado que me favorecia.' },
       ],
-      code: 'normalizeText',
+      code: 'fourTopics',
     },
   ],
   conclusion: 'Nas reclamações escritas, quem recebe atrasado fala do prazo e quem recebe em dia fala do produto. Faz sentido atender os dois em filas separadas.',
@@ -284,7 +285,7 @@ const en: Story = {
         'I split the 96,476 delivered orders into late (6,535) and on time (89,941).',
         'In each group, I counted those with a score of 1 or 2 and a comment: 2,747 and 6,490.',
         'I divided: 2,747 ÷ 6,535 = 42.0%. And 6,490 ÷ 89,941 = 7.2%.',
-        'From the 9,237 comments, I removed 98 with fewer than two useful words. That left 9,139 to read.',
+        'From the 9,237 comments, I removed 98 with fewer than two words after cleaning. That left 9,139 to read.',
       ],
       notes: [
         { title: 'Why compare shares', text: 'In absolute numbers, more complaints come from on-time orders, because they are 93% of the total. Only the share shows that delay matters.' },
@@ -292,6 +293,7 @@ const en: Story = {
         { title: 'Who is missing here', text: 'Those who were unhappy and wrote nothing. The result describes people who complained in writing, not every customer.' },
         { title: 'Delay also makes people write more', text: 'Some comment is left on 58% of late orders and 39% of on-time ones. Part of the difference comes from that.' },
       ],
+      code: 'normalizeText',
     },
     {
       question: 'What are the subjects?',
@@ -352,10 +354,10 @@ const en: Story = {
       notes: [
         { title: 'Where the model is fragile', text: 'With another starting point, many comments switch groups. Agreement between versions is 0.19, on a scale where 1 is identical.' },
         { title: 'What that changes', text: 'I trust the difference between deadline and product. I would not let the model decide the subject of one specific comment.' },
-        { title: 'Why six, then', text: 'The automatic quality measure preferred four or five. I kept six because it separates “quality” from “wrong item”, which need different handling.' },
+        { title: 'Why six, then', text: 'Six was already my initial choice. The automatic quality measure preferred four or five, but I kept six because it separates “quality” from “wrong item”, which need different handling.' },
         { title: 'And the mixed group', text: 'If I counted “not received, item missing” as delay, the share would be 81% against 43%. I left it out, so as not to pick the side that favoured me.' },
       ],
-      code: 'normalizeText',
+      code: 'fourTopics',
     },
   ],
   conclusion: 'In written complaints, those served late talk about the deadline and those served on time talk about the product. It makes sense to handle them in separate queues.',

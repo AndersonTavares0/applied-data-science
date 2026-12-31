@@ -9,16 +9,6 @@
   "end": 123,
   "code": "case\n    when o.delivered_to_customer_at is not null\n        then o.delivered_to_customer_at::date - o.estimated_delivery_at::date\nend as days_late,"
  },
- "singleSeller": {
-  "title": {
-   "pt": "Como separo os pedidos de um vendedor só",
-   "en": "How I keep only single-seller orders"
-  },
-  "path": "projects/01-retail-analytics/dbt_project/models/marts/mart_seller_route_quarter.sql",
-  "start": 24,
-  "end": 34,
-  "code": "with single_seller_orders as (\n\n    select\n        order_id,\n        min(seller_id) as seller_id\n\n    from {{ ref('stg_order_items') }}\n    group by order_id\n    having count(distinct seller_id) = 1\n\n),"
- },
  "quarter": {
   "title": {
    "pt": "O trimestre vem da data da compra",
@@ -148,6 +138,16 @@
   "start": 48,
   "end": 56,
   "code": "vectorizer = build_vectorizer()\nmatrix = vectorizer.fit_transform(texts)\nmodel = LatentDirichletAllocation(\n    n_components=n_topics,\n    random_state=seed,\n    learning_method=\"batch\",\n    max_iter=max_iter,\n)\nweights = model.fit_transform(matrix)"
+ },
+ "fourTopics": {
+  "title": {
+   "pt": "A mesma análise, com quatro assuntos",
+   "en": "The same analysis, with four subjects"
+  },
+  "path": "projects/03-voice-of-customer/scripts/analyze_reviews.py",
+  "start": 288,
+  "end": 291,
+  "code": "vectorizer_k4, model_k4, weights_k4 = fit_topic_model(texts, n_topics=4, seed=SEED, max_iter=30)\ncheck_topic_anchors(top_terms(vectorizer_k4, model_k4, n=12), K4_ANCHORS)\ncorpus_k4 = corpus.assign(topic=weights_k4.argmax(axis=1))\ngrouped_k4 = group_prevalence(corpus_k4, weights_k4, K4_GROUPS)"
  },
  "proportions": {
   "title": {

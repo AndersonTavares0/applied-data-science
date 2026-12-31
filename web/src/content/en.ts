@@ -36,7 +36,7 @@ export const en: SiteContent = {
     'cvm-leverage': {
       question: 'Among listed non-financial companies, did interest coverage fall more at the highly leveraged ones between 2020 and 2025?',
       headline: 'No evidence of a difference, and the point estimate has the wrong sign for the hypothesis.',
-      headlineNote: 'The high-leverage group’s median change points the other way (-0.09 against -0.53, difference +0.44), but the 95% interval -0.63 to 1.46 includes zero and p is 0.106. 235 companies, and 139 of 374 leave the panel: 127 lack a filing in one of the two years and 12 have filings in both without coverage defined in both.',
+      headlineNote: 'The high-leverage group’s median change points the other way (-0.09 against -0.53, difference +0.44), but the 95% interval -0.63 to 1.46 includes zero and p is 0.106. 235 companies, and 139 of 374 leave the panel: 127 lack a filing in one or both of the two years and 12 have filings in both without coverage defined in both.',
     },
     'pipeline-reliability': {
       question: 'Does this repository’s verification pipeline rebuild deterministically on fresh runners, and how fast do its guards catch and recover from controlled faults?',
@@ -783,7 +783,7 @@ export const en: SiteContent = {
       deck:
         'Listed Brazilian companies file annual statements with the securities regulator, the CVM. This study asks whether interest coverage fell more between fiscal 2020 and 2025 at companies that were highly leveraged in 2020. The groups, the test and the decision rule were fixed before any coverage figure was computed.',
       heroStats: [
-        { value: '235', label: 'companies in the panel', note: 'Non-financial, with a consolidated filing in 2020 and 2025 and coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one year and 12 have filings in both without coverage defined in both; the attrition table shows all four stages by baseline leverage group.' },
+        { value: '235', label: 'companies in the panel', note: 'Non-financial, with a consolidated filing in 2020 and 2025 and coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one or both years and 12 have filings in both without coverage defined in both; the attrition table shows all four stages by baseline leverage group.' },
         { value: '+0.44', label: 'high minus low, median change', note: 'The high-leverage group’s median change points the other way, the opposite of the hypothesis. 95% bootstrap interval -0.63 to 1.46 includes zero.' },
         { value: '0.106', label: 'permutation p', note: 'Above 0.05 and the interval includes zero: by the rule fixed in advance, no evidence of a difference.' },
       ],
@@ -810,7 +810,7 @@ export const en: SiteContent = {
         'Source: the annual financial statements (DFP) and the company registry that the CVM publishes as open data (ODbL, https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp). The files are downloaded on demand and are not committed to this repository.',
         'Population: non-financial companies with a consolidated filing in fiscal 2020 and fiscal 2025. Banks, insurers, brokerages and other financial intermediaries are excluded, and so is every holding company, using the sector in the registry.',
         'Measures: EBIT is DFP account 3.05 (operating income before financial result and taxes) and financial expenses are the negative of account 3.06.02. Account 3.06.02 is broader than pure interest expense — it can include FX, derivatives, fees and monetary adjustments — so this ratio is an accounting proxy, not pure debt-service coverage. For context on interest coverage ratios in a different population (U.S. non-financial firms, not as evidence for Brazil), see Federal Reserve (2020, https://www.federalreserve.gov/econres/notes/feds-notes/interest-coverage-ratios-assessing-vulnerabilities-in-nonfinancial-corporate-credit-20201203.html). Only the highest version of a restated filing is used.',
-        'Attrition: 374 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. By baseline leverage group, the 374 split into 107 low, 94 middle, 96 high and 77 with no defined baseline leverage; the four attrition stages for each group are in the chart below. That is a survivorship limit.',
+        'Attrition: 374 non-financial companies have a filing, 247 have one in both years, and 235 also have coverage defined in both. 139 of 374 leave the panel: 127 lack a filing in one or both of the two years and 12 have filings in both but no coverage defined in both. By baseline leverage group, the 374 split into 107 low, 94 middle, 96 high and 77 with no defined baseline leverage; the four attrition stages for each group are in the chart below. That is a survivorship limit.',
       ],
       method: {
         intro: [
@@ -858,7 +858,7 @@ export const en: SiteContent = {
         ],
       },
       limitations: [
-        'Survivorship. 139 of 374 non-financial companies with a filing leave the panel: 127 lack a filing in one of the two years and 12 have filings in both but no coverage defined in both. Companies that were delisted, restructured or stopped filing are not in the panel. If missingness differs with leverage, the surviving panel can be biased in either direction; the attrition counts show its size and cannot repair it.',
+        'Survivorship. 139 of 374 non-financial companies with a filing leave the panel: 127 lack a filing in one or both of the two years and 12 have filings in both but no coverage defined in both. Companies that were delisted, restructured or stopped filing are not in the panel. If missingness differs with leverage, the surviving panel can be biased in either direction; the attrition counts show its size and cannot repair it.',
         'Descriptive endpoint comparison, not a rate-cycle causal design. Fiscal 2020 is itself a shock year, so a change from 2020 to 2025 mixes recovery from 2020 with everything else in between. Causal identification of a Selic-cycle effect would require a firm-year panel, a comparable financing-cost measure, and pre-cycle exposure, plus handling sector exclusions and annual attrition.',
         'Not causal. Leverage correlates with sector and asset type, and a company with low coverage in 2020 has more room to move.',
         'The sector exclusion was done by hand from the registry. It uses the current sector, not the sector at the time, and it also covers every sector that begins with Emp. Adm. Part. Companies with no sector in the registry are not in the panel.',

@@ -145,6 +145,36 @@ test('old addresses still lead somewhere', async ({ page }) => {
   }
 })
 
+// Everything else runs with motion off, which hides errors that only animated visitors would meet.
+test.describe('with normal motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('home survives pointing, opening a project, going back and leaving', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto('pt')
+    const row = page.locator('.h-list a').nth(2)
+    await row.hover()
+    await expect(row).toHaveClass(/h-on/)
+    await page.getByRole('button', { name: 'Pausar animação' }).click()
+    await expect(page.getByRole('button', { name: 'Retomar animação' })).toBeVisible()
+    await row.click()
+    await expect(page.locator('.s-step').first()).toBeVisible()
+    await page.goBack()
+    await expect(page.locator('.h-list a')).toHaveCount(8)
+    await page.getByRole('link', { name: 'Sobre' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test('the report returns to the reading it was opened from', async ({ page }) => {
+  await page.goto('pt/projects/cvm-leverage?view=detailed')
+  await page.getByRole('link', { name: 'Relatório técnico completo' }).click()
+  await page.getByRole('link', { name: 'Voltar para a explicação' }).click()
+  await expect(page.getByRole('button', { name: /^Detalhada/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('no request leaves the site', async ({ page, baseURL }) => {
   const outside: string[] = []
   page.on('request', (request) => {

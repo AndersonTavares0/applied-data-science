@@ -55,7 +55,7 @@ function Companies() {
       <div>
         <p className="s-sub">{p(`${attrition.left_panel} ficam de fora`, `${attrition.left_panel} are left out`)}</p>
         <div className="p6-dots">{Array.from({ length: attrition.left_panel }, (_, i) => <i key={i} className="p6-out" />)}</div>
-        <p className="s-foot">{p(`${attrition.missing_filing} sem balanço em um dos anos e ${attrition.undefined_coverage} sem cobertura calculável.`, `${attrition.missing_filing} without a filing in one of the years and ${attrition.undefined_coverage} whose coverage cannot be computed.`)}</p>
+        <p className="s-foot">{p(`${attrition.missing_filing} sem balanço em 2020, em 2025 ou em ambos, e ${attrition.undefined_coverage} sem cobertura calculável.`, `${attrition.missing_filing} without a filing for 2020, 2025 or both, and ${attrition.undefined_coverage} whose coverage cannot be computed.`)}</p>
       </div>
     </div>
   )
@@ -223,8 +223,8 @@ const pt: Story = {
       ],
       found: 'Dá para comparar 235 das 374 empresas: 78 mais endividadas contra 79 menos endividadas.',
       how: [
-        'Comecei com 374 empresas que entregaram balanço em pelo menos um dos dois anos.',
-        'Tirei 127 que só têm um dos anos. Sobraram 247.',
+        'Comecei com 374 empresas que entregaram balanço em algum ano de 2020 a 2025.',
+        'Tirei 127 sem balanço em 2020, em 2025 ou em ambos. Sobraram 247.',
         'Tirei 12 sem cobertura calculável em um dos anos. Sobraram 235.',
         'Entre as que tinham dívida conhecida em 2020, saíram 18 das 96 mais endividadas e 28 das 107 menos endividadas.',
       ],
@@ -339,8 +339,8 @@ const en: Story = {
       ],
       found: 'I can compare 235 of 374 companies: the 78 most indebted against the 79 least indebted.',
       how: [
-        'I started with 374 companies that filed in at least one of the two years.',
-        'I removed 127 with only one of the years. That left 247.',
+        'I started with 374 companies that filed in any year from 2020 to 2025.',
+        'I removed 127 with no filing for 2020, for 2025 or for both. That left 247.',
         'I removed 12 whose coverage could not be computed in one of the years. That left 235.',
         'Among those with known debt in 2020, 18 of the 96 most indebted and 28 of the 107 least indebted dropped out.',
       ],

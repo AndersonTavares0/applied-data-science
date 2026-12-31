@@ -297,7 +297,7 @@ function StoryView({ slug, module }: { slug: Slug; module: StoryModule }) {
 
       <p className="s-report">
         {p('Quer conferir tudo? ', 'Want to check everything? ')}
-        <Link to={path(`/projects/${slug}/report`)} className="s-lk" style={{ display: 'inline' }}>
+        <Link to={`${path(`/projects/${slug}/report`)}${detailed ? '?view=detailed' : ''}`} className="s-lk" style={{ display: 'inline' }}>
           {p('Relatório técnico completo', 'Full technical report')}
         </Link>
         {p(

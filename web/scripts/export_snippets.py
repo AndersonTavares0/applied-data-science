@@ -36,13 +36,6 @@ SNIPPETS: dict[str, tuple[str, str, str, str, int]] = {
         "case\n            when o.delivered_to_customer_at is not null",
         4,
     ),
-    "singleSeller": (
-        "Como separo os pedidos de um vendedor só",
-        "How I keep only single-seller orders",
-        MARTS + "mart_seller_route_quarter.sql",
-        "with single_seller_orders as (",
-        11,
-    ),
     "quarter": (
         "O trimestre vem da data da compra",
         "The quarter comes from the purchase date",
@@ -133,6 +126,13 @@ SNIPPETS: dict[str, tuple[str, str, str, str, int]] = {
         VOICE + "topics.py",
         "vectorizer = build_vectorizer()\n    matrix",
         9,
+    ),
+    "fourTopics": (
+        "A mesma análise, com quatro assuntos",
+        "The same analysis, with four subjects",
+        "projects/03-voice-of-customer/scripts/analyze_reviews.py",
+        "vectorizer_k4, model_k4, weights_k4 = fit_topic_model(",
+        4,
     ),
     "proportions": (
         "A diferença entre duas parcelas e sua margem",

@@ -135,7 +135,9 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
       request = requestAnimationFrame(draw)
     }
     // With motion off nothing repaints by itself, so size, theme and choice ask for it.
-    const once = () => still.matches && restart()
+    const once = () => {
+      if (still.matches) restart()
+    }
     state.current.redraw = once
     const size = new ResizeObserver(once)
     size.observe(element)
@@ -151,7 +153,9 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
     }
   }, [])
 
-  useEffect(() => state.current.redraw(), [active])
+  useEffect(() => {
+    state.current.redraw()
+  }, [active])
 
   const raw = graph.nodes.filter((node) => node.column === 0).length
   return (

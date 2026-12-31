@@ -275,14 +275,14 @@ const pt: Story = {
       how: [
         'Montei uma tabela com um pedido por linha e tudo o que se sabe sobre ele.',
         'Escrevi a lista do que pode entrar: 27 informações, todas conhecidas na compra.',
-        'Escrevi também a lista do que é proibido: nove colunas que só existem depois, como status, data da postagem e nota.',
+        'Escrevi também a lista do que é proibido: nove colunas que só existem depois ou servem para calcular o atraso, como status, data da postagem e nota.',
         'Um teste confere, a cada mudança no código, que as duas listas não se misturam.',
         'Deixei de fora 2.965 pedidos sem data de entrega, porque não dá para saber se atrasaram.',
       ],
       notes: [
         { title: 'Por que uma lista do que pode', text: 'Se eu listasse só o proibido, uma coluna nova na tabela entraria no modelo sem ninguém perceber. Com a lista do permitido, ela fica fora até ser incluída de propósito.' },
         { title: 'O que ele acaba usando', text: 'As duas informações que mais pesam são o prazo prometido e o estado do cliente. As outras ajudam pouco.' },
-        { title: 'Mês e hora viram um círculo', text: 'Dezembro e janeiro são vizinhos, mas 12 e 1 parecem distantes. Transformei o mês e o dia da semana em posições em um círculo, para o modelo entender isso.' },
+        { title: 'Mês e dia da semana viram um círculo', text: 'Dezembro e janeiro são vizinhos, mas 12 e 1 parecem distantes. Transformei o mês e o dia da semana em posições em um círculo, para o modelo entender isso.' },
         { title: 'Os pedidos sem data', text: 'Ficaram assim por cancelamento, falta do produto, entrega em aberto ou data ausente. O modelo só fala de pedidos que chegam.' },
       ],
       code: 'allowList',
@@ -382,7 +382,7 @@ const pt: Story = {
     'O modelo subestima o risco: prevê 3,4% de atraso em média, e o real foi 4,4%. Serve para ordenar, não para informar uma probabilidade.',
   ],
   path: [
-    { table: 'mart_order_features', size: '99.441 linhas', why: 'Prazo prometido, estados, preço, frete, peso, categoria, mês e hora. Nada que só exista depois da compra.' },
+    { table: 'mart_order_features', size: '99.441 linhas', why: 'Traz o que se sabe na compra e também colunas posteriores, como status e entrega, que a lista do permitido deixa fora do modelo.' },
     { table: 'train_model.py', size: '3 provas', why: 'O modelo treina no passado e é medido depois de três meses de espera, três vezes, antes da prova final.' },
     { table: 'amostra de teste', size: '32.150 pedidos', why: 'Compras de abril a agosto de 2018. O treino para em dezembro de 2017, para dar tempo de as entregas terminarem.' },
   ],
@@ -409,14 +409,14 @@ const en: Story = {
       how: [
         'I built a table with one order per row and everything known about it.',
         'I wrote the list of what may enter: 27 pieces of information, all known at checkout.',
-        'I also wrote the list of what is forbidden: nine columns that only exist later, such as status, dispatch date and score.',
+        'I also wrote the list of what is forbidden: nine columns that only exist later or are used to compute the delay, such as status, dispatch date and score.',
         'A test checks, on every code change, that the two lists never mix.',
         'I left out 2,965 orders with no delivery date, since there is no way to know if they were late.',
       ],
       notes: [
         { title: 'Why a list of what is allowed', text: 'If I only listed what is forbidden, a new column in the table would enter the model unnoticed. With an allowed list, it stays out until someone adds it on purpose.' },
         { title: 'What it ends up using', text: 'The two that weigh most are the promised time and the customer’s state. The others help little.' },
-        { title: 'Month and hour become a circle', text: 'December and January are neighbours, but 12 and 1 look far apart. I turned month and weekday into positions on a circle, so the model can tell.' },
+        { title: 'Month and weekday become a circle', text: 'December and January are neighbours, but 12 and 1 look far apart. I turned month and weekday into positions on a circle, so the model can tell.' },
         { title: 'Orders with no date', text: 'They were cancelled, out of stock, still open or missing the date. The model only speaks about orders that arrive.' },
       ],
       code: 'allowList',
@@ -516,7 +516,7 @@ const en: Story = {
     'The model underestimates risk: it predicts 3.4% late on average, and the real figure was 4.4%. It is good for ranking, not for stating a probability.',
   ],
   path: [
-    { table: 'mart_order_features', size: '99,441 rows', why: 'Promised time, states, price, freight, weight, category, month and hour. Nothing that only exists after checkout.' },
+    { table: 'mart_order_features', size: '99,441 rows', why: 'Holds what is known at checkout plus later columns, such as status and delivery, which the allowed list keeps out of the model.' },
     { table: 'train_model.py', size: '3 exams', why: 'The model trains on the past and is measured after a three-month wait, three times, before the final exam.' },
     { table: 'test sample', size: '32,150 orders', why: 'Purchases from April to August 2018. Training stops in December 2017, to give deliveries time to finish.' },
   ],

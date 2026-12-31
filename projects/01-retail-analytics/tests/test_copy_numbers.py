@@ -223,7 +223,7 @@ def test_copy_states_association_scenario_and_selection_limits(
             [
                 "Focus survey median compiled by the Banco Central",
                 "139 of 374",
-                "127 lack a filing in one of the two years and 12 have filings in both",
+                "127 lack a filing in one or both of the two years and 12 have filings in both",
                 "fourth pre-specified sensitivity",
                 "no evidence of a difference",
             ],
@@ -233,7 +233,7 @@ def test_copy_states_association_scenario_and_selection_limits(
             [
                 "mediana da pesquisa Focus, compilada pelo Banco Central",
                 "139 de 374",
-                "127 não têm demonstração em um dos dois anos e 12 têm nos dois",
+                "127 não têm demonstração em um dos dois anos ou em ambos e 12 têm nos dois",
                 "quarta sensibilidade pré-especificada",
                 "sem evidência de diferença",
             ],
@@ -272,7 +272,7 @@ def test_metrics_states_scenario_assumptions_and_review_selection() -> None:
         "illustrative scenario",
         "not a causal forecast",
         "Review scores are near-census; written comments are selected",
-        "127 lack a filing in one of the two years",
+        "127 lack a filing in one or both of the two years",
         "12 more have",
         "internal pre-specification",
     ):

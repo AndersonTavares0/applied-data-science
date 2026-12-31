@@ -234,7 +234,7 @@ const pt: Story = {
       notes: [
         { title: 'De onde vem o limite', text: 'É o que a placa processa em um mês trabalhando 70% do tempo. Acima disso, seria preciso comprar outra.' },
         { title: 'Por que as linhas são retas', text: 'O preço da API é por token e a energia extra cresce com o uso. O resto do custo da GPU é fixo.' },
-        { title: 'E com duas máquinas', text: 'A conta de máquina e energia dobra, e a manutenção cresce pela metade. Com 500 milhões de tokens, seriam $144,71 contra $75,86 da API. É projeção, não medição.' },
+        { title: 'E com duas máquinas', text: 'A máquina e a energia parada dobram, a energia de uso acompanha o volume e a manutenção cresce pela metade. Com 500 milhões de tokens, seriam $144,71 contra $75,86 da API. É projeção, não medição.' },
         { title: 'O número que mais importa', text: 'Cada hora de manutenção por mês empurra o empate em cerca de 141 milhões de tokens. Errar essa estimativa muda a decisão.' },
       ],
       code: 'breakeven',
@@ -274,7 +274,7 @@ const pt: Story = {
       notes: [
         { title: 'Quanto valem 30 respostas', text: 'É um conjunto fixo, com um modelo e um tipo de pergunta. A taxa real de formato certo pode ser de 89% para cima.' },
         { title: 'Formato não é conteúdo', text: 'A resposta pode vir com todos os campos no lugar e o valor errado. Medir isso exigiria alguém conferindo documento por documento.' },
-        { title: 'Por que não encadear agentes', text: 'Cada passo depende do anterior, e os erros se multiplicam. Três modelos na memória também não caberiam na placa.' },
+        { title: 'Por que não encadear agentes', text: 'Três modelos na memória não caberiam na placa. E cada passo depende do anterior, então os erros se multiplicam. Com chamada nativa de ferramentas, em outro teste, 18 de 18 deram certo; o problema da memória continua.' },
         { title: 'O que não avaliei', text: 'A segurança dos modelos. Os testes estão preparados, mas não rodaram, e por isso não recomendo um chat aberto ao público.' },
       ],
     },
@@ -348,7 +348,7 @@ const en: Story = {
       notes: [
         { title: 'Where the limit comes from', text: 'It is what the card processes in a month working 70% of the time. Beyond that, you would need another one.' },
         { title: 'Why the lines are straight', text: 'The API price is per token and the extra electricity grows with use. The rest of the GPU cost is fixed.' },
-        { title: 'With two machines', text: 'Machine and electricity double, and upkeep grows by half. At 500 million tokens, it would be $144.71 against $75.86 for the API. This is a projection, not a measurement.' },
+        { title: 'With two machines', text: 'The machine and idle electricity double, electricity in use follows volume, and upkeep grows by half. At 500 million tokens, it would be $144.71 against $75.86 for the API. This is a projection, not a measurement.' },
         { title: 'The number that matters most', text: 'Each hour of upkeep a month pushes the break-even by about 141 million tokens. Getting that estimate wrong changes the decision.' },
       ],
       code: 'breakeven',
@@ -388,7 +388,7 @@ const en: Story = {
       notes: [
         { title: 'What 30 answers are worth', text: 'It is a fixed set, with one model and one kind of question. The true rate of valid format could be anywhere from 89% up.' },
         { title: 'Format is not content', text: 'An answer can have every field in place and the wrong value. Measuring that would take someone checking document by document.' },
-        { title: 'Why not chain agents', text: 'Each step depends on the previous one, and errors multiply. Three models in memory would not fit the card either.' },
+        { title: 'Why not chain agents', text: 'Three models in memory would not fit the card. And each step depends on the previous one, so errors multiply. With native tool calling, in another test, 18 of 18 worked; the memory problem remains.' },
         { title: 'What I did not evaluate', text: 'The safety of the models. The tests are prepared but have not run, so I do not recommend a chat open to the public.' },
       ],
     },

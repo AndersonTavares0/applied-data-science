@@ -113,7 +113,7 @@ Every page is also available in Portuguese: [pt/](https://AndersonTavares0.githu
 ### 06 — Did Leverage Predict a Fall in Interest Coverage?
 
 - **No evidence of a difference in the paired panel.** Among **235** paired non-financial listed companies (2020 to 2025), the point estimate is **Δ +0.44** (the opposite direction of a fall), with a 95% confidence interval of **−0.63 to 1.46** (p = **0.106**) that includes zero.
-- **Attrition is reported explicitly.** **139 of 374** companies leave the panel between the two years (127 lack a filing in one of the two years and 12 have filings in both). Attrition is broken out by baseline leverage group across all four stages in the report and site export. As in Project 05, the rules and tests were committed as an internal pre-specification recorded in git prior to running the comparison.
+- **Attrition is reported explicitly.** **139 of 374** companies leave the panel between the two years (127 lack a filing in one or both of the two years and 12 have filings in both). Attrition is broken out by baseline leverage group across all four stages in the report and site export. As in Project 05, the rules and tests were committed as an internal pre-specification recorded in git prior to running the comparison.
 
 ### 07 — Pipeline Reliability & Reproducibility
 
@@ -156,6 +156,14 @@ cd applied-data-science
 cp .env.example .env
 uv run python tasks.py doctor      # toolchain and environment
 uv run python tasks.py setup       # dependencies, database, dataset
+uv run python tasks.py load        # CSVs -> the raw schema
+uv run python tasks.py dbt-build --olist  # Olist models and tests
+uv run python tasks.py test        # Python tests
+
+# With the public data and the AI snapshots loaded too, `pipeline` runs everything:
+uv run python tasks.py focus       # Banco Central and IBGE (needs network)
+uv run python tasks.py cvm         # CVM filings (needs network)
+uv run python tasks.py slm-load    # pinned AI measurements
 uv run python tasks.py pipeline    # load -> dbt build -> charts -> train/topics -> tests
 uv run python tasks.py slm-analyze # regenerate Project 09 Edge SLM viability report
 uv run python tasks.py db-backup-verify  # dump, SHA-256, restore into throwaway DB, verify mart row counts

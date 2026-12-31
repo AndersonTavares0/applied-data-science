@@ -32,7 +32,7 @@ export function App() {
             <Route path="pt/projects/:slug/report" element={report} />
             <Route path="about" element={<AboutPage />} />
             <Route path="pt/about" element={<AboutPage />} />
-            {/* Addresses of the previous site. The static pages of the same name cover direct visits. */}
+            {/* Addresses of the previous site. On a direct visit, static pages answer for them; /projects goes through 404.html. */}
             <Route path="projects" element={<Navigate to="/" replace />} />
             <Route path="pt/projects" element={<Navigate to="/pt" replace />} />
             <Route path="archive" element={<Navigate to="/" replace />} />
