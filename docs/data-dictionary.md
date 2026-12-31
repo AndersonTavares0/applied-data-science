@@ -191,7 +191,7 @@ uniqueness key), `is_intrastate`, `delivered_orders`, `late_orders`, `late_pct`,
 `p90_delivery_days`, `promised_days`, `avg_review_score`, `avg_days_late_when_late`,
 `orders_over_2w_late`, `late_pct_if_promise_plus3`, `late_pct_if_promise_plus7`.
 
-Covers the 96,411 of 96,476 delivered orders whose items all came from sellers in a
-single state. Multi-seller orders are common (1,285 orders), but only 65 delivered
+Covers the 95,967 of 96,476 delivered orders whose items all came from sellers in a
+single state. Multi-seller orders are common (1,278 orders), but only 509 delivered
 orders have sellers in more than one state, have no single lane, and are left out. The handling/transit split and the promise counterfactuals are defined in
 [metrics.md](metrics.md).

@@ -460,8 +460,8 @@ the numbers should be read:
 - **The dataset has no carrier identifier.** The lane finding says where the
   delay is created. It cannot say who creates it, so narrowing it to a carrier
   or a warehouse needs the operational side rather than another query.
-- **Lane figures cover 96,411 of the 96,476 delivered orders.** An order whose
-  items came from sellers in more than one state, 65 orders, has no single lane
+- **Lane figures cover 95,967 of the 96,476 delivered orders.** An order whose
+  items came from sellers in more than one state, 509 orders, has no single lane
   and is left out of the lane table. No other delivery figure is affected.
 - **Where delivery timestamps are missing** (2,965 orders), those orders are
   excluded from delivery statistics rather than imputed, and kept as separate

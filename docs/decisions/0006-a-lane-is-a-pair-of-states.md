@@ -22,8 +22,8 @@ question the data cannot support.
 Delivery lateness is measured per **lane**: a pair of `seller_state` to
 `customer_state`, in `mart_late_delivery_by_lane`. An order counts in a lane only
 when every item on it came from sellers in one state. Multi-seller orders are
-common (1,285 orders have items from more than one seller), but only 65 of the
-96,476 delivered orders have sellers in more than one state; those 65 have no
+common (1,278 orders have items from more than one seller), but only 509 of the
+96,476 delivered orders have sellers in more than one state; those 509 have no
 single lane and are excluded. Multi-seller orders whose sellers share a state keep
 that state's lane.
 
@@ -33,7 +33,7 @@ and `avg_transit_days` (carrier to customer), and carries
 
 ## What it costs
 
-- **65 delivered orders carry no lane at all.** They are 0.07% of the delivered
+- **509 delivered orders carry no lane at all.** They are 0.53% of the delivered
   set and they are genuinely unassignable rather than awkward, but they are gone
   from that table. No other delivery figure changes.
 - **A lane is not a distance and not a road.** "São Paulo to Rio" means a seller

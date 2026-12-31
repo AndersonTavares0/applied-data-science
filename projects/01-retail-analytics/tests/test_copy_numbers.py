@@ -447,15 +447,15 @@ def test_champions_count_matches_committed_rfm_artifact() -> None:
 def test_copy_distinguishes_multi_seller_orders_from_multi_state_orders() -> None:
     en_text = _text(COPY_FILES[0])
     pt_text = _text(COPY_FILES[1])
-    assert "1,285 orders contain items from more than one seller" in en_text
-    assert "only 65 of the 96,476 delivered orders have sellers in more than one state" in en_text
-    assert "1.285 pedidos contêm itens de mais de um vendedor" in pt_text
-    assert "apenas 65 dos 96.476 pedidos entregues têm vendedores em mais de um estado" in pt_text
-    assert "1,285 orders have no single seller state" not in en_text
-    assert "1.285 pedidos não têm um único estado de vendedor" not in pt_text
+    assert "1,278 orders contain items from more than one seller" in en_text
+    assert "only 509 of the 96,476 delivered orders have sellers in more than one state" in en_text
+    assert "1.278 pedidos contêm itens de mais de um vendedor" in pt_text
+    assert "apenas 509 dos 96.476 pedidos entregues têm vendedores em mais de um estado" in pt_text
+    assert "1,278 orders have no single seller state" not in en_text
+    assert "1.278 pedidos não têm um único estado de vendedor" not in pt_text
     metrics = _text(METRICS)
-    assert "1,285 orders contain items from more than one seller" in metrics
-    assert "65 of\nthe 96,476 delivered orders" in metrics
+    assert "1,278 orders contain items from more than one seller" in metrics
+    assert "509 of\nthe 96,476 delivered orders" in metrics
 
 
 def test_promise_copy_matches_lane_values_and_drops_false_superlatives() -> None:
