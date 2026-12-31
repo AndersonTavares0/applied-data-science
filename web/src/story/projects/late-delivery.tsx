@@ -86,9 +86,9 @@ function Exams() {
           const last = i === 3
           return (
             <div key={names[i]}>
-              <i className="p2-bar" style={{ left: 0, width: `calc(${X(exam.train)}% - 2px)`, top: `${y}%`, background: tone('mark') }} />
-              <i className="p2-bar p2-wait" style={{ left: `${X(exam.train)}%`, width: `calc(${X(exam.from - exam.train)}% - 2px)`, top: `${y}%` }} />
-              <i className="p2-bar" style={{ left: `${X(exam.from)}%`, width: `${X(exam.to - exam.from)}%`, top: `${y}%`, background: tone(last ? 'sel' : 'ctx') }} />
+              <i className="p2-bar s-growx" style={{ left: 0, width: `calc(${X(exam.train)}% - 2px)`, top: `${y}%`, background: tone('mark'), animationDelay: `${i * 250}ms` }} />
+              <i className="p2-bar p2-wait s-growx" style={{ left: `${X(exam.train)}%`, width: `calc(${X(exam.from - exam.train)}% - 2px)`, top: `${y}%`, animationDelay: `${i * 250 + 300}ms` }} />
+              <i className="p2-bar s-growx" style={{ left: `${X(exam.from)}%`, width: `${X(exam.to - exam.from)}%`, top: `${y}%`, background: tone(last ? 'sel' : 'ctx'), animationDelay: `${i * 250 + 600}ms` }} />
               <Text x={X((exam.from + exam.to) / 2)} y={y} strong style={{ color: last ? 'var(--s-on-sel)' : 'var(--s-on-ctx)' }}>{n(exam.late * 100, 1)}%</Text>
               <RowName y={y} w={84} strong={last}>{names[i]}</RowName>
             </div>

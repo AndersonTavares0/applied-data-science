@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { storyOrder } from '../content'
 import type { Slug } from '../content/types'
 import { useLang } from '../lib/useLang'
+import { useSeen } from '../lib/useSeen'
 import { useSeo } from '../lib/useSeo'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { Panel, useFig } from './figures/kit'
@@ -122,6 +123,8 @@ function StepView({ step, module, index, open, onToggle }: { step: Step; module:
             <div className="s-text">{step.text.slice(0, -1).map(paragraph)}</div>
             <div className="s-text">
               {step.text.slice(-1).map(paragraph)}
+            </div>
+            <div className="s-text">
               {found}
               {more}
             </div>
@@ -149,6 +152,25 @@ function StepView({ step, module, index, open, onToggle }: { step: Step; module:
         </div>
       ) : null}
     </li>
+  )
+}
+
+function DataPath({ rows }: { rows: Story['path'] }) {
+  const { p } = useFig()
+  const { ref, state } = useSeen<HTMLOListElement>()
+  return (
+    <section className="s-path">
+      <h2 className="s-h2">{p('O caminho do dado', 'The path of the data')}</h2>
+      <ol ref={ref} className={`s-trail${state}`}>
+        {rows.map((row) => (
+          <li key={row.table}>
+            <code>{row.table}</code>
+            <strong>{row.size}</strong>
+            <span>{row.why}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -255,6 +277,8 @@ function StoryView({ slug, module }: { slug: Slug; module: StoryModule }) {
         <div>
           <h2>{p('Conclusão', 'Conclusion')}</h2>
           <p className="s-said">{joined(story.conclusion)}</p>
+        </div>
+        <div>
           <h3>{p('O que eu faria', 'What I would do')}</h3>
           {story.would.map((text) => (
             <p key={text}>
@@ -280,20 +304,7 @@ function StoryView({ slug, module }: { slug: Slug; module: StoryModule }) {
         </div>
       </section>
 
-      {detailed ? (
-        <section className="s-path">
-          <h2 className="s-h2">{p('O caminho do dado', 'The path of the data')}</h2>
-          <ol>
-            {story.path.map((row) => (
-              <li key={row.table}>
-                <code>{row.table}</code>
-                <strong>{row.size}</strong>
-                <span>{row.why}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
+      {detailed ? <DataPath rows={story.path} /> : null}
 
       <p className="s-report">
         {p('Quer conferir tudo? ', 'Want to check everything? ')}

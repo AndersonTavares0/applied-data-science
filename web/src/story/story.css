@@ -1,8 +1,8 @@
 /* Story pages, home and about. Colours come from the site tokens in index.css. */
 .s-page {
-  max-width: 79rem;
+  max-width: 120rem;
   margin: 0 auto;
-  padding: 0 clamp(18px, 4vw, 48px);
+  padding: 0 clamp(18px, 4vw, 72px);
 }
 .s-lk {
   display: inline-flex;
@@ -20,7 +20,7 @@
 .s-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 44px; color: var(--s-soft); }
 .s-crumb a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .s-crumb a:hover { text-decoration: underline; }
-.s-top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px clamp(28px, 5vw, 64px); align-items: start; margin-top: 6px; }
+.s-top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 32%, 560px); gap: 20px clamp(28px, 5vw, 64px); align-items: start; margin-top: 6px; }
 .s-h1 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.18; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
 .s-answer { margin: 12px 0 0; font-size: 18px; line-height: 1.5; max-width: 58ch; }
 .s-card { margin: 0; font-size: 14px; line-height: 1.4; }
@@ -49,6 +49,8 @@
 .s-knot { position: absolute; left: 0; top: 8px; width: 12px; height: 12px; background: var(--s-sel); box-shadow: 0 0 0 4px var(--s-bg); }
 .s-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px clamp(24px, 3vw, 44px); align-items: stretch; }
 .s-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 56px); align-items: start; margin-bottom: 16px; }
+/* The finding sits under the last paragraph until there is room for a column of its own. */
+.s-wide > :last-child { grid-column: 2; }
 .s-wide .s-h2 { grid-column: 1 / -1; margin-bottom: 10px; }
 .s-side .s-h2 { margin-bottom: 10px; }
 /* The calculation is longer than most figures, so the figure follows it down. */
@@ -74,13 +76,13 @@
 .s-code pre { margin: 0; padding: 16px 18px; border-radius: 4px; background: var(--s-code); color: var(--s-code-ink); font: 400 13px/1.65 var(--s-mono); font-variant-ligatures: none; overflow-x: auto; }
 
 /* ---- conclusion ---- */
-.s-end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(28px, 4vw, 56px); margin-top: 2px; padding: 28px clamp(20px, 3vw, 36px) 26px 34px; border-radius: 4px; background: var(--s-code); color: var(--s-code-ink); }
+.s-end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4px clamp(28px, 4vw, 56px); margin-top: 2px; padding: 28px clamp(20px, 3vw, 36px) 26px 34px; border-radius: 4px; background: var(--s-code); color: var(--s-code-ink); }
 .s-end h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--s-code-soft); }
 .s-end h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: inherit; }
 .s-end .s-said { margin: 6px 0 20px; font-size: 22px; line-height: 1.36; font-weight: 500; max-width: 58ch; text-wrap: pretty; }
 .s-end p, .s-end li { margin: 0 0 8px; line-height: 1.5; max-width: 58ch; }
 .s-end ul { margin: 0; padding: 0 0 0 18px; list-style: disc; }
-.s-end > div + div { border-left: 1px solid var(--s-code-line); padding-left: clamp(20px, 3vw, 40px); }
+.s-end > :last-child { grid-column: 2; grid-row: 1 / 3; border-left: 1px solid var(--s-code-line); padding-left: clamp(20px, 3vw, 40px); }
 .s-end h3:not(:first-child) { margin-top: 18px; }
 .s-end :focus-visible { outline-color: currentColor; }
 
@@ -99,7 +101,7 @@
 .s-panel { --s-bg: var(--s-pan); --s-up: var(--s-pan-up); --s-line: var(--s-pan-line); margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 16px; border-radius: 4px; background: var(--s-pan); }
 .s-panel figcaption strong { display: block; font-size: 16px; line-height: 1.3; font-weight: 600; }
 .s-panel figcaption span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--s-soft); max-width: 72ch; }
-.s-split { flex: 1 1 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px clamp(28px, 3vw, 44px); align-items: stretch; }
+.s-split { flex: 1 1 auto; display: grid; grid-template-columns: clamp(300px, 24%, 380px) minmax(0, 1fr); gap: 22px clamp(28px, 3vw, 44px); align-items: stretch; }
 .s-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .s-col .s-choice button { flex: 1 1 auto; }
 .s-reading { margin: 0; line-height: 1.5; max-width: 58ch; }
@@ -147,6 +149,7 @@
 .s-bars-t { display: block; height: 22px; }
 .s-bars-t i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; }
 .s-bars strong { min-width: 42px; font-size: 18px; font-weight: 600; text-align: right; }
+.s-bars-c .s-bars-t { height: 16px; }
 .s-bars-c strong { min-width: 84px; font-size: 16px; }
 .s-squares { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
 .s-squares i { aspect-ratio: 1; border-radius: 2px; }
@@ -156,14 +159,83 @@
 .s-slider input { width: 100%; height: 44px; margin: 0; accent-color: var(--s-ink); cursor: pointer; }
 .s-col-bar { position: absolute; bottom: 0; min-height: 2px; border-radius: 4px 4px 0 0; transform-origin: bottom; }
 
-/* ---- motion: grows from where the value starts, once ---- */
-@keyframes s-growx { from { transform: scaleX(0); } }
-@keyframes s-growy { from { transform: scaleY(0); } }
-.s-growx { transform-origin: left; animation: s-growx 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.s-growy { transform-origin: bottom; animation: s-growy 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* ---- motion ----
+   Every movement repeats something the figure says: a value grows from its zero, a line is
+   drawn in reading order, a run goes through its stages. It plays once, when the figure is
+   first on screen. The step's text never waits for it, and reduced motion gets the finished drawing. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes s-growx { from { transform: scaleX(0); } }
+  @keyframes s-growy { from { transform: scaleY(0); } }
+  @keyframes s-pop { from { transform: scale(0); } }
+  @keyframes s-draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
+  @keyframes s-count { from { background: var(--s-line); } }
+  @keyframes s-fade { from { opacity: 0; } }
+  @keyframes s-open { from { opacity: 0; transform: translateY(-8px); } }
+  .s-growx { transform-origin: left; animation: s-growx 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .s-growy { transform-origin: bottom; animation: s-growy 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  /* The line runs left to right and each point appears as the line gets there. */
+  .s-svg { animation: s-draw 1s linear backwards; }
+  .s-dot { animation: s-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--x) * 9.5ms) backwards; }
+  .s-plot-rows .s-dot { animation-delay: 0s; }
+  .s-plot-rows .s-dot + .s-dot { animation-delay: 0.45s; }
+  .s-count { animation: s-count 0.2s linear calc(var(--i) * 18ms) backwards; }
+  .s-detail, .s-text .s-how, .s-panel .s-tablewrap, .s-context { animation: s-open 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  /* One project each. */
+  @keyframes p7-pass { 45% { background: var(--s-ctx); } }
+  @keyframes p7-hit { from { background: var(--s-up); color: var(--s-ink); } }
+  @keyframes p1-travel { from { left: 0; } }
+  @keyframes p1-extra { from { opacity: 0; transform: translateY(-34px); } }
+  .p7-pass { animation: p7-pass 0.35s linear; }
+  /* White on the bar: it can only be read once the bar is there. */
+  .p7-lane .s-b { animation: s-fade 0.2s linear backwards; }
+  .p7-hit { animation: p7-hit 0.25s linear backwards; }
+  .p7-prints > div { animation: s-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .p1-parcel { animation: p1-travel 1.1s cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+  .p1-extra { animation: p1-extra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s backwards; }
+  .p5-known .p5-yes { animation: s-count 0.25s linear backwards; }
+  .p5-head { animation: s-pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .p6-point { animation: s-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s backwards; }
+  .p9-meet { animation: s-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) 1s backwards; }
+
+  /* Stages of a path: the rule above them is drawn from the first to the last. */
+  .s-trail > li { position: relative; border-top-color: var(--s-line); }
+  .s-trail > li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; border-top: 1px solid var(--s-ink); transform-origin: left; animation: s-growx 0.35s linear backwards; }
+
+  /* Complete until it is about to come on screen, held at its start, then played (useSeen). */
+  .s-panel:not(.s-near, .s-seen) *, .s-trail:not(.s-near, .s-seen) > li::before { animation: none !important; }
+  .s-near *, .s-near > li::before { animation-play-state: paused !important; }
+
+  /* The chain between the steps fills as the page is read. Without scroll timelines it stays whole. */
+  @supports (animation-timeline: view()) and (view-timeline-inset: 60% 39%) {
+    @keyframes s-fill { from { transform: scaleY(0); } }
+    @keyframes s-reach { from { background: var(--s-ctx); } }
+    .s-step { view-timeline: --step block; view-timeline-inset: 60% 39%; }
+    .s-step::before { background: var(--s-line); }
+    .s-step::after { content: ''; position: absolute; left: 5px; top: 9px; bottom: -9px; width: 2px; background: var(--s-sel); transform-origin: top; animation: s-fill linear both; animation-timeline: --step; }
+    .s-knot { z-index: 1; animation: s-reach linear both; animation-timeline: --step; animation-range: cover 0% cover 2%; }
+  }
+}
+.s-trail > li:nth-child(2)::before { animation-delay: 0.35s; }
+.s-trail > li:nth-child(3)::before { animation-delay: 0.7s; }
+.s-trail > li:nth-child(4)::before { animation-delay: 1.05s; }
+.s-trail > li:nth-child(5)::before { animation-delay: 1.4s; }
+.s-trail > li:nth-child(n + 6)::before { animation-delay: 1.75s; }
+.p7-prints > div:nth-child(2) { animation-delay: 0.12s; }
+.p7-prints > div:nth-child(3) { animation-delay: 0.24s; }
+.p7-prints > div:nth-child(4) { animation-delay: 0.36s; }
+.p7-prints > div:nth-child(5) { animation-delay: 0.48s; }
+.p7-prints > div:nth-child(6) { animation-delay: 0.60s; }
+.p7-prints > div:nth-child(7) { animation-delay: 0.72s; }
+.p7-prints > div:nth-child(8) { animation-delay: 0.84s; }
+.p7-prints > div:nth-child(9) { animation-delay: 0.96s; }
+.p7-prints > div:nth-child(10) { animation-delay: 1.08s; }
 
 @media (max-width: 1100px) {
   .s-side, .s-top, .s-wide, .s-context, .s-detail-wide { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .s-wide > :last-child { grid-column: auto; }
 }
 @media (max-width: 1000px) {
   .s-split { grid-template-columns: minmax(0, 1fr); }
@@ -173,7 +245,7 @@
   .s-panel { padding: 16px 14px 12px; margin: 0 -4px; }
   .s-end, .s-path ol { grid-template-columns: minmax(0, 1fr); }
   .s-end { padding-left: 20px; }
-  .s-end > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--s-code-line); padding-top: 18px; }
+  .s-end > :last-child { grid-area: auto; margin-top: 14px; border-left: 0; padding-left: 0; border-top: 1px solid var(--s-code-line); padding-top: 18px; }
   .s-mode .s-choice { width: 100%; }
   .s-mode .s-choice button { flex: 1 1 0; padding: 0 8px; }
   .s-extra { display: none; }
@@ -243,7 +315,7 @@
 .p2-hundred p { margin: 0 0 14px; line-height: 1.45; }
 .p2-hundred strong { display: block; font-size: 22px; line-height: 1.2; font-weight: 600; }
 
-.p3-two { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 140px)); gap: 44px; align-items: center; justify-content: center; }
+.p3-two { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 124px)); gap: 44px; align-items: center; justify-content: center; }
 .p3-count { margin: 10px 0 0; font-size: 14px; color: var(--s-soft); }
 .p3-count b { font-size: 22px; font-weight: 600; color: var(--s-ink); }
 .p3-topics { margin: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
@@ -254,7 +326,7 @@
 
 .p5-known { flex: 1 1 auto; display: grid; grid-template-columns: 100px repeat(12, minmax(0, 1fr)); gap: 5px; align-items: center; align-content: center; font-size: 14px; }
 .p5-month { font-size: 13px; color: var(--s-soft); text-align: center; }
-.p5-known i { height: 34px; box-sizing: border-box; border: 1px solid var(--s-ctx); border-radius: 3px; }
+.p5-known i { height: 29px; box-sizing: border-box; border: 1px solid var(--s-ctx); border-radius: 3px; }
 .p5-known .p5-yes { background: var(--s-mark); border-color: var(--s-mark); }
 .p5-stem { position: absolute; width: 2px; margin-left: -1px; background: var(--s-ctx); transition: top 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .p5-head { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 2px; transition: top 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -269,7 +341,7 @@
 .p5-track i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--s-ctx); }
 .p5-track::after { content: ''; position: absolute; left: 5%; top: -5px; bottom: -5px; border-left: 2px solid var(--s-sel); }
 
-.p6-two { flex: 1 1 auto; display: grid; gap: 20px; align-content: space-between; }
+.p6-two { flex: 1 1 auto; display: grid; gap: 12px; align-content: space-between; }
 .p6-ratio { margin: 8px 0 0; font-size: 14px; color: var(--s-soft); }
 .p6-ratio strong { margin-right: 10px; font-size: 22px; font-weight: 600; color: var(--s-ink); }
 .p6-who { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 28px; align-items: start; }
@@ -352,29 +424,32 @@
 .site-foot p { margin: 4px 0 0; font-size: 14px; color: var(--s-soft); }
 
 /* ---- home ---- */
-.h-top { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 16px clamp(28px, 4vw, 56px); align-items: end; margin: 18px 0 20px; }
+/* The list and the graph share one unit, so their rows stay aligned at any size. */
+.h-home { --list: clamp(470px, 32vw, 660px); --u: 1px; }
+.h-top { display: grid; grid-template-columns: minmax(0, 1fr) var(--list); gap: 16px clamp(28px, 4vw, 56px); align-items: end; margin: 18px 0 20px; }
 .h-top p { margin: 8px 0 0; font-size: 18px; line-height: 1.5; max-width: 58ch; }
 .h-top .h-about { margin: 0; font-size: 16px; color: var(--s-soft); }
-.h-heads { position: relative; height: 38px; margin-right: 470px; font-size: 14px; color: var(--s-soft); }
+.h-heads { position: relative; height: 38px; margin-right: var(--list); font-size: 14px; color: var(--s-soft); }
 .h-heads span { position: absolute; white-space: nowrap; }
 .h-heads span:nth-child(1) { left: 0.6%; }
 .h-heads span:nth-child(2) { left: 26.8%; }
 .h-heads span:nth-child(3) { left: 51.8%; }
 .h-heads span:nth-child(4) { left: 76.8%; }
-.h-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 470px; height: 596px; border-top: 2px solid var(--s-ink); }
+.h-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--list); height: calc(596 * var(--u)); border-top: 2px solid var(--s-ink); }
 .h-graph { position: relative; background-image: linear-gradient(var(--s-line), var(--s-line)), linear-gradient(var(--s-line), var(--s-line)), linear-gradient(var(--s-line), var(--s-line)); background-size: 1px 100%; background-repeat: no-repeat; background-position: 26% 0, 51% 0, 75.2% 0; }
 .h-graph canvas { position: absolute; left: -18px; top: 0; width: calc(100% + 18px); height: 100%; }
 .h-node { position: absolute; background: var(--s-mark); opacity: 0.45; transition: opacity 0.3s; }
 .h-node.h-on { opacity: 1; background: var(--s-sel); }
 .h-node i { position: absolute; left: calc(100% + 5px); top: calc(50% - 8px); z-index: 2; padding: 0 2px; background: var(--s-bg); color: var(--s-ink); font: 400 12px/1.3 var(--s-mono); white-space: nowrap; pointer-events: none; }
-.h-list { position: relative; display: grid; grid-template-rows: 34px 66px 66px 34px repeat(6, 66px); border-left: 1px solid var(--s-line); }
+.h-list { position: relative; display: grid; grid-template-rows: calc(34 * var(--u)) repeat(2, calc(66 * var(--u))) calc(34 * var(--u)) repeat(6, calc(66 * var(--u))); border-left: 1px solid var(--s-line); }
 .h-list h2 { margin: 0; padding: 9px 0 0 18px; font-size: 13px; line-height: 1.2; font-weight: 400; color: var(--s-soft); }
 .h-row { position: relative; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 0; border-top: 1px solid var(--s-line); color: var(--s-ink); text-decoration: none; transition: background 0.2s; }
 .h-row > i { flex: none; width: 9px; height: 9px; margin-left: -5px; background: var(--s-mark); transition: transform 0.25s; }
 .h-row > span { min-width: 0; }
 .h-row strong { display: block; font-size: 16px; line-height: 1.25; font-weight: 600; }
 .h-row > span > span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--s-soft); }
-.h-row svg { flex: none; margin-left: auto; color: var(--s-ctx); }
+.h-row svg { flex: none; margin-left: auto; color: var(--s-ctx); transition: transform 0.25s, color 0.25s; }
+.h-row.h-on svg { transform: translateX(4px); color: var(--s-ink); }
 .h-row.h-on { background: var(--s-up); }
 .h-row.h-on > i { background: var(--s-sel); transform: scale(1.5); }
 .h-pause { min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; color: var(--s-soft); text-decoration: underline; text-underline-offset: 4px; }
@@ -422,4 +497,26 @@
 }
 @media (max-width: 560px) {
   .h-upkeep > div, .a-steps { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Large screens: lines of text keep their length, so the extra width goes to a third
+   column of text, to the figures and to the graph. */
+@media (min-width: 1500px) {
+  .h-home { --u: 1.12px; }
+  .h-row strong { font-size: 18px; }
+  .h-row > span > span { font-size: 16px; }
+  .s-side { grid-template-columns: 58ch minmax(0, 1fr); }
+  .s-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .s-wide > :last-child { grid-column: auto; }
+  .s-wide .s-found { margin-top: 0; }
+  .s-detail-wide { grid-template-columns: 58ch minmax(0, 1fr); }
+  .s-side .s-text > p:not(.s-found), .s-how li { font-size: 17px; }
+  .s-wide + .s-panel .s-plot { min-height: calc(var(--h) * 1.15); }
+  .s-context { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .s-context h2 { grid-column: auto; }
+  .s-detail-wide .s-notes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .a-two { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .s-end { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .s-end > :last-child { grid-area: auto; }
+  .s-end > div + div { border-left: 1px solid var(--s-code-line); padding-left: clamp(20px, 3vw, 40px); }
 }

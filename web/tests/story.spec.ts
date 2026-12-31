@@ -68,6 +68,26 @@ for (const width of [1024, 1360, 1600]) {
   })
 }
 
+for (const width of [1280, 1536, 1920]) {
+  test(`pages use the screen at ${width} px and keep short lines`, async ({ page }, { project }) => {
+    test.skip(project.name === 'mobile', 'large screens only')
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of ['pt', 'pt/about', 'pt/projects/late-delivery?view=detailed', 'pt/projects/late-delivery/report']) {
+      await page.goto(path)
+      await expect(page.locator('main h1')).toBeVisible()
+      const used = await page.locator('main > div').first().evaluate((node) => {
+        const { paddingLeft, paddingRight } = getComputedStyle(node)
+        return (node.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / window.innerWidth
+      })
+      expect(used, path).toBeGreaterThan(0.85)
+      const widest = await page.locator('.s-text p, .s-notes p').evaluateAll((nodes) =>
+        Math.max(0, ...nodes.map((node) => node.getBoundingClientRect().width / parseFloat(getComputedStyle(node).fontSize))),
+      )
+      expect(widest, path).toBeLessThan(38)
+    }
+  })
+}
+
 test('menu marks the current page with and without the final slash', async ({ page }) => {
   for (const path of ['pt', 'pt/']) {
     await page.goto(path)
@@ -148,6 +168,26 @@ test('old addresses still lead somewhere', async ({ page }) => {
 // Everything else runs with motion off, which hides errors that only animated visitors would meet.
 test.describe('with normal motion', () => {
   test.use({ reducedMotion: 'no-preference' })
+
+  test('a figure waits for the reader, plays once and ends complete', async ({ page }) => {
+    await page.goto('pt/projects/route-or-period')
+    const panel = page.locator('.s-panel').last()
+    // Out of sight the drawing is complete, so a capture of the whole page never shows it empty.
+    await expect(panel).not.toHaveClass(/s-seen/)
+    expect(await panel.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0)
+    await panel.scrollIntoViewIfNeeded()
+    await panel.evaluate((node) => node.scrollIntoView({ block: 'center' }))
+    await expect(panel).toHaveClass(/s-seen/)
+    const running = () => panel.evaluate((node) => node.getAnimations({ subtree: true }).filter((item) => item.playState !== 'finished').length)
+    await expect.poll(running).toBe(0)
+  })
+
+  test('choosing a fault runs the stages up to the one that notices', async ({ page }) => {
+    await page.goto('pt/projects/pipeline-reliability')
+    await page.getByRole('button', { name: 'Nota 9 de 5' }).click()
+    await expect(page.locator('.p7-pass')).toHaveCount(4)
+    await expect(page.locator('.p7-hit')).toHaveText('Criar e testar tabelas')
+  })
 
   test('home survives pointing, opening a project, going back and leaving', async ({ page }) => {
     const errors: string[] = []

@@ -379,8 +379,10 @@ function ReportView({ slug: key }: { slug: Slug }) {
           </Section>
 
           <Section id="findings" title={data.sectionLabels.findings}>
-            <Paragraphs items={data.findings.intro} />
             <div className="prose-editorial">
+              {data.findings.intro.map((item) => (
+                <p key={item}>{item}</p>
+              ))}
               <ul>
                 {data.findings.bullets.map((bullet) => (
                   <li key={bullet}>{bullet}</li>

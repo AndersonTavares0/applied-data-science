@@ -35,7 +35,7 @@ export default {
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       maxWidth: {
-        site: '79rem',
+        site: '120rem',
         prose: '58ch',
       },
       boxShadow: { plate: 'none' },

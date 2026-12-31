@@ -36,7 +36,7 @@ function Known() {
         {rows.map(([name, known]) => (
           <div key={name} className="contents">
             <span>{name}</span>
-            {months[lang].map((month, i) => <i key={month} className={i < known ? 'p5-yes' : undefined} />)}
+            {months[lang].map((month, i) => <i key={month} className={i < known ? 'p5-yes' : undefined} style={{ animationDelay: `${i * 90}ms` }} />)}
           </div>
         ))}
       </div>
@@ -85,8 +85,8 @@ function Errors() {
           const x = ((i + 0.5) / years.length) * 100
           return (
             <div key={year}>
-              <i className="p5-stem" style={{ left: `${x}%`, top: `${Y(Math.max(v, 0))}%`, height: `${(Math.abs(v) / 12.5) * 100}%` }} />
-              <i className="p5-head" style={{ left: `${x}%`, top: `${Y(v)}%`, background: tone(SHOCKS.includes(year) ? 'sel' : 'mark') }} />
+              <i className="p5-stem s-growy" style={{ left: `${x}%`, top: `${Y(Math.max(v, 0))}%`, height: `${(Math.abs(v) / 12.5) * 100}%`, transformOrigin: v > 0 ? 'bottom' : 'top', animationDelay: `${i * 25}ms` }} />
+              <i className="p5-head" style={{ left: `${x}%`, top: `${Y(v)}%`, background: tone(SHOCKS.includes(year) ? 'sel' : 'mark'), animationDelay: `${i * 25 + 350}ms` }} />
               {[2005, 2010, 2025, ...SHOCKS].includes(year) ? (
                 <Text x={x} y={below()} v="t" strong={SHOCKS.includes(year)} soft={!SHOCKS.includes(year)} extra={!SHOCKS.includes(year)}>{year}</Text>
               ) : null}
@@ -139,7 +139,7 @@ function PValues() {
     <td>
       <span className="p5-p">
         <b className={value < 0.1 ? 'p5-close' : undefined}>{n(value, 2)}</b>
-        <span className="p5-track"><i style={{ width: `${value * 100}%` }} /></span>
+        <span className="p5-track"><i className="s-growx" style={{ width: `${value * 100}%` }} /></span>
       </span>
     </td>
   )

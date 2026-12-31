@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Slug } from '../content/types'
 import { useLang } from '../lib/useLang'
+import { useSeen } from '../lib/useSeen'
 import { useSeo } from '../lib/useSeo'
 import { names } from '../story/names'
 import type { Both } from '../story/types'
@@ -51,6 +52,7 @@ const limits: Record<'pt' | 'en', string[]> = {
 export function AboutPage() {
   const { lang, project } = useLang()
   const p = (pt: string, en: string) => (lang === 'pt' ? pt : en)
+  const { ref, state } = useSeen<HTMLOListElement>()
   useSeo('about', lang)
 
   return (
@@ -108,7 +110,7 @@ export function AboutPage() {
 
       <section className="a-part">
         <h2 className="s-h2">{p('Como os números chegam até aqui', 'How the numbers get here')}</h2>
-        <ol className="a-steps">
+        <ol ref={ref} className={`a-steps s-trail${state}`}>
           {path.map((step) => (
             <li key={step.name.en}>
               <strong>{step.name[lang]}</strong>
@@ -139,7 +141,9 @@ export function AboutPage() {
               'Data from the central bank and CVM are open (ODbL) and downloaded when needed. The AI measurements come from my llm-research-bench repository, under the MIT licence.',
             )}
           </p>
-          <h2 className="s-h2" style={{ marginTop: 28 }}>{p('O projeto que está parado', 'The project on hold')}</h2>
+        </section>
+        <section>
+          <h2 className="s-h2">{p('O projeto que está parado', 'The project on hold')}</h2>
           <p>
             {p(
               'Um nono estudo, sobre o Pix, está pronto no repositório, mas não publicado. O serviço do Banco Central que fornece os dados está instável, e não publico número que não consigo conferir.',

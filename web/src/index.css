@@ -269,22 +269,26 @@
 }
 
 
-/* Reports are long: on wide screens their text runs in two columns, each a readable width. */
+/* Reports are long: on wide screens their text runs in columns, each a readable width. */
 .prose-editorial {
   max-width: 58ch;
 }
 @media (min-width: 1240px) {
   article .prose-editorial {
     max-width: none;
-    columns: 2;
+    columns: 24rem;
     column-gap: 3rem;
   }
   article .prose-editorial > :first-child {
     margin-top: 0;
   }
-  article .prose-editorial > p,
   article .prose-editorial li {
     break-inside: avoid;
+  }
+
+  article .prose-editorial > p {
+    orphans: 3;
+    widows: 3;
   }
 }
 

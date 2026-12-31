@@ -36,11 +36,12 @@ Requirements and how each is checked: [`docs/superpowers/specs/2026-12-31-portfo
 2. **One thing, one colour.** If the GPU is black in the first figure of a project, it is black in all of them.
 3. **Sizes:** 13, 14, 16, 18, 22 and 32 px, plus 12 px for the labels of the graph. Nothing larger.
 4. **Lines of text stay under 75 characters.** In this typeface that is about `58ch`.
-5. **No empty space without a job.** A step is text beside figure, or full width when it has controls. In the detailed reading, the calculation fills the column beside the table.
-6. **Every figure** has a title, the unit, a table with its numbers and links to the data and the code. Invented examples say so.
-7. **Bars start at zero, one axis per chart,** labels on the marks before a legend.
-8. **Never name a colour other than red in the copy.** Ink and greys swap in the dark theme.
-9. **Motion shows where something comes from:** the graph draws once, then only the path of the chosen project moves, with a pause button. Reduced motion stops it all.
+5. **Use the whole screen.** The page is up to `120rem` wide. From 1500 px on, extra width goes to a third column of text, to the figures and to the graph, never to longer lines.
+6. **No empty space without a job.** A step is text beside figure, or full width when it has controls. In the detailed reading, the calculation fills the column beside the table.
+7. **Every figure** has a title, the unit, a table with its numbers and links to the data and the code. Invented examples say so.
+8. **Bars start at zero, one axis per chart,** labels on the marks before a legend.
+9. **Never name a colour other than red in the copy.** Ink and greys swap in the dark theme.
+10. **Motion shows where something comes from:** the graph draws once, then only the path of the chosen project moves, with a pause button. In a project, each figure is drawn the first time it is on screen, in the order it is read: lines left to right, bars from zero, pipeline stages one after the other. The red chain between the steps fills as the page is read. Nothing moves only to decorate, the step's text never waits, and reduced motion shows everything finished.
 
 ## Pieces
 

@@ -203,7 +203,7 @@ export const en: SiteContent = {
         lanes: {
           title: 'Late delivery by seller → customer lane',
           subtitle: 'The 12 worst lanes with at least 250 deliveries, plus the same-state lanes with volume',
-          note: 'mart_late_delivery_by_lane. Blue bars are intrastate lanes; the dashed line is the national rate. A lane is a state pair, not a road.',
+          note: 'mart_late_delivery_by_lane. The dashed line is the national rate. A lane is a state pair, not a road.',
           description:
             'Horizontal bars of late-delivery percentage by lane. São Paulo to Alagoas is worst at 23.92%, São Paulo to Maranhão 18.98% and São Paulo to Rio de Janeiro 14.17% with 8,129 deliveries. The six same-state lanes shown are at 4.76% or below.',
         },

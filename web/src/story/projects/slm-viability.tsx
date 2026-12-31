@@ -23,14 +23,14 @@ function Costs() {
   return (
     <div className="p9-costs" role="img" aria-label={p(`GPU própria: ${money(LABOR)} de manutenção, ${money(HARDWARE)} da máquina e ${money(POWER)} de energia, ${money(ops.local_edge_4h_usd)} por mês. API: ${money(ops.gemini_flash_lite_usd)}.`, `Own GPU: ${money(LABOR)} of upkeep, ${money(HARDWARE)} for the machine and ${money(POWER)} of electricity, ${money(ops.local_edge_4h_usd)} a month. API: ${money(ops.gemini_flash_lite_usd)}.`)}>
       <p className="s-sub">{p('GPU própria', 'Own GPU')} <strong>{money(ops.local_edge_4h_usd)}</strong></p>
-      <div className="p9-bar">{parts.map((part) => <i key={part.c} style={{ flex: `${part.value} 1 0`, background: tone(part.c) }} />)}</div>
+      <div className="p9-bar">{parts.map((part, i) => <i key={part.c} className="s-growx" style={{ animationDelay: `${i * 200}ms`,  flex: `${part.value} 1 0`, background: tone(part.c) }} />)}</div>
       <div className="s-legend">
         {parts.map((part) => (
           <span key={part.c}><i style={{ background: tone(part.c) }} /><span><b className="s-b">{money(part.value)}</b> {p(part.name.pt, part.name.en)}</span></span>
         ))}
       </div>
       <p className="s-sub" style={{ marginTop: 20 }}>{p('API mais barata', 'Cheapest API')} <strong>{money(ops.gemini_flash_lite_usd)}</strong></p>
-      <div className="p9-bar"><i style={{ width: `${(ops.gemini_flash_lite_usd / ops.local_edge_4h_usd) * 100}%`, background: tone('sel') }} /></div>
+      <div className="p9-bar"><i className="s-growx" style={{ width: `${(ops.gemini_flash_lite_usd / ops.local_edge_4h_usd) * 100}%`, background: tone('sel') }} /></div>
     </div>
   )
 }

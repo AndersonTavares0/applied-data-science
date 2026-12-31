@@ -83,7 +83,8 @@ Prioridade: **D** deve ter · **B** bom ter · **P** pode ficar para depois.
 | RNF08 | Consistência | Mesma ordem de página, mesmos componentes e uma escala única de tamanhos nos 8 projetos | D | Inspeção de tokens |
 | RNF09 | Acessibilidade | WCAG 2.2 AA: contraste, teclado, foco visível, nome acessível, zoom de 200%, informação nunca só pela cor | D | axe e teste de teclado |
 | RNF10 | Toque | Alvos de 44 px nos controles principais e nunca menores que 24 px | D | Medição automática |
-| RNF11 | Movimento | Só para mostrar causa ou caminho. Respeita movimento reduzido | D | Teste automático |
+| RNF11 | Movimento | Só para mostrar causa, ordem ou caminho. A figura se desenha uma vez, quando entra na tela. Respeita movimento reduzido | D | Teste automático |
+| RNF19 | Uso da tela | De 1280 a 1920 px, o conteúdo ocupa ao menos 85% da largura, sem alongar as linhas de texto | D | Teste automático |
 | RNF12 | Responsivo | Sem rolagem lateral de 320 a 1920 px. No celular, a figura vem logo depois do texto do passo | D | Teste automático |
 | RNF13 | Desempenho | LCP até 2,5 s, CLS até 0,1 e INP até 200 ms em celular simulado | D | Lighthouse |
 | RNF14 | Verdade | Todo número vem de arquivo versionado. Toda limitação documentada continua no site. Toda porcentagem diz de que total é | D | `pytest` e teste de cópia |

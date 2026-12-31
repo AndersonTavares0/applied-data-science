@@ -203,7 +203,7 @@ export const pt: SiteContent = {
         lanes: {
           title: 'Atraso por rota vendedor → cliente',
           subtitle: 'As 12 piores rotas com ao menos 250 entregas, mais as rotas internas com volume',
-          note: 'mart_late_delivery_by_lane. Barras azuis são rotas dentro do mesmo estado; a linha tracejada é a taxa nacional. Uma rota é um par de estados, não uma estrada.',
+          note: 'mart_late_delivery_by_lane. A linha tracejada é a taxa nacional. Uma rota é um par de estados, não uma estrada.',
           description:
             'Barras horizontais do percentual de atraso por rota. São Paulo para Alagoas é a pior, com 23,92%, São Paulo para o Maranhão tem 18,98% e São Paulo para o Rio de Janeiro, 14,17% com 8.129 entregas. As seis rotas internas mostradas ficam em 4,76% ou menos.',
         },

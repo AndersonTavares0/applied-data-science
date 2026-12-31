@@ -20,7 +20,7 @@ function JoinExample() {
           <thead><tr>{head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
           <tbody>
             {[[book, card], [book, voucher], [pen, card], [pen, voucher]].map(([item, payment], i) => (
-              <tr key={item + payment}>
+              <tr key={item + payment} className={i > 1 ? 'p1-extra' : undefined}>
                 <td>A</td>
                 <td>{item}</td>
                 <td style={i > 1 ? { color: tone('sel') } : undefined}>{payment}</td>
@@ -49,7 +49,7 @@ function TwoRules() {
       <span className="p1-rule" style={{ top: `${top}%` }}>
         {name} <b style={late ? { color: tone('sel') } : undefined}>{verdict}</b>
       </span>
-      <i className="p1-ok" style={{ width: `${X(limit)}%`, top: `calc(${top}% + 34px)` }} />
+      <i className="p1-ok s-growx" style={{ width: `${X(limit)}%`, top: `calc(${top}% + 34px)` }} />
       <i className="p1-out" style={{ left: `calc(${X(limit)}% + 2px)`, top: `calc(${top}% + 34px)` }} />
       <i className="p1-parcel" style={{ left: `${X(0.06)}%`, top: `calc(${top}% + 39px)`, background: tone(late ? 'sel' : 'mark') }} />
     </div>
@@ -58,7 +58,7 @@ function TwoRules() {
     <>
       <Legend items={[[p('Dentro do prazo', 'Within the promise'), 'mark']]} />
       <Plot
-        h={148}
+        h={130}
         pad={[4, 6, 28, 2]}
         label={p(
           'Um pedido prometido para 12 de dezembro e entregue às 00:03 do dia 12. Pela regra antiga, atrasado; pela nova, no prazo.',

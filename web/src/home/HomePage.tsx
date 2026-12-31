@@ -114,7 +114,7 @@ export function HomePage() {
   )
 
   return (
-    <div className="s-page">
+    <div className="s-page h-home">
       <div className="h-top">
         <div>
           <h1 className="s-h1">{pt ? '8 projetos de dados, da tabela bruta ao resultado' : '8 data projects, from raw table to result'}</h1>

@@ -66,7 +66,7 @@ function Shift() {
         const c = hot ? (v > 0 ? 'sel' : 'mark') : 'ctx'
         return (
           <div key={row.topic}>
-            <i className="absolute" style={{ left: `${Math.min(X(0), X(v))}%`, width: `${Math.abs(X(v) - X(0))}%`, top: `${y}%`, height: 22, marginTop: -11, borderRadius: v > 0 ? '0 4px 4px 0' : '4px 0 0 4px', background: tone(c) }} />
+            <i className="absolute s-growx" style={{ transformOrigin: v > 0 ? 'left' : 'right', left: `${Math.min(X(0), X(v))}%`, width: `${Math.abs(X(v) - X(0))}%`, top: `${y}%`, height: 22, marginTop: -11, borderRadius: v > 0 ? '0 4px 4px 0' : '4px 0 0 4px', background: tone(c) }} />
             <Text x={X(v)} y={y} at={v > 0 ? 'l' : 'r'} strong size={16} style={{ padding: '0 9px' }}><span className="s-halo">{s(v, 0)}</span></Text>
             <RowName y={y} w={172} strong={hot} note={`${n(row.on_time_share_pct)}% → ${n(row.late_share_pct)}%`}>{topicName[row.topic][lang]}</RowName>
           </div>
@@ -88,7 +88,7 @@ function TwoCounts() {
       max={72}
       ticks={[0, 20, 40, 60]}
       unit="%"
-      rowHeight={42}
+      rowHeight={36}
       nameWidth={150}
       legend={[[p('Chegou no prazo', 'Arrived on time'), 'ctx'], [p('Chegou atrasado (prazo em vermelho)', 'Arrived late (deadline in red)'), 'mark']]}
       label={p('Com seis ou quatro assuntos, prazo e espera cresce cerca de 30 pontos entre os atrasados, e produto cai de 36 a 40.', 'With six or four subjects, deadline and waiting grows about 30 points among late orders, and product falls by 36 to 40.')}

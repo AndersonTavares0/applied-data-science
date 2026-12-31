@@ -74,7 +74,7 @@ function Change() {
     <Plot h={170} pad={[0, 14, 28, 158]} rows label={p('Mudança típica na cobertura de juros de 2020 a 2025: menos 0,09 nas mais endividadas e menos 0,53 nas menos endividadas.', 'Typical change in interest coverage from 2020 to 2025: minus 0.09 for the most indebted and minus 0.53 for the least indebted.')}>
       {rows.map((row, i) => (
         <div key={row.name}>
-          <i className="absolute" style={{ left: `${X(row.v)}%`, width: `${X(0) - X(row.v)}%`, top: `${25 + i * 50}%`, height: 24, marginTop: -12, borderRadius: '4px 0 0 4px', background: tone(row.c) }} />
+          <i className="absolute s-growx" style={{ transformOrigin: 'right', left: `${X(row.v)}%`, width: `${X(0) - X(row.v)}%`, top: `${25 + i * 50}%`, height: 24, marginTop: -12, borderRadius: '4px 0 0 4px', background: tone(row.c) }} />
           <Text x={X(row.v)} y={25 + i * 50} at="r" strong size={18} style={{ paddingRight: 10 }}>{s(row.v, 2)}</Text>
           <RowName y={25 + i * 50} w={140} note={p(`${row.n} empresas`, `${row.n} companies`)}>{row.name}</RowName>
         </div>
@@ -119,7 +119,7 @@ function Versions() {
               <span>{versions[i].name[lang]}</span>
               <span className="p6-line" aria-hidden="true">
                 <i className="p6-zero" style={{ left: `${X(0)}%` }} />
-                <i className="p6-range" style={{ left: `${X(row.ci_low)}%`, width: `${X(row.ci_high) - X(row.ci_low)}%`, background: tone(c) }} />
+                <i className="p6-range s-growx" style={{ left: `${X(row.ci_low)}%`, width: `${X(row.ci_high) - X(row.ci_low)}%`, background: tone(c) }} />
                 <i className="p6-point" style={{ left: `${X(row.difference)}%`, background: tone(c) }} />
               </span>
               <b>{s(row.difference, 2)}</b>

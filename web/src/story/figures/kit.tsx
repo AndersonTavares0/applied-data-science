@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { formatNumber } from '../../data/format'
 import { useLang } from '../../lib/useLang'
+import { useSeen } from '../../lib/useSeen'
 import type { FigDef, FigTools } from '../types'
 
 const REPO = 'https://github.com/AndersonTavares0/applied-data-science/blob/main'
@@ -56,6 +57,7 @@ export function Panel({ def, dataFile, detailed }: { def: FigDef; dataFile: stri
   const { lang, p } = useFig()
   const id = useId()
   const [open, setOpen] = useState(detailed)
+  const { ref, state } = useSeen<HTMLElement>()
   useEffect(() => setOpen(detailed), [detailed])
   const caption = (
     <figcaption>
@@ -82,7 +84,7 @@ export function Panel({ def, dataFile, detailed }: { def: FigDef; dataFile: stri
     </div>
   )
   return (
-    <figure className="s-panel">
+    <figure ref={ref} className={`s-panel${state}`}>
       <PanelParts.Provider value={{ caption, foot }}>
         {def.split ? null : caption}
         <def.Body />
@@ -151,7 +153,7 @@ export function Dot({ x, y, c, d = 11, round }: { x: number; y: number; c: Tone;
   return (
     <i
       className="s-dot"
-      style={{ left: `${x}%`, top: `${y}%`, width: d, height: d, margin: -d / 2, background: tone(c), borderRadius: round ? '50%' : 2 }}
+      style={{ '--x': x, left: `${x}%`, top: `${y}%`, width: d, height: d, margin: -d / 2, background: tone(c), borderRadius: round ? '50%' : 2 } as CSSProperties}
     />
   )
 }
@@ -255,11 +257,11 @@ export function Legend({ items }: { items: [string, Tone][] }) {
 export function Bars({ rows, max, label, compact }: { rows: { name: string; value: number; text: string; c: Tone }[]; max: number; label: string; compact?: boolean }) {
   return (
     <div className={compact ? 's-bars s-bars-c' : 's-bars'} role="img" aria-label={label}>
-      {rows.map((row) => (
+      {rows.map((row, i) => (
         <div key={row.name}>
           <span className="s-bars-n">{row.name}</span>
           <span className="s-bars-t">
-            <i className="s-growx" style={{ width: `${(row.value / max) * 100}%`, background: tone(row.c) }} />
+            <i className="s-growx" style={{ width: `${(row.value / max) * 100}%`, background: tone(row.c), animationDelay: `${i * 90}ms` }} />
           </span>
           <strong>{row.text}</strong>
         </div>
@@ -314,7 +316,7 @@ export function Dumbbell(props: {
           const up = row.from < row.to
           return (
             <div key={`${row.name}${row.note ?? ''}`}>
-              <i className="s-link s-growx" style={{ left: `${lo}%`, width: `${hi - lo}%`, top: `${y}%`, background: tone(c) }} />
+              <i className="s-link s-growx" style={{ left: `${lo}%`, width: `${hi - lo}%`, top: `${y}%`, background: tone(c), transformOrigin: up ? 'left' : 'right' }} />
               <Dot x={X(row.from)} y={y} c="ctx" />
               <Dot x={X(row.to)} y={y} c={c} d={13} />
               <Text x={X(row.from)} y={y} at={up ? 'r' : 'l'} soft style={{ padding: '0 9px' }}>
@@ -351,7 +353,7 @@ export function Squares({ total, on, c, gap }: { total: number; on: number; c: T
   return (
     <div className="s-squares" style={gap ? { gap } : undefined}>
       {Array.from({ length: total }, (_, i) => (
-        <i key={i} style={{ background: i < on ? tone(c) : tone('line') }} />
+        <i key={i} className={i < on ? 's-count' : undefined} style={{ '--i': i, background: i < on ? tone(c) : tone('line') } as CSSProperties} />
       ))}
     </div>
   )

@@ -57,9 +57,9 @@ function Stages() {
           <div key={stage.stage}>
             <span className="s-bars-n">{stageName[stage.stage][lang]}</span>
             <span className="p7-lane">
-              <i className="s-growx" style={{ left: `${left}%`, width: `max(3px, ${width}%)`, background: tone(stage.stage === 'dbt_ci' ? 'sel' : 'mark') }} />
+              <i className="s-growx" style={{ left: `${left}%`, width: `max(3px, ${width}%)`, background: tone(stage.stage === 'dbt_ci' ? 'sel' : 'mark'), animationDelay: `${left * 18}ms`, animationDuration: `${Math.max(width * 18, 80)}ms`, animationTimingFunction: 'linear' }} />
               {width > 14 ? (
-                <Text x={left + width / 2} y={50} strong style={{ color: stage.stage === 'dbt_ci' ? 'var(--s-on-sel)' : 'var(--s-on-mark)' }}>{n(stage.median_s, 1)} s</Text>
+                <Text x={left + width / 2} y={50} strong style={{ color: stage.stage === 'dbt_ci' ? 'var(--s-on-sel)' : 'var(--s-on-mark)', animationDelay: `${(left + width) * 18}ms` }}>{n(stage.median_s, 1)} s</Text>
               ) : (
                 <Text x={end ? left : left + width} y={50} at={end ? 'r' : 'l'} soft style={{ padding: '0 8px' }}>{n(stage.median_s, 1)} s</Text>
               )}
@@ -108,6 +108,7 @@ function Faults() {
   const { p, n, lang } = useFig()
   const [choice, setChoice] = useState(1)
   const fault = faults[choice]
+  const stop = fault.at < 0 ? 7 : fault.at
   const result = choice ? p07.rq2[choice - 1] : null
   return (
     <Split
@@ -120,7 +121,12 @@ function Faults() {
     >
       <ol className="p7-flow">
         {boxes.map((box, i) => (
-          <li key={box.en} className={i === 7 ? 'p7-apart' : undefined} style={i === fault.at ? { background: tone('sel'), color: 'var(--s-on-sel)' } : undefined}>
+          // The key changes with the choice, so the run goes through the stages again.
+          <li
+            key={`${choice}-${box.en}`}
+            className={`${i === 7 ? 'p7-apart ' : ''}${i === fault.at ? 'p7-hit' : i < stop ? 'p7-pass' : ''}`}
+            style={{ animationDelay: `${i * 110}ms`, ...(i === fault.at ? { background: tone('sel'), color: 'var(--s-on-sel)' } : null) }}
+          >
             {box[lang]}
           </li>
         ))}
