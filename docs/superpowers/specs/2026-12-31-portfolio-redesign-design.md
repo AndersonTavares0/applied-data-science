@@ -1,6 +1,6 @@
 # Redesenho do site do portfólio
 
-**Data:** 2026-12-31 · **Situação:** aguardando aprovação de Anderson
+**Data:** 2026-12-31 · **Situação:** aprovado e construído
 **Protótipo:** [canvas](https://claude.ai/artifact/9ycPs27zVRqmkNwG6ZvHNE) (privado). Fontes, páginas geradas e capturas em `data/redesign-prototype/`, fora do Git. A referência de layout é a versão 18; onde ela e este documento discordam, vale o documento.
 
 ## Por que

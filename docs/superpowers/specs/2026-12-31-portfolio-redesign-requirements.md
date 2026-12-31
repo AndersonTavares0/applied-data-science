@@ -1,6 +1,6 @@
 # Requisitos do novo site do portfólio
 
-**Data:** 2026-12-31 · **Situação:** revisado por quatro análises independentes, aguardando aprovação de Anderson · **Desenho:** [documento de design](2026-12-31-portfolio-redesign-design.md)
+**Data:** 2026-12-31 · **Situação:** aprovado por Anderson e construído · **Desenho:** [documento de design](2026-12-31-portfolio-redesign-design.md)
 
 Este documento diz *o que* o site precisa fazer e *como saber* se fez. O documento de design diz *como*. Se os dois discordarem, vale este.
 
@@ -57,7 +57,7 @@ Prioridade: **D** deve ter · **B** bom ter · **P** pode ficar para depois.
 | RF20 | Ligar a página ao código, à decisão, aos dados e ao relatório técnico completo | D | Teste de links |
 | RF21 | Levar ao projeto anterior, ao próximo e à lista | D | Teste automático |
 | RF23 | Dizer na resposta curta do topo até onde o resultado vale | D | Revisão e T4 |
-| RF22 | Guardar a leitura escolhida no endereço, para o link abrir igual | D | Teste automático |
+| RF22 | Guardar a leitura escolhida no endereço (`?view=detailed`), para o link abrir igual | D | Teste automático |
 
 ### Site
 | | O site deve | Pri. | Como verificar |
@@ -124,11 +124,13 @@ Quatro análises separadas, em 31/12/2026: visual e gráficos, leitura a frio, c
 - Cortar a versão resumida para 450 palavras: Anderson achou os textos curtos demais antes. O limite ficou em 3 minutos.
 - Baixar a prioridade do grafo e do bloco de manutenção na home: são o que diferencia o site, e Anderson aprovou os dois.
 
-**Ainda não está no protótipo, e entra na construção:** RF18 (dados em tabela), RF22, RF30 (inglês), RF31 (tema escuro), RF33, RNF13 e RNF15.
+**Depois da aprovação,** Anderson pediu mais detalhe em tudo. Cada passo da leitura detalhada ganhou "Como fiz, passo a passo" com os números reais, mais notas, o código e a tabela da figura.
+
+**Ainda sem verificação:** RNF13 (Lighthouse em celular simulado; só o CLS tem teste) e o teste com pessoas (T1 a T6).
 
 ## Erro encontrado no site atual
 
-O site e a documentação dizem que 1.285 pedidos têm itens de mais de um vendedor. Contando de novo nos arquivos originais, são **1.278**. O número "65 pedidos com vendedores em mais de um estado" também não bate com a recontagem, que dá 509. Precisa de correção própria, com o teste que hoje fixa os valores antigos.
+O site e a documentação dizem que 1.285 pedidos têm itens de mais de um vendedor. Contando de novo nos arquivos originais, são **1.278**. O número "65 pedidos com vendedores em mais de um estado" também não bate com a recontagem, que dá 509. Corrigido no PR #117.
 
 ## Referências de desenho
 

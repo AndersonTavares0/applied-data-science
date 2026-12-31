@@ -44,11 +44,11 @@
 
 ## Tasks
 
-- [ ] **1. Base:** tokens, fonts, header, footer, routes, redirects, SEO shells. Test: `pytest test_seo_shells.py`, `npm run build`, `verify:dist`.
-- [ ] **2. Figure kit and story page:** with one project (`route-or-period`) end to end. Test: `tests/story.spec.ts` covers the reading switch, one-step detail, the shared link, tooltips by focus and tables.
-- [ ] **3. The other seven projects,** each with content in both languages, figures, tables and snippets. Test: `test_story_copy.py` compares the numbers in the copy with the JSON, and each snippet with its source file.
-- [ ] **4. Home and about,** with the graph computed from `lineage.json`. Test: label collision for the eight projects at 1024, 1360 and 1600 px.
-- [ ] **5. Report pages:** restyled, all current content kept. Test: existing copy tests stay green.
-- [ ] **6. Measurement:** overflow, clipping and overlap from 320 to 1600 px, axe, line length, CLS.
-- [ ] **7. Records:** ADR 0021 replacing 0020, DESIGN.md, README, AGENTS.md layout table.
-- [ ] **8. Independent review** of the whole branch, fixes, PR with a preview for Anderson. Merge only after Anderson approves.
+- [x] **1. Base:** tokens, fonts, header, footer, routes, redirects, SEO shells. Test: `pytest test_seo_shells.py`, `npm run build`, `verify:dist`.
+- [x] **2. Figure kit and story page:** with one project (`route-or-period`) end to end. Test: `tests/story.spec.ts` covers the reading switch, one-step detail, the shared link, tooltips by focus and tables.
+- [x] **3. The other seven projects,** each with content in both languages, figures, tables and snippets. Test: `test_story_copy.py` compares the numbers in the copy with the JSON, and each snippet with its source file.
+- [x] **4. Home and about,** with the graph computed from `lineage.json`. Test: label collision for the eight projects at 1024, 1360 and 1600 px.
+- [x] **5. Report pages:** restyled, all current content kept. Test: existing copy tests stay green.
+- [x] **6. Measurement:** overflow, clipping and overlap from 320 to 1600 px, axe, line length, CLS.
+- [x] **7. Records:** ADR 0021 replacing 0020, DESIGN.md, README, AGENTS.md layout table.
+- [x] **8. Independent review** of the whole branch, fixes, PR for Anderson. Merge only after Anderson approves.
