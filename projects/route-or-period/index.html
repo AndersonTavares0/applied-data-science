@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Is Late Delivery the Route or the Period? — Anderson Tavares</title>
+    <title>Why are deliveries to Rio late so often? | Anderson Tavares</title>
     <meta
       name="description"
-      content="Among sellers observed in each split, the São Paulo–Rio gap is 21.36 points in a post hoc episode and 0.67 outside (95% interval −0.38 to 1.82). Other destinations also worsened; this describes an episode, not a clean route-versus-period test."
+      content="Almost all of the extra São Paulo–Rio delay happened in two quarters. Four steps, on Olist data, to tell a bad route from a bad period."
     />
     <meta name="author" content="Anderson Tavares" />
     <meta name="robots" content="index, follow" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#D3D5D1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151715" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/applied-data-science/favicon.svg" />
     <link rel="canonical" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period" />
     <link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period" />
@@ -21,19 +21,19 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Applied Data Science" />
-    <meta property="og:title" content="Is Late Delivery the Route or the Period? — Anderson Tavares" />
+    <meta property="og:title" content="Why are deliveries to Rio late so often? | Anderson Tavares" />
     <meta
       property="og:description"
-      content="Among sellers observed in each split, the São Paulo–Rio gap is 21.36 points in a post hoc episode and 0.67 outside (95% interval −0.38 to 1.82). Other destinations also worsened; this describes an episode, not a clean route-versus-period test."
+      content="Almost all of the extra São Paulo–Rio delay happened in two quarters. Four steps, on Olist data, to tell a bad route from a bad period."
     />
     <meta property="og:url" content="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Is Late Delivery the Route or the Period? — Anderson Tavares" />
+    <meta name="twitter:title" content="Why are deliveries to Rio late so often? | Anderson Tavares" />
     <meta
       name="twitter:description"
-      content="Among sellers observed in each split, the São Paulo–Rio gap is 21.36 points in a post hoc episode and 0.67 outside (95% interval −0.38 to 1.82). Other destinations also worsened; this describes an episode, not a clean route-versus-period test."
+      content="Almost all of the extra São Paulo–Rio delay happened in two quarters. Four steps, on Olist data, to tell a bad route from a bad period."
     />
 
     <script type="application/ld+json">
@@ -43,7 +43,7 @@
           {
             "@type": "WebSite",
             "name": "Applied Data Science",
-            "alternateName": "Data/ML Engineering and Reliability Portfolio",
+            "alternateName": "Portfolio of Anderson Tavares",
             "url": "https://AndersonTavares0.github.io/applied-data-science/",
             "inLanguage": ["en", "pt-BR"],
             "author": {
@@ -54,8 +54,8 @@
           {
             "@type": "Person",
             "name": "Anderson Tavares",
-            "jobTitle": "Data science student · Data/ML engineering and reliability",
-            "description": "Data science student building reproducible data/ML systems with traceable evidence and explicit limits.",
+            "jobTitle": "Data science student",
+            "description": "Data science student with a background in infrastructure, cloud and DevOps. Works with PostgreSQL, dbt, Python, Docker and GitHub Actions.",
             "url": "https://AndersonTavares0.github.io/applied-data-science/",
             "sameAs": [
               "https://github.com/AndersonTavares0",
@@ -77,10 +77,8 @@
       }
     </script>
 
-    <!-- The three faces every page paints first; Vite rewrites these to the hashed files. -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/applied-data-science/assets/source-serif-4-latin-wght-normal-2XOtlnXt.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/applied-data-science/assets/geist-latin-wght-normal-vyGq5Bj8.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/applied-data-science/assets/geist-mono-latin-wght-normal-Cmny8e4N.woff2" />
+    <!-- The face every page paints first; Vite rewrites this to the hashed file. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/applied-data-science/assets/familjen-grotesk-latin-wght-normal-DlJLLT2R.woff2" />
 
     <!-- Apply the stored theme before first paint so dark mode does not flash. -->
     <script>
@@ -96,11 +94,11 @@
         }
       })()
     </script>
-    <script type="module" crossorigin src="/applied-data-science/assets/index-C11g8oiM.js"></script>
+    <script type="module" crossorigin src="/applied-data-science/assets/index-BxCks7TE.js"></script>
     <link rel="modulepreload" crossorigin href="/applied-data-science/assets/rolldown-runtime-BLXQ4ufn.js">
-    <link rel="modulepreload" crossorigin href="/applied-data-science/assets/icons-DNb7eyjS.js">
-    <link rel="modulepreload" crossorigin href="/applied-data-science/assets/react-Cx87p5Bz.js">
-    <link rel="stylesheet" crossorigin href="/applied-data-science/assets/index-BoSjMTRr.css">
+    <link rel="modulepreload" crossorigin href="/applied-data-science/assets/icons-AasWfRQ4.js">
+    <link rel="modulepreload" crossorigin href="/applied-data-science/assets/react-DIpZpaqX.js">
+    <link rel="stylesheet" crossorigin href="/applied-data-science/assets/index-B7XA7tyS.css">
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relatório técnico: Estudo de Decisão: Viabilidade e Risco de SLMs na Borda | Anderson Tavares</title>
+    <meta
+      name="description"
+      content="Estudo de decisão pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $83,57 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente e simulador interativo."
+    />
+    <meta name="author" content="Anderson Tavares" />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#D3D5D1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151715" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/applied-data-science/favicon.svg" />
+    <link rel="canonical" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability/report" />
+    <link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability/report" />
+    <link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability/report" />
+    <link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability/report" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Applied Data Science" />
+    <meta property="og:title" content="Relatório técnico: Estudo de Decisão: Viabilidade e Risco de SLMs na Borda | Anderson Tavares" />
+    <meta
+      property="og:description"
+      content="Estudo de decisão pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $83,57 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente e simulador interativo."
+    />
+    <meta property="og:url" content="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability/report" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Relatório técnico: Estudo de Decisão: Viabilidade e Risco de SLMs na Borda | Anderson Tavares" />
+    <meta
+      name="twitter:description"
+      content="Estudo de decisão pré-especificado sobre SLMs locais em 4 GB vs APIs de nuvem econômicas: fronteira de Pareto, TCO Monte Carlo ($3,30 vs $83,57 em 21,75M tok/mês, P(Borda vence) = 0,0%), composição de falhas multi-agente e simulador interativo."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Applied Data Science",
+            "alternateName": "Portfolio of Anderson Tavares",
+            "url": "https://AndersonTavares0.github.io/applied-data-science/",
+            "inLanguage": ["en", "pt-BR"],
+            "author": {
+              "@type": "Person",
+              "name": "Anderson Tavares"
+            }
+          },
+          {
+            "@type": "Person",
+            "name": "Anderson Tavares",
+            "jobTitle": "Data science student",
+            "description": "Data science student with a background in infrastructure, cloud and DevOps. Works with PostgreSQL, dbt, Python, Docker and GitHub Actions.",
+            "url": "https://AndersonTavares0.github.io/applied-data-science/",
+            "sameAs": [
+              "https://github.com/AndersonTavares0",
+              "https://www.linkedin.com/in/andersonlimatavares"
+            ],
+            "knowsAbout": [
+              "data engineering",
+              "SQL",
+              "dbt",
+              "PostgreSQL",
+              "Python",
+              "machine learning",
+              "reliability engineering",
+              "reproducible pipelines",
+              "data visualisation"
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <!-- The face every page paints first; Vite rewrites this to the hashed file. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/applied-data-science/assets/familjen-grotesk-latin-wght-normal-DlJLLT2R.woff2" />
+
+    <!-- Apply the stored theme before first paint so dark mode does not flash. -->
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('theme')
+          const dark =
+            stored === 'dark' ||
+            (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', dark)
+        } catch {
+          /* Private mode can throw on localStorage; the system default is fine. */
+        }
+      })()
+    </script>
+    <script type="module" crossorigin src="/applied-data-science/assets/index-BxCks7TE.js"></script>
+    <link rel="modulepreload" crossorigin href="/applied-data-science/assets/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="/applied-data-science/assets/icons-AasWfRQ4.js">
+    <link rel="modulepreload" crossorigin href="/applied-data-science/assets/react-DIpZpaqX.js">
+    <link rel="stylesheet" crossorigin href="/applied-data-science/assets/index-B7XA7tyS.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
