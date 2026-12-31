@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { p05 } from '../../data/p05'
-import { Choice, Dot, HLine, Legend, Line, Lines, Plot, Reading, Split, Text, below, tone, useFig } from '../figures/kit'
+import { Choice, Dot, HLine, Legend, Line, Lines, Plot, Reading, Split, Text, Tip, below, tone, useFig } from '../figures/kit'
 import type { Both, FigDef, Story, StoryModule } from '../types'
 
 const SCORE = 'projects/05-focus-vs-naive/src/focus_score/score.py'
@@ -55,9 +55,10 @@ const lead: Both[] = [
 ]
 
 function Errors() {
-  const { p, n, lang } = useFig()
+  const { p, n, s, lang } = useFig()
   const [choice, setChoice] = useState(0)
   const origin = origins[choice]
+  const w = 100 / years.length
   const Y = (v: number) => ((4 - v) / 12.5) * 100
   const size = (year: number) => Math.abs(errorOf(year, origin.origin))
   const largest = [...years].sort((a, b) => size(b) - size(a)).slice(0, 3).sort()
@@ -73,7 +74,7 @@ function Errors() {
         </>
       }
     >
-      <Plot h={300} pad={[4, 8, 30, 36]} label={p(`Erro da previsão de inflação por ano, feita em ${originName[origin.origin].pt.toLowerCase()}. Os maiores são em ${largest.join(', ')}.`, `Inflation forecast error by year, made in ${originName[origin.origin].en}. The largest are in ${largest.join(', ')}.`)}>
+      <Plot h={300} pad={[4, 8, 30, 36]} interactive label={p(`Erro da previsão de inflação por ano, feita em ${originName[origin.origin].pt.toLowerCase()}. Os maiores são em ${largest.join(', ')}.`, `Inflation forecast error by year, made in ${originName[origin.origin].en}. The largest are in ${largest.join(', ')}.`)}>
         {[3, 0, -3, -6].map((v) => (
           <div key={v}>
             <HLine y={Y(v)} strong={v === 0} />
@@ -82,7 +83,7 @@ function Errors() {
         ))}
         {years.map((year, i) => {
           const v = errorOf(year, origin.origin)
-          const x = ((i + 0.5) / years.length) * 100
+          const x = (i + 0.5) * w
           return (
             <div key={year}>
               <i className="p5-stem s-growy" style={{ left: `${x}%`, top: `${Y(Math.max(v, 0))}%`, height: `${(Math.abs(v) / 12.5) * 100}%`, transformOrigin: v > 0 ? 'bottom' : 'top', animationDelay: `${i * 25}ms` }} />
@@ -91,6 +92,27 @@ function Errors() {
                 <Text x={x} y={below()} v="t" strong={SHOCKS.includes(year)} soft={!SHOCKS.includes(year)} extra={!SHOCKS.includes(year)}>{year}</Text>
               ) : null}
             </div>
+          )
+        })}
+        {years.map((year, i) => {
+          const v = errorOf(year, origin.origin)
+          const err = v === 0 ? n(0, 2) : s(v, 2)
+          const dir = v > 0 ? p('previu demais', 'forecast too high') : v < 0 ? p('previu de menos', 'forecast too low') : p('exato', 'exact')
+          return (
+            <Tip
+              key={year}
+              x={i * w}
+              w={w}
+              side={i < 4 ? 'l' : i >= years.length - 4 ? 'r' : 'c'}
+              lines={[
+                `${year} · ${originName[origin.origin][lang]}`,
+                p(`Focus: ${err} p.p. (${dir})`, `Focus: ${err} pp (${dir})`),
+                p(
+                  `RMSE típico: Focus ${n(origin.focus_rmse, 2)} vs 12m ${n(origin.bench_last12m_rmse, 2)}`,
+                  `Typical RMSE: Focus ${n(origin.focus_rmse, 2)} vs 12m ${n(origin.bench_last12m_rmse, 2)}`,
+                ),
+              ]}
+            />
           )
         })}
         <Text x={100} y={2} at="r" soft>{p('previu demais', 'forecast too high')}</Text>
@@ -174,7 +196,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Erro da previsão em cada ano', en: 'Forecast error in each year' },
-    sub: { pt: 'Previsto menos o que aconteceu, em pontos de inflação', en: 'Forecast minus what happened, in points of inflation' },
+    sub: { pt: 'Previsto menos o que aconteceu, em pontos de inflação. Toque, passe o mouse ou use Tab para inspecionar cada ano', en: 'Forecast minus what happened, in points of inflation. Tap, hover or press Tab to inspect each year' },
     Body: Errors,
     wide: true,
     split: true,

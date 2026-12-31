@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 // The list that writes the static shells and the sitemap, so a new route is
 // covered here without editing this file.
 import { routes } from '../scripts/spa-fallback.mjs'

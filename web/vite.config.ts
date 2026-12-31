@@ -11,11 +11,11 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // No 'charts' chunk: a manual chunk for recharts/d3 was statically imported by the
-        // home shell, which defeated the lazy-loaded ProjectPage. Recharts now loads with
-        // ProjectPage only.
+        // home shell, which defeated the lazy-loaded ReportPage. Recharts now loads with
+        // ReportPage only.
         manualChunks(id) {
           if (id.includes('node_modules/lucide-react')) return 'icons'
-          if (id.includes('node_modules/react')) return 'react'
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom)\//.test(id)) return 'react'
         },
       },
     },
