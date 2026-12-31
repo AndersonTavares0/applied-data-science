@@ -30,6 +30,41 @@ const path: { name: Both; text: Both }[] = [
   { name: { pt: 'Site', en: 'Site' }, text: { pt: 'As figuras leem esse arquivo. Os números principais do texto são comparados com ele por testes.', en: 'The figures read that file. Tests compare the main numbers in the text with it.' } },
 ]
 
+const corrections: { title: Both; text: Both; project: Slug }[] = [
+  {
+    title: { pt: 'Regra do dia inteiro (ADR 0003)', en: 'Whole-day lateness rule (ADR 0003)' },
+    text: {
+      pt: 'A comparação por hora marcava como atrasados 1.292 pedidos entregues no dia prometido. Trocar para data de calendário corrigiu a taxa de atraso de 8,11% para 6,77%.',
+      en: 'A timestamp comparison marked 1,292 orders delivered on the promised day as late. Switching to calendar dates corrected the late rate from 8.11% to 6.77%.',
+    },
+    project: 'retail-analytics',
+  },
+  {
+    title: { pt: 'Modelo com vazamento retirado (ADR 0007)', en: 'Leaky model withdrawn (ADR 0007)' },
+    text: {
+      pt: 'Colunas conhecidas só após a compra inflavam o primeiro modelo. Retirei essas colunas e reconstruí o treino só com variáveis do checkout e divisão temporal.',
+      en: 'Post-checkout columns inflated the first model. I dropped those columns and rebuilt the model with checkout-only features and temporal splits.',
+    },
+    project: 'late-delivery',
+  },
+  {
+    title: { pt: 'Rota ou período (ADR 0009)', en: 'Route vs period (ADR 0009)' },
+    text: {
+      pt: 'O Projeto 01 somava todos os meses e apontava a rota SP -> RJ como problema fixo. O Projeto 04 mostrou que o salto se concentrou em dois trimestres.',
+      en: 'Project 01 pooled all months and made SP -> RJ look like a permanent route flaw. Project 04 showed the gap concentrated in two quarters.',
+    },
+    project: 'route-or-period',
+  },
+  {
+    title: { pt: 'Recontagem de pedidos (PR #117)', en: 'Multi-seller recount (PR #117)' },
+    text: {
+      pt: 'Recontei os pedidos entregues direto nas tabelas brutas e corrigi os números no texto publicado para 1.278 pedidos com vários vendedores e 509 com vários estados.',
+      en: 'Recounted delivered orders from the raw tables and corrected the published prose counts to 1,278 multi-seller and 509 multi-state delivered orders.',
+    },
+    project: 'retail-analytics',
+  },
+]
+
 const limits: Record<'pt' | 'en', string[]> = {
   pt: [
     'Os dados mostram o que aconteceu junto, não o que causou o quê. Nenhum projeto daqui foi um experimento.',
@@ -120,6 +155,19 @@ export function AboutPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="h-upkeep a-part">
+        <h2 className="s-h2">{p('Onde eu mesmo me corrigi', 'Where I caught my own mistakes')}</h2>
+        <div>
+          {corrections.map((item) => (
+            <article key={item.title.en}>
+              <h3>{item.title[lang]}</h3>
+              <p>{item.text[lang]}</p>
+              <Link to={project(item.project)} className="s-lk">{names[item.project][lang]}</Link>
+            </article>
+          ))}
+        </div>
       </section>
 
       <div className="a-two a-part">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { p09 } from '../../data/p09'
+import { SLM_CONSTANTS } from '../../lib/slmDecision'
 import { Dumbbell, HLine, Line, Lines, Plot, Reading, Slider, Split, Text, VLine, below, tone, useFig, type Tone } from '../figures/kit'
 import type { Both, FigDef, Story, StoryModule } from '../types'
 
@@ -7,9 +8,9 @@ const TCO = 'projects/09-slm-viability/src/slm_viability/tco.py'
 const ANALYZE = 'projects/09-slm-viability/scripts/analyze.py'
 
 const ops = p09.varejosul_ops
-// The three parts of the monthly cost of the local machine, from the study's own assumptions.
-const LABOR = 4 * 17.5
-const HARDWARE = 270 / 36
+// The three parts of the monthly cost of the local machine, derived from p09.json simulator_assumptions.
+const LABOR = SLM_CONSTANTS.opsHoursPerMonthBase * SLM_CONSTANTS.opsRateUsdPerHr
+const HARDWARE = SLM_CONSTANTS.capexMonthlyUsd
 const POWER = ops.local_edge_4h_usd - LABOR - HARDWARE
 const parts: { value: number; name: Both; c: Tone }[] = [
   { value: LABOR, name: { pt: 'cuidar da máquina', en: 'looking after the machine' }, c: 'mark' },
@@ -35,19 +36,25 @@ function Costs() {
   )
 }
 
-const LIMIT = 330
+const LIMIT = ops.daemon_ceiling_m_tokens
 const TOP = 160
-const API = ops.gemini_flash_lite_usd / ops.volume_m_tokens
-/** Linear fit to the study's own cost curve below one card's limit: fixed, per hour of upkeep, per million tokens. */
-const gpuCost = (volume: number, hours: number) => 12.97 + 17.5 * hours + 0.0276 * volume
+const API = SLM_CONSTANTS.blendedGeminiPerMUsd
+const FIXED_BASE = SLM_CONSTANTS.capexMonthlyUsd + SLM_CONSTANTS.idlePowerMonthlyUsd
+const OPS_RATE = SLM_CONSTANTS.opsRateUsdPerHr
+const ACTIVE_POWER_PER_M =
+  (((SLM_CONSTANTS.loadWatts - SLM_CONSTANTS.idleWatts) * (SLM_CONSTANTS.hoursPerMonth / 1000)) *
+    SLM_CONSTANTS.electricityUsdPerKwh) /
+  SLM_CONSTANTS.physicalCapacityMTokens
+/** Single-node monthly cost curve matching tco.py / slmDecision.ts below the daemon ceiling. */
+const gpuCost = (volume: number, hours: number) => FIXED_BASE + OPS_RATE * hours + ACTIVE_POWER_PER_M * volume
 
 function Crossing() {
   const { p, n } = useFig()
   const [volume, setVolume] = useState(ops.volume_m_tokens)
-  const [hours, setHours] = useState(4)
+  const [hours, setHours] = useState(SLM_CONSTANTS.opsHoursPerMonthBase)
   const X = (v: number) => (v / LIMIT) * 100
   const Y = (v: number) => 100 - (v / TOP) * 100
-  const meet = (12.97 + 17.5 * hours) / (API - 0.0276)
+  const meet = (FIXED_BASE + OPS_RATE * hours) / (API - ACTIVE_POWER_PER_M)
   const crosses = meet <= LIMIT
   const usage = `${n(volume, volume % 1 ? 2 : 0)} ${volume <= 1 ? p('milhão', 'million') : p('milhões', 'million')}`
   return (

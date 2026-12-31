@@ -2,12 +2,10 @@ import { Suspense, lazy, useEffect, useState, type CSSProperties, type ReactNode
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ExternalLink, ListTree } from 'lucide-react'
 import { storyOrder } from '../content'
-import { reports } from '../content/reports'
-import type { ChartCopy, Lang, SectionId, Slug } from '../content/types'
+import { getCachedReportCopy, loadReportCopy } from '../content/reports'
+import type { ChartCopy, Lang, SectionId, SiteContent, Slug } from '../content/types'
 import { useLang } from '../lib/useLang'
 import { useSeo } from '../lib/useSeo'
-import { Badge } from '../components/ui/badge'
-import { Button } from '../components/ui/button'
 import {
   EvidenceBadge,
   dataArtifactUrl,
@@ -29,11 +27,26 @@ const order: SectionId[] = [
 
 const reportLabels: Record<
   Lang,
-  Record<'back' | 'report' | 'question' | 'verdict' | 'caveat' | 'leadFigure' | 'provenance' | 'decisions' | 'dataFile' | 'others', string>
+  Record<
+    | 'back'
+    | 'report'
+    | 'archiveNote'
+    | 'question'
+    | 'verdict'
+    | 'caveat'
+    | 'leadFigure'
+    | 'provenance'
+    | 'decisions'
+    | 'dataFile'
+    | 'others',
+    string
+  >
 > = {
   en: {
     back: 'Back to the explanation',
     report: 'Technical report',
+    archiveNote:
+      'Archival technical reference — full methodology, figures, and caveats alongside the step-by-step story.',
     question: 'Question',
     verdict: 'Verdict',
     caveat: 'Main caveat',
@@ -46,6 +59,8 @@ const reportLabels: Record<
   pt: {
     back: 'Voltar para a explicação',
     report: 'Relatório técnico',
+    archiveNote:
+      'Referência técnica de arquivo — metodologia completa, figuras e ressalvas ao lado da explicação passo a passo.',
     question: 'Pergunta',
     verdict: 'Veredito',
     caveat: 'Principal ressalva',
@@ -118,31 +133,68 @@ const chartHeights: Record<Slug, Record<1 | 2, [number, number]>> = {
   'slm-viability': { 1: [900, 700], 2: [5600, 4700] },
 }
 
+function ChartSkeleton({ phone, desktop }: { phone: number; desktop: number }) {
+  return (
+    <div
+      aria-busy="true"
+      className="grid min-h-[var(--phone)] content-start gap-6 lg:min-h-[var(--desktop)]"
+      style={{ '--phone': `${phone}px`, '--desktop': `${desktop}px` } as CSSProperties}
+    >
+      <div className="rounded-lg border border-rule bg-surface p-5 motion-safe:animate-pulse">
+        <div className="h-4 w-48 rounded bg-surface-2" />
+        <div className="mt-2 h-3 w-72 max-w-full rounded bg-surface-2" />
+        <div className="mt-5 h-64 rounded bg-surface-2" />
+      </div>
+      <div className="rounded-lg border border-rule bg-surface p-5 motion-safe:animate-pulse">
+        <div className="h-4 w-40 rounded bg-surface-2" />
+        <div className="mt-2 h-3 w-64 max-w-full rounded bg-surface-2" />
+        <div className="mt-5 h-56 rounded bg-surface-2" />
+      </div>
+    </div>
+  )
+}
+
+function ReportSkeleton() {
+  return (
+    <div className="s-page min-h-screen" aria-busy="true">
+      <div className="h-4 w-36 rounded bg-surface-2 motion-safe:animate-pulse" />
+      <div className="mt-6 border-b border-rule pb-7">
+        <div className="h-4 w-48 rounded bg-surface-2 motion-safe:animate-pulse" />
+        <div className="mt-3 h-8 w-2/3 rounded bg-surface-2 motion-safe:animate-pulse" />
+        <div className="mt-4 h-4 w-3/4 rounded bg-surface-2 motion-safe:animate-pulse" />
+        <div className="mt-6 grid gap-5 border-t border-rule pt-5 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rounded border border-rule bg-surface p-4 motion-safe:animate-pulse">
+              <div className="h-3 w-24 rounded bg-surface-2" />
+              <div className="mt-2 h-6 w-20 rounded bg-surface-2" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-8 rounded-lg border border-rule bg-surface p-5 motion-safe:animate-pulse">
+        <div className="h-64 rounded bg-surface-2" />
+      </div>
+    </div>
+  )
+}
+
 function ChartGrid({
   slug,
   lang,
+  copy,
   sourceLabel,
   part,
 }: {
   slug: Slug
   lang: Lang
+  copy: Record<string, ChartCopy>
   sourceLabel: string
   part: 1 | 2
 }) {
-  const t = reports[lang]
-  const copy: Record<string, ChartCopy> = t.projects[slug].charts
   const Bundle = bundles[slug]
   const [phone, desktop] = chartHeights[slug][part]
   return (
-    <Suspense
-      fallback={
-        <div
-          aria-busy="true"
-          className="min-h-[var(--phone)] lg:min-h-[var(--desktop)]"
-          style={{ '--phone': `${phone}px`, '--desktop': `${desktop}px` } as CSSProperties}
-        />
-      }
-    >
+    <Suspense fallback={<ChartSkeleton phone={phone} desktop={desktop} />}>
       <div data-charts={part}>
         <Bundle lang={lang} copy={copy} sourceLabel={sourceLabel} part={part} />
       </div>
@@ -161,17 +213,32 @@ export function ReportPage() {
 function ReportView({ slug: key }: { slug: Slug }) {
   const { lang, path, project } = useLang()
   const { search } = useLocation()
-  const t = reports[lang]
+  const [t, setT] = useState<SiteContent | null>(() => getCachedReportCopy(lang) ?? null)
   const report = (slug: Slug) => path(`/projects/${slug}/report`)
-  const data = t.projects[key]
   const labels = reportLabels[lang]
   const provenance = studyProvenance[key]
-  const summary = t.summaries[key]
   useSeo(`report:${key}`, lang)
+
+  useEffect(() => {
+    const cached = getCachedReportCopy(lang)
+    if (cached) {
+      setT(cached)
+      return
+    }
+    let cancelled = false
+    setT(null)
+    loadReportCopy(lang).then((loaded) => {
+      if (!cancelled) setT(loaded)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [lang])
 
   const [activeId, setActiveId] = useState<SectionId>(order[0])
 
   useEffect(() => {
+    if (!t) return
     const sections = order
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null)
@@ -194,7 +261,14 @@ function ReportView({ slug: key }: { slug: Slug }) {
     }
 
     return () => observer.disconnect()
-  }, [key])
+  }, [key, t])
+
+  if (!t) {
+    return <ReportSkeleton />
+  }
+
+  const data = t.projects[key]
+  const summary = t.summaries[key]
 
   const index = storyOrder.indexOf(key)
   const previous = index > 0 ? storyOrder[index - 1] : null
@@ -223,7 +297,8 @@ function ReportView({ slug: key }: { slug: Slug }) {
               {data.title}
             </h1>
             <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-ink-soft">{data.deck}</p>
-            <p className="mt-3 text-xs text-muted">{t.nav.sourceNote}</p>
+            <p className="mt-3 text-xs text-muted">{labels.archiveNote}</p>
+            <p className="mt-1.5 text-xs text-muted">{t.nav.sourceNote}</p>
           </div>
 
           {summary ? (
@@ -268,7 +343,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
         >
           {labels.leadFigure}
         </p>
-        <ChartGrid slug={key} lang={lang} sourceLabel={t.common.sourceLabel} part={1} />
+        <ChartGrid slug={key} lang={lang} copy={data.charts} sourceLabel={t.common.sourceLabel} part={1} />
       </section>
 
       <details className="mt-7 rounded-lg border border-rule bg-surface px-4 py-3 lg:hidden">
@@ -390,7 +465,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
                 <p key={item}>{item}</p>
               ))}
             </div>
-            <ChartGrid slug={key} lang={lang} sourceLabel={t.common.sourceLabel} part={2} />
+            <ChartGrid slug={key} lang={lang} copy={data.charts} sourceLabel={t.common.sourceLabel} part={2} />
           </Section>
 
           <Section id="implications" title={data.sectionLabels.implications}>
@@ -478,16 +553,15 @@ function ReportView({ slug: key }: { slug: Slug }) {
                 </div>
               </dl>
               <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-rule pt-4">
-                <Button asChild variant="secondary" size="sm">
-                  <a
-                    href="https://github.com/AndersonTavares0/applied-data-science"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t.common.openSource}
-                  </a>
-                </Button>
-                <Badge variant="muted">
+                <a
+                  href="https://github.com/AndersonTavares0/applied-data-science"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-rule bg-surface px-3 font-sans text-xs font-semibold text-ink no-underline transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-[3px] focus-visible:ring-offset-paper"
+                >
+                  {t.common.openSource}
+                </a>
+                <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full border border-transparent bg-surface-2 px-2.5 py-1 font-mono text-xs font-medium uppercase leading-4 tracking-[0.08em] text-muted">
                   {key === 'slm-viability'
                     ? lang === 'en'
                       ? 'Code MIT · Hardware data MIT (llm-research-bench)'
@@ -501,7 +575,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
                         : lang === 'en'
                           ? 'Code MIT · Synthetic CI fixtures'
                           : 'Código MIT · Fixtures sintéticos de CI'}
-                </Badge>
+                </span>
               </div>
             </div>
           </Section>

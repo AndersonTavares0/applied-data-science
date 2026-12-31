@@ -122,6 +122,9 @@ function verifyRouteShells() {
     checkMeta(page, label, 'name', 'robots', 'index, follow')
     checkMeta(page, label, 'property', 'og:title', route.title)
     checkMeta(page, label, 'property', 'og:description', route.description)
+    checkMeta(page, label, 'property', 'og:image', `${routeUrl('')}og-card.png`)
+    checkMeta(page, label, 'name', 'twitter:card', 'summary_large_image')
+    checkMeta(page, label, 'name', 'twitter:image', `${routeUrl('')}og-card.png`)
 
     const url = routeUrl(route.path)
     checkLink(page, label, (link) => link.rel === 'canonical', 'canonical link', url)

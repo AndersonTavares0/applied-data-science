@@ -10,6 +10,8 @@ const paths = [
   'pt/projects/cvm-leverage?view=detailed',
   'projects/route-or-period/report',
   'projects/cvm-leverage/report',
+  'projects/slm-viability/report',
+  'projects/retail-analytics/report',
 ]
 
 for (const path of paths) {

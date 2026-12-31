@@ -1,5 +1,6 @@
-import { Suspense, lazy, useState, type ComponentType } from 'react'
+import { Suspense, lazy, useEffect, useState, type ComponentType } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { EvidenceBadge, studyProvenance } from '../components/ui/EvidenceBadge'
 import { storyOrder } from '../content'
 import type { Slug } from '../content/types'
 import { useLang } from '../lib/useLang'
@@ -9,7 +10,7 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { Panel, useFig } from './figures/kit'
 import { names } from './names'
 import { Rich, joined } from './Rich'
-import { snippets, type SnippetId } from './snippets'
+import { getCachedSnippets, loadSnippets, type SnippetId, type SnippetMap } from './snippets'
 import type { Step, Story, StoryModule } from './types'
 
 const REPO = 'https://github.com/AndersonTavares0/applied-data-science/blob/main'
@@ -52,7 +53,27 @@ function minutes(story: Story): { short: number; full: number } {
 
 function Code({ id }: { id: SnippetId }) {
   const { lang, p } = useFig()
-  const { title, path, start, end, code } = snippets[id]
+  const [map, setMap] = useState<SnippetMap | null>(getCachedSnippets)
+  useEffect(() => {
+    if (map) return
+    let active = true
+    loadSnippets().then((loaded) => {
+      if (active) setMap(loaded)
+    })
+    return () => {
+      active = false
+    }
+  }, [map])
+  if (!map) {
+    return (
+      <figure className="s-code" aria-busy="true">
+        <figcaption>
+          <span className="s-soft">{p('Carregando código…', 'Loading code…')}</span>
+        </figcaption>
+      </figure>
+    )
+  }
+  const { title, path, start, end, code } = map[id]
   return (
     <figure className="s-code">
       <figcaption>
@@ -194,6 +215,7 @@ function StoryView({ slug, module }: { slug: Slug; module: StoryModule }) {
     setParams(full ? { view: 'detailed' } : {}, { replace: true, preventScrollReset: true })
   }
   const time = minutes(story)
+  const provenance = studyProvenance[slug]
   const at = storyOrder.indexOf(slug)
   const previous = storyOrder[(at + storyOrder.length - 1) % storyOrder.length]
   const next = storyOrder[(at + 1) % storyOrder.length]
@@ -213,6 +235,21 @@ function StoryView({ slug, module }: { slug: Slug; module: StoryModule }) {
           </p>
         </div>
         <dl className="s-card">
+          <div>
+            <dt>{p('Evidência', 'Evidence')}</dt>
+            <dd className="s-evidence-meta">
+              <EvidenceBadge slug={slug} lang={lang} />
+              {provenance.decisions.length > 0 ? (
+                <span className="s-links">
+                  {provenance.decisions.map((adr) => (
+                    <a key={adr.id} href={adr.path} className="s-lk">
+                      {adr.label}
+                    </a>
+                  ))}
+                </span>
+              ) : null}
+            </dd>
+          </div>
           <div>
             <dt>{p('Dados', 'Data')}</dt>
             <dd>{story.data}</dd>

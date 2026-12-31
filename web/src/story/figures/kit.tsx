@@ -30,25 +30,28 @@ function DataTable({ def, id }: { def: FigDef; id: string }) {
   if (!def.table) return null
   const { head, rows } = def.table(tools)
   return (
-    <div id={id} className="s-tablewrap" tabIndex={0} role="region" aria-label={`${def.title[tools.lang]}: ${tools.p('tabela', 'table')}`}>
-      <table className="s-table">
-        <thead>
-          <tr>
-            {head.map((cell, i) => (
-              <th key={i} scope="col">
-                {cell}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.join('|')}>
-              {row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>))}
+    <div id={id}>
+      <div className="s-tablewrap" tabIndex={0} role="region" aria-label={`${def.title[tools.lang]}: ${tools.p('tabela', 'table')}`}>
+        <table className="s-table">
+          <thead>
+            <tr>
+              {head.map((cell, i) => (
+                <th key={i} scope="col">
+                  {cell}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.join('|')}>
+                {row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="s-table-hint">{tools.p('Deslize horizontalmente ou use as setas para ver todas as colunas.', 'Scroll sideways or use arrow keys to view all columns.')}</p>
     </div>
   )
 }
@@ -222,11 +225,13 @@ export function Tip({ x, w, lines, side = 'c' }: { x: number; w: number; lines: 
       aria-label={lines.join('. ')}
       style={{ left: `${x}%`, width: `${w}%` }}
       onKeyDown={(event) => event.key === 'Escape' && setShut(true)}
+      onFocus={() => setShut(false)}
+      onMouseMove={() => shut && setShut(false)}
       onBlur={() => setShut(false)}
       onMouseLeave={() => setShut(false)}
     >
       <span className={`s-tip s-tip-${side}`}>
-        {lines.map((line, i) => (i === 0 ? <b key={line}>{line}</b> : <span key={line}>{line}</span>))}
+        {lines.map((line, i) => (i === 0 ? <b key={i}>{line}</b> : <span key={i}>{line}</span>))}
       </span>
     </span>
   )

@@ -194,12 +194,18 @@ def test_route_shells_have_route_specific_metadata(
         assert _meta_content(page, "property", "og:url") == url
         assert _meta_content(page, "property", "og:title") == route["title"]
         assert _meta_content(page, "property", "og:description") == route["description"]
+        assert _meta_content(page, "property", "og:image") == f"{SITE}/og-card.png"
+        assert _meta_content(page, "property", "og:image:width") == "1200"
+        assert _meta_content(page, "property", "og:image:height") == "630"
+        assert _meta_content(page, "property", "og:image:alt")
         assert _meta_content(page, "property", "og:locale") == ("pt_BR" if is_pt else "en_US")
         assert _meta_content(page, "property", "og:locale:alternate") == (
             "en_US" if is_pt else "pt_BR"
         )
+        assert _meta_content(page, "name", "twitter:card") == "summary_large_image"
         assert _meta_content(page, "name", "twitter:title") == route["title"]
         assert _meta_content(page, "name", "twitter:description") == route["description"]
+        assert _meta_content(page, "name", "twitter:image") == f"{SITE}/og-card.png"
         assert _link_href(page, "alternate", "en") == en_url
         assert _link_href(page, "alternate", "pt-BR") == pt_url
         assert _link_href(page, "alternate", "x-default") == en_url
