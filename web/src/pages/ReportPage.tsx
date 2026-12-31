@@ -283,8 +283,8 @@ function ReportView({ slug: key }: { slug: Slug }) {
               aria-current={activeId === id ? 'location' : undefined}
               className={
                 activeId === id
-                  ? 'text-[13px] font-medium text-ink no-underline hover:text-brand hover:underline'
-                  : 'text-[13px] text-ink-soft no-underline hover:text-brand hover:underline'
+                  ? 'inline-flex min-h-6 items-center py-0.5 text-[13px] font-medium text-ink no-underline hover:text-brand hover:underline'
+                  : 'inline-flex min-h-6 items-center py-0.5 text-[13px] text-ink-soft no-underline hover:text-brand hover:underline'
               }
             >
               {data.sectionLabels[id]}
@@ -335,8 +335,8 @@ function ReportView({ slug: key }: { slug: Slug }) {
                       aria-current={item === key ? 'page' : undefined}
                       className={
                         item === key
-                          ? 'block text-[13px] font-semibold text-ink no-underline'
-                          : 'block text-[13px] text-muted no-underline hover:text-ink hover:underline'
+                          ? 'flex min-h-6 items-center py-0.5 text-[13px] font-semibold text-ink no-underline'
+                          : 'flex min-h-6 items-center py-0.5 text-[13px] text-muted no-underline hover:text-ink hover:underline'
                       }
                     >
                       {names[item][lang]}
@@ -452,7 +452,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
                         href={decision.path}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[14px] text-ink no-underline hover:text-brand hover:underline"
+                        className="inline-flex min-h-6 items-center gap-1 text-[14px] text-ink no-underline hover:text-brand hover:underline"
                       >
                         {decision.label}
                         <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />
@@ -469,7 +469,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
                       href={dataArtifactUrl(key)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[14px] text-ink no-underline hover:text-brand hover:underline"
+                      className="inline-flex min-h-6 items-center gap-1 text-[14px] text-ink no-underline hover:text-brand hover:underline"
                     >
                       {provenance.dataFile}
                       <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />

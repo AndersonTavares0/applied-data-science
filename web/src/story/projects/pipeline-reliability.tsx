@@ -189,7 +189,7 @@ function Floor() {
 const figures: FigDef[] = [
   {
     title: { pt: 'Impressão digital de cada execução', en: 'Fingerprint of each run' },
-    sub: { pt: 'O desenho é gerado a partir do código do resultado; embaixo, a duração', en: 'The pattern is drawn from the code of the result; below it, the duration' },
+    sub: { pt: 'Amostra sintética: o desenho vem do código do resultado; embaixo, a duração', en: 'Synthetic sample: the pattern comes from the result code; below it, the duration' },
     Body: Fingerprints,
     code: SUMMARY,
     table: ({ p, n }) => ({
@@ -199,7 +199,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Quanto tempo leva cada etapa', en: 'How long each stage takes' },
-    sub: { pt: 'Valor do meio em 10 execuções, em segundos', en: 'Middle value of 10 runs, in seconds' },
+    sub: { pt: 'Amostra sintética: valor do meio em 10 execuções, em segundos', en: 'Synthetic sample: middle value of 10 runs, in seconds' },
     Body: Stages,
     code: SUMMARY,
     table: ({ p, n, lang }) => ({
@@ -209,7 +209,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Quebre alguma coisa', en: 'Break something' },
-    sub: { pt: 'Cada falha foi testada isoladamente; em vermelho, a checagem que percebeu', en: 'Each fault was tested on its own; in red, the check that noticed it' },
+    sub: { pt: 'Falhas simuladas uma a uma; em vermelho, a checagem que percebeu', en: 'Simulated faults tested one by one; in red, the check that noticed it' },
     Body: Faults,
     wide: true,
     split: true,

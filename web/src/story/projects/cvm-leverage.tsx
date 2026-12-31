@@ -199,7 +199,7 @@ const pt: Story = {
         'Dívida alta aperta mais quem não consegue pagar os juros. A medida que usei é a cobertura: quantas vezes o lucro da operação paga as despesas financeiras do ano.',
         'Uma cobertura de 3 é folga. Abaixo de 1, a operação não paga nem os juros. Esse número diz quanto espaço a empresa tem até a dívida virar problema.',
       ],
-      found: 'Se a intuição valer, a cobertura caiu mais em quem devia mais.',
+      found: 'A cobertura de juros mede a folga operacional da empresa antes da dívida virar problema.',
       how: [
         'Peguei no resultado de cada empresa o lucro antes das despesas financeiras e dos impostos.',
         'Dividi pelas despesas financeiras do mesmo ano. Lucro de 300 e despesa de 100 dão cobertura 3.',
@@ -239,7 +239,7 @@ const pt: Story = {
     {
       question: 'Quem perdeu mais folga?',
       text: [
-        'Se a intuição estivesse certa, a barra vermelha seria a maior. Aconteceu o contrário: a cobertura caiu 0,53 nas menos endividadas e só 0,09 nas mais endividadas.',
+        'Se a intuição estivesse certa, a queda das mais endividadas seria a maior. Aconteceu o contrário: a cobertura caiu 0,53 nas menos endividadas e só 0,09 nas mais endividadas.',
         'Seria fácil escrever que a dívida protegeu as empresas. Antes, é preciso ver se essa diferença não é só ruído.',
       ],
       found: 'A diferença é de 0,44 a favor das mais endividadas, ainda sem margem de erro.',
@@ -315,7 +315,7 @@ const en: Story = {
         'High debt hurts most when a company cannot pay the interest. The measure I used is coverage: how many times operating profit pays the financial expenses of the year.',
         'A coverage of 3 leaves room. Below 1, the business does not even pay the interest. The number says how much space a company has before debt becomes a problem.',
       ],
-      found: 'If intuition holds, coverage fell more for those who owed more.',
+      found: 'Interest coverage measures a company’s operating headroom before debt becomes a problem.',
       how: [
         'From each company’s results, I took the profit before financial expenses and taxes.',
         'I divided it by the financial expenses of the same year. A profit of 300 and expenses of 100 give a coverage of 3.',
@@ -355,7 +355,7 @@ const en: Story = {
     {
       question: 'Who lost more room?',
       text: [
-        'If intuition were right, the red bar would be the longest. The opposite happened: coverage fell 0.53 for the least indebted and only 0.09 for the most indebted.',
+        'If intuition were right, the drop for the most indebted would be the largest. The opposite happened: coverage fell 0.53 for the least indebted and only 0.09 for the most indebted.',
         'It would be easy to write that debt protected companies. First, I need to see whether the difference is just noise.',
       ],
       found: 'The difference is 0.44 in favour of the most indebted, still without a margin of error.',

@@ -54,7 +54,7 @@ function Crossing() {
     <Split
       side={
         <>
-          <Slider label={<>{p('Uso por mês:', 'Use per month:')} <strong>{usage} {p('de tokens', 'tokens')}</strong></>} text={`${usage} tokens`} min={1} max={LIMIT} step={0.25} value={volume} onChange={setVolume} />
+          <Slider label={<>{p('Uso por mês:', 'Use per month:')} <strong>{usage} {p('de tokens', 'tokens')}</strong></>} text={`${usage} ${p('de tokens', 'tokens')}`} min={1} max={LIMIT} step={0.25} value={volume} onChange={setVolume} />
           <Slider label={<>{p('Manutenção:', 'Upkeep:')} <strong>{hours} h {p('por mês', 'a month')}</strong></>} text={p(`${hours} horas por mês`, `${hours} hours a month`)} min={0} max={8} step={1} value={hours} onChange={setHours} />
           <Reading>
             {p('A API custaria ', 'The API would cost ')}<strong>${n(API * volume, 2)}</strong>{p(' e a GPU, ', ' and the GPU ')}<strong>${n(gpuCost(volume, hours), 2)}</strong>.{' '}
@@ -141,7 +141,7 @@ function Tasks() {
 const figures: FigDef[] = [
   {
     title: { pt: 'Custo por mês, em dólares', en: 'Cost per month, in dollars' },
-    sub: { pt: '15 mil atendimentos por mês', en: '15 thousand tickets a month' },
+    sub: { pt: 'Cenário hipotético de 15 mil atendimentos por mês (tarifas de dez/2026)', en: 'Hypothetical scenario of 15 thousand tickets a month (Dec 2026 rates)' },
     Body: Costs,
     code: TCO,
     table: ({ p, n }) => ({
@@ -155,7 +155,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Custo por mês conforme o uso', en: 'Cost per month by use' },
-    sub: { pt: 'API mais barata contra a GPU própria', en: 'Cheapest API against your own GPU' },
+    sub: { pt: 'Cenário simulado: API mais barata contra a GPU própria', en: 'Simulated scenario: cheapest API against your own GPU' },
     note: { pt: 'O eixo termina no limite de uma placa. Reta ajustada aos valores do estudo.', en: 'The axis ends at the limit of one card. Straight line fitted to the values of the study.' },
     Body: Crossing,
     wide: true,
@@ -168,7 +168,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'A partir de quanto uso a GPU empata', en: 'How much use it takes for the GPU to break even' },
-    sub: { pt: 'Milhões de tokens por mês', en: 'Million tokens a month' },
+    sub: { pt: 'Cenário modelado, em milhões de tokens por mês', en: 'Modelled scenario, in million tokens a month' },
     Body: BreakEven,
     code: TCO,
     table: ({ p, n }) => ({

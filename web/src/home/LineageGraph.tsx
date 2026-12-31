@@ -47,7 +47,8 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
     let request = 0
 
     const draw = (now: number) => {
-      request = still.matches ? 0 : requestAnimationFrame(draw)
+      const frozen = still.matches || state.current.paused
+      request = frozen ? 0 : requestAnimationFrame(draw)
       const width = element.clientWidth
       const height = element.clientHeight
       if (document.hidden || !width) return
@@ -61,9 +62,8 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
         last = chosen
         changedAt = now
       }
-      const frozen = still.matches || state.current.paused
-      const front = still.matches ? 2 : (now - start) / 1900
-      const trace = still.matches ? 2 : (now - changedAt) / 520
+      const front = frozen ? 2 : (now - start) / 1900
+      const trace = frozen ? 2 : (now - changedAt) / 520
       const small = width < 500
       const box = element.parentElement!
       const style = getComputedStyle(element)
@@ -80,7 +80,7 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
         const mine = projects.includes(chosen)
         const reached = mine ? Math.min(1, (trace - from.x / 100) / span) : 1
         const lit = mine && reached > 0
-        line.alpha += ((lit ? 1 : 0.3) - line.alpha) * (still.matches ? 1 : 0.09)
+        line.alpha += ((lit ? 1 : 0.3) - line.alpha) * (frozen ? 1 : 0.09)
         const [ax, ay, bx, by] = [px(from.x), py(from.y), px(to.x), py(to.y)]
         const mid = (ax + bx) / 2
         const shown = Math.max(0, Math.min(1, (front - from.x / 100) / Math.max(0.12, span))) * (lit ? reached : 1)
@@ -134,11 +134,11 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
       cancelAnimationFrame(request)
       request = requestAnimationFrame(draw)
     }
-    // With motion off nothing repaints by itself, so size, theme and choice ask for it.
+    // With motion off or paused nothing repaints by itself, so size, theme and choice ask for it.
     const once = () => {
-      if (still.matches) restart()
+      if (still.matches || state.current.paused) restart()
     }
-    state.current.redraw = once
+    state.current.redraw = restart
     const size = new ResizeObserver(once)
     size.observe(element)
     const theme = new MutationObserver(once)
@@ -155,7 +155,7 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
 
   useEffect(() => {
     state.current.redraw()
-  }, [active])
+  }, [active, paused])
 
   const raw = graph.nodes.filter((node) => node.column === 0).length
   return (

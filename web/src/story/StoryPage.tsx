@@ -141,8 +141,8 @@ function StepView({ step, module, index, open, onToggle }: { step: Step; module:
               {found}
               {more}
             </div>
-            {how}
           </div>
+          {how}
           <div className="s-evidence">
             {panel}
             {notes}

@@ -88,7 +88,7 @@ function TwoCounts() {
       max={72}
       ticks={[0, 20, 40, 60]}
       unit="%"
-      rowHeight={36}
+      rowHeight={28}
       nameWidth={150}
       legend={[[p('Chegou no prazo', 'Arrived on time'), 'ctx'], [p('Chegou atrasado (prazo em vermelho)', 'Arrived late (deadline in red)'), 'mark']]}
       label={p('Com seis ou quatro assuntos, prazo e espera cresce cerca de 30 pontos entre os atrasados, e produto cai de 36 a 40.', 'With six or four subjects, deadline and waiting grows about 30 points among late orders, and product falls by 36 to 40.')}
@@ -152,7 +152,7 @@ const figures: FigDef[] = [
 
 const pt: Story = {
   question: 'Do que reclama quem recebe o pedido atrasado?',
-  answer: 'Principalmente do prazo, com 57% das reclamações escritas. Entre quem recebeu em dia, o assunto mais comum é o produto, com 48%.',
+  answer: 'Principalmente do prazo, com 57% das reclamações escritas; entre quem recebeu em dia, o produto lidera com 48%. Vale para quem escreveu nota 1 ou 2, em tópicos automáticos ainda não revisados por humanos.',
   data: '9.139 comentários da Olist',
   tools: 'Python, scikit-learn, LDA',
   context: [
@@ -266,7 +266,7 @@ const pt: Story = {
 
 const en: Story = {
   question: 'What do customers with late orders complain about?',
-  answer: 'Mostly the deadline, with 57% of written complaints. Among those served on time, the most common subject is the product, with 48%.',
+  answer: 'Mostly the deadline, with 57% of written complaints; among on-time orders, the product leads with 48%. This covers only written 1–2 star reviews, grouped by an unsupervised model not yet checked by human raters.',
   data: '9,139 Olist comments',
   tools: 'Python, scikit-learn, LDA',
   context: [

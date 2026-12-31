@@ -130,7 +130,7 @@ function LowScores() {
 
 const fromSP = p01.lanes.filter((lane) => lane.seller_state === 'SP')
 const byState = Object.fromEntries(fromSP.map((lane) => [lane.customer_state, lane]))
-const shade = (rate: number) => (rate < 7 ? 10 : rate < 11 ? 30 : rate < 15 ? 66 : 100)
+const shade = (rate: number) => (rate < 7 ? 10 : rate < 11 ? 36 : rate < 15 ? 80 : 100)
 const promiseText: Both[] = [
   { pt: 'Este é o atraso real, com o prazo que a loja prometeu.', en: 'This is the real late rate, with the promise the store made.' },
   {
@@ -200,7 +200,7 @@ function StateMap() {
         })}
       </div>
       <div className="s-legend">
-        {([[10, p('até 7% atrasam', 'up to 7% late')], [30, p('7% a 11%', '7% to 11%')], [66, p('11% a 15%', '11% to 15%')], [100, p('acima de 15%', 'over 15%')]] as const).map(([tint, text]) => (
+        {([[10, p('até 7% atrasam', 'up to 7% late')], [36, p('7% a 11%', '7% to 11%')], [80, p('11% a 15%', '11% to 15%')], [100, p('acima de 15%', 'over 15%')]] as const).map(([tint, text]) => (
           <span key={tint}>
             <i style={{ width: 22, background: `color-mix(in srgb, ${tone('sel')} ${tint}%, var(--s-up))` }} />
             {text}
@@ -219,7 +219,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Um pedido prometido para 12 de dezembro', en: 'An order promised for December 12' },
-    sub: { pt: 'A mesma entrega, julgada pelas duas regras', en: 'The same delivery, judged by both rules' },
+    sub: { pt: 'Exemplo ilustrativo de entrega e o efeito real das duas regras nas 96.476 entregas', en: 'Illustrative delivery example and the real effect of both rules on the 96,476 deliveries' },
     Body: TwoRules,
     code: 'docs/decisions/0003-lateness-in-whole-days.md',
     table: ({ p, n }) => ({
@@ -260,7 +260,7 @@ const figures: FigDef[] = [
 const pt: Story = {
   question: 'Onde a entrega falha, e quanto isso pesa na nota?',
   answer:
-    'Das 96.476 entregas, 6,77% chegaram depois do dia prometido, e a taxa muda muito de um estado para outro. Com até uma semana de atraso, metade de quem avalia já dá nota 1 ou 2.',
+    'Das 96.476 entregas da Olist (2016–2018), 6,77% chegaram depois do dia prometido, e a taxa muda muito entre estados. Com até uma semana de atraso, metade de quem avalia dá nota 1 ou 2 — associação forte, mas sem provar causa nem mostrar transportadora.',
   data: '99.441 pedidos da Olist, 2016 a 2018',
   tools: 'PostgreSQL, dbt, SQL, Python',
   context: [
@@ -376,7 +376,7 @@ const pt: Story = {
 const en: Story = {
   question: 'Where does delivery fail, and how much does it weigh on the score?',
   answer:
-    'Of 96,476 deliveries, 6.77% arrived after the promised day, and the rate changes a lot between states. With up to a week of delay, half of those who review already give a 1 or 2.',
+    'Of 96,476 Olist deliveries (2016–2018), 6.77% arrived after the promised day, and the rate varies widely across states. With up to a week of delay, half of those who review give a 1 or 2 — a strong association, without proving cause or naming carriers.',
   data: '99,441 Olist orders, 2016 to 2018',
   tools: 'PostgreSQL, dbt, SQL, Python',
   context: [

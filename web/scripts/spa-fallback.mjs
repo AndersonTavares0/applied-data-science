@@ -36,6 +36,7 @@ export const routes = pages.flatMap(([path, key]) => [
 export const redirects = [
   ['archive', ''],
   ['method', 'about'],
+  ['projects', ''],
   ['collections/olist', ''],
   ['collections/reliability', ''],
   ['collections/tested-claims', ''],

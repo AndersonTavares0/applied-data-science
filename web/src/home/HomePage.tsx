@@ -30,7 +30,7 @@ const lines: Record<Slug, { question: Both; answer: Both }> = {
   },
   'slm-viability': {
     question: { pt: 'Vale mais a pena ter uma GPU ou pagar uma API de IA?', en: 'Own a GPU or pay for an AI API?' },
-    answer: { pt: 'A API, por $3,30 ao mês contra $83,57.', en: 'The API, at $3.30 a month against $83.57.' },
+    answer: { pt: 'No caso simulado, a API: $3,30 ao mês contra $83,57.', en: 'In the modelled case, the API: $3.30 a month against $83.57.' },
   },
   'voice-of-customer': {
     question: { pt: 'Do que reclama quem recebe atrasado?', en: 'What do customers with late orders complain about?' },

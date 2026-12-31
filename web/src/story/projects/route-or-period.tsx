@@ -181,7 +181,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Quanto o mesmo vendedor atrasa a mais para o Rio', en: 'How much more often the same seller is late to Rio' },
-    sub: { pt: 'Diferença em pontos percentuais; a faixa clara é a margem de erro de 95%', en: 'Difference in percentage points; the light band is the 95% margin of error' },
+    sub: { pt: 'Diferença em pontos percentuais; a faixa sombreada é a margem de erro de 95%', en: 'Difference in percentage points; the shaded band is the 95% margin of error' },
     Body: SameSeller,
     code: ANALYSIS,
     table: ({ p, n, s }) => ({
