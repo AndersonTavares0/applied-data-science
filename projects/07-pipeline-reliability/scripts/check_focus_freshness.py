@@ -11,6 +11,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
@@ -22,9 +23,32 @@ if str(SRC_DIR) not in sys.path:
 from reliability.freshness import check_focus_freshness  # noqa: E402
 
 
+def format_prometheus_metrics(result: dict[str, Any]) -> str:
+    """Render the freshness age in Prometheus textfile exposition format.
+
+    When the table has no survey_date, the age is unknown and the metric is
+    omitted instead of emitting a fabricated value.
+    """
+    age_days = result.get("age_days")
+    if age_days is None:
+        return ""
+    return (
+        "# HELP pipeline_focus_freshness_age_days Age in days of the latest Focus "
+        "survey_date.\n"
+        "# TYPE pipeline_focus_freshness_age_days gauge\n"
+        f"pipeline_focus_freshness_age_days {age_days}\n"
+    )
+
+
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-age-days", type=int, default=14)
+    parser.add_argument(
+        "--out-prom",
+        type=Path,
+        default=None,
+        help="optional Prometheus textfile with the freshness age metric",
+    )
     return parser.parse_args(argv)
 
 
@@ -45,6 +69,9 @@ def main(argv: list[str] | None = None) -> int:
         engine.dispose()
 
     print(json.dumps(result, indent=2))
+    if args.out_prom is not None:
+        args.out_prom.parent.mkdir(parents=True, exist_ok=True)
+        args.out_prom.write_text(format_prometheus_metrics(result), encoding="utf-8")
     return 1 if result["breached"] else 0
 
 

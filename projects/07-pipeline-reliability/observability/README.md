@@ -22,19 +22,63 @@ Defined in [alerts.yml](prometheus/alerts.yml):
 - `PipelineFaultUndetected`: fires when `pipeline_fault_detected == 0`.
 - `FocusFreshnessSLOBreach`: fires when `pipeline_focus_freshness_age_days > 14`.
 
-The harness does not emit `pipeline_fingerprint_unique_count`,
-`pipeline_fingerprint_match` or `pipeline_focus_freshness_age_days` yet. Until it
-does, `PipelineFingerprintDrift` and `FocusFreshnessSLOBreach` cannot fire and
-their dashboard panels show "No data".
+The metrics behind all four alerts are emitted from the Project 07 scripts when
+requested:
+
+- `analyze_trials.py --out-prom <path>` writes `pipeline_fingerprint_unique_count`
+  from the aggregated RQ1 trial summary.
+- `run_trial.py --prom-out <path> --reference-fingerprint <sha256>` writes the
+  per-trial metrics plus `pipeline_fingerprint_match` when a reference is
+  supplied. Without a reference (or a trial fingerprint), `match` is omitted
+  rather than assumed to be 1; `PipelineFingerprintDrift` can still fire from
+  `pipeline_fingerprint_unique_count > 1`.
+- `check_focus_freshness.py --out-prom <path>` writes
+  `pipeline_focus_freshness_age_days`; it is omitted when no `survey_date` exists
+  and the age is unknown.
+
+The corresponding Grafana panels show data only when these `.prom` outputs are
+included in the file served as `METRICS_DIR/metrics.prom`. This remains an
+ephemeral local/CI demonstration, not a production monitoring service.
+
+## Building the Served `metrics.prom`
+
+Prometheus scrapes only one file, `METRICS_DIR/metrics.prom`. Merge the emitted
+`.prom` fragments with the stdlib-only merge script, which writes each metric
+family once (single HELP/TYPE block, samples grouped) and rejects duplicate
+samples with the same name and labels:
+
+```bash
+P07=projects/07-pipeline-reliability
+INPUTS=/tmp/p07-prom-inputs
+METRICS=/tmp/p07-metrics
+mkdir -p "$INPUTS/trials" "$METRICS"
+
+# 1. Per-trial series. Add --reference-fingerprint <sha256> to also emit
+#    pipeline_fingerprint_match.
+python "$P07/scripts/run_trial.py" --mode rq1 --trial-id rq1-01 \
+  --out "$INPUTS/trials/rq1-01.json" --prom-out "$INPUTS/rq1-01.prom"
+
+# 2. Aggregate RQ1 fingerprint metric across the trial JSONs.
+python "$P07/scripts/analyze_trials.py" --input-dir "$INPUTS/trials" \
+  --out-json "$INPUTS/summary.json" --out-csv "$INPUTS/trials.csv" \
+  --out-prom "$INPUTS/aggregate.prom"
+
+# 3. Focus freshness age (writes an empty fragment when age is unknown).
+python "$P07/scripts/check_focus_freshness.py" --out-prom "$INPUTS/freshness.prom"
+
+# 4. Merge every fragment into the single served file.
+python "$P07/scripts/merge_prom_metrics.py" \
+  --out "$METRICS/metrics.prom" "$INPUTS"/*.prom
+```
 
 ## Ephemeral Local / CI Usage
 
-Ensure a `metrics.prom` file exists in `METRICS_DIR` (default `../reports/metrics`),
-then bring the stack up:
+With `METRICS_DIR` pointing at the directory containing `metrics.prom`, bring
+the stack up:
 
 ```bash
 cd projects/07-pipeline-reliability/observability
-docker compose -f docker-compose.observability.yml up -d
+METRICS_DIR=/tmp/p07-metrics docker compose -f docker-compose.observability.yml up -d
 ```
 
 - Prometheus UI & rules: `http://localhost:9090`
