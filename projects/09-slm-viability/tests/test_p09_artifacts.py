@@ -189,3 +189,11 @@ def test_committed_report_matches_fresh_build(report: dict) -> None:
 def test_analyze_check_flag_accepts_committed_report() -> None:
     module = _load_analyze_module()
     assert module.main(["--check"]) == 0
+
+
+def test_analyze_check_rejects_drift_without_overwriting(tmp_path: Path) -> None:
+    module = _load_analyze_module()
+    output = tmp_path / REPORT_PATH.name
+    output.write_text("{}\n", encoding="utf-8")
+    assert module.main(["--check", "--output", str(output)]) == 1
+    assert output.read_text(encoding="utf-8") == "{}\n"

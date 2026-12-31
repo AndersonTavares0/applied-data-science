@@ -120,13 +120,13 @@ verifique garantias reais em vez de apenas ficar verde.
 - **Validação em dados reais:** a revisão Olist fixada foi carregada localmente em PostgreSQL 18 via Podman. O build de Olist passou com 21 modelos e 99 testes. P01 foi regenerado com `uncategorized` e P02 foi retreinado com o contrato cíclico e de valores ausentes. P03 foi reajustado com normalização de acentos e revisão dos rótulos nos modelos de quatro e seis tópicos ([ADR 0019](decisions/0019-relabel-refit-complaint-topics.md)).
 - **Integração no CI:** o `dbt-ci` carrega fixtures sintéticas de P01, P05, P06 e P08 pelos loaders de cada projeto e roda os 35 modelos com todos os seus testes (211 de dados e 5 unitários); os 7 modelos de P09 rodam no `slm-dbt-ci`. O `ci-exports` executa as exportações que dependem do banco (`p01`, `p05` e as entradas de análise de P05, P06 e P08) e compara a estrutura de `p01`, `p05` e do scorecard do Focus com os arquivos versionados. Os valores publicados não são conferidos no CI, porque exigem os dados reais. A checagem de acessibilidade com Playwright/axe roda no job do site em todas as rotas, nos temas claro e escuro.
 - **Estrutura do portfólio registrada:** a [ADR 0020](decisions/0020-two-anchor-cases-and-an-archive.md) fixa dois casos âncora mais arquivo, como pedia a Onda 3. O README e os textos EN/PT do site usam agora os nomes Caso 1, Caso 2 e Arquivo.
+- **Onda 5, auditorias:** o CI audita as dependências Python (`audit-python`), refaz os relatórios de P07 e P09 a partir da evidência versionada (`ci-reports`) e confere que os links para o repositório apontam para arquivos existentes. Os links externos são conferidos toda semana, fora dos PRs. Os relatórios de P01 a P06 dependem de dados que não são redistribuídos e não são refeitos no CI.
 - **Limites e bloqueios:** P07 segue como medição histórica; P09 segue com medições fixadas, sem novo benchmark físico de chatbot. A coleta do P08 para dezembro de 2020 voltou a receber HTTP 500 do endpoint nacional do BCB, e a publicação segue pausada.
 - **Pendências opcionais de manutenção Impeccable:** decidir `design-compact --write` e instalar/desligar o hook (`impeccable update` ou `hooks off`).
 
 ### O que falta
 
-- **Onda 5:** o CI ainda não tem `pip-audit`, verificação de links externos nem um job que regenere os relatórios e falhe se houver diferença.
 - **Onda 6:** fazer o merge dos PRs em ordem, conferir o site publicado em EN e PT e repetir a `critique` final. A linha de base é 29/40 e o alvo desta reformulação é zero P0/P1.
 - **Estudo 08:** segue pausado até o endpoint do BCB responder e os dados passarem nas verificações da [ADR 0015](decisions/0015-pix-descriptive-design.md).
-- **Estudo 03:** falta uma auditoria humana dos novos rótulos de tópicos.
+- **Estudo 03:** a amostra e o guia estão prontos ([AUDIT.md](../projects/03-voice-of-customer/AUDIT.md)); faltam as duas leituras humanas dos novos rótulos.
 - **Tailwind 4:** adiado, porque exige migrar o tema e o PostCSS. A versão 3 não tem falhas conhecidas.

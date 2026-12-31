@@ -25,6 +25,7 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -220,6 +221,11 @@ def task_topics() -> None:
     run([sys.executable, str(VOICE_SCRIPTS / "analyze_reviews.py")])
 
 
+def task_topics_audit(extra_args: list[str] | None = None) -> None:
+    """Keep the blinded complaint review and its answer key out of published artifacts."""
+    run([sys.executable, str(VOICE_SCRIPTS / "audit_reviews.py"), *(extra_args or [])])
+
+
 def task_dbt_build(extra_args: list[str] | None = None) -> None:
     """Build and test all models, or just those backed by Olist."""
     if extra_args and extra_args != ["--olist"]:
@@ -315,6 +321,39 @@ def task_ci_exports() -> None:
     run([sys.executable, str(SCRIPTS / "check_ci_exports.py")])
 
 
+# No fixed release exists for either, and nothing here calls the affected function.
+# Drop an entry once its package publishes a fix.
+UNREACHABLE_ADVISORIES = (
+    "GHSA-g75f-g53v-794x",  # bleach.linkify(parse_email=True); bleach arrives with JupyterLab
+    "CVE-2026-137940",  # Pillow ImageMath division; Pillow arrives with matplotlib
+)
+
+
+def task_audit_python() -> None:
+    """Audit the synced project environment, leaving the scanner in its own environment."""
+    require("uv", "install uv: https://docs.astral.sh/uv/getting-started/installation/")
+    run(
+        [
+            "uv",
+            "tool",
+            "run",
+            "--from",
+            "pip-audit==2.10.1",
+            "pip-audit",
+            "--strict",
+            "--path",
+            sysconfig.get_path("purelib"),
+            *(arg for advisory in UNREACHABLE_ADVISORIES for arg in ("--ignore-vuln", advisory)),
+        ]
+    )
+
+
+def task_ci_reports() -> None:
+    """Recompute reports from committed evidence without replacing the originals."""
+    task_reliability_analyze(["--check"])
+    task_slm_analyze(["--check"])
+
+
 def task_slm_dbt_ci() -> None:
     """Load pinned SLM snapshots into `raw.slm_*`, then build and test SLM dbt models.
 
@@ -385,6 +424,17 @@ def task_web_build() -> None:
     """Typecheck and build the React site into `web/dist`."""
     require("npm", "install Node.js 22: https://nodejs.org/")
     run(["npm", "run", "build"], cwd=WEB)
+
+
+def task_web_links() -> None:
+    """Check the external links React actually renders, including both languages."""
+    run(["npm", "run", "test:links", "--", "--external"], cwd=WEB)
+
+
+def task_web_verify() -> None:
+    """Check the production build and run the browser suite, even on low-memory machines."""
+    run(["npm", "run", "verify:dist"], cwd=WEB)
+    run(["npm", "run", "test:a11y", "--", "--workers=2"], cwd=WEB)
 
 
 def task_preview() -> None:
@@ -526,6 +576,7 @@ TASKS: dict[str, tuple[str, object]] = {
     "charts": ("Regenerate the report charts from the marts", task_charts),
     "train": ("Train and evaluate the late-delivery model", task_train),
     "topics": ("Fit the review topic model and regenerate its figures", task_topics),
+    "topics-audit": ("Prepare or score the private two-reader review for P03", task_topics_audit),
     "route": ("Route-or-period analysis for Project 04", task_route),
     "focus": ("Collect Focus/SGS/IBGE data and load it into `raw`", task_focus),
     "cvm": ("Download CVM DFP + registry and load them into `raw`", task_cvm),
@@ -552,6 +603,8 @@ TASKS: dict[str, tuple[str, object]] = {
         "Check the database-backed exports on the synthetic fixture (after `dbt-ci`)",
         task_ci_exports,
     ),
+    "audit-python": ("Audit the installed Python dependencies against PyPI", task_audit_python),
+    "ci-reports": ("Recompute and verify the P07 and P09 reports offline", task_ci_reports),
     "dbt-docs": ("Generate the dbt docs site", task_dbt_docs),
     "test": ("Run the Python test suite", task_test),
     "lint": ("Check lint + formatting", task_lint),
@@ -560,6 +613,8 @@ TASKS: dict[str, tuple[str, object]] = {
     "web-export": ("Export marts + report artifacts for the React site", task_web_export),
     "web-dev": ("Run the React site locally", task_web_dev),
     "web-build": ("Typecheck and build the React site", task_web_build),
+    "web-links": ("Check external links on the built site", task_web_links),
+    "web-verify": ("Verify the built site and run Playwright accessibility tests", task_web_verify),
     "preview": ("Live-preview the Quarto archive", task_preview),
     "publish": ("Publish the Quarto archive to `gh-pages` (legacy)", task_publish),
     "pipeline": (
@@ -578,6 +633,7 @@ TASKS_ACCEPTING_EXTRA_ARGS = {
     "reliability-analyze",
     "slm-load",
     "slm-analyze",
+    "topics-audit",
     "web-export",
 }
 

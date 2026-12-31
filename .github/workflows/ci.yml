@@ -43,8 +43,14 @@ jobs:
       - name: Tests
         run: uv run pytest
 
+      - name: Reproduce reliability and SLM reports from committed evidence
+        run: uv run --locked python tasks.py ci-reports
+
       - name: Verify offline web data contracts
-        run: uv run python web/scripts/export_data.py --check --offline
+        run: uv run --locked python tasks.py web-export --check --offline
+
+      - name: Audit the synced Python environment, including development tools
+        run: uv run --locked python tasks.py audit-python
 
       - name: Parse dbt project
         working-directory: projects/01-retail-analytics/dbt_project
@@ -96,6 +102,10 @@ jobs:
       - name: Accessibility (axe, page errors, overflow, keyboard)
         working-directory: web
         run: npm run test:a11y
+
+      - name: Links into this repository name a committed file
+        working-directory: web
+        run: npm run test:links
 
   # dbt models AND tests, on a small synthetic fixture (never the real data: the
   # Olist dataset is CC BY-NC-SA and is not redistributed here). What the fixture

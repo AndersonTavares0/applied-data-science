@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Aggregate raw RQ1 and RQ2 trial JSON files into study summary artifacts."""
+"""Aggregate raw trials, or replay the committed trial records offline with --check."""
 
 from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import sys
 from pathlib import Path
@@ -131,8 +132,7 @@ def validate_trial_counts(
         raise TrialInputError("trial count validation failed: " + "; ".join(mismatches))
 
 
-def _write_csv(out_csv: Path, trials: list[dict[str, Any]]) -> None:
-    out_csv.parent.mkdir(parents=True, exist_ok=True)
+def _render_csv(trials: list[dict[str, Any]]) -> str:
     ordered = sorted(
         trials,
         key=lambda t: (
@@ -141,11 +141,43 @@ def _write_csv(out_csv: Path, trials: list[dict[str, Any]]) -> None:
             str(t.get("trial_id", "")),
         ),
     )
-    with out_csv.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
-        writer.writeheader()
-        for trial in ordered:
-            writer.writerow({col: trial.get(col) for col in CSV_COLUMNS})
+    # Normalize CSV's CRLF records just like Git and Path.read_text on checkout.
+    handle = io.StringIO(newline=None)
+    writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
+    writer.writeheader()
+    for trial in ordered:
+        writer.writerow({col: trial.get(col) for col in CSV_COLUMNS})
+    return handle.getvalue()
+
+
+def _render_json(summary: dict[str, Any]) -> str:
+    return json.dumps(summary, indent=2) + "\n"
+
+
+def _check_reports(reports: Path) -> int:
+    """Only the nested trial records retain stage timings. Ignore all saved aggregates."""
+    summary_path = reports / "reliability_summary.json"
+    csv_path = reports / "reliability_trials.csv"
+    try:
+        original = summary_path.read_text(encoding="utf-8")
+        saved = json.loads(original)
+        rq1 = saved["rq1"]["trials"]
+        rq2 = [trial for scenario in saved["rq2"].values() for trial in scenario["trials"]]
+        if any(t["mode"] != "rq1" for t in rq1) or any(t["mode"] != "rq2" for t in rq2):
+            raise TrialInputError("trial stored under the wrong mode")
+        validate_trial_counts(rq1, rq2)
+        trials = [*rq1, *rq2]
+        if len({t["trial_id"] for t in trials}) != len(trials):
+            raise TrialInputError("duplicate trial ID")
+        if _render_json(summarize_study(rq1, rq2)) != original:
+            raise TrialInputError(f"drifted {summary_path}")
+        if _render_csv(trials) != csv_path.read_text(encoding="utf-8"):
+            raise TrialInputError(f"drifted {csv_path}")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        print(f"Cannot reproduce reliability reports in {reports}: {error}", file=sys.stderr)
+        return 1
+    print(f"ok {summary_path} and {csv_path} ({len(trials)} trials)")
+    return 0
 
 
 def _fmt_dur(summary: dict[str, Any]) -> str:
@@ -201,9 +233,18 @@ def _render_markdown(summary: dict[str, Any]) -> str:
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input-dir", type=Path, required=True)
-    parser.add_argument("--out-json", type=Path, required=True)
-    parser.add_argument("--out-csv", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input-dir", type=Path)
+    source.add_argument(
+        "--check",
+        type=Path,
+        nargs="?",
+        const=Path(__file__).resolve().parents[1] / "reports",
+        metavar="REPORTS_DIR",
+        help="recompute the full study and compare JSON and CSV without writing",
+    )
+    parser.add_argument("--out-json", type=Path)
+    parser.add_argument("--out-csv", type=Path)
     parser.add_argument("--summary-md", type=Path, default=None)
     parser.add_argument(
         "--strict",
@@ -212,20 +253,28 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="require 10 RQ1 trials and 5 trials for each RQ2 scenario",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.check:
+        if args.out_json or args.out_csv or args.summary_md:
+            parser.error("--check cannot be combined with output options")
+    elif not (args.out_json and args.out_csv):
+        parser.error("--input-dir requires --out-json and --out-csv")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
+    if args.check:
+        return _check_reports(args.check)
     rq1_trials, rq2_trials = _load_trials(args.input_dir)
     if args.strict:
         validate_trial_counts(rq1_trials, rq2_trials)
     summary = summarize_study(rq1_trials, rq2_trials)
 
     args.out_json.parent.mkdir(parents=True, exist_ok=True)
-    args.out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-
-    _write_csv(args.out_csv, [*rq1_trials, *rq2_trials])
+    args.out_json.write_text(_render_json(summary), encoding="utf-8")
+    args.out_csv.parent.mkdir(parents=True, exist_ok=True)
+    args.out_csv.write_text(_render_csv([*rq1_trials, *rq2_trials]), encoding="utf-8")
 
     if args.summary_md is not None:
         args.summary_md.parent.mkdir(parents=True, exist_ok=True)
