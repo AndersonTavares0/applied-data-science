@@ -74,12 +74,10 @@ def dm_hln(e_focus: np.ndarray, e_bench: np.ndarray, lag: int | None = None) -> 
             "dm": None,
             "hln": None,
             "p_value": 1.0,
-            "hac_fallback": False,
         }
     dc = d - d.mean()
     gamma0 = float(dc @ dc) / n
     lrv = _bartlett_lrv(dc, lag)
-    hac_fallback = False
     if lrv <= 1e-15:
         if gamma0 <= 1e-15:
             # Constant non-zero differential: zero variance across targets.
@@ -89,13 +87,11 @@ def dm_hln(e_focus: np.ndarray, e_bench: np.ndarray, lag: int | None = None) -> 
                 "dm": None,
                 "hln": None,
                 "p_value": 1.0,
-                "hac_fallback": False,
             }
         # Degenerate non-positive HAC variance: fall back to lag-0 sample variance
         # rather than silently returning p_value = 1.0.
         lrv = gamma0
         lag = 0
-        hac_fallback = True
     dm = float(d.mean() / np.sqrt(lrv / n))
     hln = dm * np.sqrt((n - 1) / n)
     p = float(2 * stats.t.sf(abs(hln), df=n - 1))
@@ -105,7 +101,6 @@ def dm_hln(e_focus: np.ndarray, e_bench: np.ndarray, lag: int | None = None) -> 
         "dm": dm,
         "hln": float(hln),
         "p_value": p,
-        "hac_fallback": hac_fallback,
     }
 
 

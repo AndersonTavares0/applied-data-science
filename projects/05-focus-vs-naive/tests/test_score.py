@@ -39,7 +39,7 @@ def test_holm_known_values():
 
 def test_identical_forecast_and_benchmark_never_rejects():
     r = dm_hln(np.array([1.0, -2.0, 0.5, 1.1]), np.array([1.0, -2.0, 0.5, 1.1]))
-    assert r["p_value"] == 1.0 and r["hln"] is None and r["hac_fallback"] is False
+    assert r["p_value"] == 1.0 and r["hln"] is None
 
 
 def test_dm_hln_negative_hac_falls_back_to_lag_zero(monkeypatch):
@@ -49,7 +49,6 @@ def test_dm_hln_negative_hac_falls_back_to_lag_zero(monkeypatch):
 
     monkeypatch.setattr(score_mod, "_bartlett_lrv", lambda dc, lag: -0.5)
     r = dm_hln(ef, eb)
-    assert r["hac_fallback"] is True
     assert r["lag"] == 0
     assert r["hln"] is not None
     assert r["p_value"] < 1.0

@@ -185,8 +185,8 @@
    "en": "The correction for eight comparisons"
   },
   "path": "projects/05-focus-vs-naive/src/focus_score/score.py",
-  "start": 136,
-  "end": 145,
+  "start": 131,
+  "end": 140,
   "code": "def holm(p_values: list[float]) -> list[float]:\n    \"\"\"Holm step-down adjusted p-values, returned in the input order.\"\"\"\n    m = len(p_values)\n    order = np.argsort(p_values)\n    adj = [0.0] * m\n    running = 0.0\n    for rank, i in enumerate(order):\n        running = max(running, (m - rank) * p_values[i])\n        adj[i] = min(1.0, running)\n    return adj"
  },
  "coverage": {
