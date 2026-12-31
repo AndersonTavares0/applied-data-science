@@ -100,7 +100,7 @@ function StepView({ step, module, index, open, onToggle }: { step: Step; module:
       </ol>
     </div>
   ) : null
-  const notes = (
+  const notes = open ? (
     <div className="s-notes">
       {step.notes.map((note) => (
         <div key={note.title}>
@@ -111,7 +111,7 @@ function StepView({ step, module, index, open, onToggle }: { step: Step; module:
         </div>
       ))}
     </div>
-  )
+  ) : null
 
   return (
     <li className="s-step">
@@ -137,17 +137,22 @@ function StepView({ step, module, index, open, onToggle }: { step: Step; module:
           <div className="s-text">
             <h2 className="s-h2">{step.question}</h2>
             {step.text.map(paragraph)}
-            {found}
-            {more}
+            <div className="s-takeaway">
+              {found}
+              {more}
+            </div>
             {how}
           </div>
-          {panel}
+          <div className="s-evidence">
+            {panel}
+            {notes}
+          </div>
         </div>
       )}
-      {open ? (
+      {open && (figure.wide || step.code) ? (
         <div className={figure.wide ? 's-detail s-detail-wide' : 's-detail'}>
           {figure.wide ? how : null}
-          {notes}
+          {figure.wide ? notes : null}
           {step.code ? <Code id={step.code} /> : null}
         </div>
       ) : null}

@@ -37,7 +37,7 @@ Requirements and how each is checked: [`docs/superpowers/specs/2026-12-31-portfo
 3. **Sizes:** 13, 14, 16, 18, 22 and 32 px, plus 12 px for the labels of the graph. Nothing larger.
 4. **Lines of text stay under 75 characters.** In this typeface that is about `58ch`.
 5. **Use the whole screen.** The page is up to `120rem` wide. From 1500 px on, extra width goes to a third column of text, to the figures and to the graph, never to longer lines.
-6. **No empty space without a job.** A step is text beside figure, or full width when it has controls. In the detailed reading, the calculation fills the column beside the table.
+6. **No empty space without a job.** A step is text beside figure, or full width when its chart or controls need it. In the detailed reading of a side-by-side step, the calculation sits with the explanation and the notes follow the figure and table. The code has the width of the whole step.
 7. **Every figure** has a title, the unit, a table with its numbers and links to the data and the code. Invented examples say so.
 8. **Bars start at zero, one axis per chart,** labels on the marks before a legend.
 9. **Never name a colour other than red in the copy.** Ink and greys swap in the dark theme.
@@ -49,7 +49,7 @@ Requirements and how each is checked: [`docs/superpowers/specs/2026-12-31-portfo
 - **Step** (`web/src/story/StoryPage.tsx`): question, text, finding, "explain this step", panel. A red line links the steps, like the path in the graph.
 - **Panel and figure kit** (`web/src/story/figures/kit.tsx`): bars, dumbbell, lines, squares, slider, choice, tooltip, table.
 - **Conclusion:** the only dark block of a page.
-- **Technical report** (`web/src/pages/ReportPage.tsx`): reference text in two columns, Recharts figures.
+- **Technical report** (`web/src/pages/ReportPage.tsx`): the summary sits beside the opening on desktop. The question, motivation and scope share a row on wide screens. Longer reference sections use readable text columns. The figures use Recharts.
 
 ## Avoid
 

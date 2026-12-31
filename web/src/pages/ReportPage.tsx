@@ -201,7 +201,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
   const next = index < storyOrder.length - 1 ? storyOrder[index + 1] : null
 
   return (
-    <div className="mx-auto max-w-site px-4 pb-10 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+    <div className="s-page">
       <Link
         to={`${project(key)}${search}`}
         className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted no-underline hover:text-brand"
@@ -210,47 +210,43 @@ function ReportView({ slug: key }: { slug: Slug }) {
         {labels.back}
       </Link>
 
-      <header className="mt-6 border-b border-rule pb-9">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-[14px]  text-muted">
-            {labels.report} · {names[key][lang]}
-          </p>
-          <EvidenceBadge slug={key} lang={lang} />
-        </div>
-        <h1 className="mt-3 max-w-[40ch] text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink lg:text-[32px]">
-          {data.title}
-        </h1>
-        <p className="mt-5 max-w-prose text-lg leading-relaxed text-ink-soft">{data.deck}</p>
-        <p className="mt-4 text-xs text-muted">{t.nav.sourceNote}</p>
-
-        {summary ? (
-          <div className="mt-7 rounded border border-rule bg-surface p-5 sm:p-6">
-            <div className="grid gap-5 md:grid-cols-2 md:gap-8">
-              <div>
-                <p className="text-[14px]  text-muted">
-                  {labels.question}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{summary.question}</p>
-              </div>
-              <div>
-                <p className="text-[14px]  text-muted">
-                  {labels.verdict}
-                </p>
-                <p className="mt-2 text-sm font-medium leading-relaxed text-ink">
-                  {summary.headline}
-                </p>
-              </div>
-            </div>
-            <div className="mt-5 border-l-2 border-accent pl-4">
-              <p className="text-[14px]  text-muted">
-                {labels.caveat}
+      <header className="mt-4 border-b border-rule pb-7">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-[14px] text-muted">
+                {labels.report} · {names[key][lang]}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-soft">{summary.headlineNote}</p>
+              <EvidenceBadge slug={key} lang={lang} />
             </div>
+            <h1 className="mt-3 max-w-[40ch] text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink lg:text-[32px]">
+              {data.title}
+            </h1>
+            <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-ink-soft">{data.deck}</p>
+            <p className="mt-3 text-xs text-muted">{t.nav.sourceNote}</p>
           </div>
-        ) : null}
 
-        <dl className="mt-8 grid gap-5 border-t border-rule pt-6 sm:grid-cols-3 sm:gap-6">
+          {summary ? (
+            <dl className="grid gap-4 rounded border border-rule bg-surface p-4 sm:grid-cols-2 sm:p-5">
+              <div>
+                <dt className="text-[14px] text-muted">{labels.question}</dt>
+                <dd className="mt-1 max-w-[58ch] text-sm leading-relaxed text-ink-soft">{summary.question}</dd>
+              </div>
+              <div>
+                <dt className="text-[14px] text-muted">{labels.verdict}</dt>
+                <dd className="mt-1 max-w-[58ch] text-sm font-medium leading-relaxed text-ink">
+                  {summary.headline}
+                </dd>
+              </div>
+              <div className="border-t border-rule pt-3 sm:col-span-2">
+                <dt className="text-[14px] text-muted">{labels.caveat}</dt>
+                <dd className="mt-1 max-w-[58ch] text-sm leading-relaxed text-ink-soft">{summary.headlineNote}</dd>
+              </div>
+            </dl>
+          ) : null}
+        </div>
+
+        <dl className="mt-6 grid gap-5 border-t border-rule pt-5 sm:grid-cols-3 sm:gap-6">
           {data.heroStats.map((stat) => (
             <div key={stat.label}>
               <dt className="text-[14px]  text-muted">
@@ -259,7 +255,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
               <dd className="mt-1.5 font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink tabular-nums">
                 {stat.value}
               </dd>
-              <dd className="mt-2 text-xs leading-relaxed text-muted">{stat.note}</dd>
+              <dd className="mt-2 max-w-[58ch] text-xs leading-relaxed text-muted">{stat.note}</dd>
             </div>
           ))}
         </dl>
@@ -353,17 +349,19 @@ function ReportView({ slug: key }: { slug: Slug }) {
         </aside>
 
         <article className="min-w-0 space-y-10">
-          <Section id="question" title={data.sectionLabels.question}>
-            <Paragraphs items={data.question} />
-          </Section>
+          <div className="r-overview grid gap-8 xl:grid-cols-3">
+            <Section id="question" title={data.sectionLabels.question}>
+              <Paragraphs items={data.question} />
+            </Section>
 
-          <Section id="why" title={data.sectionLabels.why}>
-            <Paragraphs items={data.why} />
-          </Section>
+            <Section id="why" title={data.sectionLabels.why}>
+              <Paragraphs items={data.why} />
+            </Section>
 
-          <Section id="data" title={data.sectionLabels.data}>
-            <Paragraphs items={data.data} />
-          </Section>
+            <Section id="data" title={data.sectionLabels.data}>
+              <Paragraphs items={data.data} />
+            </Section>
+          </div>
 
           <Section id="method" title={data.sectionLabels.method}>
             <div className="prose-editorial">

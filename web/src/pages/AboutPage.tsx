@@ -77,14 +77,16 @@ export function AboutPage() {
             <a href="mailto:anderson.g.tavares@gmail.com" className="s-lk">anderson.g.tavares@gmail.com</a>
           </p>
         </div>
-        <div>
-          <h2 className="s-h2">{p('Rodar no seu computador', 'Run it on your computer')}</h2>
-          <p>
-            {p(
-              'Precisa de Docker, uv e Node 22. Estes comandos montam as tabelas da Olist e baixam cerca de 126 MB na primeira vez. O que fazer para os outros dados está no README.',
-              'You need Docker, uv and Node 22. These commands build the Olist tables and download about 126 MB the first time. The README covers the other data.',
-            )}
-          </p>
+        <div className="a-run">
+          <div>
+            <h2 className="s-h2">{p('Rodar no seu computador', 'Run it on your computer')}</h2>
+            <p>
+              {p(
+                'Precisa de Docker, uv e Node 22. Estes comandos montam as tabelas da Olist e baixam cerca de 126 MB na primeira vez. O que fazer para os outros dados está no README.',
+                'You need Docker, uv and Node 22. These commands build the Olist tables and download about 126 MB the first time. The README covers the other data.',
+              )}
+            </p>
+          </div>
           <pre className="a-code" tabIndex={0} role="region" aria-label={p('Comandos para rodar o projeto', 'Commands to run the project')}>
             <code>{COMMANDS}</code>
           </pre>

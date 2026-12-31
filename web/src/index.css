@@ -274,7 +274,7 @@
   max-width: 58ch;
 }
 @media (min-width: 1240px) {
-  article .prose-editorial {
+  article .prose-editorial:not(.r-overview .prose-editorial) {
     max-width: none;
     columns: 24rem;
     column-gap: 3rem;
@@ -290,6 +290,11 @@
     orphans: 3;
     widows: 3;
   }
+}
+
+@media (min-width: 1280px) {
+  .r-overview > section { border-top: 0; padding-top: 0; }
+  .r-overview > section + section { border-inline-start: 1px solid var(--s-line); padding-inline-start: 1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
