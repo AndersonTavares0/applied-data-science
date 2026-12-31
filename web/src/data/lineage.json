@@ -1,0 +1,538 @@
+{
+ "nodes": [
+  {
+   "id": "dim_customers",
+   "layer": "core"
+  },
+  {
+   "id": "dim_ipca_release",
+   "layer": "core"
+  },
+  {
+   "id": "fct_company_year",
+   "layer": "core"
+  },
+  {
+   "id": "fct_ipca_forecast_vs_actual",
+   "layer": "core"
+  },
+  {
+   "id": "fct_order_items",
+   "layer": "core"
+  },
+  {
+   "id": "fct_orders",
+   "layer": "core"
+  },
+  {
+   "id": "mart_category_revenue",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_cohort_retention",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_delivery_performance",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_late_delivery_by_lane",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_late_delivery_by_state",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_order_features",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_pix_monthly_flows",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_pix_municipality_concentration",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_pix_reconciliation",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_revenue_monthly",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_rfm",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_seller_route_quarter",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_slm_pareto_frontier",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_slm_sweep_envelope",
+   "layer": "mart"
+  },
+  {
+   "id": "mart_slm_tco_baseline",
+   "layer": "mart"
+  },
+  {
+   "id": "raw.customers",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.cvm_bpa",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.cvm_bpp",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.cvm_cad",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.cvm_dre",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.focus_annual",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.focus_monthly",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.geolocation",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.ibge_calendar_9256",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.order_items",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.order_payments",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.order_reviews",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.orders",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.pix_municipality",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.pix_national",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.product_category_name_translation",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.products",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.sellers",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.sgs_433",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.slm_benchmarks",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.slm_cost_tariffs",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.slm_models",
+   "layer": "raw"
+  },
+  {
+   "id": "raw.slm_sweeps",
+   "layer": "raw"
+  },
+  {
+   "id": "stg_customers",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_cvm_companies",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_cvm_statement_lines",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_focus_annual",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_focus_monthly",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_geolocation",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_ibge_ipca_release",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_order_items",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_order_payments",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_order_reviews",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_orders",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_pix_municipality",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_pix_transactions",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_product_category_translation",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_products",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_sellers",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_sgs_ipca",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_slm_benchmarks",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_slm_cost_tariffs",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_slm_models",
+   "layer": "staging"
+  },
+  {
+   "id": "stg_slm_sweeps",
+   "layer": "staging"
+  }
+ ],
+ "edges": [
+  {
+   "from": "dim_ipca_release",
+   "to": "fct_ipca_forecast_vs_actual"
+  },
+  {
+   "from": "fct_order_items",
+   "to": "mart_category_revenue"
+  },
+  {
+   "from": "fct_order_items",
+   "to": "mart_order_features"
+  },
+  {
+   "from": "fct_orders",
+   "to": "fct_order_items"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_cohort_retention"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_delivery_performance"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_late_delivery_by_lane"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_late_delivery_by_state"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_order_features"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_revenue_monthly"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_rfm"
+  },
+  {
+   "from": "fct_orders",
+   "to": "mart_seller_route_quarter"
+  },
+  {
+   "from": "raw.customers",
+   "to": "stg_customers"
+  },
+  {
+   "from": "raw.cvm_bpa",
+   "to": "stg_cvm_statement_lines"
+  },
+  {
+   "from": "raw.cvm_bpp",
+   "to": "stg_cvm_statement_lines"
+  },
+  {
+   "from": "raw.cvm_cad",
+   "to": "stg_cvm_companies"
+  },
+  {
+   "from": "raw.cvm_dre",
+   "to": "stg_cvm_statement_lines"
+  },
+  {
+   "from": "raw.focus_annual",
+   "to": "stg_focus_annual"
+  },
+  {
+   "from": "raw.focus_monthly",
+   "to": "stg_focus_monthly"
+  },
+  {
+   "from": "raw.geolocation",
+   "to": "stg_geolocation"
+  },
+  {
+   "from": "raw.ibge_calendar_9256",
+   "to": "stg_ibge_ipca_release"
+  },
+  {
+   "from": "raw.order_items",
+   "to": "stg_order_items"
+  },
+  {
+   "from": "raw.order_payments",
+   "to": "stg_order_payments"
+  },
+  {
+   "from": "raw.order_reviews",
+   "to": "stg_order_reviews"
+  },
+  {
+   "from": "raw.orders",
+   "to": "stg_orders"
+  },
+  {
+   "from": "raw.pix_municipality",
+   "to": "stg_pix_municipality"
+  },
+  {
+   "from": "raw.pix_national",
+   "to": "stg_pix_transactions"
+  },
+  {
+   "from": "raw.product_category_name_translation",
+   "to": "stg_product_category_translation"
+  },
+  {
+   "from": "raw.products",
+   "to": "stg_products"
+  },
+  {
+   "from": "raw.sellers",
+   "to": "stg_sellers"
+  },
+  {
+   "from": "raw.sgs_433",
+   "to": "stg_sgs_ipca"
+  },
+  {
+   "from": "raw.slm_benchmarks",
+   "to": "stg_slm_benchmarks"
+  },
+  {
+   "from": "raw.slm_cost_tariffs",
+   "to": "stg_slm_cost_tariffs"
+  },
+  {
+   "from": "raw.slm_models",
+   "to": "stg_slm_models"
+  },
+  {
+   "from": "raw.slm_sweeps",
+   "to": "stg_slm_sweeps"
+  },
+  {
+   "from": "stg_customers",
+   "to": "dim_customers"
+  },
+  {
+   "from": "stg_customers",
+   "to": "fct_orders"
+  },
+  {
+   "from": "stg_cvm_companies",
+   "to": "fct_company_year"
+  },
+  {
+   "from": "stg_cvm_statement_lines",
+   "to": "fct_company_year"
+  },
+  {
+   "from": "stg_focus_annual",
+   "to": "fct_ipca_forecast_vs_actual"
+  },
+  {
+   "from": "stg_ibge_ipca_release",
+   "to": "dim_ipca_release"
+  },
+  {
+   "from": "stg_order_items",
+   "to": "fct_order_items"
+  },
+  {
+   "from": "stg_order_items",
+   "to": "fct_orders"
+  },
+  {
+   "from": "stg_order_items",
+   "to": "mart_late_delivery_by_lane"
+  },
+  {
+   "from": "stg_order_items",
+   "to": "mart_order_features"
+  },
+  {
+   "from": "stg_order_items",
+   "to": "mart_seller_route_quarter"
+  },
+  {
+   "from": "stg_order_payments",
+   "to": "fct_orders"
+  },
+  {
+   "from": "stg_order_payments",
+   "to": "mart_order_features"
+  },
+  {
+   "from": "stg_order_reviews",
+   "to": "fct_orders"
+  },
+  {
+   "from": "stg_orders",
+   "to": "dim_customers"
+  },
+  {
+   "from": "stg_orders",
+   "to": "fct_orders"
+  },
+  {
+   "from": "stg_pix_municipality",
+   "to": "mart_pix_municipality_concentration"
+  },
+  {
+   "from": "stg_pix_municipality",
+   "to": "mart_pix_reconciliation"
+  },
+  {
+   "from": "stg_pix_transactions",
+   "to": "mart_pix_monthly_flows"
+  },
+  {
+   "from": "stg_pix_transactions",
+   "to": "mart_pix_reconciliation"
+  },
+  {
+   "from": "stg_product_category_translation",
+   "to": "fct_order_items"
+  },
+  {
+   "from": "stg_products",
+   "to": "fct_order_items"
+  },
+  {
+   "from": "stg_products",
+   "to": "mart_order_features"
+  },
+  {
+   "from": "stg_sellers",
+   "to": "fct_order_items"
+  },
+  {
+   "from": "stg_sellers",
+   "to": "mart_late_delivery_by_lane"
+  },
+  {
+   "from": "stg_sellers",
+   "to": "mart_order_features"
+  },
+  {
+   "from": "stg_sellers",
+   "to": "mart_seller_route_quarter"
+  },
+  {
+   "from": "stg_sgs_ipca",
+   "to": "dim_ipca_release"
+  },
+  {
+   "from": "stg_sgs_ipca",
+   "to": "fct_ipca_forecast_vs_actual"
+  },
+  {
+   "from": "stg_slm_cost_tariffs",
+   "to": "mart_slm_tco_baseline"
+  },
+  {
+   "from": "stg_slm_models",
+   "to": "mart_slm_pareto_frontier"
+  },
+  {
+   "from": "stg_slm_models",
+   "to": "mart_slm_tco_baseline"
+  },
+  {
+   "from": "stg_slm_sweeps",
+   "to": "mart_slm_sweep_envelope"
+  }
+ ]
+}

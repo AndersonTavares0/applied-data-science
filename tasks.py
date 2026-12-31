@@ -414,6 +414,16 @@ def task_web_export(extra_args: list[str] | None = None) -> None:
     run(cmd)
 
 
+def task_web_lineage(extra_args: list[str] | None = None) -> None:
+    """Export dbt model lineage to `web/src/data/lineage.json` (use --check to verify)."""
+    cmd = [
+        sys.executable,
+        str(WEB / "scripts" / "export_lineage.py"),
+        *(extra_args or []),
+    ]
+    run(cmd)
+
+
 def task_web_dev() -> None:
     """Run the React site locally with hot reload."""
     require("npm", "install Node.js 22: https://nodejs.org/")
@@ -611,6 +621,7 @@ TASKS: dict[str, tuple[str, object]] = {
     "fmt": ("Auto-fix lint + format", task_fmt),
     "render": ("Render the Quarto archive (not deployed)", task_render),
     "web-export": ("Export marts + report artifacts for the React site", task_web_export),
+    "web-lineage": ("Export dbt model lineage for the React site (use --check)", task_web_lineage),
     "web-dev": ("Run the React site locally", task_web_dev),
     "web-build": ("Typecheck and build the React site", task_web_build),
     "web-links": ("Check external links on the built site", task_web_links),
@@ -635,6 +646,7 @@ TASKS_ACCEPTING_EXTRA_ARGS = {
     "slm-analyze",
     "topics-audit",
     "web-export",
+    "web-lineage",
 }
 
 
