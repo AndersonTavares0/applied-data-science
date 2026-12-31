@@ -234,3 +234,25 @@ def test_scenario_three_models_500m_as_two_nodes() -> None:
     scenario3 = next(s for s in scenarios if s["scenario_id"] == "high_volume_batch_triage")
     assert scenario3["key_metrics"]["edge_nodes_at_500m"] == 2
     assert scenario3["key_metrics"]["breakeven_gpt4o_exceeds_single_node"] is True
+
+
+def test_decision_uses_capacity_kv_slope_f16_constant(monkeypatch: pytest.MonkeyPatch) -> None:
+    from slm_viability import capacity, decision
+
+    assert decision.KV_SLOPE_F16_KIB_PER_TOK is capacity.KV_SLOPE_F16_KIB_PER_TOK
+
+    bundle = load_all_snapshots()
+    base_archs = {
+        a["architecture_id"]: a
+        for a in evaluate_architectures(bundle["models"], bundle["benchmarks"])
+    }
+    monkeypatch.setattr(decision, "KV_SLOPE_F16_KIB_PER_TOK", 200.0)
+    bumped_archs = {
+        a["architecture_id"]: a
+        for a in evaluate_architectures(bundle["models"], bundle["benchmarks"])
+    }
+    expected_delta_mib = 5 * 4096 * (200.0 - capacity.KV_SLOPE_F16_KIB_PER_TOK) / 1024.0
+    assert (
+        bumped_archs["open_chatbot"]["vram_required_mib"]
+        - base_archs["open_chatbot"]["vram_required_mib"]
+    ) == pytest.approx(expected_delta_mib, abs=0.1)

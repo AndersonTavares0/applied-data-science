@@ -1,7 +1,10 @@
 import numpy as np
+import pandas as pd
+import pytest
 from voice.topics import (
     coherence_by_topic_count,
     fit_topic_model,
+    pre_delivery_review_share,
     soft_assignment_summary,
     top_terms,
     topic_stability,
@@ -73,3 +76,70 @@ def test_soft_assignment_distinguishes_certain_from_uniform_documents():
     assert certain["share_max_below_0_5_pct"] == 0.0
     assert uniform["share_second_at_least_0_25_pct"] == 100.0
     assert uniform["mean_normalized_entropy"] > certain["mean_normalized_entropy"]
+
+
+def test_pre_delivery_review_share_splits_by_is_late_and_handles_edge_cases():
+    frame = pd.DataFrame(
+        [
+            # On-time, reviewed before delivery -> pre-delivery
+            {
+                "review_created_at": "2018-01-05 10:00:00",
+                "delivered_to_customer_at": "2018-01-06 10:00:00",
+                "is_late": False,
+            },
+            # On-time, reviewed at exact delivery timestamp -> NOT pre-delivery (< is strict)
+            {
+                "review_created_at": "2018-01-06 10:00:00",
+                "delivered_to_customer_at": "2018-01-06 10:00:00",
+                "is_late": False,
+            },
+            # On-time, reviewed after delivery
+            {
+                "review_created_at": "2018-01-08 10:00:00",
+                "delivered_to_customer_at": "2018-01-06 10:00:00",
+                "is_late": False,
+            },
+            # Late, reviewed before delivery -> pre-delivery
+            {
+                "review_created_at": "2018-02-01 09:00:00",
+                "delivered_to_customer_at": "2018-02-04 12:00:00",
+                "is_late": True,
+            },
+            # Late, reviewed before delivery -> pre-delivery
+            {
+                "review_created_at": "2018-02-02 09:00:00",
+                "delivered_to_customer_at": "2018-02-05 12:00:00",
+                "is_late": True,
+            },
+            # Missing delivery timestamp -> excluded from evaluable count
+            {
+                "review_created_at": "2018-02-02 09:00:00",
+                "delivered_to_customer_at": None,
+                "is_late": True,
+            },
+        ]
+    )
+    summary = pre_delivery_review_share(frame)
+    assert summary["total_reviews"] == 5
+    assert summary["pre_delivery_count"] == 3
+    assert summary["pre_delivery_share_pct"] == pytest.approx(60.0)
+    assert summary["by_outcome"]["on_time"] == {
+        "total_reviews": 3,
+        "pre_delivery_count": 1,
+        "pre_delivery_share_pct": 33.33,
+    }
+    assert summary["by_outcome"]["late"] == {
+        "total_reviews": 2,
+        "pre_delivery_count": 2,
+        "pre_delivery_share_pct": 100.0,
+    }
+
+    empty = pd.DataFrame(columns=["review_created_at", "delivered_to_customer_at", "is_late"])
+    empty_summary = pre_delivery_review_share(empty)
+    assert empty_summary["total_reviews"] == 0
+    assert empty_summary["pre_delivery_share_pct"] == 0.0
+    assert empty_summary["by_outcome"]["on_time"]["total_reviews"] == 0
+    assert empty_summary["by_outcome"]["late"]["total_reviews"] == 0
+
+    with pytest.raises(ValueError, match="missing required columns"):
+        pre_delivery_review_share(pd.DataFrame({"is_late": [True]}))

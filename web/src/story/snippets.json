@@ -25,9 +25,9 @@
    "en": "The margin of error, resampling sellers"
   },
   "path": "projects/04-route-or-period/src/route_period/estimate.py",
-  "start": 89,
-  "end": 92,
-  "code": "values = gaps[\"gap\"].to_numpy()\nrng = np.random.default_rng(seed)\ndraws = values[rng.integers(0, len(values), size=(n_boot, len(values)))].mean(axis=1)\nlow, high = np.percentile(draws, [2.5, 97.5])"
+  "start": 94,
+  "end": 97,
+  "code": "values = gaps[\"gap\"].to_numpy()\nharmonic_weights = (gaps[\"n_dest\"] * gaps[\"n_base\"]) / (gaps[\"n_dest\"] + gaps[\"n_base\"])\nrng = np.random.default_rng(seed)\ndraws = values[rng.integers(0, len(values), size=(n_boot, len(values)))].mean(axis=1)"
  },
  "periodSplit": {
   "title": {
@@ -35,9 +35,9 @@
    "en": "Inside and outside the two quarters"
   },
   "path": "projects/04-route-or-period/src/route_period/estimate.py",
-  "start": 141,
-  "end": 144,
-  "code": "inside = (quarter >= pd.Timestamp(episode[0])) & (quarter <= pd.Timestamp(episode[1]))\nsub[\"period\"] = np.where(inside, \"episode\", \"reference\")\nsub = sub[inside | (quarter >= pd.Timestamp(reference_start))]\ntable = sub.groupby([\"customer_state\", \"period\"])[[\"delivered_orders\", \"late_orders\"]].sum()"
+  "start": 203,
+  "end": 206,
+  "code": "inside = (quarter >= pd.Timestamp(episode[0])) & (quarter <= pd.Timestamp(episode[1]))\nsub[\"period\"] = np.where(inside, \"episode\", \"reference\")\nsub = sub[inside | (quarter >= pd.Timestamp(reference_start))]\nindex = pd.MultiIndex.from_product([destinations, (\"episode\", \"reference\")])"
  },
  "oneRowPerOrder": {
   "title": {
@@ -85,8 +85,8 @@
    "en": "The test that protects the list"
   },
   "path": "projects/02-late-delivery/tests/test_modeling.py",
-  "start": 43,
-  "end": 48,
+  "start": 45,
+  "end": 50,
   "code": "def test_feature_contract_is_allow_list_and_excludes_post_purchase_columns() -> None:\n    assert set(FEATURES).isdisjoint(FORBIDDEN_FEATURES)\n    assert TARGET not in FEATURES\n    assert TARGET in FORBIDDEN_FEATURES\n    assert \"order_status\" in FORBIDDEN_FEATURES\n    assert \"delivered_to_customer_at\" in FORBIDDEN_FEATURES"
  },
  "temporalSplit": {
@@ -105,8 +105,8 @@
    "en": "How many late orders fit in the review list"
   },
   "path": "projects/02-late-delivery/src/late_delivery/features.py",
-  "start": 231,
-  "end": 239,
+  "start": 268,
+  "end": 276,
   "code": "k = max(1, int(round(n * capacity)))\norder = np.argsort(-score, kind=\"stable\")\nselected = truth[order[:k]]\nlate_total = int(truth.sum())\nprevalence = late_total / n\nhits = int(selected.sum())\nprecision = hits / k\nrecall = hits / late_total if late_total else 0.0\nlift = precision / prevalence if prevalence else 0.0"
  },
  "stateRule": {
@@ -115,8 +115,8 @@
    "en": "The simple rule: the state's late rate"
   },
   "path": "projects/02-late-delivery/src/late_delivery/features.py",
-  "start": 209,
-  "end": 213,
+  "start": 212,
+  "end": 216,
   "code": "prior = prevalence_baseline(train)\nprior_weight = 100.0\ngrouped = train.groupby(\"customer_state\")[TARGET].agg([\"sum\", \"count\"])\nrates = (grouped[\"sum\"] + prior_weight * prior) / (grouped[\"count\"] + prior_weight)\nreturn test[\"customer_state\"].map(rates).fillna(prior).to_numpy(dtype=float)"
  },
  "normalizeText": {
@@ -125,9 +125,9 @@
    "en": "Cleaning the text"
   },
   "path": "projects/03-voice-of-customer/src/voice/text.py",
-  "start": 49,
-  "end": 55,
-  "code": "value = str(text).lower()\nvalue = re.sub(r\"https?://\\S+|www\\.\\S+\", \" \", value)\nvalue = re.sub(r\"\\d+\", \" \", value)\nvalue = re.sub(r\"[^\\w\\s]\", \" \", value, flags=re.UNICODE)\nvalue = value.replace(\"_\", \" \")\nvalue = _fold_accents(value)\nreturn re.sub(r\"\\s+\", \" \", value).strip()"
+  "start": 56,
+  "end": 62,
+  "code": "value = str(text).lower()\nvalue = re.sub(r\"https?://\\S+|www\\.\\S+\", \" \", value)\nvalue = re.sub(r\"\\d+\", \" \", value)\nvalue = re.sub(r\"[^\\w\\s]\", \" \", value, flags=re.UNICODE)\nvalue = value.replace(\"_\", \" \")\nvalue = _fold_accents(value)\ntokens = value.split()"
  },
  "topicModel": {
   "title": {
@@ -185,8 +185,8 @@
    "en": "The correction for eight comparisons"
   },
   "path": "projects/05-focus-vs-naive/src/focus_score/score.py",
-  "start": 74,
-  "end": 83,
+  "start": 131,
+  "end": 140,
   "code": "def holm(p_values: list[float]) -> list[float]:\n    \"\"\"Holm step-down adjusted p-values, returned in the input order.\"\"\"\n    m = len(p_values)\n    order = np.argsort(p_values)\n    adj = [0.0] * m\n    running = 0.0\n    for rank, i in enumerate(order):\n        running = max(running, (m - rank) * p_values[i])\n        adj[i] = min(1.0, running)\n    return adj"
  },
  "coverage": {
@@ -215,8 +215,8 @@
    "en": "Who enters the comparison"
   },
   "path": "projects/06-cvm-leverage/src/cvm_leverage/estimate.py",
-  "start": 82,
-  "end": 85,
+  "start": 83,
+  "end": 86,
   "code": "both = w[w[\"in_start\"] & w[\"in_end\"]]\ncov = both[both[\"cov_start\"].notna() & both[\"cov_end\"].notna()]\npanel = cov[cov[\"leverage\"].notna()].copy()\npanel[\"change\"] = panel[\"cov_end\"] - panel[\"cov_start\"]"
  },
  "permutation": {
@@ -225,8 +225,8 @@
    "en": "How often chance would do the same"
   },
   "path": "projects/06-cvm-leverage/src/cvm_leverage/estimate.py",
-  "start": 157,
-  "end": 163,
+  "start": 200,
+  "end": 206,
   "code": "perm = np.empty(n_perm)\nfor i in range(n_perm):\n    lab = high.copy()\n    for g in groups:\n        lab[g] = rng.permutation(high[g])\n    perm[i] = _stat(y, lab, strata, min_cell)\np = (np.sum(np.abs(perm) >= abs(obs) - 1e-12) + 1) / (n_perm + 1)"
  },
  "fingerprint": {

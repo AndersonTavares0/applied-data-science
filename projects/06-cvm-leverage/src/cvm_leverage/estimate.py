@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 COLUMNS = {
     "cd_cvm",
@@ -88,6 +89,8 @@ def build_panel(
     has = w["leverage"].notna()
     grp.loc[has] = _terciles(w.loc[has, "leverage"], reference=panel["leverage"])
     levels = ["low", "middle", "high", "no_baseline_leverage"]
+    no_start_filing = ~w["in_start"]
+    filed_start_missing_debt = w["in_start"] & w["leverage"].isna()
     attrition = {
         "steps": {
             "non_financial_with_filing": len(w),
@@ -104,8 +107,48 @@ def build_panel(
             }
             for g in levels
         },
+        "no_baseline_leverage_breakdown": {
+            "no_2020_filing": {
+                "non_financial_with_filing": int(no_start_filing.sum()),
+                "both_years_present": int(no_start_filing.loc[both.index].sum()),
+                "coverage_defined_both_years": int(no_start_filing.loc[cov.index].sum()),
+                "leverage_defined_panel": int(no_start_filing.loc[panel.index].sum()),
+            },
+            "filed_2020_missing_debt": {
+                "non_financial_with_filing": int(filed_start_missing_debt.sum()),
+                "both_years_present": int(filed_start_missing_debt.loc[both.index].sum()),
+                "coverage_defined_both_years": int(filed_start_missing_debt.loc[cov.index].sum()),
+                "leverage_defined_panel": int(filed_start_missing_debt.loc[panel.index].sum()),
+            },
+        },
     }
     return panel, attrition
+
+
+def differential_attrition_test(attrition_counts: dict) -> dict[str, float | int]:
+    """Pearson chi-squared test of survivor vs attrited counts across leverage terciles.
+
+    Accepts either the full `attrition` dict from `build_panel` or its `by_group`
+    mapping directly. Tests whether attrition rates differ across the low, middle,
+    and high baseline-leverage terciles.
+    """
+    by_group = attrition_counts.get("by_group", attrition_counts)
+    terciles = ("low", "middle", "high")
+    rows = []
+    for group in terciles:
+        counts = by_group[group]
+        total = int(counts["non_financial_with_filing"])
+        survived = int(counts["leverage_defined_panel"])
+        attrited = total - survived
+        if survived < 0 or attrited < 0:
+            raise ValueError(f"invalid survivor/attrited counts for group {group!r}")
+        rows.append([survived, attrited])
+    table = np.asarray(rows, dtype=int)
+    col_sums = table.sum(axis=0)
+    if np.any(col_sums == 0):
+        return {"chi2": 0.0, "p_value": 1.0, "dof": len(terciles) - 1}
+    chi2, p_value, dof, _ = stats.chi2_contingency(table, correction=False)
+    return {"chi2": float(chi2), "p_value": float(p_value), "dof": int(dof)}
 
 
 def _stat(y: np.ndarray, high: np.ndarray, strata: np.ndarray, min_cell: int) -> float:
@@ -256,27 +299,39 @@ def placebo_test(panel: pd.DataFrame, **kw) -> dict:
     return res
 
 
-def analyse(df: pd.DataFrame, start: int = START, end: int = END, **kw) -> dict:
+def analyse(
+    df: pd.DataFrame,
+    start: int = START,
+    end: int = END,
+    *,
+    alt_end: int | None = None,
+    **kw,
+) -> dict:
     """Headline, placebo, attrition and the four sensitivities fixed in decision 0011."""
+    resolved_alt_end = end - 2 if alt_end is None else alt_end
+    if resolved_alt_end <= start:
+        raise ValueError(f"alt_end ({resolved_alt_end}) must be greater than start ({start})")
     panel, attrition = build_panel(df, "con", start, end)
     head = leverage_test(panel, **kw)
     placebo = placebo_test(panel, **kw)
     head["reportable"] = not placebo["significant"]  # a rejecting placebo voids the result
     sens = {"quartiles": leverage_test(panel, k=4, **kw)}
-    alt, _ = build_panel(df, "con", start, 2023)
-    sens["end_year_2023"] = leverage_test(alt, **kw)
+    alt_key = f"end_year_{resolved_alt_end}"
+    alt, _ = build_panel(df, "con", start, resolved_alt_end)
+    sens[alt_key] = leverage_test(alt, **kw)
     ind, _ = build_panel(df, "ind", start, end)
     sens["individual_statements"] = leverage_test(ind, **kw)
     sens["stratified_baseline_coverage"] = leverage_test(panel, stratify=True, **kw)
     for name, s in sens.items():
         s["panel_companies"] = int(
-            {"end_year_2023": len(alt), "individual_statements": len(ind)}.get(name, len(panel))
+            {alt_key: len(alt), "individual_statements": len(ind)}.get(name, len(panel))
         )
     return {
         "start_year": start,
         "end_year": end,
         "panel_companies": len(panel),
         "attrition": attrition,
+        "differential_attrition": differential_attrition_test(attrition),
         "headline": head,
         "placebo": placebo,
         "sensitivities": sens,

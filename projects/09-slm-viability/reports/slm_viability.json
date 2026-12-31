@@ -2710,7 +2710,9 @@
         "exceeds_single_node_ceiling": true,
         "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
         "multi_node_estimate_0h_ops_m": null,
-        "multi_node_estimate_4h_ops_m": null
+        "multi_node_status_0h": "single_node_wins",
+        "multi_node_estimate_4h_ops_m": null,
+        "multi_node_status_4h": "above_search_cap"
       },
       "claude-haiku-5-5": {
         "scope": "single_node_closed_form",
@@ -2720,7 +2722,9 @@
         "exceeds_single_node_ceiling": true,
         "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
         "multi_node_estimate_0h_ops_m": null,
-        "multi_node_estimate_4h_ops_m": null
+        "multi_node_status_0h": "single_node_wins",
+        "multi_node_estimate_4h_ops_m": null,
+        "multi_node_status_4h": "above_search_cap"
       },
       "gpt-4o-mini": {
         "scope": "single_node_closed_form",
@@ -2730,7 +2734,9 @@
         "exceeds_single_node_ceiling": true,
         "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
         "multi_node_estimate_0h_ops_m": null,
-        "multi_node_estimate_4h_ops_m": 655.4
+        "multi_node_status_0h": "single_node_wins",
+        "multi_node_estimate_4h_ops_m": 655.4,
+        "multi_node_status_4h": "crossed_multi_node"
       },
       "gpt-5.4-mini": {
         "scope": "single_node_closed_form",
@@ -2740,7 +2746,9 @@
         "exceeds_single_node_ceiling": false,
         "multi_node_estimate_scope": "scenario_extrapolation_not_benchmarked",
         "multi_node_estimate_0h_ops_m": null,
-        "multi_node_estimate_4h_ops_m": null
+        "multi_node_status_0h": "single_node_wins",
+        "multi_node_estimate_4h_ops_m": null,
+        "multi_node_status_4h": "single_node_wins"
       }
     },
     "monte_carlo": {

@@ -190,7 +190,10 @@ def build_model(kind: str = "logistic") -> Pipeline:
         classifier = LogisticRegression(max_iter=2_000)
         return Pipeline([("prepare", _preprocessor(scale=True)), ("model", classifier)])
     if kind == "boosting":
-        classifier = HistGradientBoostingClassifier(random_state=0)
+        # early_stopping='auto' silently enables a random non-temporal 10%
+        # validation split once n > 10,000, leaking temporal structure into
+        # training and making small vs. large runs behave differently.
+        classifier = HistGradientBoostingClassifier(random_state=0, early_stopping=False)
         return Pipeline([("prepare", _preprocessor(scale=False)), ("model", classifier)])
     raise ValueError(f"unknown model kind: {kind!r}")
 
@@ -211,6 +214,40 @@ def state_rate_baseline(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
     grouped = train.groupby("customer_state")[TARGET].agg(["sum", "count"])
     rates = (grouped["sum"] + prior_weight * prior) / (grouped["count"] + prior_weight)
     return test["customer_state"].map(rates).fillna(prior).to_numpy(dtype=float)
+
+
+def route_rate_baseline(
+    train_df: pd.DataFrame,
+    test_df: pd.DataFrame,
+    *,
+    prior_weight: float = 100.0,
+) -> np.ndarray:
+    """Smoothed historical late rate per (seller_state, customer_state) route.
+
+    Each route is shrunk toward its smoothed customer-state rate (and unseen
+    routes fall back to that state rate, or the training prevalence if the
+    destination state was also unseen), preventing sparse corridors from
+    producing extreme 0% or 100% scores.
+    """
+    global_prior = prevalence_baseline(train_df)
+    state_grouped = train_df.groupby("customer_state")[TARGET].agg(["sum", "count"])
+    state_rates = (state_grouped["sum"] + prior_weight * global_prior) / (
+        state_grouped["count"] + prior_weight
+    )
+
+    route_grouped = train_df.groupby(["seller_state", "customer_state"])[TARGET].agg(
+        ["sum", "count"]
+    )
+    route_priors = route_grouped.index.get_level_values("customer_state").map(state_rates)
+    route_priors = pd.Series(route_priors, index=route_grouped.index).fillna(global_prior)
+    route_rates = (route_grouped["sum"] + prior_weight * route_priors) / (
+        route_grouped["count"] + prior_weight
+    )
+
+    fallback = test_df["customer_state"].map(state_rates).fillna(global_prior)
+    test_keys = pd.MultiIndex.from_arrays([test_df["seller_state"], test_df["customer_state"]])
+    scores = route_rates.reindex(test_keys).to_numpy(dtype=float)
+    return np.where(np.isnan(scores), fallback.to_numpy(dtype=float), scores)
 
 
 def capacity_metrics(
@@ -256,7 +293,60 @@ def capacity_table(
     return [capacity_metrics(y_true, scores, capacity=value) for value in capacities]
 
 
-def evaluate(y_true: Iterable[int], scores: Iterable[float]) -> dict:
+def decision_curve(
+    y_true: Iterable[int],
+    scores: Iterable[float],
+    cost_ratios: Sequence[float] = (0.05, 0.10, 0.15, 0.20, 0.30),
+) -> list[dict]:
+    """Net benefit and expected value per flagged order across cost-to-benefit ratios.
+
+    At ratio ``r = C / B`` in ``(0, 1)``, flagging an order is worthwhile when
+    its predicted risk is at least ``r``. Net benefit follows Vickers & Elkin
+    (``TP/N - (FP/N) * r / (1 - r)``); expected value per flagged order is
+    ``precision - r`` (in units of avoided loss ``B = 1``), or ``0.0`` when no
+    orders are flagged.
+    """
+    truth = np.asarray(list(y_true), dtype=int)
+    score = np.asarray(list(scores), dtype=float)
+    n = len(truth)
+    if n == 0:
+        raise ValueError("decision_curve needs at least one row")
+    if len(score) != n:
+        raise ValueError("y_true and scores must have the same length")
+
+    late_total = int(truth.sum())
+    prevalence = late_total / n
+    rows: list[dict] = []
+    for raw_ratio in cost_ratios:
+        ratio = float(raw_ratio)
+        if not 0.0 < ratio < 1.0:
+            raise ValueError(f"cost_ratio must lie strictly in (0, 1), got {ratio!r}")
+        flagged = score >= ratio
+        n_flagged = int(flagged.sum())
+        tp = int(truth[flagged].sum())
+        fp = n_flagged - tp
+        precision = tp / n_flagged if n_flagged else 0.0
+        recall = tp / late_total if late_total else 0.0
+        odds = ratio / (1.0 - ratio)
+        net_benefit = (tp / n) - (fp / n) * odds
+        treat_all = prevalence - (1.0 - prevalence) * odds
+        ev_per_flagged = (precision - ratio) if n_flagged else 0.0
+        rows.append(
+            {
+                "cost_ratio": ratio,
+                "n_flagged": n_flagged,
+                "flag_rate": n_flagged / n,
+                "precision": precision,
+                "recall": recall,
+                "net_benefit": float(net_benefit),
+                "treat_all_net_benefit": float(treat_all),
+                "expected_value_per_flagged": float(ev_per_flagged),
+            }
+        )
+    return rows
+
+
+def evaluate(y_true: Iterable[int], scores: Iterable[float], *, capacity: float = 0.10) -> dict:
     """Discrimination, calibration and capacity metrics for one score vector."""
     truth = np.asarray(list(y_true), dtype=int)
     score = np.asarray(list(scores), dtype=float)
@@ -267,7 +357,7 @@ def evaluate(y_true: Iterable[int], scores: Iterable[float]) -> dict:
         "average_precision": float(average_precision_score(truth, score)),
         "brier": float(brier_score_loss(truth, score)),
         "mean_prediction": float(score.mean()),
-        "top_decile": capacity_metrics(truth, score, capacity=0.10),
+        "top_decile": capacity_metrics(truth, score, capacity=capacity),
     }
 
 
@@ -287,7 +377,7 @@ def bootstrap_metrics(
     """
     truth = np.asarray(list(y_true), dtype=int)
     score = np.asarray(list(scores), dtype=float)
-    point = evaluate(truth, score)
+    point = evaluate(truth, score, capacity=capacity)
     values: dict[str, list[float]] = {
         "roc_auc": [],
         "average_precision": [],
@@ -303,7 +393,7 @@ def bootstrap_metrics(
         sample_y = truth[index]
         if sample_y.min() == sample_y.max():
             continue
-        sample = evaluate(sample_y, score[index])
+        sample = evaluate(sample_y, score[index], capacity=capacity)
         values["roc_auc"].append(sample["roc_auc"])
         values["average_precision"].append(sample["average_precision"])
         values["brier"].append(sample["brier"])

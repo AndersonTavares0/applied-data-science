@@ -32,6 +32,13 @@ STOPWORDS = (  # noqa: SIM905 - a literal word list is more readable than 150 li
     " seria seriam fui tive teve tiveram terá terão seja sejam"
 ).split()
 
+# Marketplace-anonymization artifacts introduced by Olist when redacting seller
+# or store names (e.g. "lannister" replacing a real retailer name). Kept
+# separate from Portuguese function-word STOPWORDS and excluded only when a
+# caller opts in via ``exclude_corpus_artifacts=True`` so previously fitted
+# artifacts remain reproducible until explicitly refit.
+CORPUS_ARTIFACT_STOPWORDS: frozenset[str] = frozenset({"lannister"})
+
 TOKEN_PATTERN = r"(?u)\b[^\W\d_]{3,}\b"
 MIN_TOKENS = 2
 
@@ -42,7 +49,7 @@ def _fold_accents(value: str) -> str:
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
-def normalize_text(text: object) -> str:
+def normalize_text(text: object, *, exclude_corpus_artifacts: bool = False) -> str:
     """Lowercase, fold accents, drop links/numbers/punctuation, collapse spaces."""
     if text is None:
         return ""
@@ -52,12 +59,18 @@ def normalize_text(text: object) -> str:
     value = re.sub(r"[^\w\s]", " ", value, flags=re.UNICODE)
     value = value.replace("_", " ")
     value = _fold_accents(value)
-    return re.sub(r"\s+", " ", value).strip()
+    tokens = value.split()
+    if exclude_corpus_artifacts:
+        tokens = [token for token in tokens if token not in CORPUS_ARTIFACT_STOPWORDS]
+    return " ".join(tokens)
 
 
-def usable_text(text: object) -> bool:
+def usable_text(text: object, *, exclude_corpus_artifacts: bool = False) -> bool:
     """Whether a comment has enough words to say anything about a topic."""
-    return len(normalize_text(text).split()) >= MIN_TOKENS
+    return (
+        len(normalize_text(text, exclude_corpus_artifacts=exclude_corpus_artifacts).split())
+        >= MIN_TOKENS
+    )
 
 
 def build_vectorizer(
@@ -65,9 +78,13 @@ def build_vectorizer(
     min_df: int = 20,
     max_df: float = 0.5,
     ngram_range: tuple[int, int] = (1, 2),
+    exclude_corpus_artifacts: bool = False,
 ) -> CountVectorizer:
     """Count unigrams and bigrams after removing stopwords and short tokens."""
-    folded_stopwords = sorted({_fold_accents(word) for word in STOPWORDS})
+    stopwords = list(STOPWORDS)
+    if exclude_corpus_artifacts:
+        stopwords.extend(CORPUS_ARTIFACT_STOPWORDS)
+    folded_stopwords = sorted({_fold_accents(word) for word in stopwords})
     return CountVectorizer(
         min_df=min_df,
         max_df=max_df,

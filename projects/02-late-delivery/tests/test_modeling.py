@@ -14,10 +14,12 @@ from late_delivery.features import (
     calibration_summary,
     capacity_metrics,
     capacity_table,
+    decision_curve,
     monthly_metrics,
     paired_bootstrap_difference,
     prepare_features,
     rolling_origin,
+    route_rate_baseline,
     state_rate_baseline,
     temporal_split,
     validation_slice,
@@ -107,6 +109,83 @@ def test_bootstrap_interval_contains_the_point_estimate() -> None:
     assert result["n_resamples"] > 0
     for name in ("roc_auc", "average_precision", "brier", "top_precision"):
         assert result[name]["ci_low"] <= result[name]["point"] <= result[name]["ci_high"]
+
+
+def test_bootstrap_metrics_passes_capacity_through() -> None:
+    y_true = [0] * 90 + [1] * 10
+    scores = [0.1] * 90 + [0.9] * 10
+    at_10 = bootstrap_metrics(y_true, scores, capacity=0.10, n_resamples=50, seed=1)
+    at_20 = bootstrap_metrics(y_true, scores, capacity=0.20, n_resamples=50, seed=1)
+
+    assert at_10["top_precision"]["point"] == pytest.approx(1.0)
+    assert at_20["top_precision"]["point"] == pytest.approx(0.5)
+    assert at_20["top_lift"]["point"] == pytest.approx(5.0)
+    assert at_10["top_precision"]["point"] != at_20["top_precision"]["point"]
+    assert at_20["top_precision"]["ci_low"] <= at_20["top_precision"]["point"]
+    assert at_20["top_precision"]["point"] <= at_20["top_precision"]["ci_high"]
+
+
+def test_boosting_model_disables_early_stopping() -> None:
+    pipeline = build_model("boosting")
+    assert pipeline.named_steps["model"].early_stopping is False
+
+
+def test_decision_curve_computes_net_benefit_and_handles_edge_cases() -> None:
+    y_true = [0] * 80 + [1] * 20
+    scores = [0.05] * 80 + [0.80] * 20
+    rows = decision_curve(y_true, scores, cost_ratios=(0.20, 0.90))
+
+    # At r=0.20: all 20 positives flagged, 0 false positives -> NB = 20/100 = 0.20, EV = 1.0 - 0.20
+    at_20 = rows[0]
+    assert at_20["n_flagged"] == 20
+    assert at_20["precision"] == pytest.approx(1.0)
+    assert at_20["recall"] == pytest.approx(1.0)
+    assert at_20["net_benefit"] == pytest.approx(0.20)
+    assert at_20["treat_all_net_benefit"] == pytest.approx(0.20 - 0.80 * (0.20 / 0.80))
+    assert at_20["expected_value_per_flagged"] == pytest.approx(0.80)
+
+    # At r=0.90: nothing flagged -> zero net benefit and zero expected value
+    at_90 = rows[1]
+    assert at_90["n_flagged"] == 0
+    assert at_90["precision"] == 0.0
+    assert at_90["net_benefit"] == 0.0
+    assert at_90["expected_value_per_flagged"] == 0.0
+
+    with pytest.raises(ValueError, match="at least one row"):
+        decision_curve([], [], cost_ratios=(0.10,))
+    with pytest.raises(ValueError, match="same length"):
+        decision_curve([0, 1], [0.5], cost_ratios=(0.10,))
+    with pytest.raises(ValueError, match="strictly in"):
+        decision_curve(y_true, scores, cost_ratios=(0.0,))
+    with pytest.raises(ValueError, match="strictly in"):
+        decision_curve(y_true, scores, cost_ratios=(1.0,))
+
+
+def test_route_rate_baseline_separates_routes_and_falls_back_gracefully() -> None:
+    train = pd.DataFrame(
+        {
+            "seller_state": ["SP"] * 200 + ["MG"] * 200,
+            "customer_state": ["RJ"] * 200 + ["RJ"] * 200,
+            TARGET: [1] * 100 + [0] * 100 + [1] * 20 + [0] * 180,
+        }
+    )
+    test = pd.DataFrame(
+        {
+            "seller_state": ["SP", "MG", "BA", "ZZ", np.nan],
+            "customer_state": ["RJ", "RJ", "RJ", "ZZ", "ZZ"],
+        }
+    )
+    scores = route_rate_baseline(train, test, prior_weight=100.0)
+
+    # SP->RJ (50% empirical) must score higher than MG->RJ (10% empirical)
+    assert scores[0] > scores[1]
+    # Unseen route BA->RJ falls back to smoothed RJ state rate (which equals global prior here: 0.3)
+    expected_state = state_rate_baseline(train, test.iloc[[2]])[0]
+    assert scores[2] == pytest.approx(expected_state)
+    # Completely unseen or missing state falls back to global training prevalence
+    assert scores[3] == pytest.approx(train[TARGET].mean())
+    assert scores[4] == pytest.approx(train[TARGET].mean())
+    assert np.all(np.isfinite(scores))
 
 
 def test_paired_bootstrap_is_zero_for_identical_scores() -> None:

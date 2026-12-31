@@ -44,6 +44,13 @@ def metrics(err: np.ndarray) -> dict[str, float]:
     }
 
 
+def _bartlett_lrv(dc: np.ndarray, lag: int) -> float:
+    """Bartlett-weighted long-run variance of a centred loss-differential series."""
+    n = len(dc)
+    gamma = [float(dc[k:] @ dc[: n - k]) / n for k in range(lag + 1)]
+    return gamma[0] + 2 * sum((1 - k / (lag + 1)) * gamma[k] for k in range(1, lag + 1))
+
+
 def dm_hln(e_focus: np.ndarray, e_bench: np.ndarray, lag: int | None = None) -> dict:
     """Diebold-Mariano on squared-error differentials, HLN-corrected.
 
@@ -60,15 +67,65 @@ def dm_hln(e_focus: np.ndarray, e_bench: np.ndarray, lag: int | None = None) -> 
     if n < 3:
         raise ValueError("need at least 3 targets for a DM test")
     lag = int(np.floor(n ** (1 / 3))) if lag is None else lag
+    if float(np.max(np.abs(d))) == 0.0:
+        return {
+            "n": n,
+            "lag": lag,
+            "dm": None,
+            "hln": None,
+            "p_value": 1.0,
+        }
     dc = d - d.mean()
-    gamma = [float(dc[k:] @ dc[: n - k]) / n for k in range(lag + 1)]
-    lrv = gamma[0] + 2 * sum((1 - k / (lag + 1)) * gamma[k] for k in range(1, lag + 1))
-    if lrv <= 1e-15:  # identical (or constant) differential: nothing to test
-        return {"n": n, "lag": lag, "dm": None, "hln": None, "p_value": 1.0}
+    gamma0 = float(dc @ dc) / n
+    lrv = _bartlett_lrv(dc, lag)
+    if lrv <= 1e-15:
+        if gamma0 <= 1e-15:
+            # Constant non-zero differential: zero variance across targets.
+            return {
+                "n": n,
+                "lag": lag,
+                "dm": None,
+                "hln": None,
+                "p_value": 1.0,
+            }
+        # Degenerate non-positive HAC variance: fall back to lag-0 sample variance
+        # rather than silently returning p_value = 1.0.
+        lrv = gamma0
+        lag = 0
     dm = float(d.mean() / np.sqrt(lrv / n))
     hln = dm * np.sqrt((n - 1) / n)
     p = float(2 * stats.t.sf(abs(hln), df=n - 1))
-    return {"n": n, "lag": lag, "dm": dm, "hln": float(hln), "p_value": p}
+    return {
+        "n": n,
+        "lag": lag,
+        "dm": dm,
+        "hln": float(hln),
+        "p_value": p,
+    }
+
+
+def mincer_zarnowitz(
+    actual: np.ndarray | pd.Series,
+    forecast: np.ndarray | pd.Series,
+) -> dict[str, float]:
+    """Mincer-Zarnowitz regression actual = alpha + beta * forecast + eps.
+
+    Unbiased, efficient forecasts satisfy alpha = 0, beta = 1, and mean_error = 0
+    (where error is forecast - actual, matching `errors()`).
+    """
+    a = np.asarray(actual, dtype=float)
+    f = np.asarray(forecast, dtype=float)
+    if a.ndim != 1 or f.ndim != 1 or len(a) != len(f):
+        raise ValueError("actual and forecast must be 1D arrays of equal length")
+    if len(a) < 2:
+        raise ValueError("need at least 2 observations for Mincer-Zarnowitz regression")
+    reg = stats.linregress(f, a)
+    return {
+        "alpha": float(reg.intercept),
+        "beta": float(reg.slope),
+        "mean_error": float(np.mean(f - a)),
+        "r2": float(reg.rvalue**2),
+    }
 
 
 def holm(p_values: list[float]) -> list[float]:
@@ -104,6 +161,7 @@ def scorecard(
     keep = set(years) - set(drop_years)
     sub = df[(df["base_calculo"] == base_calculo) & df["target_year"].isin(keep)]
     cells = []
+    effective_years: set[int] = set()
     for origin in ORIGINS:
         o = sub[sub["origin"] == origin].sort_values("target_year")
         if o.empty:
@@ -111,6 +169,7 @@ def scorecard(
         for bench in benchmarks:
             valid = o["focus_forecast"].notna() & o["realised"].notna() & o[bench].notna()
             selected = o[valid]
+            effective_years.update(int(y) for y in selected["target_year"].tolist())
             ef = errors(selected, "focus_forecast").to_numpy()
             eb = errors(selected, bench).to_numpy()
             mf, mb = metrics(ef), metrics(eb)
@@ -129,7 +188,7 @@ def scorecard(
         c["holm_p"] = a
         rel = c["relative_rmse"]
         c["verdict"] = verdict(rel if rel is not None else 1.0, a)
-    return {"base_calculo": base_calculo, "years": sorted(keep), "cells": cells}
+    return {"base_calculo": base_calculo, "years": sorted(effective_years), "cells": cells}
 
 
 def sensitivities(df: pd.DataFrame) -> dict[str, dict]:

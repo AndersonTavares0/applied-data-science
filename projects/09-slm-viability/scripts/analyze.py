@@ -62,7 +62,6 @@ def build_report(snapshot_dir: Path | None = None) -> dict[str, Any]:
         benchmarks,
         reliability=reliability,
         empirical_summary=bundle["empirical_summary"],
-        sweep_sensitivity=sweep_sensitivity,
     )
 
     # Summarize exploratory quantization cascade oracle (Q4_K_M vs Q8_0 on
