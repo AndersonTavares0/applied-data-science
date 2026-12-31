@@ -130,7 +130,7 @@ function StepView({ step, module, index, open, onToggle }: { step: Step; module:
         </>
       ) : (
         // With the detail open, the figure also carries its table: the calculation sits beside it.
-        <div className="s-side">
+        <div className={open ? 's-side s-open' : 's-side'}>
           <div className="s-text">
             <h2 className="s-h2">{step.question}</h2>
             {step.text.map(paragraph)}

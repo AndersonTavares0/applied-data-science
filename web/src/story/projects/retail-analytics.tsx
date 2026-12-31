@@ -189,12 +189,12 @@ function StateMap() {
               key={code}
               type="button"
               aria-pressed={code === state}
-              aria-label={`${code} ${n(rate(code), 1)}%, ${stateName(code, lang)}`}
               onClick={() => setState(code)}
               style={{ ...place, background: `color-mix(in srgb, ${tone('sel')} ${tint}%, var(--s-up))`, color: tint > 50 ? 'var(--s-on-sel)' : undefined }}
             >
-              <b>{code}</b>
+              <b>{code}</b>{' '}
               {n(rate(code), 1)}%
+              <span className="sr-only">, {stateName(code, lang)}</span>
             </button>
           )
         })}

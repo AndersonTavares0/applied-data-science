@@ -30,7 +30,7 @@ export const tooltipStyle = {
   boxShadow: '0 8px 24px -16px rgb(15 23 42 / 0.35)',
   color: 'var(--ink)',
   fontSize: '12px',
-  fontFamily: "'Geist Variable', 'Geist', system-ui, sans-serif",
+  fontFamily: "'Familjen Grotesk Variable', 'Familjen Fallback', system-ui, sans-serif",
   padding: '8px 10px',
 }
 

@@ -170,7 +170,7 @@ export function LineageGraph({ active, paused }: { active: Slug; paused: boolean
         // The cleaning column repeats the names of the raw one, and the pipeline project lights everything.
         const named = on && node.column !== 1 && (active !== 'pipeline-reliability' || node.column === 2)
         return (
-          <span key={node.id} className={`h-node${on ? ' h-on' : ''}${node.column === 3 ? ' h-last' : ''}`} style={{ left: `${node.x}%`, top: `${node.y}%`, width: node.size, height: node.size, margin: -node.size / 2 }}>
+          <span key={node.id} className={`h-node${on ? ' h-on' : ''}${node.x > 58 ? ' h-last' : ''}`} style={{ left: `${node.x}%`, top: `${node.y}%`, width: node.size, height: node.size, margin: -node.size / 2 }}>
             {named ? <i>{node.label}</i> : null}
           </span>
         )

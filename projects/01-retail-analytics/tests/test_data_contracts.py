@@ -258,7 +258,8 @@ def test_olist_headlines_use_refreshed_artifacts(copy_path: Path) -> None:
     for value, block in (
         (f"{metrics['roc_auc']:.3f}", model_copy),
         (f"{metrics['top_decile']['lift']:.2f}×", model_copy),
-        (f"{delivery['late_share_pct']:.1f}% vs {delivery['on_time_share_pct']:.1f}%", topic_copy),
+        (f"{delivery['late_share_pct']:.1f}%", topic_copy),
+        (f"{delivery['on_time_share_pct']:.1f}%", topic_copy),
     ):
         assert (value.replace(".", ",") if copy_path == PT_COPY else value) in block
 

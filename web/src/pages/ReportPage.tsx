@@ -70,11 +70,11 @@ function Section({
     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24 border-t border-rule pt-9 first:border-t-0 first:pt-0">
       <h2
         id={`${id}-heading`}
-        className="font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[2rem]"
+        className="text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink"
       >
         {title}
       </h2>
-      <div className="mt-5">{children}</div>
+      <div className="mt-4">{children}</div>
     </section>
   )
 }
@@ -165,7 +165,7 @@ function ReportView({ slug: key }: { slug: Slug }) {
   const data = t.projects[key]
   const labels = reportLabels[lang]
   const provenance = studyProvenance[key]
-  const summary = t.home.projects.find((p) => p.slug === key)
+  const summary = t.summaries[key]
   useSeo(`report:${key}`, lang)
 
   const [activeId, setActiveId] = useState<SectionId>(order[0])

@@ -242,7 +242,7 @@ const pt: Story = {
     {
       question: 'E se a API for mais cara?',
       text: [
-        'Comparei com quatro APIs. O ponto cinza é o volume em que a GPU empata sem manutenção; o preto, com quatro horas por mês.',
+        'Comparei com quatro APIs. Cada linha liga dois volumes: à esquerda, o empate sem manutenção; à direita, com quatro horas por mês.',
         'Só contra a mais cara, o GPT-5.4 mini, o empate com manutenção cabe em uma placa: 61 milhões de tokens, quase três vezes o uso da loja. Nas outras três, ele fica além do limite.',
       ],
       found: 'Só contra a API mais cara a GPU própria se paga com uma placa.',
@@ -356,7 +356,7 @@ const en: Story = {
     {
       question: 'What if the API is more expensive?',
       text: [
-        'I compared four APIs. The grey point is the volume at which the GPU breaks even with no upkeep; the black one, with four hours a month.',
+        'I compared four APIs. Each line joins two volumes: on the left, the break-even with no upkeep; on the right, with four hours a month.',
         'Only against the most expensive, GPT-5.4 mini, does the break-even with upkeep fit one card: 61 million tokens, almost three times what the store uses. For the other three, it lies beyond the limit.',
       ],
       found: 'Only against the most expensive API does your own GPU pay off with one card.',

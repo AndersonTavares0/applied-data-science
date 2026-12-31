@@ -25,7 +25,7 @@ EN_COPY = REPO / "web" / "src" / "content" / "en.ts"
 PT_COPY = REPO / "web" / "src" / "content" / "pt.ts"
 CHART_TEXT = REPO / "web" / "src" / "content" / "chartText.ts"
 LABELS = REPO / "web" / "src" / "content" / "labels.ts"
-SPA_FALLBACK = REPO / "web" / "scripts" / "spa-fallback.mjs"
+SEO = REPO / "web" / "src" / "seo.json"
 INDEX_HTML = REPO / "web" / "index.html"
 PROJECT_READMES = [
     REPO / "projects" / name / "README.md"
@@ -66,12 +66,12 @@ PUBLIC_COPY = [
     *PROJECT_READMES,
     P07_README,
     P09_README,
-    SPA_FALLBACK,
+    SEO,
     INDEX_HTML,
 ]
 ROUTE_COPY = [
     *COPY_FILES,
-    SPA_FALLBACK,
+    SEO,
 ]
 BANNED_CLAIMS = [
     "strongest signal of customer",
@@ -130,7 +130,7 @@ def test_public_copy_does_not_reintroduce_banned_claims(path: Path) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    [*COPY_FILES, CHART_TEXT, LABELS, SPA_FALLBACK, P09_README, METRICS],
+    [*COPY_FILES, CHART_TEXT, LABELS, SEO, P09_README, METRICS],
     ids=lambda p: str(p.relative_to(REPO)),
 )
 def test_internal_pre_specification_is_not_called_preregistered(path: Path) -> None:
@@ -152,23 +152,17 @@ def _html_metadata_values(path: Path) -> list[str]:
     return values
 
 
-def _spa_metadata_values(path: Path) -> list[str]:
-    text = _text(path)
-    values = re.findall(
-        r"^\s*(?:title|description):\s*\n\s*'([^']*)'",
-        text,
-        flags=re.MULTILINE,
-    )
-    values += re.findall(r"^\s*(?:title|description):\s*'([^']*)'", text, flags=re.MULTILINE)
-    return values
+def _page_metadata_values(path: Path) -> list[str]:
+    pages = json.loads(_text(path))
+    return [value for page in pages.values() for both in page.values() for value in both.values()]
 
 
 def test_public_metadata_does_not_reintroduce_banned_claims() -> None:
     html_metadata = _html_metadata_values(INDEX_HTML)
-    spa_metadata = _spa_metadata_values(SPA_FALLBACK)
+    page_metadata = _page_metadata_values(SEO)
     assert html_metadata, "index.html metadata must be discoverable"
-    assert spa_metadata, "spa-fallback.mjs route metadata must be discoverable"
-    for value in [*html_metadata, *spa_metadata]:
+    assert page_metadata, "seo.json must describe the pages"
+    for value in [*html_metadata, *page_metadata]:
         folded = value.casefold()
         for phrase in [
             *BANNED_CLAIMS,
@@ -555,11 +549,11 @@ def test_p05_headline_is_qualified_and_mean_error_matches_artifact() -> None:
     assert max(means) == pytest.approx(-0.45665625616250005)
     en_text = _text(COPY_FILES[0])
     pt_text = _text(COPY_FILES[1])
-    assert "no headline test cell survives" in en_text
+    assert "no headline test survives Holm" in en_text
     assert "seven distinct tests" in en_text
     assert "Holm 0.049" in en_text
     assert "without 2015 and 2021" in en_text
-    assert "nenhuma célula do resultado principal resiste" in pt_text
+    assert "nenhum teste principal resiste a Holm" in pt_text
     assert "sete testes distintos" in pt_text
     assert "Holm 0,049" in pt_text
     assert "sem 2015 e 2021" in pt_text
@@ -569,15 +563,6 @@ def test_p05_headline_is_qualified_and_mean_error_matches_artifact() -> None:
     assert "-0,5 e -0,9" not in pt_text
     for path in COPY_FILES:
         assert "export_input.py" in _text(path)
-
-
-def test_p03_collection_summary_states_the_real_finding() -> None:
-    page = _text(REPO / "web" / "src" / "pages" / "CollectionPage.tsx")
-    # The refit retired this share; the page now uses the tested bilingual copy.
-    assert "68.9%" not in page
-    assert "68,9%" not in page
-    assert "Low-star comments cluster around delivery failure" not in page
-    assert "Comentários de nota baixa concentram falhas de entrega" not in page
 
 
 def test_olist_dbt_test_count_in_public_copy_matches_manifest_count() -> None:

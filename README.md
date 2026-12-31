@@ -14,13 +14,14 @@
 [![Code: MIT](https://img.shields.io/badge/code-MIT-2ea44f)](LICENSE)
 [![Data: CC BY-NC-SA 4.0](https://img.shields.io/badge/data-CC%20BY--NC--SA%204.0-important)](docs/acknowledgements.md)
 
-**Applied Data Science** is a portfolio of reproducible studies on real data. Each one has a written case study, committed figures, reproducible SQL, and an explicit account of what the data cannot support.
+Eight projects on real data, from raw table to result. Each one starts with a question, shows in four or five steps how it was answered, and says what the data cannot tell. Every page has a summary, a detailed version with the calculations and the code, and a full technical report.
 
-**Two anchor cases, one archive, eight published studies**
+I am a data science student with a background in infrastructure, cloud and DevOps.
 
-- **Case 1 · Olist operations** (studies 01 to 04): 99,441 orders from September 2016 to October 2018, nine related tables. One thread: *late delivery is where the observed review-score gap concentrates.* The studies measure the association, predict lateness, read the complaint text and test whether the gap survives sellers and time (a post hoc episode split).
-- **Case 2 · Reliability & ML** (studies 07 and 09): two independent modules, with no combined score. Study 07 measures whether this repository's verification pipeline rebuilds and recovers from injected faults on fresh GitHub runners, using a synthetic fixture. Study 09 asks when a small language model on one 4 GB GPU is a better choice than a budget cloud API. Its hardware data are measured; its business workload is hypothetical.
-- **Archive** (studies 05 and 06): two tests on Brazilian public data (Banco Central, IBGE, CVM). The rules, groups and tests were written into the repository **before** any result. This is an internal pre-specification recorded in git, not an external registry entry. Both ended in "no evidence of a difference", and both are published as such.
+**Main cases**
+
+- **[São Paulo–Rio delays](https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period).** Rio looked like a bad route. Almost all of the extra delay happened in two quarters; the data do not show the cause.
+- **[Pipeline from scratch](https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability).** Ten rebuilds on empty machines gave the same result, and 15 faults caused on purpose were noticed. The sample is synthetic and the tests are few.
 
 Study 08 (Pix) is built in the repository but not published. It is paused because the Banco Central's Olinda service is unstable.
 
@@ -39,18 +40,18 @@ The published site is a static React application in [`web/`](web/); the original
 
 | | |
 |---|---|
-| Case 1 dataset | Olist, 99,441 orders, Sep 2016–Oct 2018 |
+| Olist dataset | Olist, 99,441 orders, Sep 2016–Oct 2018 |
 | Recorded payment value | R$ 16.0M — payment records, **not** realized revenue after refunds |
 | Late deliveries | 6.77% (6,535 / 96,476 delivered orders) |
 | Prediction holdout | 32,150 orders; ROC AUC 0.723; average precision 0.109 |
 | Complaint corpus | 9,139 written 1–2★ complaints from delivered orders |
-| Case 2 · pipeline | 10/10 rebuilds and 15/15 injected faults recovered, on a synthetic fixture |
-| Case 2 · edge vs cloud | $83.57 a month local against $3.30 cloud, at a hypothetical 21.75M tokens a month |
+| Pipeline | 10/10 rebuilds and 15/15 injected faults recovered, on a synthetic fixture |
+| Local AI vs cloud | $83.57 a month local against $3.30 cloud, at a hypothetical 21.75M tokens a month |
 | Site | React 19 + TypeScript + Tailwind, EN/PT, light/dark, GitHub Pages |
 
 ## The studies
 
-### Case 1 · Olist operations
+### Olist e-commerce (one dataset, four questions)
 
 | # | Study | Question | Headline |
 |---|---|---|---|
@@ -59,14 +60,14 @@ The published site is a static React application in [`web/`](web/); the original
 | 03 | [Customer Complaint Topic Modeling & Comparative Analysis](https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer) | What do late and on-time customers complain about? | Delivery timing and waiting: 57.3% of late vs 24.8% of on-time complaints |
 | 04 | [Is Late Delivery the Route or the Period?](https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period) | Does lateness travel with the São Paulo → Rio route, or with the calendar? | Same-seller gap +21.4 pp in 2017 Q4–2018 Q1, +0.7 pp outside it |
 
-### Case 2 · Reliability & ML
+### Reliability and AI cost
 
 | # | Study | Question | Headline |
 |---|---|---|---|
 | 07 | [Pipeline Reliability & Reproducibility](https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability) | How reproducible and recoverable is this repository's verification pipeline on fresh runners? | 10/10 verification-pipeline rebuilds on the synthetic fixture (median 31.07 s, 1 unique SHA-256); 5/5 detection and recovery across 3 fault scenarios (wide CIs; synthetic-fixture case study) |
 | 09 | [Edge SLM Viability & Risk Decision Study](https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability) | Does a 4 GB local SLM beat budget cloud APIs, and when do multi-agent chains or chatbots fail? | At a hypothetical 21.75M tokens a month, `gemini-2.5-flash-lite` costs $3.30 and a local node $83.57 (with 4 hours of upkeep). Cloud won all 10,000 simulated draws |
 
-### Archive · Pre-specified tests on Brazilian public data
+### Tests on Brazilian public data, with the rules written first
 
 | # | Study | Question | Headline |
 |---|---|---|---|
@@ -226,7 +227,8 @@ web/                            published React site
   src/data/                     committed JSON exports of tested marts
   src/content/                  typed EN/PT copy
   src/components/charts/        Recharts data plates
-  src/pages/                    home, cases, archive, method, studies, about
+  src/home/, src/story/         home and the step-by-step project pages
+  src/pages/                    technical reports, about
   scripts/export_data.py        the only database step the site needs
 
 site/                           Quarto archive, retained but not deployed
