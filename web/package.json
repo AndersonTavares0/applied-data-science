@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "verify:dist": "node scripts/verify_dist.mjs",
-    "test:a11y": "playwright test"
+    "test:a11y": "playwright test",
+    "test:links": "node scripts/check_links.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.2",

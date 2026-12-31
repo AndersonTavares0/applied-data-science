@@ -21,6 +21,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from retail.config import get_settings  # noqa: E402
 from retail.io import build_engine  # noqa: E402
+from sklearn.decomposition import LatentDirichletAllocation  # noqa: E402
+from sklearn.feature_extraction.text import CountVectorizer  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parents[1]
@@ -249,13 +251,11 @@ def score_topic_count(texts: list[str], topic_count: int) -> pd.DataFrame:
     return coherence_by_topic_count(texts, topic_counts=(topic_count,), seeds=(0, 1, 2))
 
 
-def main() -> int:
+def fit_primary(
+    frame: pd.DataFrame,
+) -> tuple[pd.DataFrame, CountVectorizer, LatentDirichletAllocation, np.ndarray]:
+    """The report and the blind audit must use the same corpus, fit and label checks."""
     validate_group_partition(TOPIC_GROUPS, TOPIC_COUNT)
-    validate_group_partition(K4_GROUPS, 4)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (FIGURE_DIR / "pt").mkdir(parents=True, exist_ok=True)
-
-    frame = load_orders()
     corpus = frame[frame["review_score"] <= 2].copy()
     corpus["clean"] = corpus["comment_message"].map(normalize_text)
     corpus = corpus[corpus["clean"].str.split().str.len() >= MIN_TOKENS]
@@ -271,6 +271,17 @@ def main() -> int:
     )
     corpus["topic"] = weights.argmax(axis=1)
     check_topic_anchors(top_terms(vectorizer, model, n=12), TOPIC_ANCHORS)
+    return corpus, vectorizer, model, weights
+
+
+def main() -> int:
+    validate_group_partition(K4_GROUPS, 4)
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    (FIGURE_DIR / "pt").mkdir(parents=True, exist_ok=True)
+
+    frame = load_orders()
+    corpus, vectorizer, model, weights = fit_primary(frame)
+    texts = corpus["clean"].tolist()
 
     # Review the coarser fit independently; mixed receipt terms do not support
     # assigning every complaint to either product or delivery.

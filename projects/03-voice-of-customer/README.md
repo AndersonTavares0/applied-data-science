@@ -39,3 +39,13 @@ The script writes the scope, topic, prevalence and sensitivity artefacts to
 for the sampling choices and
 [decision 0019](../../docs/decisions/0019-relabel-refit-complaint-topics.md)
 for the refreshed topic mappings.
+
+## Blind review of the current fit
+
+The [Portuguese coding guide](AUDIT.md) describes the two-reader protocol.
+After the same database setup, `uv run python tasks.py topics-audit` prepares
+two blank coding sheets for the same 192 complaints and a separate model key
+under the ignored `data/p03-audit/`. Only the six-topic fit is required.
+Once two people have independently coded their sheets,
+`uv run python tasks.py topics-audit --score` reports agreement offline.
+Preparing the sheets leaves the published results and audit status unchanged.

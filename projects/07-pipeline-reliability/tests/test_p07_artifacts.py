@@ -338,3 +338,45 @@ def test_analyze_trials_strict_count_validation() -> None:
         module.validate_trial_counts(rq1, missing_s2)
     with pytest.raises(module.TrialInputError, match="unexpected scenario"):
         module.validate_trial_counts(rq1, [*rq2, {"mode": "rq2", "scenario": "S4_extra"}])
+
+
+def test_check_rebuilds_committed_reports() -> None:
+    assert _load_analyze_module().main(["--check"]) == 0
+
+
+@pytest.mark.parametrize("drift", ["stage", "trial", "duplicate", "mode", "csv", "missing"])
+def test_check_rejects_drift_without_rewriting_reports(tmp_path: Path, drift: str) -> None:
+    module = _load_analyze_module()
+    summary_path = tmp_path / SUMMARY_PATH.name
+    csv_path = tmp_path / TRIALS_CSV_PATH.name
+    summary = json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
+    csv = TRIALS_CSV_PATH.read_text(encoding="utf-8")
+    if drift == "stage":
+        # The flat CSV omits stage times, so comparing it alone misses this.
+        summary["rq1"]["stage_seconds"]["lint"]["median"] += 1
+    elif drift == "trial":
+        summary["rq2"][EXPECTED_SCENARIOS[0]]["trials"].pop()
+    elif drift == "duplicate":
+        # Matching JSON and CSV can still count a trial ID twice.
+        summary["rq1"]["trials"][1]["trial_id"] = "rq1-01"
+        csv = csv.replace("rq1-02", "rq1-01")
+    elif drift == "mode":
+        summary["rq1"]["trials"][0]["mode"] = "rq2"
+    elif drift == "csv":
+        # A changed ID need not move any aggregate.
+        csv = csv.replace("rq1-01", "rq1-00")
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    if drift != "missing":
+        csv_path.write_text(csv, encoding="utf-8")
+
+    before = {path: path.read_bytes() for path in tmp_path.iterdir()}
+    assert module.main(["--check", str(tmp_path)]) == 1
+    assert {path: path.read_bytes() for path in tmp_path.iterdir()} == before
+
+
+def test_check_refuses_to_mix_verification_and_generation(tmp_path: Path) -> None:
+    module = _load_analyze_module()
+    with pytest.raises(SystemExit) as error:
+        module.main(["--check", "--out-json", str(tmp_path / "out.json")])
+    assert error.value.code == 2
+    assert not list(tmp_path.iterdir())
