@@ -154,6 +154,17 @@ def _render_json(summary: dict[str, Any]) -> str:
     return json.dumps(summary, indent=2) + "\n"
 
 
+def format_prometheus_metrics(summary: dict[str, Any]) -> str:
+    """Render aggregate study metrics in Prometheus textfile exposition format."""
+    unique_count = summary["rq1"]["fingerprint_unique_count"]
+    return (
+        "# HELP pipeline_fingerprint_unique_count Number of distinct deterministic "
+        "artifact fingerprints observed across RQ1 trials.\n"
+        "# TYPE pipeline_fingerprint_unique_count gauge\n"
+        f"pipeline_fingerprint_unique_count {unique_count}\n"
+    )
+
+
 def _check_reports(reports: Path) -> int:
     """Only the nested trial records retain stage timings. Ignore all saved aggregates."""
     summary_path = reports / "reliability_summary.json"
@@ -247,6 +258,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--out-csv", type=Path)
     parser.add_argument("--summary-md", type=Path, default=None)
     parser.add_argument(
+        "--out-prom",
+        type=Path,
+        default=None,
+        help="optional Prometheus textfile with aggregate RQ1 fingerprint metrics",
+    )
+    parser.add_argument(
         "--strict",
         "--strict-counts",
         dest="strict",
@@ -255,7 +272,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     if args.check:
-        if args.out_json or args.out_csv or args.summary_md:
+        if args.out_json or args.out_csv or args.summary_md or args.out_prom:
             parser.error("--check cannot be combined with output options")
     elif not (args.out_json and args.out_csv):
         parser.error("--input-dir requires --out-json and --out-csv")
@@ -279,6 +296,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.summary_md is not None:
         args.summary_md.parent.mkdir(parents=True, exist_ok=True)
         args.summary_md.write_text(_render_markdown(summary), encoding="utf-8")
+
+    if args.out_prom is not None:
+        args.out_prom.parent.mkdir(parents=True, exist_ok=True)
+        args.out_prom.write_text(format_prometheus_metrics(summary), encoding="utf-8")
 
     return 0
 
