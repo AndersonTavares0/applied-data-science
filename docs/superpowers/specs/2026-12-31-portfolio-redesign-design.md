@@ -53,6 +53,8 @@ Estudo novo, Pix, deploy em nuvem, currículo em PDF, blog. O arquivo Quarto em 
 | R11 | E-mail escrito por extenso no topo do Sobre e no rodapé de toda página | Inspeção |
 | R12 | Português e inglês com o mesmo conteúdo, tema claro e escuro | Testes atuais |
 | R13 | Todos os endereços atuais continuam abrindo ou redirecionam | Teste de rotas |
+| R14 | O menu marca a página atual com e sem barra no fim (`/pt` e `/pt/`) | Teste automático |
+| R15 | Texto corrido com no máximo 75 caracteres por linha | Inspeção e `impeccable detect` |
 
 ## Home
 
