@@ -2,182 +2,218 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://AndersonTavares0.github.io/applied-data-science/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/"/>
   </url>
   <url>
     <loc>https://AndersonTavares0.github.io/applied-data-science/pt</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/archive</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/archive" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/archive" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/archive" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/archive</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/archive" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/archive" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/archive" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/method</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/method" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/method" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/method" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/method</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/method" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/method" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/method" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/collections/olist</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/collections/olist" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/collections/olist" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/collections/olist" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/collections/olist</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/collections/olist" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/collections/olist" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/collections/olist" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/collections/reliability</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/collections/reliability" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/collections/reliability" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/collections/reliability" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/collections/reliability</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/collections/reliability" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/collections/reliability" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/collections/reliability" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/collections/tested-claims</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/collections/tested-claims" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/collections/tested-claims" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/collections/tested-claims" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/collections/tested-claims</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/collections/tested-claims" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/collections/tested-claims" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/collections/tested-claims" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability" />
-  </url>
-  <url>
-    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/"/>
   </url>
   <url>
     <loc>https://AndersonTavares0.github.io/applied-data-science/about</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/about" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/about" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/about" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/about"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/about"/>
   </url>
   <url>
     <loc>https://AndersonTavares0.github.io/applied-data-science/pt/about</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/about" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/about" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/about" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/about"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/about"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/route-or-period/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/route-or-period/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/pipeline-reliability/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/pipeline-reliability/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/retail-analytics/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/retail-analytics/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/late-delivery/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/late-delivery/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/slm-viability/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/slm-viability/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/voice-of-customer/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/voice-of-customer/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/focus-vs-naive/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/focus-vs-naive/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage/report"/>
+  </url>
+  <url>
+    <loc>https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage/report</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage/report"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://AndersonTavares0.github.io/applied-data-science/pt/projects/cvm-leverage/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://AndersonTavares0.github.io/applied-data-science/projects/cvm-leverage/report"/>
   </url>
 </urlset>

@@ -1,26 +1,20 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
 import { useLang } from '../lib/useLang'
-import { useSeo } from '../lib/useSeo'
-import { Button } from '../components/ui/button'
+import { useNotFoundSeo } from '../lib/useSeo'
 
 export function NotFoundPage() {
-  const { lang, t, path } = useLang()
-  useSeo(`${t.nav.notFoundTitle} — Anderson Tavares`, t.nav.notFoundBody, lang)
-
+  const { lang, path } = useLang()
+  const pt = lang === 'pt'
+  const title = pt ? 'Esta página não existe' : 'This page does not exist'
+  const text = pt ? 'O endereço pode ter mudado. Os oito projetos estão na página inicial.' : 'The address may have changed. The eight projects are on the home page.'
+  useNotFoundSeo(`${title} | Anderson Tavares`, text, lang)
   return (
-    <div className="mx-auto flex max-w-site flex-col items-start px-4 pb-20 pt-20 sm:px-6 lg:px-8">
-      <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">404</p>
-      <h1 className="mt-4 max-w-[22ch] font-display text-[2.5rem] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[3.2rem]">
-        {t.nav.notFoundTitle}
-      </h1>
-      <p className="mt-4 max-w-prose text-base leading-relaxed text-ink-soft">{t.nav.notFoundBody}</p>
-      <Button asChild className="mt-7">
-        <Link to={path('/')}>
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          {t.nav.notFoundCta}
-        </Link>
-      </Button>
+    <div className="s-page" style={{ paddingTop: 48 }}>
+      <h1 className="s-h1">{title}</h1>
+      <p className="s-answer">{text}</p>
+      <Link to={path('/')} className="s-lk" style={{ minHeight: 44, marginTop: 8 }}>
+        {pt ? 'Ver os projetos' : 'See the projects'}
+      </Link>
     </div>
   )
 }

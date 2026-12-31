@@ -1,20 +1,11 @@
-/* Metric-matched stand-ins for the web fonts: until the real files arrive, text takes
-   the same width and height, so the swap does not re-wrap paragraphs and push the page.
-   size-adjust is the measured mean advance of the site's own copy, web font over local. */
+/* Until the web font arrives, a local face with the same width and height stands in,
+   so the swap does not re-wrap the text and push the page. */
 @font-face {
-  font-family: 'Source Serif 4 Fallback';
-  src: local('Times New Roman'), local('Liberation Serif'), local('Tinos');
-  size-adjust: 119%;
-  ascent-override: 87%;
-  descent-override: 28.2%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'Geist Fallback';
+  font-family: 'Familjen Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Arimo');
-  size-adjust: 101.3%;
-  ascent-override: 99.2%;
-  descent-override: 29.1%;
+  size-adjust: 93.1%;
+  ascent-override: 110.7%;
+  descent-override: 24.7%;
   line-gap-override: 0%;
 }
 
@@ -24,101 +15,115 @@
 
 @layer base {
   :root {
-    /* Hex values remain the source for inline SVG/chart styles and color-mix.
-       The matching *-rgb channels let Tailwind opacity modifiers compile. */
-    --paper: #f6f7f9;
-    --paper-rgb: 246 247 249;
-    --surface: #ffffff;
-    --surface-rgb: 255 255 255;
-    --surface-2: #eceff3;
-    --surface-2-rgb: 236 239 243;
-    --ink: #14181d;
-    --ink-rgb: 20 24 29;
-    --ink-soft: #3b4652;
-    --ink-soft-rgb: 59 70 82;
-    --muted: #586471;
-    --muted-rgb: 88 100 113;
-    --rule: #dde1e6;
-    --rule-rgb: 221 225 230;
-    --brand: #4a55d6;
-    --brand-rgb: 74 85 214;
-    --brand-strong: #3a44b8;
-    --brand-strong-rgb: 58 68 184;
-    --accent: #a34a08;
-    --accent-rgb: 163 74 8;
-    --late: #a34a08;
-    --late-rgb: 163 74 8;
-    --danger: #a4261a;
-    --danger-rgb: 164 38 26;
-    --ok: #006d5b;
-    --ok-rgb: 0 109 91;
-    --grid: #e4e8ec;
-    --grid-rgb: 228 232 236;
-    --chart-on-time: #0072b2;
-    --chart-on-time-rgb: 0 114 178;
-    --chart-late: #b45309;
-    --chart-late-rgb: 180 83 9;
-    --chart-non-delivery: #5c6b7a;
-    --chart-non-delivery-rgb: 92 107 122;
-    --chart-null: #006d5b;
-    --chart-null-rgb: 0 109 91;
-    --chart-alt: #3b4652;
-    --chart-alt-rgb: 59 70 82;
-    --chart-accent: #a34a08;
-    --chart-accent-rgb: 163 74 8;
-    --chart-ref: #6b7785;
-    --chart-ref-rgb: 107 119 133;
+    /* Hex values are the source for inline SVG and color-mix; the matching *-rgb
+       channels let Tailwind opacity modifiers compile. */
+    --paper: #D3D5D1;
+    --paper-rgb: 211 213 209;
+    --surface: #E3E5E1;
+    --surface-rgb: 227 229 225;
+    --surface-2: #C6C9C4;
+    --surface-2-rgb: 198 201 196;
+    --ink: #151715;
+    --ink-rgb: 21 23 21;
+    --ink-soft: #2E332E;
+    --ink-soft-rgb: 46 51 46;
+    --muted: #444944;
+    --muted-rgb: 68 73 68;
+    --rule: #B3B7B2;
+    --rule-rgb: 179 183 178;
+    --brand: #151715;
+    --brand-rgb: 21 23 21;
+    --brand-strong: #151715;
+    --brand-strong-rgb: 21 23 21;
+    --accent: #A81707;
+    --accent-rgb: 168 23 7;
+    --late: #A81707;
+    --late-rgb: 168 23 7;
+    --danger: #A81707;
+    --danger-rgb: 168 23 7;
+    --ok: #444944;
+    --ok-rgb: 68 73 68;
+    --grid: #C2C6C0;
+    --grid-rgb: 194 198 192;
+    --chart-on-time: #6B716C;
+    --chart-on-time-rgb: 107 113 108;
+    --chart-late: #A81707;
+    --chart-late-rgb: 168 23 7;
+    --chart-non-delivery: #151715;
+    --chart-non-delivery-rgb: 21 23 21;
+    --chart-null: #6B716C;
+    --chart-null-rgb: 107 113 108;
+    --chart-alt: #151715;
+    --chart-alt-rgb: 21 23 21;
+    --chart-accent: #A81707;
+    --chart-accent-rgb: 168 23 7;
+    --chart-ref: #444944;
+    --chart-ref-rgb: 68 73 68;
+
+    /* Story pages, home and about (src/story/story.css). */
+    --s-bg: #D3D5D1; --s-ink: #151715; --s-soft: #444944; --s-line: #B3B7B2; --s-up: #C6C9C4;
+    --s-pan: #E3E5E1; --s-pan-up: #CFD2CD; --s-pan-line: #C2C6C0;
+    --s-sel: #A81707; --s-mark: #151715; --s-ctx: #6B716C;
+    --s-on-sel: #FFFFFF; --s-on-mark: #FFFFFF; --s-on-ctx: #FFFFFF;
+    --s-code: #151715; --s-code-ink: #E8EAE6; --s-code-soft: #AEB3AD; --s-code-line: #444944;
+    --s-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
     color-scheme: light;
   }
 
   .dark {
-    --paper: #0a0c0f;
-    --paper-rgb: 10 12 15;
-    --surface: #0f1318;
-    --surface-rgb: 15 19 24;
-    --surface-2: #151a20;
-    --surface-2-rgb: 21 26 32;
-    --ink: #e6e9ed;
-    --ink-rgb: 230 233 237;
-    --ink-soft: #c4ccd5;
-    --ink-soft-rgb: 196 204 213;
-    --muted: #9aa5b1;
-    --muted-rgb: 154 165 177;
-    --rule: #232b34;
-    --rule-rgb: 35 43 52;
-    --brand: #9aa8ff;
-    --brand-rgb: 154 168 255;
-    --brand-strong: #b9c2ff;
-    --brand-strong-rgb: 185 194 255;
-    --accent: #ffb454;
-    --accent-rgb: 255 180 84;
-    --late: #ffb454;
-    --late-rgb: 255 180 84;
-    --danger: #f08a7d;
-    --danger-rgb: 240 138 125;
-    --ok: #56b4e9;
-    --ok-rgb: 86 180 233;
-    --grid: #1d242c;
-    --grid-rgb: 29 36 44;
-    --chart-on-time: #56b4e9;
-    --chart-on-time-rgb: 86 180 233;
-    --chart-late: #e69f00;
-    --chart-late-rgb: 230 159 0;
-    --chart-non-delivery: #8e9aa8;
-    --chart-non-delivery-rgb: 142 154 168;
-    --chart-null: #009e73;
-    --chart-null-rgb: 0 158 115;
-    --chart-alt: #cdd5de;
-    --chart-alt-rgb: 205 213 222;
-    --chart-accent: #e69f00;
-    --chart-accent-rgb: 230 159 0;
-    --chart-ref: #7a8794;
-    --chart-ref-rgb: 122 135 148;
+    --paper: #151715;
+    --paper-rgb: 21 23 21;
+    --surface: #1E211E;
+    --surface-rgb: 30 33 30;
+    --surface-2: #2B2F2B;
+    --surface-2-rgb: 43 47 43;
+    --ink: #E8EAE6;
+    --ink-rgb: 232 234 230;
+    --ink-soft: #CDD1CB;
+    --ink-soft-rgb: 205 209 203;
+    --muted: #AEB3AD;
+    --muted-rgb: 174 179 173;
+    --rule: #3A3F3A;
+    --rule-rgb: 58 63 58;
+    --brand: #E8EAE6;
+    --brand-rgb: 232 234 230;
+    --brand-strong: #E8EAE6;
+    --brand-strong-rgb: 232 234 230;
+    --accent: #FF6650;
+    --accent-rgb: 255 102 80;
+    --late: #FF6650;
+    --late-rgb: 255 102 80;
+    --danger: #FF6650;
+    --danger-rgb: 255 102 80;
+    --ok: #AEB3AD;
+    --ok-rgb: 174 179 173;
+    --grid: #343834;
+    --grid-rgb: 52 56 52;
+    --chart-on-time: #8C928C;
+    --chart-on-time-rgb: 140 146 140;
+    --chart-late: #FF6650;
+    --chart-late-rgb: 255 102 80;
+    --chart-non-delivery: #E8EAE6;
+    --chart-non-delivery-rgb: 232 234 230;
+    --chart-null: #8C928C;
+    --chart-null-rgb: 140 146 140;
+    --chart-alt: #E8EAE6;
+    --chart-alt-rgb: 232 234 230;
+    --chart-accent: #FF6650;
+    --chart-accent-rgb: 255 102 80;
+    --chart-ref: #AEB3AD;
+    --chart-ref-rgb: 174 179 173;
+
+    --s-bg: #151715; --s-ink: #E8EAE6; --s-soft: #AEB3AD; --s-line: #343834; --s-up: #242724;
+    --s-pan: #1E211E; --s-pan-up: #2E332E; --s-pan-line: #3A3F3A;
+    --s-sel: #FF6650; --s-mark: #E8EAE6; --s-ctx: #7C827C;
+    --s-on-sel: #151715; --s-on-mark: #151715; --s-on-ctx: #151715;
+    --s-code: #0B0C0B; --s-code-ink: #E8EAE6; --s-code-soft: #AEB3AD; --s-code-line: #444944;
     color-scheme: dark;
   }
 
   html {
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 1rem;
   }
 
   body {
@@ -242,7 +247,7 @@
 
   /* Recharts inherits the page font; SVG text is sized in the chart itself. */
   .recharts-text {
-    font-family: 'Geist Variable', 'Geist', system-ui, sans-serif;
+    font-family: 'Familjen Grotesk Variable', 'Familjen Fallback', system-ui, sans-serif;
   }
 
   .recharts-cartesian-axis-tick-value {
@@ -263,41 +268,6 @@
   }
 }
 
-
-@layer components {
-  /* Motion vocabulary. Every rule here is switched off by the reduced-motion
-     block at the end of this file, which also removes the transitions. */
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes grow-x {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
-  @keyframes draw {
-    from { stroke-dashoffset: var(--len, 200); }
-    to { stroke-dashoffset: 0; }
-  }
-  @keyframes ping-soft {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); }
-    100% { box-shadow: 0 0 0 9px transparent; }
-  }
-  @keyframes flow {
-    from { left: -12%; }
-    to { left: 100%; }
-  }
-
-  .anim-rise { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0s); }
-  .anim-bar { transform-origin: left; animation: grow-x 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0.3s); }
-  .anim-draw { stroke-dasharray: var(--len, 200); animation: draw 1.6s ease-out both; animation-delay: var(--d, 0.4s); }
-  .anim-pulse { animation: ping-soft 1.8s ease-out infinite; }
-  .wire { position: relative; height: 2px; min-width: 16px; flex: 1; overflow: hidden; background: var(--rule); }
-  .wire > i { position: absolute; top: 0; width: 14px; height: 2px; background: var(--brand); animation: flow 2s linear infinite; animation-delay: var(--d, 0s); }
-
-  .lift { transition: transform 0.2s ease, border-color 0.2s ease; }
-  .lift:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 45%, var(--rule)); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -368,9 +338,4 @@
     font-size: 8pt;
     color: #555555;
   }
-}
-
-/* Compact density scales every rem-based size and gap at once. */
-html[data-density='compact'] {
-  font-size: 14.5px;
 }

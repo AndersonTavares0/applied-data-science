@@ -1,15 +1,22 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { ThemeProvider } from './lib/theme'
 import { Layout } from './components/layout/Layout'
-import { HomePage } from './pages/HomePage'
+import { HomePage } from './home/HomePage'
+import { ThemeProvider } from './lib/theme'
 import { AboutPage } from './pages/AboutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { CollectionPage } from './pages/CollectionPage'
-import { ArchivePage } from './pages/ArchivePage'
-import { MethodPage } from './pages/MethodPage'
-import { ProjectPage } from './pages/ProjectPage'
+import { StoryPage } from './story/StoryPage'
+
+// The reports carry the long copy and Recharts; nobody else should download them.
+const ReportPage = lazy(() => import('./pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+const report = (
+  <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}>
+    <ReportPage />
+  </Suspense>
+)
 
 export function App() {
   return (
@@ -19,22 +26,21 @@ export function App() {
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="pt" element={<HomePage />} />
-            <Route path="projects/:slug" element={<ProjectPage />} />
-            <Route path="pt/projects/:slug" element={<ProjectPage />} />
-            <Route path="collections/olist" element={<CollectionPage slug="olist" />} />
-            <Route path="pt/collections/olist" element={<CollectionPage slug="olist" />} />
-            <Route path="collections/tested-claims" element={<Navigate to="/archive" replace />} />
-            <Route path="pt/collections/tested-claims" element={<Navigate to="/pt/archive" replace />} />
-            <Route path="collections/reliability" element={<CollectionPage slug="reliability" />} />
-            <Route path="pt/collections/reliability" element={<CollectionPage slug="reliability" />} />
-            <Route path="archive" element={<ArchivePage />} />
-            <Route path="pt/archive" element={<ArchivePage />} />
-            <Route path="method" element={<MethodPage />} />
-            <Route path="pt/method" element={<MethodPage />} />
+            <Route path="projects/:slug" element={<StoryPage />} />
+            <Route path="pt/projects/:slug" element={<StoryPage />} />
+            <Route path="projects/:slug/report" element={report} />
+            <Route path="pt/projects/:slug/report" element={report} />
             <Route path="about" element={<AboutPage />} />
             <Route path="pt/about" element={<AboutPage />} />
-            <Route path="projects" element={<Navigate to="/#projects" replace />} />
-            <Route path="pt/projects" element={<Navigate to="/pt/#projects" replace />} />
+            {/* Addresses of the previous site. The static pages of the same name cover direct visits. */}
+            <Route path="projects" element={<Navigate to="/" replace />} />
+            <Route path="pt/projects" element={<Navigate to="/pt" replace />} />
+            <Route path="archive" element={<Navigate to="/" replace />} />
+            <Route path="pt/archive" element={<Navigate to="/pt" replace />} />
+            <Route path="method" element={<Navigate to="/about" replace />} />
+            <Route path="pt/method" element={<Navigate to="/pt/about" replace />} />
+            <Route path="collections/:slug" element={<Navigate to="/" replace />} />
+            <Route path="pt/collections/:slug" element={<Navigate to="/pt" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

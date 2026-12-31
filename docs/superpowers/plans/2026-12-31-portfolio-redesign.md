@@ -22,7 +22,7 @@
 
 ## Review Focus
 
-- A shared link with `?leitura=detalhada` opens in the detailed reading, also after switching language.
+- A shared link with `?view=detailed` opens in the detailed reading, also after switching language.
 - An old address (`/archive`, `/method`, `/collections/olist`, `/pt/...`) still lands somewhere useful, without JavaScript too.
 - Touch and keyboard users can read every value a mouse user can.
 - A figure at 320 px neither clips nor overlaps its labels.
