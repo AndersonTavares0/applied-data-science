@@ -120,15 +120,12 @@ def require(executable: str, install_hint: str) -> None:
 # ---------------------------------------------------------------------------
 # Tasks
 # ---------------------------------------------------------------------------
-# Quarto is only needed for the legacy archive under `site/`, which is kept but
-# not deployed; the supported web build uses Node. Keep strict mode focused on
-# the tools the reproducible data/CI workflow actually needs.
+# Tools required by the reproducible data/CI workflow.
 DOCTOR_TOOLS = [
     ("python", [sys.executable, "--version"]),
     ("uv", ["uv", "--version"]),
     ("docker", ["docker", "--version"]),
     ("dbt", ["dbt", "--version"]),
-    ("quarto", ["quarto", "--version"]),
 ]
 REQUIRED_TOOLS = ("python", "uv", "docker", "dbt")
 
@@ -367,7 +364,7 @@ def task_slm_dbt_ci() -> None:
     _require_ci_database("slm-dbt-ci", replaces="the raw.slm_* tables")
     dbt = ["--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
     run([sys.executable, str(SLM_PROJECT / "scripts" / "load_slm.py")])
-    run(["dbt", "build", *dbt, "--select", SLM_DBT_SELECTOR])
+    run(["dbt", *CI_WARNINGS, "build", *dbt, "--select", SLM_DBT_SELECTOR])
 
 
 def task_test() -> None:
@@ -458,14 +455,6 @@ def task_preview() -> None:
     run(["quarto", "preview"], cwd=SITE)
 
 
-def task_publish() -> None:
-    """Publish the already-rendered site to the `gh-pages` branch."""
-    require("quarto", "install Quarto: https://quarto.org/docs/get-started/")
-    # `--no-render` publishes `_site` as `task_render` built it; letting Quarto
-    # render here would produce the English build only.
-    run(["quarto", "publish", "gh-pages", "--no-render"], cwd=SITE)
-
-
 def task_route() -> None:
     """Test whether lateness travels with the route or the period (Project 04).
 
@@ -543,7 +532,7 @@ def task_slm_analyze(extra_args: list[str] | None = None) -> None:
 def task_pipeline() -> None:
     """The full reproducible pipeline, in order."""
     task_load()
-    task_dbt_build()
+    task_dbt_build(["--olist"])
     task_charts()
     task_train()
     task_topics()
@@ -633,7 +622,6 @@ TASKS: dict[str, tuple[str, object]] = {
     "web-links": ("Check external links on the built site", task_web_links),
     "web-verify": ("Verify the built site and run Playwright accessibility tests", task_web_verify),
     "preview": ("Live-preview the Quarto archive", task_preview),
-    "publish": ("Publish the Quarto archive to `gh-pages` (legacy)", task_publish),
     "pipeline": (
         "load -> dbt build -> charts -> train + topics -> tests",
         task_pipeline,

@@ -26,13 +26,6 @@ applied-data-science/
 │   ├── src/components/charts/    Recharts plates and custom figures
 │   ├── src/pages/                home, routed case studies, about
 │   └── scripts/                  export_data.py, spa-fallback.mjs
-├── site/                         Quarto archive of the original reports — not deployed
-│   ├── reports/01-retail-analytics/  the report, the memo, and their figures
-│   ├── pt/                       the same pages in Portuguese
-│   ├── _quarto.yml               shared configuration
-│   ├── _quarto-en.yml            the English profile
-│   ├── _quarto-pt.yml            the Portuguese profile
-│   └── theme/                    the original light/dark rules
 ├── AGENTS.md                     the rules an agent (or a person) works to here
 ├── README.md                     project landing page
 ├── docker-compose.yml            PostgreSQL, and nothing else
@@ -58,10 +51,6 @@ workflow pushes `web/dist` to `gh-pages`. Both languages are routes
 (`/projects/...` and `/pt/projects/...`) rather than separate builds, and the
 theme is a class on `<html>` backed by CSS variables, so there is one set of
 components and one set of numbers.
-
-The Quarto sources under `site/` are retained as the archive of the original
-reports. They are no longer rendered or deployed; `tasks.py render` remains for
-anyone who wants to inspect the old build.
 
 ## How data moves
 

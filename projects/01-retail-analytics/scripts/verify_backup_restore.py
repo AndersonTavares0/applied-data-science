@@ -469,10 +469,16 @@ def _pg_command(
         return base_args
     # Pass PGPASSWORD by name (not value) so it is read from subprocess env
     # instead of appearing in the process argv.
+    user_args = (
+        ["--user", f"{os.getuid()}:{os.getgid()}"]
+        if hasattr(os, "getuid") and hasattr(os, "getgid")
+        else []
+    )
     return [
         "docker",
         "run",
         "--rm",
+        *user_args,
         "--network",
         "host",
         "-e",
@@ -541,6 +547,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"[FAILED] schema '{TARGET_SCHEMA}' has no base tables in '{config.database}'",
                 file=sys.stderr,
             )
+            return 1
         source_metadata = _query_schema_metadata(source_engine)
 
         with tempfile.TemporaryDirectory(prefix="backup_drill_") as tmp_dir:

@@ -182,7 +182,51 @@ class TestRunRq2Trial:
                 tmp_path, scenario="S9_unknown", trial_id="x", commit_sha="abc", run_id="1"
             )
 
-    def test_s1_backup_integrity(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def test_s1_backup_integrity_stops_at_checksum_mismatch(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        restore_called = False
+        engine_called = False
+
+        def fake_run(cmd: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> Any:
+            nonlocal restore_called
+            if "pg_dump" in cmd:
+                mount_arg = cmd[cmd.index("-v") + 1]
+                host_dir = Path(mount_arg.split(":")[0])
+                (host_dir / "dump.pg").write_bytes(b"PGDMP" + b"x" * 95)
+                return _ok(cmd)
+            if "pg_restore" in cmd:
+                restore_called = True
+                return _fail(cmd, "unexpected end of file")
+            if "db-backup-verify" in cmd:
+                return _ok(cmd, stdout="Backup/restore drill status=ok tables=4")
+            return _ok(cmd)
+
+        def fail_make_engine(*a: Any, **kw: Any) -> Any:
+            nonlocal engine_called
+            engine_called = True
+            return _DummyEngine()
+
+        monkeypatch.setattr(harness, "_run_cmd", fake_run)
+        monkeypatch.setattr(harness, "_make_engine", fail_make_engine)
+        monkeypatch.setattr(harness, "collect_environment", lambda: {"os": "linux"})
+
+        trial = harness.run_rq2_trial(
+            tmp_path,
+            scenario="S1_backup_integrity",
+            trial_id="s1-01",
+            commit_sha="abc",
+            run_id="1",
+        )
+        assert trial["valid"] is True
+        assert trial["detected"] is True
+        assert trial["recovered"] is True
+        assert restore_called is False
+        assert engine_called is False
+
+    def test_s1_backup_integrity_falls_back_to_pg_restore_when_checksum_matches(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         dump_sizes_seen: list[int] = []
 
         def fake_run(cmd: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> Any:
@@ -201,15 +245,16 @@ class TestRunRq2Trial:
             return _ok(cmd)
 
         monkeypatch.setattr(harness, "_run_cmd", fake_run)
+        monkeypatch.setattr(harness, "_sha256_file", lambda _path: "same-digest")
         monkeypatch.setattr(harness, "_make_engine", lambda *a, **kw: _DummyEngine())
         monkeypatch.setattr(harness, "collect_environment", lambda: {"os": "linux"})
 
         trial = harness.run_rq2_trial(
             tmp_path,
             scenario="S1_backup_integrity",
-            trial_id="s1-01",
+            trial_id="s1-02",
             commit_sha="abc",
-            run_id="1",
+            run_id="2",
         )
         assert trial["valid"] is True
         assert trial["detected"] is True
@@ -261,6 +306,7 @@ class TestRunRq2Trial:
             call_count += 1
             return _fail(cmd, "breached") if call_count == 1 else _ok(cmd, '{"breached": false}')
 
+        monkeypatch.setenv("POSTGRES_DB", "olist_ci")
         monkeypatch.setattr(harness, "_run_cmd", fake_run)
         monkeypatch.setattr(harness, "_make_engine", lambda *a, **kw: _DummyEngine(sql_log))
         monkeypatch.setattr(harness, "collect_environment", lambda: {"os": "linux"})
@@ -277,6 +323,34 @@ class TestRunRq2Trial:
         assert trial["recovered"] is True
         assert any("INSERT INTO analytics_staging.stg_focus_annual" in q for q in sql_log)
         assert any("UPDATE analytics_staging.stg_focus_annual" in q for q in sql_log)
+        assert any("target_year" in q for q in sql_log)
+        assert not any("reference_year" in q for q in sql_log)
+
+    def test_s3_freshness_slo_refuses_non_ci_database(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        engine_called = False
+
+        def fail_make_engine(*a: Any, **kw: Any) -> Any:
+            nonlocal engine_called
+            engine_called = True
+            return _DummyEngine()
+
+        monkeypatch.setenv("POSTGRES_DB", "olist")
+        monkeypatch.setattr(harness, "_make_engine", fail_make_engine)
+        monkeypatch.setattr(harness, "collect_environment", lambda: {"os": "linux"})
+
+        trial = harness.run_rq2_trial(
+            tmp_path,
+            scenario="S3_freshness_slo",
+            trial_id="s3-refused",
+            commit_sha="abc",
+            run_id="1",
+        )
+        assert trial["valid"] is False
+        assert trial["invalid_reason"] is not None
+        assert "_ci" in trial["invalid_reason"]
+        assert engine_called is False
 
 
 class TestEnvironmentAndInvalidity:

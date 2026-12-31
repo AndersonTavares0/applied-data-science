@@ -39,6 +39,26 @@ run "plan_security_and_retention_controls" {
   }
 
   assert {
+    condition     = one(aws_s3_bucket_ownership_controls.artifacts.rule).object_ownership == "BucketOwnerEnforced"
+    error_message = "S3 artifact bucket ownership controls must enforce BucketOwnerEnforced."
+  }
+
+  assert {
+    condition     = one(aws_s3_bucket_lifecycle_configuration.artifacts.rule).status == "Enabled"
+    error_message = "S3 artifact bucket lifecycle rule must be Enabled."
+  }
+
+  assert {
+    condition     = one(one(aws_s3_bucket_lifecycle_configuration.artifacts.rule).noncurrent_version_expiration).noncurrent_days == 90
+    error_message = "S3 artifact bucket lifecycle rule must expire noncurrent versions after 90 days."
+  }
+
+  assert {
+    condition     = one(one(aws_s3_bucket_lifecycle_configuration.artifacts.rule).abort_incomplete_multipart_upload).days_after_initiation == 7
+    error_message = "S3 artifact bucket lifecycle rule must abort incomplete multipart uploads after 7 days."
+  }
+
+  assert {
     condition     = aws_cloudwatch_log_group.pipeline.retention_in_days == 30
     error_message = "CloudWatch log group retention must match var.log_retention_days (default 30)."
   }
@@ -49,8 +69,13 @@ run "plan_security_and_retention_controls" {
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role.pipeline_runner.assume_role_policy).Statement[0].Condition.StringLike["token.actions.githubusercontent.com:sub"] == "repo:AndersonTavares0/applied-data-science:*"
-    error_message = "IAM role OIDC trust policy must scope subject to var.github_repo."
+    condition     = jsondecode(aws_iam_role.pipeline_runner.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == ["repo:AndersonTavares0/applied-data-science:ref:refs/heads/main"]
+    error_message = "IAM role OIDC trust policy must scope subject to var.github_repo and var.allowed_refs."
+  }
+
+  assert {
+    condition     = !contains(keys(jsondecode(aws_iam_role.pipeline_runner.assume_role_policy).Statement[0].Condition), "StringLike")
+    error_message = "IAM role OIDC trust policy must not use a wildcard StringLike condition."
   }
 }
 
@@ -75,6 +100,16 @@ run "apply_mock_least_privilege_policy_and_outputs" {
   assert {
     condition     = contains(jsondecode(aws_iam_role_policy.pipeline_artifacts.policy).Statement[2].Action, "logs:CreateLogStream") && contains(jsondecode(aws_iam_role_policy.pipeline_artifacts.policy).Statement[2].Action, "logs:PutLogEvents") && jsondecode(aws_iam_role_policy.pipeline_artifacts.policy).Statement[2].Resource == "${aws_cloudwatch_log_group.pipeline.arn}:*"
     error_message = "Statement 2 must grant CloudWatch log stream/event writes scoped to the pipeline log group."
+  }
+
+  assert {
+    condition     = jsondecode(aws_s3_bucket_policy.artifacts_tls_only.policy).Statement[0].Effect == "Deny" && jsondecode(aws_s3_bucket_policy.artifacts_tls_only.policy).Statement[0].Action == "s3:*" && jsondecode(aws_s3_bucket_policy.artifacts_tls_only.policy).Statement[0].Condition.Bool["aws:SecureTransport"] == "false"
+    error_message = "S3 artifact bucket policy must deny insecure (non-TLS) transport."
+  }
+
+  assert {
+    condition     = jsondecode(aws_s3_bucket_policy.artifacts_tls_only.policy).Statement[0].Resource == [aws_s3_bucket.artifacts.arn, "${aws_s3_bucket.artifacts.arn}/*"]
+    error_message = "S3 TLS-only bucket policy must cover both the bucket and its objects."
   }
 
   assert {
@@ -104,5 +139,17 @@ run "reject_invalid_bucket_name" {
 
   expect_failures = [
     var.artifact_bucket_name
+  ]
+}
+
+run "reject_empty_allowed_refs" {
+  command = plan
+
+  variables {
+    allowed_refs = []
+  }
+
+  expect_failures = [
+    var.allowed_refs
   ]
 }

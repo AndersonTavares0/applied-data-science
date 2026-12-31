@@ -75,8 +75,8 @@
    "en": "Simulating a longer promise without touching the delivery"
   },
   "path": "projects/01-retail-analytics/dbt_project/models/marts/mart_late_delivery_by_lane.sql",
-  "start": 118,
-  "end": 121,
+  "start": 119,
+  "end": 122,
   "code": "round(100.0 * count(*) filter (where days_late >= 4) / count(*), 2)\n                                                                as late_pct_if_promise_plus3,\nround(100.0 * count(*) filter (where days_late >= 8) / count(*), 2)\n                                                                as late_pct_if_promise_plus7"
  },
  "allowList": {
@@ -245,8 +245,8 @@
    "en": "The verification stages, in order"
   },
   "path": "projects/07-pipeline-reliability/src/reliability/harness.py",
-  "start": 387,
-  "end": 410,
+  "start": 396,
+  "end": 419,
   "code": "verification_stages: list[tuple[str, list[tuple[list[str], Path]]]] = [\n    (\n        \"lint\",\n        [\n            ([\"uv\", \"run\", \"ruff\", \"check\", \".\"], repo_root),\n            ([\"uv\", \"run\", \"ruff\", \"format\", \"--check\", \".\"], repo_root),\n        ],\n    ),\n    (\"pytest\", [([\"uv\", \"run\", \"pytest\"], repo_root)]),\n    (\n        \"offline_contract\",\n        [\n            (\n                [\"uv\", \"run\", \"python\", \"web/scripts/export_data.py\", \"--check\", \"--offline\"],\n                repo_root,\n            )\n        ],\n    ),\n    (\"dbt_ci\", [([\"uv\", \"run\", \"python\", \"tasks.py\", \"dbt-ci\"], repo_root)]),\n    (\n        \"backup_verify\",\n        [([\"uv\", \"run\", \"python\", \"tasks.py\", \"db-backup-verify\", \"--via-docker\"], repo_root)],\n    ),\n]"
  },
  "badScore": {
@@ -255,8 +255,8 @@
    "en": "How I plant the invalid score"
   },
   "path": "projects/07-pipeline-reliability/src/reliability/harness.py",
-  "start": 473,
-  "end": 473,
+  "start": 482,
+  "end": 482,
   "code": "rows[0][\"review_score\"] = \"9\""
  },
  "interval": {

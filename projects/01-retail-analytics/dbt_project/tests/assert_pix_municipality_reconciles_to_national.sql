@@ -12,5 +12,7 @@ select
     muni_payer_value_brl,
     payer_value_residual_pct
 from {{ ref('mart_pix_reconciliation') }}
-where abs(payer_count_residual_pct) > 5.0
+where payer_count_residual_pct is null
+   or abs(payer_count_residual_pct) > 5.0
+   or payer_value_residual_pct is null
    or abs(payer_value_residual_pct) > 5.0

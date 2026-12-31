@@ -5,7 +5,7 @@ name: Refresh CVM data
 # Data are ODbL and never committed; nothing is pushed.
 on:
   schedule:
-    - cron: "43 6 * * 1"
+    - cron: "53 6 * * 1"
   workflow_dispatch:
 
 permissions:

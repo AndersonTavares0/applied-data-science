@@ -10,10 +10,9 @@ ways and both be confident about.
 | [Metrics](metrics.md) | What every number in the report actually means — and what it does not mean |
 | [Data dictionary](data-dictionary.md) | Every table and column, with its grain and its caveats |
 | [Decisions](decisions/README.md) | Why the code looks the way it does — one record per decision |
-| [Visual direction & prototypes](visual-direction-prototypes.md) | Historical: the visual direction before [decision 0021](decisions/0021-projects-as-reasoning.md). The current one is in [DESIGN.md](../DESIGN.md) |
+| [Design system](../DESIGN.md) | Current visual system and layout tokens for the published React site |
 | [CI fixture](ci-fixture.md) | What the synthetic dbt CI fixture covers, what it leaves out, and how to run it locally |
 | [Acknowledgements](acknowledgements.md) | Dataset provenance, licences (CC BY-NC-SA 4.0 and ODbL 1.0), and attribution |
-| [Research audit (2026-12)](research/2026-12-critical-review.md) | Critical review of `docs/research/`, shipped vs open items, and next in-repo priorities |
 | [Market and trend research (2026-12)](research/2026-12-market-trends.md) | What junior infrastructure, cloud and DevOps roles in Brazil ask for, and the evidence behind choosing Project 07 |
 | [Refresh failure runbook](runbooks/refresh-failure.md) | How to triage weekly Focus and CVM GitHub Actions refresh failures and freshness SLO breaches |
 

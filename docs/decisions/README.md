@@ -43,7 +43,7 @@ anything older than the last change.
 | [0012](0012-open-data-licences-and-attribution.md) | Open data is credited in every produced work, and only aggregates are published | Accepted |
 | [0013](0013-observational-copy-and-scenario-assumptions.md) | Copy states observations and scenario assumptions, not stronger claims | Accepted |
 | [0014](0014-cvm-attrition-groups.md) | Assign CVM attrition using baseline leverage cutpoints | Accepted |
-| [0015](0015-pix-descriptive-design.md) | Pix descriptive study is specified before any numbers are computed | Proposed |
+| [0015](0015-pix-descriptive-design.md) | Pix descriptive study is specified before any numbers are computed | Implemented (paused on BCB API) |
 | [0016](0016-pipeline-reliability-study.md) | Pipeline reliability and reproducibility study is specified before measurements | Accepted |
 | [0017](0017-slm-viability-study.md) | Edge SLM viability, TCO, multi-agent, and chatbot decision study is pre-specified | Accepted |
 | [0018](0018-p09-critical-review-corrections.md) | Project 09 post-review corrections: multi-node TCO and conservative OOM margin | Accepted |

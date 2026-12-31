@@ -3,7 +3,7 @@
 -- Edge baseline uses straight-line hardware CapEx amortization plus 720 h/mo
 -- electricity at the Python capacity model's utilization:
 --   util = (21.75 / nodes) / (daemon_ceiling_m / 0.70),
---   power W = nodes * (40 idle W + (135 - 40) W * utc),
+--   power W = nodes * (40 idle W + (135 - 40) W * util),
 -- excluding ops labor which is varied in Python Monte Carlo sensitivity
 -- (decision 0017). `daemon_ceiling_m_tokens` is derived from the measured
 -- Gemma-4:E2B (MTP) service time at 70% utilization over 720 h/mo so this mart
@@ -73,7 +73,7 @@ costed as (
                  and t.hardware_capex_usd is not null
                  and t.amortization_months > 0 then
                 round(
-                    t.hardware_capex_usd / nullif(t.amortization_months, 0),
+                    t.hardware_capex_usd / t.amortization_months,
                     2
                 )
             else cast(0.00 as numeric(10, 2))
