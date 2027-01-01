@@ -75,7 +75,10 @@
 .s-notes p { margin: 0; line-height: 1.55; color: var(--s-soft); }
 .s-code { grid-column: 1 / -1; min-width: 0; margin: 0; }
 .s-code figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding-bottom: 8px; font-size: 14px; }
-.s-code pre { margin: 0; padding: 16px 18px; border-radius: 4px; background: var(--s-code); color: var(--s-code-ink); font: 400 13px/1.65 var(--s-mono); font-variant-ligatures: none; overflow-x: auto; }
+.s-code pre { margin: 0; padding: 16px 0; border-radius: 4px; background: var(--s-code); color: var(--s-code-ink); font: 400 13px/1.65 var(--s-mono); font-variant-ligatures: none; overflow-x: auto; }
+.s-code code { display: block; min-width: max-content; }
+.s-code-line { display: block; padding: 0 18px 0 15px; border-left: 3px solid transparent; }
+.s-code-hi { border-left-color: #FF6650; background: rgba(255, 102, 80, 0.14); color: #FFFFFF; }
 
 /* ---- conclusion ---- */
 .s-end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4px clamp(28px, 4vw, 56px); margin-top: 2px; padding: 28px clamp(20px, 3vw, 36px) 26px 34px; border-radius: 4px; background: var(--s-code); color: var(--s-code-ink); }
@@ -137,7 +140,10 @@
 .s-legend span { display: inline-flex; align-items: center; gap: 8px; }
 .s-legend i { width: 12px; height: 12px; border-radius: 2px; }
 .s-hit { position: absolute; top: 0; bottom: 0; z-index: 2; outline-offset: -2px; }
-.s-hit:hover, .s-hit:focus-visible { background: color-mix(in srgb, var(--s-ink) 7%, transparent); }
+.s-hit:hover, .s-hit:focus-visible { background: color-mix(in srgb, var(--s-ink) 7%, transparent); z-index: 5; }
+.s-hit:focus { z-index: 5; }
+.s-hit-row { position: absolute; left: 0; right: 0; }
+.s-hit-row .s-tip { bottom: calc(100% + 4px); }
 .s-tip { display: none; position: absolute; bottom: 12px; flex-direction: column; padding: 9px 12px; border-radius: 4px; background: var(--s-code); color: var(--s-code-ink); font-size: 13px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
 .s-tip b { font-weight: 600; }
 .s-hit:hover .s-tip, .s-hit:focus .s-tip { display: flex; }
@@ -259,6 +265,7 @@
   .s-bars > div { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
   .s-bars-n { grid-column: 1 / -1; }
   .s-tip { white-space: normal; width: 150px; }
+  .s-hit-row .s-tip { width: min(240px, 90%); }
 }
 
 /* ---- pieces that belong to one project ---- */

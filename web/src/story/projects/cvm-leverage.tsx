@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { p06 } from '../../data/p06'
-import { Bars, Plot, Reading, RowName, Split, Text, VLine, below, tone, useFig, type Tone } from '../figures/kit'
+import { Bars, Plot, Reading, RowName, Split, Text, Tip, VLine, below, tone, useFig, type Tone } from '../figures/kit'
 import type { Both, FigDef, Story, StoryModule } from '../types'
 
 const ESTIMATE = 'projects/06-cvm-leverage/src/cvm_leverage/estimate.py'
@@ -64,19 +64,37 @@ function Companies() {
 const main = p06.scenarios[0]
 
 function Change() {
-  const { p, s } = useFig()
+  const { p, n, s } = useFig()
   const X = (v: number) => ((v + 0.7) / 0.8) * 100
   const rows = [
     { name: p('Mais endividadas', 'Most indebted'), v: main.median_high, n: main.n_high, c: 'sel' as const },
     { name: p('Menos endividadas', 'Least indebted'), v: main.median_low, n: main.n_low, c: 'mark' as const },
   ]
   return (
-    <Plot h={170} pad={[0, 14, 28, 158]} rows label={p('Mudança típica na cobertura de juros de 2020 a 2025: menos 0,09 nas mais endividadas e menos 0,53 nas menos endividadas.', 'Typical change in interest coverage from 2020 to 2025: minus 0.09 for the most indebted and minus 0.53 for the least indebted.')}>
+    <Plot h={170} pad={[0, 14, 28, 158]} rows interactive label={p('Mudança típica na cobertura de juros de 2020 a 2025: menos 0,09 nas mais endividadas e menos 0,53 nas menos endividadas.', 'Typical change in interest coverage from 2020 to 2025: minus 0.09 for the most indebted and minus 0.53 for the least indebted.')}>
       {rows.map((row, i) => (
         <div key={row.name}>
           <i className="absolute s-growx" style={{ transformOrigin: 'right', left: `${X(row.v)}%`, width: `${X(0) - X(row.v)}%`, top: `${25 + i * 50}%`, height: 24, marginTop: -12, borderRadius: '4px 0 0 4px', background: tone(row.c) }} />
           <Text x={X(row.v)} y={25 + i * 50} at="r" strong size={18} style={{ paddingRight: 10 }}>{s(row.v, 2)}</Text>
-          <RowName y={25 + i * 50} w={140} note={p(`${row.n} empresas`, `${row.n} companies`)}>{row.name}</RowName>
+          <RowName y={25 + i * 50} w={140} note={p(`${n(row.n)} empresas`, `${n(row.n)} companies`)}>{row.name}</RowName>
+        </div>
+      ))}
+      {rows.map((row, i) => (
+        <div
+          key={`tip-${row.name}`}
+          className="s-hit-row"
+          style={{ top: `${i * 50}%`, height: '50%' }}
+        >
+          <Tip
+            x={0}
+            w={100}
+            side="c"
+            lines={[
+              `${row.name} · ${p(`${n(row.n)} empresas`, `${n(row.n)} companies`)}`,
+              p(`Mudança mediana: ${s(row.v, 2)}`, `Median change: ${s(row.v, 2)}`),
+              p(`Diferença entre grupos: ${s(main.difference, 2)}`, `Difference between groups: ${s(main.difference, 2)}`),
+            ]}
+          />
         </div>
       ))}
       <VLine x={X(0)} strong />
@@ -160,7 +178,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Quanto a cobertura mudou de 2020 a 2025', en: 'How much coverage changed from 2020 to 2025' },
-    sub: { pt: 'Empresa do meio em cada grupo', en: 'Middle company in each group' },
+    sub: { pt: 'Empresa do meio em cada grupo. Toque, passe o mouse ou use Tab para ver cada grupo', en: 'Middle company in each group. Tap, hover or press Tab to inspect each group' },
     Body: Change,
     code: ESTIMATE,
     table: ({ p, n, s }) => ({

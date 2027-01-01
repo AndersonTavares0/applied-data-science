@@ -51,6 +51,38 @@ function minutes(story: Story): { short: number; full: number } {
   return { short: Math.ceil(short / 200), full: Math.ceil((short + extra) / 200) }
 }
 
+const KEY_LINES: Partial<Record<SnippetId, RegExp>> = {
+  lateRule: /delivered_to_customer_at::date/,
+  quarter: /date_trunc\('quarter'/,
+  sellerBootstrap: /rng\.integers\(/,
+  periodSplit: /^inside =/,
+  oneRowPerOrder: /group by order_id/,
+  lateTest: /is_late is (true|false|null)/,
+  latestReview: /row_number\(\) over|where rn = 1/,
+  promise: /filter \(where days_late >=/,
+  allowList: /isdisjoint\(FORBIDDEN_FEATURES\)|TARGET not in FEATURES/,
+  temporalSplit: /^(train_end|is_train) =/,
+  capacity: /argsort\(-score|selected = truth/,
+  stateRule: /^rates =/,
+  normalizeText: /_fold_accents\(/,
+  topicModel: /LatentDirichletAllocation\(|fit_transform\(matrix\)/,
+  fourTopics: /n_topics=4|check_topic_anchors\(/,
+  proportions: /^(diff|se) =/,
+  lookahead: /end >= u\.origin_date/,
+  rmse: /"rmse":/,
+  holm: /running = max\(/,
+  coverage: /interest_coverage$/,
+  balance: /abs\(total_assets/,
+  panel: /panel\["change"\]/,
+  permutation: /rng\.permutation\(|^p = /,
+  fingerprint: /hashlib\.sha256\(\)|serialised_rows = sorted\(/,
+  stages: /"dbt_ci"|"backup_verify"/,
+  badScore: /review_score/,
+  interval: /^lower =/,
+  monthlyCost: /^total_monthly =/,
+  breakeven: /fixed_monthly_usd \/ net_savings_per_1m/,
+}
+
 function Code({ id }: { id: SnippetId }) {
   const { lang, p } = useFig()
   const [map, setMap] = useState<SnippetMap | null>(getCachedSnippets)
@@ -74,6 +106,8 @@ function Code({ id }: { id: SnippetId }) {
     )
   }
   const { title, path, start, end, code } = map[id]
+  const keyLine = KEY_LINES[id]
+  const lines = code.split('\n')
   return (
     <figure className="s-code">
       <figcaption>
@@ -83,7 +117,13 @@ function Code({ id }: { id: SnippetId }) {
         </a>
       </figcaption>
       <pre tabIndex={0} role="region" aria-label={title[lang]}>
-        <code>{code}</code>
+        <code>
+          {lines.map((line, i) => (
+            <span key={i} className={keyLine?.test(line) ? 's-code-line s-code-hi' : 's-code-line'}>
+              {line || ' '}
+            </span>
+          ))}
+        </code>
       </pre>
     </figure>
   )

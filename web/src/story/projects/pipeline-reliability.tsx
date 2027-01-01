@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { p07 } from '../../data/p07'
-import { Choice, Dot, HLine, Line, Lines, Plot, Reading, Split, Text, below, tone, useFig } from '../figures/kit'
+import { Choice, Dot, HLine, Line, Lines, Plot, Reading, Split, Text, Tip, below, tone, useFig } from '../figures/kit'
 import type { Both, FigDef, Story, StoryModule } from '../types'
 
 const SUMMARY = 'projects/07-pipeline-reliability/scripts/analyze_trials.py'
@@ -153,13 +153,21 @@ function Faults() {
 /** Clopper-Pearson lower bound when every one of n runs succeeds. */
 const floor = (n: number) => 0.025 ** (1 / n) * 100
 
+const floorTips = [
+  { runs: 10, side: 'l' as const },
+  { runs: 15, side: 'c' as const },
+  { runs: 25, side: 'c' as const },
+  { runs: 30, side: 'c' as const },
+  { runs: 60, side: 'r' as const },
+]
+
 function Floor() {
   const { p, n } = useFig()
   const X = (v: number) => (v / 60) * 100
   const Y = (v: number) => 100 - v
   const pts = Array.from({ length: 60 }, (_, i): [number, number] => [X(i + 1), Y(floor(i + 1))])
   return (
-    <Plot h={230} pad={[8, 10, 30, 46]} label={p('Garantia mínima conforme o número de execuções sem erro: 48% com 5, 69% com 10 e 94% com 60.', 'Guaranteed minimum by number of runs without error: 48% with 5, 69% with 10 and 94% with 60.')}>
+    <Plot h={230} pad={[8, 10, 30, 46]} interactive label={p('Garantia mínima conforme o número de execuções sem erro: 48% com 5, 69% com 10 e 94% com 60.', 'Guaranteed minimum by number of runs without error: 48% with 5, 69% with 10 and 94% with 60.')}>
       {[0, 25, 50, 75, 100].map((v) => (
         <div key={v}>
           <HLine y={Y(v)} strong={v === 0} />
@@ -169,6 +177,9 @@ function Floor() {
       <Lines>
         <Line pts={pts} c="mark" />
       </Lines>
+      {[15, 25, 30, 60].map((runs) => (
+        <Dot key={runs} x={X(runs)} y={Y(floor(runs))} c="mark" d={8} />
+      ))}
       {[
         [5, p('5 falhas de cada tipo:', '5 faults of each kind:')] as const,
         [10, p('10 reconstruções:', '10 rebuilds:')] as const,
@@ -182,6 +193,22 @@ function Floor() {
       ))}
       <Text x={100} y={Y(floor(60))} at="r" v="t" soft style={{ marginTop: 10 }}>{p('60 acertos:', '60 successes:')} {n(floor(60))}%</Text>
       {[1, 10, 20, 30, 40, 50, 60].map((v, i) => <Text key={v} x={X(v)} y={below(9)} v="t" soft extra={i % 2 === 0 && i > 0 && i < 6}>{v}</Text>)}
+      {floorTips.map(({ runs, side }) => {
+        const w = 8
+        const x = runs === 60 ? 100 - w : X(runs) - w / 2
+        return (
+          <Tip
+            key={runs}
+            x={x}
+            w={w}
+            side={side}
+            lines={[
+              p(`n = ${n(runs)} execuções sem erro`, `n = ${n(runs)} runs without error`),
+              p(`Piso de 95% bilateral (Clopper-Pearson): ${n(floor(runs), 1)}%`, `95% two-sided Clopper-Pearson bound: ${n(floor(runs), 1)}%`),
+            ]}
+          />
+        )
+      })}
     </Plot>
   )
 }
@@ -227,7 +254,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Taxa de acerto que dá para afirmar', en: 'Success rate the tests can support' },
-    sub: { pt: 'Se todas as execuções deram certo, com 95% de confiança', en: 'If every run succeeded, with 95% confidence' },
+    sub: { pt: 'Se todas as execuções deram certo, com 95% de confiança bilateral (Clopper-Pearson). Toque, passe o mouse ou use Tab para ver valores-chave', en: 'If every run succeeded, with 95% two-sided confidence (Clopper-Pearson). Tap, hover or press Tab to inspect key sample sizes' },
     note: { pt: 'Eixo de baixo: número de execuções sem erro.', en: 'Bottom axis: number of runs without error.' },
     Body: Floor,
     code: 'projects/07-pipeline-reliability/src/reliability/stats.py',
