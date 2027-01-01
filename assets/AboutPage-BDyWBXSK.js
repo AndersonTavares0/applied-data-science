@@ -1,4 +1,4 @@
-import{r,t}from"./react-JrPISlJR.js";import{a,i}from"./index-DDrM1n6Z.js";import{t as e}from"./useSeen-Qb7Cp67p.js";import{t as n}from"./names-Cyleqd6t.js";var o=t(),s=`git clone https://github.com/AndersonTavares0/applied-data-science
+import{r,t}from"./react-JrPISlJR.js";import{a,i}from"./index-Dao-Efy2.js";import{t as e}from"./useSeen-Qb7Cp67p.js";import{t as n}from"./names-Cyleqd6t.js";var o=t(),s=`git clone https://github.com/AndersonTavares0/applied-data-science
 cd applied-data-science
 cp .env.example .env
 uv run python tasks.py setup
