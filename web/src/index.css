@@ -60,10 +60,12 @@
     --chart-ref: #444944;
     --chart-ref-rgb: 68 73 68;
 
-    /* Story pages, home and about (src/story/story.css). */
-    --s-bg: #D3D5D1; --s-ink: #151715; --s-soft: #444944; --s-line: #B3B7B2; --s-up: #C6C9C4;
-    --s-pan: #E3E5E1; --s-pan-up: #CFD2CD; --s-pan-line: #C2C6C0;
-    --s-sel: #A81707; --s-mark: #151715; --s-ctx: #6B716C;
+    /* Story pages, home and about (src/story/story.css).
+       Exact-match tokens alias the core palette above; hex-only entries are
+       story-specific tones with no exact core counterpart in this mode. */
+    --s-bg: var(--paper); --s-ink: var(--ink); --s-soft: var(--muted); --s-line: var(--rule); --s-up: var(--surface-2);
+    --s-pan: var(--surface); --s-pan-up: #CFD2CD; --s-pan-line: var(--grid);
+    --s-sel: var(--accent); --s-mark: var(--brand); --s-ctx: #6B716C;
     --s-on-sel: #FFFFFF; --s-on-mark: #FFFFFF; --s-on-ctx: #FFFFFF;
     --s-code: #151715; --s-code-ink: #E8EAE6; --s-code-soft: #AEB3AD; --s-code-line: #444944;
     --s-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
@@ -114,10 +116,10 @@
     --chart-ref: #AEB3AD;
     --chart-ref-rgb: 174 179 173;
 
-    --s-bg: #151715; --s-ink: #E8EAE6; --s-soft: #AEB3AD; --s-line: #343834; --s-up: #242724;
-    --s-pan: #1E211E; --s-pan-up: #2E332E; --s-pan-line: #3A3F3A;
-    --s-sel: #FF6650; --s-mark: #E8EAE6; --s-ctx: #7C827C;
-    --s-on-sel: #151715; --s-on-mark: #151715; --s-on-ctx: #151715;
+    --s-bg: var(--paper); --s-ink: var(--ink); --s-soft: var(--muted); --s-line: var(--grid); --s-up: #242724;
+    --s-pan: var(--surface); --s-pan-up: #2E332E; --s-pan-line: var(--rule);
+    --s-sel: var(--accent); --s-mark: var(--brand); --s-ctx: #7C827C;
+    --s-on-sel: var(--paper); --s-on-mark: var(--paper); --s-on-ctx: var(--paper);
     --s-code: #0B0C0B; --s-code-ink: #E8EAE6; --s-code-soft: #AEB3AD; --s-code-line: #444944;
     color-scheme: dark;
   }

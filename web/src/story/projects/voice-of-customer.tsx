@@ -1,5 +1,5 @@
 import { p03 } from '../../data/p03'
-import { Dumbbell, Plot, RowName, Squares, Text, VLine, below, tone, useFig } from '../figures/kit'
+import { Dumbbell, Plot, RowName, Squares, Text, Tip, VLine, below, tone, useFig } from '../figures/kit'
 import type { Both, FigDef, Story, StoryModule } from '../types'
 
 const ANALYSIS = 'projects/03-voice-of-customer/scripts/analyze_reviews.py'
@@ -57,7 +57,7 @@ function Shift() {
   const { p, n, s, lang } = useFig()
   const X = (v: number) => ((v + 36) / 76) * 100
   return (
-    <Plot h={300} pad={[0, 46, 28, 190]} rows label={p('Mudança de cada assunto quando o pedido atrasa. Prazo ou não chegou: mais 33 pontos. Item errado ou com defeito: menos 28.', 'Change in each subject when the order is late. Deadline or never arrived: plus 33 points. Wrong or faulty item: minus 28.')}>
+    <Plot h={300} pad={[0, 46, 28, 190]} rows interactive label={p('Mudança de cada assunto quando o pedido atrasa. Prazo ou não chegou: mais 33 pontos. Item errado ou com defeito: menos 28.', 'Change in each subject when the order is late. Deadline or never arrived: plus 33 points. Wrong or faulty item: minus 28.')}>
       {[-30, -15, 0, 15, 30].map((v) => <VLine key={v} x={X(v)} strong={v === 0} />)}
       {byChange.map((row, i) => {
         const y = ((i + 0.5) / byChange.length) * 100
@@ -72,6 +72,24 @@ function Shift() {
           </div>
         )
       })}
+      {byChange.map((row, i) => (
+        <div
+          key={`tip-${row.topic}`}
+          className="s-hit-row"
+          style={{ top: `${(i / byChange.length) * 100}%`, height: `${100 / byChange.length}%` }}
+        >
+          <Tip
+            x={0}
+            w={100}
+            side="c"
+            lines={[
+              topicName[row.topic][lang],
+              p(`No prazo: ${n(row.on_time_share_pct, 1)}% · Atrasado: ${n(row.late_share_pct, 1)}%`, `On time: ${n(row.on_time_share_pct, 1)}% · Late: ${n(row.late_share_pct, 1)}%`),
+              p(`Diferença: ${s(row.diff_pp, 1)} p.p. (IC 95%: ${s(row.ci_low_pp, 1)} a ${s(row.ci_high_pp, 1)})`, `Diff: ${s(row.diff_pp, 1)} pp (95% CI: ${s(row.ci_low_pp, 1)} to ${s(row.ci_high_pp, 1)})`),
+            ]}
+          />
+        </div>
+      ))}
       <Text x={X(0)} y={below()} v="t" strong>{p('não muda', 'no change')}</Text>
       <Text x={0} y={below()} at="l" v="t" soft extra>← {p('cai', 'falls')}</Text>
       <Text x={100} y={below()} at="r" v="t" soft extra>{p('cresce', 'grows')} →</Text>
@@ -129,7 +147,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Quanto cada assunto muda quando o pedido atrasa', en: 'How much each subject changes when the order is late' },
-    sub: { pt: 'Em pontos percentuais; abaixo do nome, de quanto para quanto', en: 'In percentage points; below the name, from what to what' },
+    sub: { pt: 'Em pontos percentuais; abaixo do nome, de quanto para quanto. Toque, passe o mouse ou use Tab para ver cada assunto', en: 'In percentage points; below the name, from what to what. Tap, hover or press Tab to inspect each subject' },
     Body: Shift,
     wide: true,
     code: ANALYSIS,

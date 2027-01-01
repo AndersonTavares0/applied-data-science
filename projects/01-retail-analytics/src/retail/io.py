@@ -60,7 +60,17 @@ def _use_os_certificate_store() -> bool:
     return False  # pragma: no cover - only if the API changes again
 
 
-USING_OS_CERTIFICATE_STORE = _use_os_certificate_store()
+USING_OS_CERTIFICATE_STORE = False
+_OS_CERT_STORE_INITIALIZED = False
+
+
+def _ensure_os_certificate_store() -> bool:
+    """Lazily configure the OS certificate store on the first download call."""
+    global USING_OS_CERTIFICATE_STORE, _OS_CERT_STORE_INITIALIZED
+    if not _OS_CERT_STORE_INITIALIZED:
+        USING_OS_CERTIFICATE_STORE = _use_os_certificate_store()
+        _OS_CERT_STORE_INITIALIZED = True
+    return USING_OS_CERTIFICATE_STORE
 
 
 class DatasetValidationError(RuntimeError):
@@ -146,6 +156,7 @@ def download_file(
             print(f"  skip  {spec.filename:<42} already complete")
             return destination
 
+    _ensure_os_certificate_store()
     url = resolve_url(spec.filename, revision)
     print(f"  get   {spec.filename:<42} {human_bytes(spec.size_bytes)}")
 
@@ -305,6 +316,122 @@ def build_engine(settings: Settings | None = None) -> Engine:
     return create_engine(settings.database_url, future=True)
 
 
+def _quote_ident(name: str) -> str:
+    """Double-quote a SQL identifier, escaping embedded double quotes."""
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _read_csv_header(path: Path, *, encoding: str = "utf-8-sig") -> list[str]:
+    """Read the column names from the first row of a CSV file."""
+    with path.open("r", encoding=encoding, newline="") as handle:
+        header = next(csv.reader(handle), None)
+    if not header:
+        raise ValueError(f"CSV file has no header row: {path}")
+    return header
+
+
+def _copy_sql_for(schema: str, table: str, columns: Sequence[str]) -> str:
+    """Build a PostgreSQL COPY statement that preserves empty cells as ''."""
+    col_list = ", ".join(_quote_ident(col) for col in columns)
+    # In PostgreSQL CSV mode, unquoted empty fields (,,) default to NULL.
+    # Pointing NULL at an unreachable control character keeps every empty cell
+    # as '' (matching pandas `keep_default_na=False`), so dbt staging's
+    # `safe_*` macros remain the single place where blanks become NULL.
+    return (
+        f"COPY {_quote_ident(schema)}.{_quote_ident(table)} ({col_list}) "
+        "FROM STDIN WITH (FORMAT csv, HEADER true, NULL E'\\x01', ENCODING 'UTF8')"
+    )
+
+
+def _load_csv_via_copy(
+    engine: Engine,
+    csv_path: Path,
+    *,
+    schema: str,
+    table: str,
+    copy_chunk_bytes: int = 65_536,
+) -> int | None:
+    """Stream a CSV into PostgreSQL via psycopg `cursor.copy`.
+
+    Returns the loaded row count, or `None` if the underlying DBAPI cursor does
+    not expose `copy()` so the caller can fall back to `to_sql`.
+    """
+    columns = _read_csv_header(csv_path)
+    qualified = f"{_quote_ident(schema)}.{_quote_ident(table)}"
+    copy_sql = _copy_sql_for(schema, table, columns)
+
+    with engine.begin() as connection:
+        raw_conn = getattr(connection.connection, "driver_connection", None)
+        if raw_conn is None:
+            raw_conn = connection.connection
+        with raw_conn.cursor() as probe:
+            if not hasattr(probe, "copy"):
+                return None
+
+        existing = connection.execute(
+            text(
+                "SELECT column_name, data_type "
+                "FROM information_schema.columns "
+                "WHERE table_schema = :schema AND table_name = :table "
+                "ORDER BY ordinal_position"
+            ),
+            {"schema": schema, "table": table},
+        ).fetchall()
+
+        expected_shape = [(column, "text") for column in columns]
+        if [(row[0], row[1]) for row in existing] == expected_shape:
+            # TRUNCATE keeps dependent views in analytics_staging intact.
+            connection.execute(text(f"TRUNCATE TABLE {qualified}"))
+        else:
+            if existing:
+                connection.execute(text(f"DROP TABLE IF EXISTS {qualified} CASCADE"))
+            col_defs = ", ".join(f"{_quote_ident(col)} TEXT" for col in columns)
+            connection.execute(text(f"CREATE TABLE {qualified} ({col_defs})"))
+
+        with raw_conn.cursor() as cursor:
+            with cursor.copy(copy_sql) as copy, csv_path.open("rb") as handle:
+                while chunk := handle.read(copy_chunk_bytes):
+                    copy.write(chunk)
+            row_count = cursor.rowcount
+
+    return int(row_count) if row_count is not None and row_count >= 0 else count_rows(csv_path)
+
+
+def _load_csv_via_to_sql(
+    engine: Engine,
+    csv_path: Path,
+    *,
+    schema: str | None,
+    table: str,
+    chunk_size: int,
+) -> int:
+    """Load a CSV via pandas `to_sql` with every column stored as TEXT."""
+    frame = pd.read_csv(
+        csv_path,
+        dtype=str,  # preserve leading zeros and raw formatting
+        keep_default_na=False,  # empty cells stay empty strings, not NaN
+    )
+    if engine.dialect.name == "postgresql" and schema:
+        # A previous dbt run leaves views in analytics_staging that depend on
+        # this table. `to_sql(replace)` drops without CASCADE and fails on those
+        # views, so drop explicitly first; `dbt-build` recreates the views.
+        with engine.begin() as connection:
+            connection.execute(
+                text(f"DROP TABLE IF EXISTS {_quote_ident(schema)}.{_quote_ident(table)} CASCADE")
+            )
+    frame.to_sql(
+        table,
+        engine,
+        schema=schema,
+        if_exists="replace",
+        index=False,
+        chunksize=chunk_size,
+        method="multi",
+        dtype={column: Text() for column in frame.columns},
+    )
+    return len(frame)
+
+
 def load_raw_schema(
     settings: Settings | None = None,
     *,
@@ -312,8 +439,13 @@ def load_raw_schema(
     source_dir: Path | None = None,
     schema: str = DEFAULT_SCHEMA,
     chunk_size: int = 5_000,
+    engine: Engine | None = None,
 ) -> dict[str, int]:
     """Load every CSV into `schema` verbatim, with all columns as TEXT.
+
+    Uses PostgreSQL `COPY ... FROM STDIN` when connected through `psycopg`
+    (truncating matching tables in place so dependent views stay intact), and
+    falls back to pandas `to_sql` for non-PostgreSQL engines such as SQLite.
 
     Returns a mapping of `table -> row count`.
     """
@@ -328,36 +460,42 @@ def load_raw_schema(
             "Run `uv run python tasks.py data` first."
         )
 
-    engine = build_engine(settings)
-    with engine.begin() as connection:
-        connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
+    owns_engine = engine is None
+    active_engine = engine if engine is not None else build_engine(settings)
+    is_postgres = active_engine.dialect.name == "postgresql"
+    target_schema = None if active_engine.dialect.name == "sqlite" else schema
 
-    loaded: dict[str, int] = {}
-    for spec in specs:
-        frame = pd.read_csv(
-            source / spec.filename,
-            dtype=str,  # preserve leading zeros and raw formatting
-            keep_default_na=False,  # empty cells stay empty strings, not NaN
-        )
-        print(f"  load  {spec.filename:<42} -> {schema}.{spec.table} ({len(frame):,} rows)")
-        # A previous dbt run leaves views in analytics_staging that depend on
-        # this table. `to_sql(replace)` drops without CASCADE and fails on those
-        # views, so drop explicitly first; `dbt-build` recreates the views.
-        with engine.begin() as connection:
-            connection.execute(text(f'DROP TABLE IF EXISTS "{schema}"."{spec.table}" CASCADE'))
-        frame.to_sql(
-            spec.table,
-            engine,
-            schema=schema,
-            if_exists="replace",
-            index=False,
-            chunksize=chunk_size,
-            method="multi",
-            dtype={column: Text() for column in frame.columns},
-        )
-        loaded[spec.table] = len(frame)
+    try:
+        if is_postgres:
+            with active_engine.begin() as connection:
+                connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {_quote_ident(schema)}"))
 
-    return loaded
+        loaded: dict[str, int] = {}
+        for spec in specs:
+            csv_path = source / spec.filename
+            row_count: int | None = None
+            if is_postgres:
+                row_count = _load_csv_via_copy(
+                    active_engine,
+                    csv_path,
+                    schema=schema,
+                    table=spec.table,
+                )
+            if row_count is None:
+                row_count = _load_csv_via_to_sql(
+                    active_engine,
+                    csv_path,
+                    schema=target_schema,
+                    table=spec.table,
+                    chunk_size=chunk_size,
+                )
+            print(f"  load  {spec.filename:<42} -> {schema}.{spec.table} ({row_count:,} rows)")
+            loaded[spec.table] = row_count
+
+        return loaded
+    finally:
+        if owns_engine:
+            active_engine.dispose()
 
 
 def verify_row_counts(

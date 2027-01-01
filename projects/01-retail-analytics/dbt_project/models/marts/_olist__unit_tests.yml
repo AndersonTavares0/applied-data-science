@@ -1,0 +1,59 @@
+version: 2
+
+# Unit tests run on mocked rows, so they need neither the Olist CSVs nor a populated raw schema.
+unit_tests:
+  - name: fct_orders_whole_day_lateness_boundary
+    description: >
+      Lateness is evaluated in whole calendar days against the promised date
+      because every Olist estimate is stored at 00:00:00. Deliveries at 00:03
+      or 23:59 on the promised date are on time (days_late = 0, is_late = false);
+      a delivery at 00:01 the next day is 1 day late (is_late = true); missing
+      delivery timestamps stay NULL.
+    model: fct_orders
+    given:
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: "ord-same-day-early", customer_id: "c1", order_status: "delivered", purchased_at: "2018-03-01 10:00:00", delivered_to_customer_at: "2018-03-10 00:03:00", estimated_delivery_at: "2018-03-10 00:00:00"}
+          - {order_id: "ord-same-day-late", customer_id: "c2", order_status: "delivered", purchased_at: "2018-03-01 10:00:00", delivered_to_customer_at: "2018-03-10 23:59:00", estimated_delivery_at: "2018-03-10 00:00:00"}
+          - {order_id: "ord-next-day", customer_id: "c3", order_status: "delivered", purchased_at: "2018-03-01 10:00:00", delivered_to_customer_at: "2018-03-11 00:01:00", estimated_delivery_at: "2018-03-10 00:00:00"}
+          - {order_id: "ord-undelivered", customer_id: "c4", order_status: "shipped", purchased_at: "2018-03-01 10:00:00", delivered_to_customer_at: null, estimated_delivery_at: "2018-03-10 00:00:00"}
+      - input: ref('stg_customers')
+        rows:
+          - {customer_id: "c1", customer_unique_id: "u1", city: "sao paulo", state: "SP"}
+          - {customer_id: "c2", customer_unique_id: "u2", city: "sao paulo", state: "SP"}
+          - {customer_id: "c3", customer_unique_id: "u3", city: "rio de janeiro", state: "RJ"}
+          - {customer_id: "c4", customer_unique_id: "u4", city: "curitiba", state: "PR"}
+      - input: ref('stg_order_items')
+        rows: []
+      - input: ref('stg_order_payments')
+        rows: []
+      - input: ref('stg_order_reviews')
+        rows: []
+    expect:
+      rows:
+        - {order_id: "ord-same-day-early", days_late: 0, is_late: false}
+        - {order_id: "ord-same-day-late", days_late: 0, is_late: false}
+        - {order_id: "ord-next-day", days_late: 1, is_late: true}
+        - {order_id: "ord-undelivered", days_late: null, is_late: null}
+
+  - name: mart_rfm_null_monetary_scores_lowest_bucket
+    description: >
+      A customer whose order has no payment row (`order_value IS NULL`) must
+      land in `m_score = 1` via `NULLS FIRST`, never `m_score = 5` (which
+      PostgreSQL's default `NULLS LAST` on `ASC` would assign).
+    model: mart_rfm
+    given:
+      - input: ref('fct_orders')
+        rows:
+          - {customer_unique_id: "cust-null", purchased_at: "2018-08-01 10:00:00", order_value: null}
+          - {customer_unique_id: "cust-low", purchased_at: "2018-08-02 10:00:00", order_value: 50.00}
+          - {customer_unique_id: "cust-mid", purchased_at: "2018-08-03 10:00:00", order_value: 100.00}
+          - {customer_unique_id: "cust-high", purchased_at: "2018-08-04 10:00:00", order_value: 200.00}
+          - {customer_unique_id: "cust-top", purchased_at: "2018-08-05 10:00:00", order_value: 500.00}
+    expect:
+      rows:
+        - {customer_unique_id: "cust-null", monetary: null, m_score: 1}
+        - {customer_unique_id: "cust-low", monetary: "50.00", m_score: 2}
+        - {customer_unique_id: "cust-mid", monetary: "100.00", m_score: 3}
+        - {customer_unique_id: "cust-high", monetary: "200.00", m_score: 4}
+        - {customer_unique_id: "cust-top", monetary: "500.00", m_score: 5}

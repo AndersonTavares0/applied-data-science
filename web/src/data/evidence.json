@@ -6,7 +6,7 @@
   },
   "singular_tests": 23,
   "generic_tests": 243,
-  "unit_tests": 7
+  "unit_tests": 9
  },
  "ci": {
   "jobs": [

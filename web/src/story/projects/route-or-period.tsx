@@ -106,34 +106,54 @@ function Quarters() {
 }
 
 function SameSeller() {
-  const { p, s } = useFig()
+  const { p, n, s } = useFig()
   const X = (v: number) => ((v + 5) / 32) * 100
   const rows = [
-    { name: p('Nos dois trimestres ruins', 'In the two bad quarters'), gap: p04.in_episode, c: 'sel' as const },
-    { name: p('No resto do tempo', 'The rest of the time'), gap: p04.outside_episode, c: 'mark' as const },
+    { name: p('Dois trimestres ruins', 'Two bad quarters'), gap: p04.in_episode, c: 'sel' as const },
+    { name: p('Resto do tempo', 'Rest of the time'), gap: p04.outside_episode, c: 'mark' as const },
+    { name: p('Tudo junto', 'All together'), gap: p04.overall, c: 'ctx' as const },
   ]
   return (
     <Plot
-      h={190}
+      h={230}
       pad={[4, 52, 30, 168]}
       rows
+      interactive
       label={p(
-        'Diferença entre Rio e São Paulo no mesmo vendedor: 21,4 pontos nos dois trimestres ruins e 0,7 no resto do tempo.',
-        'Rio minus São Paulo for the same seller: 21.4 points in the two bad quarters and 0.7 the rest of the time.',
+        'Diferença entre Rio e São Paulo no mesmo vendedor: 21,4 pontos nos dois trimestres ruins, 0,7 no resto do tempo e 9,4 tudo junto.',
+        'Rio minus São Paulo for the same seller: 21.4 points in the two bad quarters, 0.7 the rest of the time and 9.4 all together.',
       )}
     >
       {[0, 10, 20].map((v) => <VLine key={v} x={X(v)} strong={v === 0} />)}
       {rows.map(({ name, gap, c }, i) => {
-        const y = 25 + i * 50
+        const y = ((i + 0.5) / rows.length) * 100
         return (
           <div key={name}>
             <i className="absolute s-growx" style={{ left: `${X(gap.ci_low_pp)}%`, width: `${X(gap.ci_high_pp) - X(gap.ci_low_pp)}%`, top: `${y}%`, height: 10, marginTop: -5, borderRadius: 5, opacity: 0.3, background: tone(c) }} />
             <Dot x={X(gap.gap_pp)} y={y} c={c} d={14} />
             <Text x={X(gap.ci_high_pp)} y={y} at="l" strong size={18} style={{ paddingLeft: 10 }}>{s(gap.gap_pp)}</Text>
-            <RowName y={y} w={150} note={p(`${gap.sellers} vendedores`, `${gap.sellers} sellers`)}>{name}</RowName>
+            <RowName y={y} w={150} note={p(`${n(gap.sellers)} vendedores`, `${n(gap.sellers)} sellers`)}>{name}</RowName>
           </div>
         )
       })}
+      {rows.map(({ name, gap }, i) => (
+        <div
+          key={`tip-${name}`}
+          className="s-hit-row"
+          style={{ top: `${(i / rows.length) * 100}%`, height: `${100 / rows.length}%` }}
+        >
+          <Tip
+            x={0}
+            w={100}
+            side="c"
+            lines={[
+              `${name} · ${p(`${n(gap.sellers)} vendedores`, `${n(gap.sellers)} sellers`)}`,
+              p(`Diferença: ${s(gap.gap_pp, 2)} p.p. (IC 95%: ${s(gap.ci_low_pp, 2)} a ${s(gap.ci_high_pp, 2)})`, `Gap: ${s(gap.gap_pp, 2)} pp (95% CI: ${s(gap.ci_low_pp, 2)} to ${s(gap.ci_high_pp, 2)})`),
+              p(`Pesando por pedidos: ${s(gap.weighted_gap_pp, 2)} p.p.`, `Weighted by orders: ${s(gap.weighted_gap_pp, 2)} pp`),
+            ]}
+          />
+        </div>
+      ))}
       <Text x={X(0)} y={below()} at="l" v="t" strong style={{ marginLeft: -20 }}>{p('sem diferença', 'no difference')}</Text>
       <Text x={X(10)} y={below()} v="t" soft extra>10</Text>
       <Text x={X(20)} y={below()} v="t" soft>20</Text>
@@ -181,7 +201,7 @@ const figures: FigDef[] = [
   },
   {
     title: { pt: 'Quanto o mesmo vendedor atrasa a mais para o Rio', en: 'How much more often the same seller is late to Rio' },
-    sub: { pt: 'Diferença em pontos percentuais; a faixa sombreada é a margem de erro de 95%', en: 'Difference in percentage points; the shaded band is the 95% margin of error' },
+    sub: { pt: 'Diferença em pontos percentuais; a faixa sombreada é a margem de erro de 95%. Toque, passe o mouse ou use Tab para ver cada período', en: 'Difference in percentage points; the shaded band is the 95% margin of error. Tap, hover or press Tab to inspect each period' },
     Body: SameSeller,
     code: ANALYSIS,
     table: ({ p, n, s }) => ({
